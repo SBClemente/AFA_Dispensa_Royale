@@ -1,4 +1,5 @@
-// 10 uniformes do RUFA (Regulamento de Uniformes da Força Aérea). Tudo procedural: 1 textura 256x256 + 1 malha por uniforme, em cache.
+// 10 uniformes do RUFA (Regulamento de Uniformes da Força Aérea) + skins extra. Tudo procedural: 1 textura 256x256 + 1 malha por uniforme, em cache.
+// Identificador: 'id' = homem, 'id:F' = mulher.
 // O src/build.js mete este ficheiro dentro do index.html; o servidor usa só a lista de ids.
 (function (root) {
 'use strict';
@@ -14,9 +15,11 @@ const LIST = [ // sw = cores mostradas no vestiário
   { id: 'grande_uniforme', name: 'Grande Uniforme', desc: 'Casaco azul, botões dourados, medalhas e luvas brancas.', sw: ['#1f2a4c', '#e0b44a', '#f4f4f4'] },
   { id: 'banda', name: 'Banda de Música', desc: 'Cordões e charlateiras douradas, faixa azul-clara nas calças.', sw: ['#1f2a4c', '#e0b44a', '#8fb0bd'] },
   { id: 'gala', name: 'Gala', desc: 'Casaca preta, laço branco, banda vermelha e galões dourados.', sw: ['#17181d', '#d0202c', '#e0b44a'] },
+  { id: 'nu_bomboca', name: 'Nu com Bomboca', desc: 'Sem roupa, com censura à frente e bomboca atrás.', sw: ['#e0b090', '#c98f70', '#f2cbb0'], back: true },
 ];
 const IDS = LIST.map((o) => o.id);
-if (typeof module !== 'undefined' && module.exports) { module.exports = { IDS, DEFAULT }; return; } // no servidor pára aqui
+const norm = (v) => { const [id, s] = String(v).split(':'); return (IDS.includes(id) ? id : DEFAULT) + (s === 'F' ? ':F' : ''); };
+if (typeof module !== 'undefined' && module.exports) { module.exports = { IDS, DEFAULT, norm }; return; } // no servidor pára aqui
 
 // ================= TEXTURA: um atlas por uniforme (x, y, largura, altura) =================
 const S = 256, R = {
@@ -93,11 +96,11 @@ function painter(g) {
   };
   return p;
 }
-function head(p, hair) { // cara e cabelo
+function head(p, hair, fem) { // cara e cabelo
   p.at('face', () => {
     p.rect(0, 0, 48, 48, SKIN); p.rect(0, 0, 48, 10, hair); p.rect(0, 0, 4, 24, hair); p.rect(44, 0, 4, 24, hair);
     for (const x of [13, 29]) { p.rect(x, 21, 7, 5, '#fff'); p.rect(x + 2, 21, 4, 5, '#2b2018'); p.rect(x - 1, 17, 9, 2, hair); }
-    p.rect(22, 25, 4, 8, 'rgba(120,60,40,.28)'); p.rect(17, 38, 14, 2, '#8a4a3c'); p.rect(0, 42, 48, 6, 'rgba(90,50,35,.16)');
+    p.rect(22, 25, 4, 8, 'rgba(120,60,40,.28)'); p.rect(17, 38, 14, fem ? 3 : 2, fem ? '#c0403f' : '#8a4a3c'); if (fem) for (const x of [10, 35]) p.rect(x, 20, 3, 2, '#1a1210'); p.rect(0, 42, 48, 6, 'rgba(90,50,35,.16)');
   });
   p.at('hair', () => { p.rect(0, 0, 48, 48, hair); p.rect(0, 30, 48, 18, SKIN); for (let i = 0; i < 48; i += 4) p.rect(i, 0, 1, 30, 'rgba(255,255,255,.05)'); });
 }
@@ -176,6 +179,24 @@ const DEF = {
       for (const s of [1, -1]) b.mir(s, 0.001, 0.026, -0.0125, 0.0125, 0.058, -0.0098, 'back'); // abas da casaca
     } },
 };
+DEF.nu_bomboca = { body: SKIN, legs: SKIN, hat: 'none', shoe: SKIN, sole: '#b98468',
+  paint(p, fem) {
+    const pix = (x, y, w, h, q) => { const c = ['#e9c0a4', '#b57c5c', '#d39b7a', '#9c6548', '#f3d6c0']; for (let i = 0; i * q < w; i++) for (let j = 0; j * q < h; j++) p.rect(x + i * q, y + j * q, q, q, c[(i * 3 + j * 2 + i * j) % 5]); }; // censura
+    p.at('front', () => {
+      if (!fem) { p.line([[14, 34], [26, 38], [38, 34]], 'rgba(120,60,40,.35)', 2); p.line([[42, 34], [54, 38], [66, 34]], 'rgba(120,60,40,.35)', 2); p.line([[40, 22], [40, 66]], 'rgba(120,60,40,.22)', 2); }
+      p.dot(40, 70, 2.2, 'rgba(110,55,35,.6)');
+    });
+    p.at('back', () => { p.line([[40, 8], [40, 92]], 'rgba(120,60,40,.25)', 2); p.line([[18, 20], [28, 34]], 'rgba(120,60,40,.2)', 2); p.line([[62, 20], [52, 34]], 'rgba(120,60,40,.2)', 2); });
+    p.at('hat', () => pix(0, 0, 112, 88, 16));
+  },
+  add(b, fem) {
+    b.box(-0.0068, 0.0475, 0.0078, 0.0068, 0.0585, 0.0112, 'hat');                                       // placa de censura
+    for (const s of [1, -1]) {
+      b.ball(s * 0.0093, 0.0535, -0.0152, 0.0112, 0.0118, 0.0125, 'white', SKIN);                          // a bomboca
+      if (fem) b.ball(s * 0.0075, 0.0835, 0.0095, 0.0072, 0.0062, 0.0058, 'white', SKIN);
+    }
+    if (fem) b.box(-0.0155, 0.0765, 0.0095, 0.0155, 0.0905, 0.0162, 'hat');
+  } };
 function flight(p) { p.at('legF', () => { p.line([[8, 30], [30, 34]], '#b8a878', 1.5); p.pocket(5, 36, 28, 24); }); p.at('legO', () => p.pocket(6, 48, 26, 26)); }
 function cuffs(b, c, z0, z1) { for (const s of [1, -1]) b.mir(s, 0.0165, 0.0635, z0, 0.0259, 0.0745, z1, 'white', c); }
 function platinas(b, c, gold) { for (const s of [1, -1]) { b.mir(s, 0.0115, 0.0965, -0.005, 0.0225, 0.0982, 0.005, 'white', GOLD); b.mir(s, 0.0122, 0.098, -0.0038, 0.0215, 0.0988, 0.0038, 'white', gold ? '#e8c56a' : c); } }
@@ -211,8 +232,17 @@ function builder(T) {
         I.push(i, i + 1, i + 2, i + 3, i + 4, i + 5);
       }
     },
+    ball(x, y, z, rx, ry, rz, reg, tint, n = 10, m = 6) { // elipsoide low-poly
+      col.set(tint || '#ffffff'); const o = P.length / 3;
+      for (let j = 0; j <= m; j++) for (let k = 0; k <= n; k++) {
+        const a = j / m * Math.PI, e = k / n * 6.2832, nx = Math.sin(a) * Math.sin(e), ny = Math.cos(a), nz = Math.sin(a) * Math.cos(e);
+        vert(x + nx * rx, y + ny * ry, z + nz * rz, nx, ny, nz, reg, 0.5, 0.5, 0.86 + 0.14 * ny);
+        if (j < m && k < n) { const i = o + j * (n + 1) + k; I.push(i, i + n + 1, i + n + 2, i, i + n + 2, i + 1); }
+      }
+    },
     quad(pts, n, reg, uvs, tint) { col.set(tint || '#ffffff'); const i = P.length / 3; pts.forEach((q, k) => vert(q[0], q[1], q[2], n[0], n[1], n[2], reg, uvs[k][0], uvs[k][1], 0.95)); I.push(i, i + 1, i + 2, i, i + 2, i + 3); },
-    done() {
+    done(fem) {
+      if (fem) for (let i = 0; i < P.length; i += 3) if (P[i + 1] > 0.0545 && P[i + 1] < 0.1) P[i] *= 0.9; // tronco mais estreito (a hitbox é a mesma)
       const g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
       g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
@@ -240,9 +270,8 @@ const HATS = {
 };
 const cache = {};
 function build(T, id) { // devolve { geo, mat } partilhados: NUNCA fazer dispose por jogador
-  if (!DEF[id]) id = DEFAULT;
-  if (cache[id]) return cache[id];
-  const d = DEF[id], cv = document.createElement('canvas'); cv.width = cv.height = S;
+  id = norm(id); if (cache[id]) return cache[id];
+  const [base, fem] = id.split(':'), d = DEF[base], cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d'), p = painter(g), sleeve = d.sleeve || d.body;
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S);
   for (const r of ['front', 'back', 'side', 'top']) p.cloth(r, d.body);
@@ -253,7 +282,7 @@ function build(T, id) { // devolve { geo, mat } partilhados: NUNCA fazer dispose
     p.at('hat', (_, w, h) => { p.line([[4, h * 0.62], [w * 0.3, h * 0.42], [w * 0.65, h * 0.3], [w, h * 0.34]], '#c8d4e4', 3); p.wings(16, h * 0.74); });
   }
   p.at('legF', (_, w, h) => p.line([[w / 2, 0], [w / 2, h]], 'rgba(0,0,0,.14)'));
-  head(p, '#3a2a1e'); if (d.paint) d.paint(p);
+  head(p, '#3a2a1e', fem); if (d.paint) d.paint(p, fem);
   p.rect(R.white[0] - 4, R.white[1] - 4, R.white[2] + 8, R.white[3] + 8, '#ffffff');
 
   const b = builder(T), skin = SKIN, hand = d.gloves || skin, shoe = d.shoe || '#17181c', sole = d.sole || '#0c0d10';
@@ -282,18 +311,19 @@ function build(T, id) { // devolve { geo, mat } partilhados: NUNCA fazer dispose
   b.box(-0.0088, 0.1, -0.0088, 0.0088, d.hat === 'none' ? 0.1185 : 0.1138, 0.0088, { f: 'face', t: 'white', d: 'white', x: 'hair' });
   HATS[d.hat](b, d);
   if (d.hat === 'bivaque') b.box(0.0022, 0.1165, 0.0112, 0.0062, 0.1205, 0.0128, 'white', GOLD);
-  if (d.add) d.add(b);
+  if (fem) { b.box(-0.0093, 0.0965, -0.0112, 0.0093, 0.114, -0.0078, 'white', '#3a2a1e'); b.box(-0.0045, 0.082, -0.013, 0.0045, 0.0985, -0.0095, 'white', '#3a2a1e'); for (const s of [1, -1]) b.mir(s, 0.0086, 0.0965, -0.0085, 0.0104, 0.1138, 0.0035, 'white', '#3a2a1e'); } // cabelo comprido
+  if (d.add) d.add(b, fem);
 
   const tex = new T.CanvasTexture(cv); tex.anisotropy = 4;
   const glow = { onBeforeCompile(s) { // um pouco de luz própria: sem isto o contraste do jogo engole os azuis e pretos
     s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.28;');
   } };
-  const mat = new T.MeshLambertMaterial({ vertexColors: true, map: tex, dithering: true, ...glow }), geo = b.done();
+  const mat = new T.MeshLambertMaterial({ vertexColors: true, map: tex, dithering: true, ...glow }), geo = b.done(fem);
   if (d.leather) { // cabedal com brilho: 2 materiais na mesma malha
     geo.addGroup(0, split, 0); geo.addGroup(split, b.I.length - split, 1);
     return (cache[id] = { geo, mat: [new T.MeshStandardMaterial({ vertexColors: true, map: tex, roughness: 0.42, metalness: 0.05, dithering: true, ...glow }), mat] });
   }
   return (cache[id] = { geo, mat });
 }
-root.RUFA = { LIST, IDS, DEFAULT, build, valid: (id) => (DEF[id] ? id : DEFAULT) };
+root.RUFA = { LIST, IDS, DEFAULT, build, valid: norm };
 })(typeof window !== 'undefined' ? window : globalThis);

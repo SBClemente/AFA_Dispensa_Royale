@@ -4,7 +4,7 @@
 //   PORT=9000 node server/server.js  -> outra porta
 // Serve o jogo (client/index.html), liga os jogadores por WebSocket em /ws, mostra salas + carga do PC em /status e /status.json.
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
+const http = require('http'), https = require('https'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 
 const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
@@ -22,8 +22,9 @@ const started = Date.now();
 
 const pvp = (r) => r.mode === 'ffa' || r.mode === 'air'; // deathmatch e dogfight: jogadores contra jogadores, com relógio
 const MODE_NAME = { coop: 'co-op', ffa: 'deathmatch', air: 'dogfight' };
+const isMode = (x) => ['coop', 'ffa', 'air'].includes(x);
 const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : 'COOP'); // categoria do log de uma sala
-const clean = (s, n = 12, def = 'Soldado') => String(s || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, n) || def;
+const clean = (s, n = 12, def = 'Soldado') => String(s || '').normalize('NFC').replace(/[^\p{L}\p{N} _.\-]|[\u115f\u1160\u3164\uffa0]/gu, '').replace(/ +/g, ' ').trim().slice(0, n).trim() || def;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const por = (n) => String(n).slice(0, 40).replace(/^a /, 'pela ').replace(/^o /, 'pelo ').replace(/^(?!pel)/, 'por ');
 function uniqueName(name, self) { // dois jogadores não ficam com o mesmo nome
@@ -97,7 +98,8 @@ server.on('upgrade', (req, sock) => {
   sock.setNoDelay(true);
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().replace(/^::ffff:/, '');
   const c = { id: nextId++, sock, name: 'Soldado', color: COLORS[colorI++ % COLORS.length], ip, room: null,
-    joined: Date.now(), ready: false, acct: null, outfit: PF.validOutfit(), vis: true, s: 0, hp: 100, kills: 0, deaths: 0, buf: Buffer.alloc(0), frag: [], fragLen: 0, last: Date.now(), dead: false };
+    base: baseUrl(req), joined: Date.now(), ready: false, // ready = com conta autenticada
+    acct: null, outfit: PF.validOutfit(), vis: true, s: 0, hp: 100, kills: 0, deaths: 0, buf: Buffer.alloc(0), frag: [], fragLen: 0, last: Date.now(), dead: false };
   clients.set(c.id, c);
   sock.on('data', (d) => { try { onData(c, d); } catch (e) { L.warn('NET', `erro na mensagem de ${c.name}: ${e.message}`); drop(c); } });
   sock.on('close', () => drop(c));
@@ -121,8 +123,13 @@ function toRoom(room, obj, except) {
   for (const c of room.clients.values()) if (c !== except) write(c, f);
 }
 let roomsDirty = false; // estados mudaram: a lista do lobby atualiza no máximo 1x por segundo
-setInterval(() => { if (roomsDirty) { roomsDirty = false; pushRooms(); } }, 1000).unref();
+let usersDirty = false; // idem para o painel JOGADORES
+setInterval(() => {
+  if (roomsDirty) { roomsDirty = false; usersDirty = true; pushRooms(); }
+  if (usersDirty) { usersDirty = false; const f = frame(Buffer.from(JSON.stringify(userList()))); for (const c of clients.values()) if (c.ready && c.s !== 1) write(c, f); }
+}, 1000).unref();
 function pushRooms() { // a lista de salas vai para quem está no menu
+  usersDirty = true;
   const f = frame(Buffer.from(JSON.stringify({ t: 'rooms', list: roomList() })));
   for (const c of clients.values()) if (c.ready && !c.room) write(c, f);
 }
@@ -185,17 +192,72 @@ function coopRecords(r) { // fim de uma ronda co-op ganha: tempo da ronda + prec
   }
   return out;
 }
-function rename(c, name) {
-  const old = c.name; c.name = uniqueName(name, c); if (old === c.name) return;
-  L.info('NET', `✎ ${old} agora chama-se ${c.name}`); send(c, { t: 'name', id: c.id, name: c.name });
-  if (c.room) toRoom(c.room, { t: 'name', id: c.id, name: c.name }, c);
+function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume): só agora entra no menu
+  const v = PF.view(a.key); c.acct = a.key; c.outfit = v.outfit; c.rp = v.rp; c.name = uniqueName(v.name, c); c.ready = true; PF.touch(a.key);
+  send(c, { t: 'hi', id: c.id, name: c.name, color: c.color });
+  send(c, { t: 'rooms', list: roomList() }); send(c, userList());
+  send(c, { t: 'acct', ...v, token: a.token, created: a.created });
+  for (const i of takeInvites(a.key)) send(c, i);
+  usersDirty = true;
 }
-function enter(c, a) { // a = resultado do PF.login / PF.resume
-  const v = PF.view(a.key); c.acct = a.key; c.outfit = v.outfit; c.rp = v.rp;
-  for (const o of clients.values()) if (o !== c && o.ready && !o.acct && PF.keyOf(o.name) === a.key) rename(o, o.name); // um convidado cede o nome ao dono
-  if (c.ready) rename(c, v.name); else c.name = uniqueName(v.name, c);
+// ---- jogadores registados e convites ----
+const MODE_N = { coop: 2, ffa: 3, air: 4 };
+function userList() { // [nome, estado (0 offline, 1 menu, 2 co-op, 3 ffa, 4 dogfight), segundos desde o último acesso]: online primeiro, depois o mais recente
+  const on = new Map(); for (const c of clients.values()) if (c.ready) on.set(c.acct, Math.max(on.get(c.acct) || 0, c.room ? MODE_N[c.room.mode] : 1));
+  const now = Date.now(), all = PF.list().map((p) => ({ n: p.name, s: on.get(p.key) || 0, seen: p.seen }));
+  all.sort((a, b) => !!b.s - !!a.s || b.seen - a.seen);
+  return { t: 'users', list: all.slice(0, 300).map((p) => [p.n, p.s, p.s ? 0 : Math.max(0, Math.round((now - p.seen) / 1000))]) };
 }
-const sendAcct = (c, a) => send(c, { t: 'acct', ...PF.view(c.acct), token: a.token, created: a.created });
+const INVITE_MS = 15 * 60000, pending = new Map(); // conta do alvo -> convites à espera que abra o jogo
+const toast = (c, msg, bad) => send(c, { t: 'toast', msg, bad: bad ? 1 : 0 });
+const inviteMsg = (from, r, key) => ({ t: 'invite', from, key, room: r.id, name: r.name, mode: r.mode });
+function takeInvites(key) {
+  const a = (pending.get(key) || []).filter((i) => i.exp > Date.now() && rooms.has(i.room)); pending.delete(key);
+  return a.map((i) => inviteMsg(i.from, rooms.get(i.room), i.fk));
+}
+setInterval(() => { const now = Date.now(); for (const [k, a] of pending) { const b = a.filter((i) => i.exp > now); if (b.length) pending.set(k, b); else pending.delete(k); } }, 60000).unref();
+function baseUrl(req) { // endereço público do jogo, para os links de convite
+  if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/+$/, '');
+  const h = String(req.headers.host || ''); if (!/^[\w.\-]+(:\d+)?$|^\[[\da-f:]+\](:\d+)?$/i.test(h)) return '';
+  return (String(req.headers['x-forwarded-proto'] || '').startsWith('https') || /^https:/i.test(req.headers.origin || '') ? 'https://' : 'http://') + h;
+}
+const NTFY = (process.env.NTFY_URL || 'https://ntfy.sh').replace(/\/+$/, ''), ntfyLast = new Map(); // NTFY_URL: outro servidor ntfy, ou testes
+function ntfy(key, text, link) { // aviso no telemóvel de quem configurou o tópico; no máximo 1 por minuto por pessoa
+  const topic = PF.ntfyOf(key); if (!topic || Date.now() - (ntfyLast.get(key) || 0) < 60000) return false;
+  ntfyLast.set(key, Date.now());
+  const req = (NTFY.startsWith('https:') ? https : http).request(NTFY + '/' + topic, { method: 'POST', timeout: 5000,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', Title: 'Dispensa Royale', Tags: 'video_game', ...(link ? { Click: link } : {}) } }, (res) => {
+    res.resume(); if (res.statusCode >= 300) L.warn('NET', 'ntfy respondeu ' + res.statusCode);
+  });
+  req.on('timeout', () => req.destroy(new Error('sem resposta'))); req.on('error', (e) => L.warn('NET', 'ntfy falhou: ' + e.message));
+  req.end(text + (link ? '\n' + link : '')); return true;
+}
+function invite(c, name) {
+  const key = PF.keyOf(name), now = Date.now();
+  if (key === c.acct || !PF.has(name)) return;
+  c.inv = (c.inv || []).filter((i) => now - i.t < 60000);
+  if (c.inv.length >= 10 || c.inv.some((i) => i.key === key && now - i.t < 10000)) return toast(c, 'Espera um pouco antes de convidar outra vez.', 1);
+  if (!c.room) createRoom(c, 'coop'); // convidar a partir do menu abre logo uma sala co-op
+  const r = c.room; if (!r) return toast(c, 'Não há lugar para mais salas agora.', 1);
+  const to = [...clients.values()].filter((o) => o.ready && o.acct === key), who = PF.view(key).name, from = PF.view(c.acct).name;
+  if (to.some((o) => o.room === r)) return toast(c, who + ' já está na tua sala.');
+  c.inv.push({ key, t: now });
+  L.info('NET', `✉ ${c.name} convidou ${who} para "${r.name}"${to.length ? '' : ' (offline)'}`);
+  if (to.length) { for (const o of to) send(o, inviteMsg(from, r, c.acct)); return send(c, { t: 'invited', name: who, on: 1 }); }
+  pending.set(key, [...(pending.get(key) || []).filter((i) => i.fk !== c.acct), { from, fk: c.acct, room: r.id, exp: now + INVITE_MS }].slice(-5));
+  const q = '/?join=' + r.id + '&from=' + encodeURIComponent(from), link = c.base ? c.base + q : '';
+  const push = ntfy(key, `${from} convidou-te para jogar ${MODE_NAME[r.mode]}. O convite dura 15 minutos.`, link);
+  send(c, { t: 'invited', name: who, on: 0, q, push: push ? 1 : 0 });
+}
+function createRoom(c, mode, mins, name) {
+  if (rooms.size >= MAX_ROOMS) return toast(c, 'Não há lugar para mais salas agora.', 1);
+  const r = { id: nextRoom++, name: clean(name, 16, c.name), clients: new Map(), hostId: 0, round: 1, t0: 0, mode: isMode(mode) ? mode : 'coop', endAt: 0, over: false };
+  r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
+  rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]})`);
+  if (pvp(r)) { r.round = 0; startFfa(r); }
+  joinRoom(c, r);
+}
+const roomOf = (from) => { const o = from && [...clients.values()].find((x) => x.ready && x.room && x.acct === PF.keyOf(from)); return o && o.room; };
 function startFfa(r) {
   r.endAt = Date.now() + r.dur; r.over = false; r.round++;
   for (const c of r.clients.values()) zeroStats(c);
@@ -243,8 +305,9 @@ function rankMatch(r) {
   });
 }
 function joinRoom(c, r) {
+  if (!c.ready || !PF.view(c.acct)) return; // sem conta válida ninguém entra numa sala
+  if (r.clients.size >= ROOM_MAX) return toast(c, 'A sala está cheia.', 1);
   if (c.room) leaveRoom(c, true);
-  if (r.clients.size >= ROOM_MAX) return;
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
   send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: pvp(r) ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
@@ -269,33 +332,26 @@ function onMsg(c, txt) {
   let m; try { m = JSON.parse(txt); } catch (e) { return; }
   if (!m || typeof m !== 'object' || Array.isArray(m)) return;
   if (!c.ready) {
-    if (m.t !== 'hello') return;
-    const a = m.token ? PF.resume(clean(m.acct), m.token) : null; // auto-login
-    c.vis = m.vis !== false; c.outfit = PF.validOutfit(m.o);
-    if (a) enter(c, a); else c.name = uniqueName(clean(m.name), c);
-    c.ready = true;
-    send(c, { t: 'hi', id: c.id, name: c.name, color: c.color });
-    if (a) sendAcct(c, a); else if (m.token) send(c, { t: 'acctErr', expired: true, msg: 'A sessão expirou. Entra outra vez com o PIN.' });
-    send(c, { t: 'rooms', list: roomList() });
-    L.info('NET', `+ ${c.name} ligou-se (${c.ip}) · ${clients.size} online`);
+    let a = null; // sem conta só se aceita o auto-login (hello) e o ecrã ENTRAR / CRIAR CONTA (login)
+    if (m.t === 'hello') {
+      c.vis = m.vis !== false; c.outfit = PF.validOutfit(m.o);
+      a = m.token ? PF.resume(clean(m.acct), m.token) : null;
+      if (!a) return send(c, { t: 'auth', msg: m.token ? 'A sessão expirou. Entra outra vez com o PIN.' : '' });
+    } else if (m.t === 'login') {
+      a = PF.login(clean(m.name, 12, ''), m.pin, c.ip, c.outfit, m.create === true);
+      if (a.err) return send(c, { t: 'acctErr', msg: a.err });
+    } else return;
+    enter(c, a); L.info('NET', `+ ${c.name} ${a.created ? 'criou conta' : 'entrou'} (${c.ip}) · ${clients.size} online`);
     return;
-  }
-  if (m.t === 'name') {
-    if (!c.acct) rename(c, clean(m.name)); // com conta, o nome é o da conta
-    return;
-  }
-  if (m.t === 'login') {
-    if (c.room) return send(c, { t: 'acctErr', msg: 'Sai da sala para trocar de conta.' });
-    const a = PF.login(clean(m.name, 12, ''), m.pin, c.ip, c.outfit);
-    if (a.err) return send(c, { t: 'acctErr', msg: a.err });
-    enter(c, a); L.info('NET', `🔑 ${c.name} ${a.created ? 'criou conta' : 'entrou na conta'}`);
-    return sendAcct(c, a);
   }
   if (m.t === 'logout') {
-    if (c.room || !c.acct) return;
-    PF.logout(c.acct, m.token); c.acct = null; c.rp = null; rename(c, 'Soldado' + (10 + Math.floor(Math.random() * 90)));
-    return send(c, { t: 'acct' });
+    if (c.room) leaveRoom(c);
+    L.info('NET', `- ${c.name} saiu da conta`);
+    PF.touch(c.acct); PF.logout(c.acct, m.token); c.acct = null; c.rp = null; c.ready = false; usersDirty = true;
+    return send(c, { t: 'auth', msg: '' });
   }
+  if (m.t === 'invite') return invite(c, clean(m.name, 12, ''));
+  if (m.t === 'ntfy') return PF.setNtfy(c.acct, m.topic) ? toast(c, PF.ntfyOf(c.acct) ? 'Avisos no telemóvel ligados.' : 'Avisos no telemóvel desligados.') : toast(c, 'Tópico inválido: usa letras, números, - e _ (até 64).', 1);
   if (m.t === 'lb') return send(c, { t: 'lb', list: lbList(25) }); // recordes co-op (também no menu)
   if (m.t === 'prefs') { if (c.acct) PF.setPrefs(c.acct, m); return; }
   if (m.t === 'outfit') { // só a string do uniforme, e só quando muda
@@ -303,15 +359,18 @@ function onMsg(c, txt) {
     c.outfit = o; if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c);
     return;
   }
-  if (m.t === 'create') {
-    if (rooms.size >= MAX_ROOMS) return;
-    const r = { id: nextRoom++, name: clean(m.name, 16, c.name + ' sala'), clients: new Map(), hostId: 0, round: 1, t0: 0, mode: MODE_NAME[m.mode] ? m.mode : 'coop', endAt: 0, over: false };
-    r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (m.mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
-    rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]})`);
-    if (pvp(r)) { r.round = 0; startFfa(r); }
-    return joinRoom(c, r);
+  if (m.t === 'create') return createRoom(c, m.mode, m.mins, m.name);
+  if (m.t === 'quick') { // JOGAR: a sala desse modo onde está quem convidou, senão a que tem mais gente e lugar; se não houver, cria
+    const mode = isMode(m.mode) ? m.mode : 'coop', f = roomOf(m.from);
+    const r = f && f.mode === mode && f.clients.size < ROOM_MAX ? f : [...rooms.values()].filter((x) => x.mode === mode && x.clients.size < ROOM_MAX).sort((a, b) => b.clients.size - a.clients.size)[0];
+    if (!r) return createRoom(c, mode, m.mins, m.name);
+    if (r !== c.room) joinRoom(c, r); return;
   }
-  if (m.t === 'join') { const r = rooms.get(m.room | 0); if (r && r !== c.room) joinRoom(c, r); return; }
+  if (m.t === 'join') { // convite: se essa sala já fechou, vale a sala onde está agora quem convidou
+    const r = rooms.get(m.room | 0) || roomOf(m.from);
+    if (!r) return toast(c, 'Essa sala já fechou.', 1);
+    if (r !== c.room) joinRoom(c, r); return;
+  }
   if (m.t === 'leave') return leaveRoom(c);
   const r = c.room; if (!r) return; // o resto só dentro de uma sala
   m.from = c.id;
@@ -401,6 +460,7 @@ function drop(c) {
   c.dead = true; c.sock.destroy();
   clients.delete(c.id);
   if (c.room) leaveRoom(c);
+  if (c.acct) { PF.touch(c.acct); usersDirty = true; }
   if (c.ready) L.info('NET', `- ${c.name} desligou-se · ${clients.size} online`);
 }
 // ping a cada 15 s; quem não responde em 45 s sai
@@ -417,5 +477,6 @@ server.listen(PORT, '0.0.0.0', () => {
   TM.start(() => clients.size);
 });
 server.on('error', (e) => { L.err('SYS', e.code === 'EADDRINUSE' ? `A porta ${PORT} já está ocupada. Usa: PORT=8081 node server.js` : e.message); process.exit(1); });
-process.on('SIGINT', () => { L.info('SYS', 'a desligar…'); for (const c of clients.values()) c.sock.destroy(); process.exit(0); });
-process.on('SIGTERM', () => process.exit(0));
+const seenAll = () => { for (const c of clients.values()) if (c.acct) PF.touch(c.acct); }; // ao desligar, quem está online fica com a hora certa
+process.on('SIGINT', () => { seenAll(); L.info('SYS', 'a desligar…'); for (const c of clients.values()) c.sock.destroy(); process.exit(0); });
+process.on('SIGTERM', () => { seenAll(); process.exit(0); });

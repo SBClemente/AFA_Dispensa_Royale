@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const L = require('./log');
-const { IDS, DEFAULT } = require('../client/uniforms.js');
+const { IDS, norm } = require('../client/uniforms.js');
 
 const DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), FILE = path.join(DIR, 'profiles.json');
 const MAX_PROFILES = 5000, MAX_TOKENS = 5, MAX_NEW_PER_HOUR = 10;
@@ -10,7 +10,7 @@ const STATS = ['totalKills', 'totalDeaths', 'totalAssists', 'totalDamage', 'roun
 const PREFS = { sens: [0.05, 3], sfx: [0, 1], chat: [0, 1.5] };
 
 const profiles = new Map(); // nome em minúsculas -> perfil
-const keyOf = (name) => String(name).normalize('NFC').toLowerCase();
+const keyOf = (name) => String(name).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
@@ -21,7 +21,12 @@ function load() {
   try { fs.mkdirSync(DIR, { recursive: true }); txt = fs.readFileSync(FILE, 'utf8'); }
   catch (e) { if (e.code !== 'ENOENT') { readOnly = true; L.err('SYS', `contas: não consigo ler ${FILE} (${e.code}); nada será gravado`); } return; }
   try {
-    for (const [k, p] of Object.entries(JSON.parse(txt).profiles)) if (p && p.name && p.pinHash) profiles.set(k, p);
+    for (const [k, p] of Object.entries(JSON.parse(txt).profiles)) if (p && p.name && p.pinHash) {
+      if (!p.createdAt) { p.createdAt = p.created || new Date().toISOString(); delete p.created; } // contas antigas
+      if (!p.lastSeen) p.lastSeen = p.createdAt;
+      p.unlockedOutfits = [...new Set([...(p.unlockedOutfits || []), ...IDS])]; // uniformes novos ficam logo disponíveis
+      profiles.set(k, p);
+    }
     L.info('SYS', `contas: ${profiles.size} perfil(s) carregado(s)`);
   } catch (e) { // ficheiro estragado: guarda-o à parte em vez de o apagar
     const bad = FILE + '.estragado-' + Date.now();
@@ -45,7 +50,7 @@ process.on('exit', () => { // ao desligar grava já o que faltar
   try { const tmp = FILE + '.fim.tmp'; fs.writeFileSync(tmp, dump(), { mode: 0o600 }); fs.renameSync(tmp, FILE); } catch (e) { /* já não há nada a fazer */ }
 });
 
-// ---------------- limite de tentativas (um PIN só tem 10 000 combinações) ----------------
+// ---------------- limite de tentativas (um PIN de 4 dígitos só tem 10 000 combinações) ----------------
 const fails = new Map(); // 'c:conta' ou 'i:ip' -> { n, until, t }
 const news = new Map();  // ip -> horas a que criou contas
 const FORGET = 30 * 60000;
@@ -67,14 +72,16 @@ const err = (msg) => ({ err: msg });
 function newToken(p) { // o browser guarda o token (não o PIN); aqui fica só o hash
   const t = crypto.randomBytes(24).toString('hex'); p.tokens = [...(p.tokens || []), sha(t)].slice(-MAX_TOKENS); save(); return t;
 }
-function login(name, pin, ip, outfit) { // entra, ou cria a conta se o nome não existir
+function login(name, pin, ip, outfit, create) { // create: true = criar conta; false = entrar numa que já existe
   if (String(name).length < 2) return err('O nome precisa de pelo menos 2 letras.');
-  if (!/^\d{4}$/.test(String(pin))) return err('O PIN tem de ter 4 dígitos.');
+  if (!/^\d{4,6}$/.test(String(pin))) return err('O PIN tem de ter 4 a 6 dígitos.');
   const key = keyOf(name), wait = Math.max(blocked('c:' + key), blocked('i:' + ip));
   if (wait) return err(`Demasiadas tentativas. Espera ${Math.ceil(wait / 60000)} min.`);
   let p = profiles.get(key);
+  if (p && create) return err(`O nome "${p.name}" já existe. Escolhe outro, ou usa ENTRAR se a conta é tua.`);
+  if (!p && !create) { fail('i:' + ip, 15); return err('Não há nenhuma conta com esse nome. Usa CRIAR CONTA.'); }
   if (p) {
-    if (!same(sha(p.salt + ':' + pin), p.pinHash)) { fail('c:' + key, 5); fail('i:' + ip, 15); return err(`PIN errado para "${p.name}". Se a conta não é tua, escolhe outro nome.`); }
+    if (!same(sha(p.salt + ':' + pin), p.pinHash)) { fail('c:' + key, 5); fail('i:' + ip, 15); return err(`PIN errado para "${p.name}".`); }
     fails.delete('c:' + key);
     return { key, token: newToken(p), created: false };
   }
@@ -83,8 +90,9 @@ function login(name, pin, ip, outfit) { // entra, ou cria a conta se o nome não
   if (recent.length >= MAX_NEW_PER_HOUR) return err('Criaste muitas contas. Tenta daqui a uma hora.');
   news.set(ip, [...recent, Date.now()]);
   const salt = crypto.randomBytes(8).toString('hex');
-  p = { name: String(name), salt, pinHash: sha(salt + ':' + pin), tokens: [], created: new Date().toISOString(),
-    outfitId: IDS.includes(outfit) ? outfit : DEFAULT, unlockedOutfits: [...IDS], stats: Object.fromEntries(STATS.map((k) => [k, 0])), prefs: {} };
+  const now = new Date().toISOString(), [outfitId, sex] = norm(outfit).split(':');
+  p = { name: String(name), salt, pinHash: sha(salt + ':' + pin), tokens: [], createdAt: now, lastSeen: now,
+    outfitId, sex: sex || 'M', unlockedOutfits: [...IDS], stats: Object.fromEntries(STATS.map((k) => [k, 0])), prefs: {} };
   profiles.set(key, p);
   return { key, token: newToken(p), created: true };
 }
@@ -94,7 +102,7 @@ function resume(name, token) { // auto-login
 }
 function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((t) => t !== h); save(); } }
 function view(key) { // o que o próprio jogador pode ver (sem PIN nem tokens)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId, unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.coop || null,
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.coop || null,
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0 };
 }
 function add(key, delta) { // estatísticas de carreira
@@ -102,7 +110,19 @@ function add(key, delta) { // estatísticas de carreira
   for (const k of STATS) if (delta[k]) p.stats[k] = Math.round(((+p.stats[k] || 0) + delta[k]) * 10) / 10;
   save();
 }
-function setOutfit(key, id) { const p = profiles.get(key); if (!p || !p.unlockedOutfits.includes(id)) return false; if (p.outfitId !== id) { p.outfitId = id; save(); } return true; }
+function setOutfit(key, o) { // 'id' (homem) ou 'id:F' (mulher)
+  const p = profiles.get(key), [id, sex] = norm(o).split(':'); if (!p || !p.unlockedOutfits.includes(id)) return false;
+  p.outfitId = id; p.sex = sex || 'M'; save(); return true;
+}
+function touch(key) { const p = profiles.get(key); if (p) { p.lastSeen = new Date().toISOString(); save(); } } // ao entrar e ao sair
+const list = () => [...profiles].map(([key, p]) => ({ key, name: p.name, seen: Date.parse(p.lastSeen) || 0 }));
+function setNtfy(key, topic) { // tópico ntfy.sh opcional; vazio desliga. Nunca é mostrado aos outros jogadores
+  const p = profiles.get(key), t = String(topic || '').trim().replace(/^(https?:\/\/)?ntfy\.sh\//i, '');
+  if (!p || (t && !/^[A-Za-z0-9_-]{1,64}$/.test(t))) return false;
+  if (t) p.ntfyTopic = t; else delete p.ntfyTopic;
+  save(); return true;
+}
+const ntfyOf = (key) => (profiles.get(key) || {}).ntfyTopic || '';
 function setPrefs(key, o) {
   const p = profiles.get(key); if (!p) return;
   for (const [k, [lo, hi]] of Object.entries(PREFS)) if (typeof o[k] === 'number' && Number.isFinite(o[k])) p.prefs[k] = Math.max(lo, Math.min(hi, o[k]));
@@ -133,4 +153,4 @@ function rank(key, d) { // soma a variação de um deathmatch; devolve os pontos
 }
 
 load();
-module.exports = { rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: (id) => IDS.includes(id) ? id : DEFAULT };
+module.exports = { rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
