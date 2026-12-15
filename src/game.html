@@ -86,52 +86,81 @@ function canvasTex(w, h, draw) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   return t;
 }
-// terrazzo: manchas suaves + lascas de 3 tamanhos
-const texTerrazzo = canvasTex(128, 128, (g, s) => {
-  const r = rng(7); g.fillStyle = '#ddd3bd'; g.fillRect(0, 0, s, s);
-  for (let i = 0; i < 260; i++) {
-    g.fillStyle = r() < 0.5 ? 'rgba(185,172,150,.30)' : 'rgba(240,232,214,.35)';
-    g.fillRect((r() * s) | 0, (r() * s) | 0, 3 + ((r() * 7) | 0), 3 + ((r() * 7) | 0));
-  }
-  const cols = ['#5d564c', '#2f2d2a', '#8f8676', '#b3a690', '#7b4e33', '#f6efe2', '#a9a39a'];
-  for (let i = 0; i < 1500; i++) {
-    g.fillStyle = cols[(r() * cols.length) | 0];
-    const z = r(), sz = z < 0.8 ? 1 : z < 0.97 ? 2 : 3;
-    g.fillRect((r() * s) | 0, (r() * s) | 0, sz, sz);
-  }
-  g.fillStyle = 'rgba(70,62,50,.55)'; g.fillRect(0, 0, s, 2); g.fillRect(0, 0, 2, s); // juntas dos ladrilhos
-});
-// madeira: veios ondulados, nós e reflexos
-const texWood = canvasTex(128, 128, (g, s) => {
-  const r = rng(3); g.fillStyle = '#e4b676'; g.fillRect(0, 0, s, s);
-  for (let x = 0; x < s; x++) { const w = Math.sin(x * 0.21 + Math.sin(x * 0.05) * 4) * 0.5 + 0.5; g.fillStyle = `rgba(160,95,40,${0.04 + w * 0.12})`; g.fillRect(x, 0, 1, s); }
-  for (let k = 0; k < 26; k++) {
-    let x = r() * s; const a = 0.12 + r() * 0.22, ph = r() * 50;
-    g.fillStyle = `rgba(125,68,24,${a})`;
-    for (let y = 0; y < s; y++) { x += Math.sin((y + ph) * 0.07) * 0.4; g.fillRect((((x | 0) % s) + s) % s, y, 1, 1); }
-  }
-  for (let k = 0; k < 2; k++) {
-    const cx = 10 + r() * (s - 20), cy = 10 + r() * (s - 20);
-    for (let i = 6; i > 0; i--) { g.fillStyle = `rgba(115,58,20,${0.07 * (7 - i)})`; g.beginPath(); g.ellipse(cx, cy, i * 0.9, i * 2.4, 0, 0, Math.PI * 2); g.fill(); }
-  }
-  g.fillStyle = 'rgba(90,50,18,.45)'; for (let y = 0; y < s; y += 32) g.fillRect(0, y, s, 1); // tábuas
-  for (let i = 0; i < 50; i++) { g.fillStyle = 'rgba(255,238,200,.13)'; g.fillRect((r() * s) | 0, (r() * s) | 0, 1, 6 + ((r() * 16) | 0)); }
-});
-// tecido: trama + vincos
-const texCloth = canvasTex(64, 64, (g, s) => {
-  const r = rng(11);
+// ruído de valor periódico (textura sem costuras): grelha n×n com interpolação suave
+function pnoise(n, seed) {
+  const r = rng(seed), v = new Float32Array(n * n); for (let i = 0; i < v.length; i++) v[i] = r();
+  return (x, y) => { // x, y em [0,1)
+    const fx = x * n, fy = y * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty), i0 = ((x0 % n) + n) % n, j0 = ((y0 % n) + n) % n, i1 = (i0 + 1) % n, j1 = (j0 + 1) % n;
+    const a = v[j0 * n + i0] + (v[j0 * n + i1] - v[j0 * n + i0]) * sx, b = v[j1 * n + i0] + (v[j1 * n + i1] - v[j1 * n + i0]) * sx;
+    return a + (b - a) * sy;
+  };
+}
+// mantém a cor média de cada textura (a paleta do quarto não muda, só o detalhe)
+function keepMean(g, w, h, m) {
+  const im = g.getImageData(0, 0, w, h), d = im.data, s = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; }
+  const k = s.map((x, c) => m[c] / (x / (w * h)));
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, d[i + c] * k[c]);
+  g.putImageData(im, 0, 0);
+}
+// terrazzo (granilite das fotos): fundo creme com nuvens suaves, lascas pequenas e irregulares muito densas, sem juntas
+const texTerrazzo = canvasTex(256, 256, (g, s) => {
+  const r = rng(7), n1 = pnoise(4, 71), n2 = pnoise(16, 72), im = g.createImageData(s, s), d = im.data;
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-    const v = 255 - (((x + y) & 1) ? 0 : 16) - ((r() * 14) | 0);
-    g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 1, 1);
+    const k = 0.94 + 0.08 * n1(x / s, y / s) + 0.04 * n2(x / s, y / s), i = (y * s + x) * 4;
+    d[i] = 224 * k; d[i + 1] = 214 * k; d[i + 2] = 192 * k; d[i + 3] = 255;
   }
-  for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(0, (r() * s) | 0, s, 2 + ((r() * 3) | 0)); }
-  for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect((r() * s) | 0, 0, 2, s); }
+  g.putImageData(im, 0, 0);
+  const cols = ['#2a2826', '#3b3834', '#57504a', '#7a6f63', '#6e4a33', '#94603e', '#a49c90', '#c9bfae', '#f4eee2'];
+  const wts = [0.13, 0.13, 0.15, 0.15, 0.09, 0.05, 0.12, 0.1, 0.08];
+  const pick = () => { let z = r(), i = 0; while (z > wts[i] && i < wts.length - 1) z -= wts[i++]; return cols[i]; };
+  for (let i = 0; i < 5200; i++) { // lascas: polígonos irregulares de 1 a 6 px (2 a 12 mm reais)
+    const z = r(), sz = z < 0.75 ? 0.5 + r() * 0.5 : z < 0.97 ? 1 + r() * 0.8 : 1.8 + r() * 1.2;
+    const cx = r() * s, cy = r() * s, a0 = r() * 6.28; g.fillStyle = pick(); g.beginPath();
+    for (let k = 0; k < 5; k++) { const a = a0 + k * 1.2566, rr = sz * (0.55 + r() * 0.6); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+    g.fill();
+    if (cx < 5 || cy < 5 || cx > s - 5 || cy > s - 5) { g.save(); g.translate(cx < 5 ? s : cx > s - 5 ? -s : 0, cy < 5 ? s : cy > s - 5 ? -s : 0); g.fill(); g.restore(); } // sem costura
+  }
+  keepMean(g, s, s, [206.3, 195.8, 175.5]);
 });
-// estuque: ruído muito suave
-const texWall = canvasTex(64, 64, (g, s) => {
-  const r = rng(5); g.fillStyle = '#fff'; g.fillRect(0, 0, s, s);
-  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(120,110,90,.035)'; g.fillRect((r() * s) | 0, (r() * s) | 0, 4 + ((r() * 10) | 0), 4 + ((r() * 10) | 0)); }
-  for (let i = 0; i < 700; i++) { const v = 226 + ((r() * 29) | 0); g.fillStyle = `rgb(${v},${v},${v - 3})`; g.fillRect((r() * s) | 0, (r() * s) | 0, 1, 1); }
+// madeira (folheado de bétula/ácer do roupeiro e das cabeceiras): veio fino e direito, arcos de catedral suaves, sem nós nem tábuas
+const texWood = canvasTex(256, 256, (g, s) => {
+  const r = rng(3), n1 = pnoise(8, 31), n2 = pnoise(32, 32), im = g.createImageData(s, s), d = im.data;
+  const pores = new Float32Array(s); for (let x = 0; x < s; x++) pores[x] = r() < 0.18 ? 0.5 + r() * 0.5 : 0; // poros: riscas finas
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const u = x / s, v = y / s, dx = Math.min(Math.abs(u - 0.5), 1 - Math.abs(u - 0.5)) * 2;  // espelhado: folheado "book-matched"
+    const warp = 0.03 * (n1(u, v) - 0.5), arc = Math.sqrt(dx * dx + 0.06 * (1 - Math.cos(6.2832 * v)));
+    const ring = (arc + warp) * 15, f = ring - Math.floor(ring);
+    const late = Math.pow(1 - Math.min(1, Math.abs(f - 0.5) * 2.2), 3);              // lenho tardio: linha mais escura
+    const fig = 0.5 + 0.5 * Math.sin(v * 6.2832 * 3 + n1(u * 2 % 1, v) * 4);           // reflexo do folheado (chatoyance)
+    const k = 1 - 0.16 * late - 0.07 * pores[x] * (n2(u, v) > 0.45 ? 1 : 0.3) + 0.05 * fig + 0.04 * (n2(u, v) - 0.5), i = (y * s + x) * 4;
+    d[i] = 232 * k; d[i + 1] = 182 * k * (1 - 0.06 * late); d[i + 2] = 118 * k * (1 - 0.12 * late); d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  keepMean(g, s, s, [213.3, 165, 103.5]);
+});
+// tecido (colcha azul de algodão): trama fina + vincos suaves e pregas largas
+const texCloth = canvasTex(128, 128, (g, s) => {
+  const n1 = pnoise(4, 111), n2 = pnoise(8, 112), im = g.createImageData(s, s), d = im.data;
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const u = x / s, v = y / s, weave = ((x + (y >> 1)) & 1) ? 1 : 0.94;            // sarja discreta
+    const fold = Math.sin((u * 2 + v + n1(u, v) * 0.8) * 6.2832 * 2);                    // pregas diagonais
+    const k = weave * (0.9 + 0.07 * fold + 0.1 * (n2(u, v) - 0.5)), c = 250 * k, i = (y * s + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = c; d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  keepMean(g, s, s, [235, 235, 235]);
+});
+// estuque (tinta mate a rolo): pele de laranja muito suave
+const texWall = canvasTex(128, 128, (g, s) => {
+  const r = rng(5), n1 = pnoise(8, 51), n2 = pnoise(32, 52), im = g.createImageData(s, s), d = im.data;
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const u = x / s, v = y / s, k = 0.985 + 0.02 * (n1(u, v) - 0.5) + 0.025 * (n2(u, v) - 0.5) + (r() - 0.5) * 0.02, i = (y * s + x) * 4;
+    d[i] = d[i + 1] = 252 * k; d[i + 2] = 250 * k; d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  keepMean(g, s, s, [250.5, 250.5, 249.6]);
 });
 // vista da janela: céu, nuvens, árvores, parque de estacionamento
 const texView = canvasTex(128, 64, (g, w, h) => {
