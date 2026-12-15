@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-gaJyfUXiltySRFrcdgoqoDWElYsT5STxWFAsvnw677A='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-N7QK/Uwx4cG6mG9kLe6F0SeXrr3U3FX87JNsIROPvD8='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -2786,6 +2786,7 @@ function chipFire() {
   SFX.mg();
   // converge para onde a mira (centro do ecrã) aponta, dentro de um cone à frente do avião
   aimRay(); const tw0 = rayWorld(O, Dv, 8), r0 = rayBots(tw0, false);
+  if (NET.on) { const p0 = rayPeers(r0.t); if (p0.p) r0.t = p0.t; } // deathmatch: as balas convergem no jogador na mira (antes passavam ao lado)
   _hit.copy(_d).multiplyScalar(r0.t).add(_o);
   _muz.set(CHIP.gunSide * 0.15, -0.039, 0.115).applyQuaternion(_cq).add(chip.position);
   chipForward(_cf);

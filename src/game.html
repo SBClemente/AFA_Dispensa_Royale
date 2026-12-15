@@ -2231,6 +2231,7 @@ function chipFire() {
   SFX.mg();
   // converge para onde a mira (centro do ecrã) aponta, dentro de um cone à frente do avião
   aimRay(); const tw0 = rayWorld(O, Dv, 8), r0 = rayBots(tw0, false);
+  if (NET.on) { const p0 = rayPeers(r0.t); if (p0.p) r0.t = p0.t; } // deathmatch: as balas convergem no jogador na mira (antes passavam ao lado)
   _hit.copy(_d).multiplyScalar(r0.t).add(_o);
   _muz.set(CHIP.gunSide * 0.15, -0.039, 0.115).applyQuaternion(_cq).add(chip.position);
   chipForward(_cf);
