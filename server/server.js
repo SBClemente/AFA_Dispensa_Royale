@@ -41,7 +41,7 @@ function statusJson() { // tudo o que o monitor e o /status precisam
       left: ffa(r) && !r.over ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0, over: !!r.over,
       players: [...r.clients.values()].map((c) => ({ id: c.id, name: c.name, color: c.color, state: STATE[c.s] || '?', hp: c.s === 1 ? c.hp : 0,
         k: ffa(r) ? c.fk : c.kills, d: ffa(r) ? c.fd : c.deaths, a: ffa(r) ? c.fa : 0, dmg: ffa(r) ? Math.round(c.fdmg) : 0,
-        acc: c.sf ? Math.round(100 * c.sh / c.sf) : 0, host: c.id === r.hostId, pilot: c.id === r.chipBy })) })) };
+        acc: c.sf ? Math.round(100 * c.sh / c.sf) : 0, w: c.wins || 0, champ: champIds(r).includes(c.id), host: c.id === r.hostId, pilot: c.id === r.chipBy })) })) };
 }
 const sysHtml = () => { const s = TM.stats, b = (v, t) => `<b style="color:${v > 85 ? '#f55' : v > 60 ? '#fd3' : '#7f7'}">${t}</b>`;
   return `<p class="sys">CPU jogo ${b(s.cpu.proc, s.cpu.proc + '%')} · CPU PC ${b(s.cpu.total, s.cpu.total + '%')} · load ${s.cpu.load.join(' / ')}
@@ -157,22 +157,36 @@ function startFfa(r) {
 }
 function board(r) { // ordena por abates, depois menos mortes, depois assistências
   return [...r.clients.values()].sort((a, b) => b.fk - a.fk || a.fd - b.fd || b.fa - a.fa)
-    .map((c) => [c.name, c.color, c.fk, c.fd, c.fa, Math.round(c.fdmg), c.sf ? Math.round(100 * c.sh / c.sf) : 0, c.id]);
+    .map((c) => [c.name, c.color, c.fk, c.fd, c.fa, Math.round(c.fdmg), c.sf ? Math.round(100 * c.sh / c.sf) : 0, c.id, c.wins || 0]);
+}
+// vitórias nesta sala: campeão(ões) = quem tem mais (pelo menos 1); empate -> todos os empatados
+function champIds(r) {
+  const max = Math.max(0, ...[...r.clients.values()].map((c) => c.wins || 0));
+  return max > 0 ? [...r.clients.values()].filter((c) => c.wins === max).map((c) => c.id) : [];
+}
+function pushWins(r) {
+  const champ = champIds(r), key = champ.join();
+  if (key !== r.champKey && champ.length) L.info(rc(r), `👑 [${r.name}] campeão: ${champ.map((id) => r.clients.get(id).name).join(', ')}`);
+  r.champKey = key;
+  toRoom(r, { t: 'wins', w: [...r.clients.values()].map((c) => [c.id, c.wins || 0]), champ });
 }
 setInterval(() => {
   const now = Date.now();
   for (const r of rooms.values()) if (r.mode === 'ffa' && !r.over && now >= r.endAt) {
-    r.over = true; const b = board(r); toRoom(r, { t: 'ffaEnd', board: b });
+    r.over = true;
+    const top = board(r)[0], wc = top && top[2] > 0 ? r.clients.get(top[7]) : null; if (wc) wc.wins++; // vitória para quem acabou em 1.º (com abates)
+    pushWins(r); const b = board(r); toRoom(r, { t: 'ffaEnd', board: b }); // coroa antes do quadro final
     L.info('FFA', `★★ [${r.name}] fim do deathmatch: ${b.length ? 'ganhou ' + b[0][0] + ' (' + b[0][2] + ' abates)' : 'sala vazia'}`);
   }
 }, 250).unref();
 function joinRoom(c, r) {
   if (c.room) leaveRoom(c, true);
   if (r.clients.size >= ROOM_MAX) return;
-  r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; zeroStats(c);
+  r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
   send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: r.mode === 'ffa' ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color }, c);
+  pushWins(r);
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
   pushRooms();
 }
@@ -183,7 +197,7 @@ function leaveRoom(c, quiet) {
   toRoom(r, { t: 'leave', id: c.id });
   if (!quiet) L.info(rc(r), `◀ ${c.name} saiu da sala "${r.name}" · ${r.clients.size} na sala`);
   if (!r.clients.size) { rooms.delete(r.id); L.info(rc(r), `✕ sala "${r.name}" fechada`); }
-  else if (r.hostId === c.id) { r.hostId = 0; pickHost(r); }
+  else { if (r.hostId === c.id) { r.hostId = 0; pickHost(r); } pushWins(r); }
   if (!c.dead) send(c, { t: 'left' });
   pushRooms();
 }
@@ -241,8 +255,13 @@ function onMsg(c, txt) {
       if (m.e === 'feed' && typeof m.txt === 'string' && m.txt.includes(' eliminou ')) {
         const k = [...r.clients.values()].find((o) => m.txt.startsWith(o.name + ' ')); if (k) k.kills++;
       }
-      if (m.e === 'win') { const w = r.clients.get(m.w | 0); L.info('COOP', `★★ [${r.name}] ronda ${r.round}: ${w ? 'ganhou ' + w.name : 'ganharam os bots'}`); }
-      if (m.e === 'reset') { r.round++; L.info('COOP', `↻ [${r.name}] ronda ${r.round} começou`); }
+      if (m.e === 'win' && !r.wonRound) { // uma vitória por ronda
+        r.wonRound = true; const w = r.clients.get(m.w | 0); if (w) w.wins++;
+        L.info('COOP', `★★ [${r.name}] ronda ${r.round}: ${w ? 'ganhou ' + w.name + ' (' + w.wins + ' vitória' + (w.wins === 1 ? '' : 's') + ')' : 'ganharam os bots'}`);
+        toRoom(r, m, c); pushWins(r); break;
+      }
+      if (m.e === 'win') return;
+      if (m.e === 'reset') { r.round++; r.wonRound = false; L.info('COOP', `↻ [${r.name}] ronda ${r.round} começou`); }
       toRoom(r, m, c); break;
     }
     case 'hit': case 'reset': { const h = r.clients.get(r.hostId); if (h && h !== c) send(h, m); break; } // só para o anfitrião
@@ -253,7 +272,7 @@ function onMsg(c, txt) {
     }
     case 'board': // TAB: quadro ao vivo (co-op: abates/mortes/precisão)
       send(c, { t: 'board', board: r.mode === 'ffa' ? board(r) : [...r.clients.values()].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths)
-        .map((o) => [o.name, o.color, o.kills, o.deaths, 0, 0, o.sf ? Math.round(100 * o.sh / o.sf) : 0, o.id]) }); break;
+        .map((o) => [o.name, o.color, o.kills, o.deaths, 0, 0, o.sf ? Math.round(100 * o.sh / o.sf) : 0, o.id, o.wins || 0]) }); break;
     case 'chip': { // Chipmunk: um piloto de cada vez por sala; o servidor decide
       if (r.mode === 'ffa') break;
       const o = m.o | 0;

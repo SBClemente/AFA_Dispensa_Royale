@@ -52,6 +52,12 @@ sudo ufw allow 8080/tcp
 - **DEATHMATCH (FFA)**: só jogadores, sem bots nem aviões. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
 
+## Vitórias e campeão da sala
+- O quadro (Tab e fim da partida) tem a coluna **V**: vitórias de cada jogador nesta sala (CO-OP: ganhar a ronda; DEATHMATCH: acabar em 1.º com pelo menos 1 abate). Sair da sala põe a contagem a zero.
+- Quem tem mais vitórias é o **campeão** 👑 (coroa no quadro e no nome; em empate, todos os empatados): aura dourada, **G3 dourada** com disparo cintilante e **escudo medieval dourado**.
+- Nos outros jogadores vê-se o que têm na mão: a arma ou o escudo erguido.
+- Cada inimigo abatido mostra uma caveira vermelha por cima durante 4 s, que depois desvanece.
+
 ## Voz (Proximity Chat)
 - Voz por proximidade entre jogadores da mesma sala (direto P2P; se não ligar, passa pelo servidor).
 - Death comms: quem te mata ouve-te a volume total durante 2,5 s.

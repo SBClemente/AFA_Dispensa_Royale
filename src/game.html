@@ -551,6 +551,11 @@ const SFX = {
     s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + dur + 0.02);
   },
   laser() { this.tone('square', 1500, 160, 0.11, 0.18); this.tone('sawtooth', 2600, 500, 0.07, 0.07); },
+  gold(v = 1) { // G3 dourada do campeão: estalo seco + cintilar (arpejo agudo e brilho de ruído)
+    this.noise(0.07, 0.32 * v, 2200); this.tone('square', 900, 110, 0.09, 0.13 * v);
+    [2093, 2637, 3136, 4186, 5274].forEach((f, i) => this.tone('sine', f, f * 1.015, 0.1, 0.055 * v, 0.025 + i * 0.03));
+    this.noise(0.22, 0.045 * v, 9500, 0.03);
+  },
   enemy(v) { this.tone('sawtooth', 700, 140, 0.16, 0.12 * v); this.tone('square', 350, 90, 0.12, 0.05 * v); },
   hitBot() { this.tone('square', 420, 90, 0.07, 0.15); },
   kill() { this.noise(0.3, 0.35, 1600); this.tone('square', 900, 50, 0.35, 0.15); },
@@ -690,6 +695,44 @@ shieldVM.add(new T.Mesh(new Geo()
 shieldVM.add(new T.Mesh(new T.PlaneGeometry(0.108, 0.154), new T.MeshBasicMaterial({ color: 0x8fe8ff, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide })));
 const shieldBase = new T.Vector3(0.04, -0.05, -0.15); // mão direita = botão direito
 shieldVM.scale.setScalar(0.6); shieldVM.position.copy(shieldBase); shieldVM.visible = false; gunScene.add(shieldVM);
+// ---- CAMPEÃO DA SALA (mais vitórias): G3 dourada, escudo medieval dourado, aura dourada ----
+const CHAMP = { ids: new Set(), wins: new Map(), me: false };
+const goldMat = (c, e) => new T.MeshStandardMaterial({ color: c, metalness: 0.62, roughness: 0.28, emissive: e || 0x2a1a00 });
+const g3Geo = new Geo() // G3 (HK) em ouro: cano comprido, guarda-mão fino, carregador reto, coronha fixa
+  .box(-0.0085, -0.011, -0.07, 0.0085, 0.011, 0.0, 0xffd04a)     // caixa da culatra
+  .box(-0.004, 0.011, -0.066, 0.004, 0.014, -0.008, 0xb8860b)    // calha
+  .box(-0.0075, -0.009, -0.104, 0.0075, 0.008, -0.068, 0xe6b422) // guarda-mão
+  .box(-0.0078, -0.004, -0.1, 0.0078, 0.003, -0.072, 0xb8860b)   // ranhuras do guarda-mão
+  .cyl('z', 0, 0.002, -0.118, 0.003, 0.03, 0xffe58a, 10)          // cano
+  .cyl('z', 0, 0.002, -0.128, 0.0055, 0.012, 0xb8860b, 10)        // tapa-chamas
+  .box(-0.0025, 0.011, -0.112, 0.0025, 0.02, -0.106, 0xd4a017)   // ponto de mira (túnel)
+  .cyl('x', 0, 0.018, -0.006, 0.0045, 0.008, 0xd4a017, 10)        // mira de tambor
+  .box(-0.0055, -0.046, -0.056, 0.0055, -0.011, -0.04, 0xc9971c)  // carregador
+  .box(-0.0055, -0.04, -0.022, 0.0055, -0.011, -0.01, 0xa87a12)   // punho
+  .box(-0.003, -0.018, -0.034, 0.003, -0.011, -0.018, 0xa87a12)   // guarda-mato
+  .box(-0.0065, -0.013, 0.0, 0.0065, 0.008, 0.026, 0xe6b422)      // coronha
+  .box(-0.0065, -0.022, 0.018, 0.0065, 0.009, 0.036, 0xffd04a)    // talão da coronha
+  .box(-0.007, -0.024, 0.034, 0.007, 0.01, 0.039, 0x8a6408)       // chapa da coronha
+  .box(0.0085, -0.002, -0.05, 0.011, 0.004, -0.04, 0xfff2b0)      // manivela de armar
+  .build();
+const gunMat = gun.material, g3Mat = goldMat(0xffffff, 0x3a2600); g3Mat.vertexColors = true;
+function heaterShape(w, top, mid, bot) { // contorno de um escudo medieval (heater)
+  const sh = new T.Shape(); sh.moveTo(-w, top); sh.lineTo(w, top); sh.lineTo(w, mid);
+  sh.quadraticCurveTo(w, bot * 0.45, 0, bot); sh.quadraticCurveTo(-w, bot * 0.45, -w, mid); sh.closePath(); return sh;
+}
+function medShield() { // escudo medieval dourado (1 x 1,2): aro, face, cruz e umbo; virado para +z
+  const g = new T.Group(), ex = (sh, d, mat, z) => { const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 10 }), mat); m.position.z = z; g.add(m); return m; };
+  ex(heaterShape(0.5, 0.55, 0.1, -0.68), 0.06, goldMat(0x9a6c0a, 0x1a1000), -0.03);  // aro
+  ex(heaterShape(0.43, 0.48, 0.1, -0.58), 0.04, goldMat(0xffcf3a), 0.0);             // face
+  const cross = goldMat(0xfff0b0, 0x4a3300);
+  ex(new T.Shape([new T.Vector2(-0.06, 0.44), new T.Vector2(0.06, 0.44), new T.Vector2(0.06, -0.48), new T.Vector2(-0.06, -0.48)]), 0.03, cross, 0.035);
+  ex(new T.Shape([new T.Vector2(-0.38, 0.2), new T.Vector2(0.38, 0.2), new T.Vector2(0.38, 0.08), new T.Vector2(-0.38, 0.08)]), 0.03, cross, 0.035);
+  const boss = new T.Mesh(new T.SphereGeometry(0.11, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), goldMat(0xffe27a, 0x4a3300));
+  boss.rotation.x = Math.PI / 2; boss.position.set(0, 0.14, 0.06); g.add(boss);
+  return g;
+}
+const medVM = new T.Group(), medIn = medShield(); medIn.scale.setScalar(0.135); medVM.add(medIn);
+medVM.scale.setScalar(0.6); medVM.visible = false; gunScene.add(medVM);
 const shieldTxt = $('shieldTxt');
 function toggleShield() {
   if (state !== 'play' || P.chute || (typeof CHIP !== 'undefined' && CHIP.state === 'flying')) return;
@@ -1196,7 +1239,7 @@ function updateHeat(dt) {
   if (P.overheat && P.heat <= 0) { P.overheat = false; SFX.ready(); }
   heatBar.style.width = (P.heat * 100).toFixed(0) + '%';
   heatTxt.hidden = !P.overheat;
-  gun.material.emissive.setRGB(P.heat * 0.7, P.heat * 0.12, 0);
+  if (CHAMP.me) gun.material.emissive.setRGB(0.23 + P.heat * 0.6, 0.15 + P.heat * 0.05, 0); else gun.material.emissive.setRGB(P.heat * 0.7, P.heat * 0.12, 0);
   if (hitmT > 0) { hitmT -= dt; hitm.style.opacity = Math.max(0, hitmT / 0.15).toFixed(2); }
 }
 function playerFire() {
@@ -1204,7 +1247,7 @@ function playerFire() {
   P.fireCd = CFG.fireRate; P.recoil = 1; shotsFired++; P.heatIdle = 0;
   P.heat += 1 / CFG.heatShots;
   if (P.heat >= 1) { P.heat = 1; P.overheat = true; SFX.overheat(); }
-  SFX.laser();
+  if (CHAMP.me) SFX.gold(); else SFX.laser();
   for (const b of bots) if (b.alive && b.pos.distanceTo(P.pos) < CFG.bot.hear) b.alert = Math.max(b.alert, 3); // ouvem o disparo
   aimRay();
   if (P.spread > 0.0005) { // cone de imprecisão aplicado ao tiro
@@ -1219,7 +1262,8 @@ function playerFire() {
   _hit.copy(_d).multiplyScalar(r.t).add(_o);
   // ponto de saída aproximado (canto inferior direito do ecrã)
   _muz.set(0.022, -0.02, -0.05).applyQuaternion(camera.quaternion).add(_o);
-  spawnBeam(_muz, _hit, 0x40f0ff, 0.0035); netFire(_muz, _hit, 0);
+  spawnBeam(_muz, _hit, CHAMP.me ? 0xffd34a : 0x40f0ff, CHAMP.me ? 0.004 : 0.0035); netFire(_muz, _hit, CHAMP.me ? 2 : 0);
+  if (CHAMP.me) sparks(_muz, 0xffe27a, 4, 0.35);
   flash.visible = true; flash.life = 0.04; muzLight.position.copy(_muz); muzLight.intensity = 1.6;
   if (r.bot) {
     shotsHit++;
@@ -1242,7 +1286,7 @@ function tickFeed(dt) {
 }
 function killBot(b, by) {
   if (!b.alive) return;
-  b.alive = false; b.dead = 0.001; SFX.kill();
+  b.alive = false; b.dead = 0.001; SFX.kill(); skullBot(b);
   if (b.tag) b.tag.visible = false;
   if (b.arrow) b.arrow.visible = false;
   by = by || 'TU';
@@ -1487,7 +1531,7 @@ function damageBot(b, dmg, by) { // acertos feitos por ti (arma, Chipmunk)
   if (isAuth()) return damageBotAuth(b, dmg, by);
   b.flash = 0.08; SFX.hitBot();
   b.hp -= dmg; // previsão: o bot cai logo no teu ecrã, o anfitrião confirma
-  if (b.hp <= 0) { if (by === 'TU' || by === 'A METRALHADORA') { hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; } b.alive = false; b.dead = 0.001; b.pk = elapsed; SFX.kill(); if (b.tag) b.tag.visible = false; if (b.arrow) b.arrow.visible = false; _tmp.copy(b.pos); _tmp.y += 0.05; sparks(_tmp, 0xff9030, 18, 1.2); updateHUD(); }
+  if (b.hp <= 0) { if (by === 'TU' || by === 'A METRALHADORA') { hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; } b.alive = false; b.dead = 0.001; b.pk = elapsed; SFX.kill(); skullBot(b); if (b.tag) b.tag.visible = false; if (b.arrow) b.arrow.visible = false; _tmp.copy(b.pos); _tmp.y += 0.05; sparks(_tmp, 0xff9030, 18, 1.2); updateHUD(); }
   netSend({ t: 'hit', bi: b.idx, d: Math.round(dmg * 100) / 100, by: by === 'TU' || !by ? NET.name : NET.name + ' · ' + by });
 }
 function damageBotAuth(b, dmg, by) {
@@ -2433,13 +2477,74 @@ function roundRestart() { if (state === 'menu' || (state === 'spec' && !P.played
 function playerGeo(col) {
   return humanGeo(col, 0x3a4a2a, 0x2a1a10, (g) => g
     .box(-0.0105, 0.112, -0.0105, 0.0105, 0.126, 0.0105, 0x3f5a1f)   // capacete
-    .box(0.014, 0.066, 0.006, 0.02, 0.074, 0.05, 0x3a3d46)            // arma laser
-    .box(0.0135, 0.0655, 0.046, 0.0205, 0.0745, 0.052, 0x30e0ff)
-    .box(0.0155, 0.0685, 0.052, 0.0185, 0.0715, 0.064, 0x22252b).box(0.0155, 0.056, 0.02, 0.0185, 0.066, 0.03, 0x22252b) // cano + carregador
     .box(-0.0095, 0.106, 0.009, 0.0095, 0.111, 0.0115, 0x101418)       // viseira
     .box(-0.014, 0.06, 0.0095, 0.014, 0.09, 0.012, 0x2c3320).box(-0.014, 0.06, -0.012, 0.014, 0.09, -0.0095, 0x2c3320) // colete
     .box(0.015, 0.092, -0.008, 0.026, 0.099, 0.008, 0x2c3320).box(-0.026, 0.092, -0.008, -0.015, 0.099, 0.008, 0x2c3320)); // ombreiras
 }
+// peças na mão dos bonecos (filhos da malha): arma laser, G3 dourada, escudo antimotim, escudo medieval + aura do campeão
+const kitGunGeo = new Geo()
+  .box(0.014, 0.066, 0.006, 0.02, 0.074, 0.05, 0x3a3d46)            // arma laser
+  .box(0.0135, 0.0655, 0.046, 0.0205, 0.0745, 0.052, 0x30e0ff)
+  .box(0.0155, 0.0685, 0.052, 0.0185, 0.0715, 0.064, 0x22252b).box(0.0155, 0.056, 0.02, 0.0185, 0.066, 0.03, 0x22252b) // cano + carregador
+  .build();
+const kitG3Geo = new Geo()
+  .box(0.0145, 0.065, -0.004, 0.0205, 0.074, 0.034, 0xffd04a)       // caixa da culatra
+  .box(0.015, 0.0655, 0.034, 0.02, 0.073, 0.056, 0xe6b422)          // guarda-mão
+  .cyl('z', 0.0175, 0.0705, 0.066, 0.0016, 0.022, 0xffe58a, 8)       // cano
+  .cyl('z', 0.0175, 0.0705, 0.078, 0.0026, 0.006, 0xb8860b, 8)       // tapa-chamas
+  .box(0.0158, 0.05, 0.018, 0.0192, 0.065, 0.027, 0xc9971c)         // carregador
+  .box(0.015, 0.062, -0.026, 0.02, 0.073, -0.004, 0xe6b422)         // coronha
+  .box(0.0165, 0.074, 0.004, 0.0185, 0.077, 0.03, 0xb8860b)         // calha
+  .build();
+const kitShieldGeo = new Geo()
+  .box(-0.008, 0.032, 0.022, 0.036, 0.036, 0.027, 0x23262c).box(-0.008, 0.112, 0.022, 0.036, 0.116, 0.027, 0x23262c) // moldura
+  .box(-0.008, 0.032, 0.022, -0.004, 0.116, 0.027, 0x23262c).box(0.032, 0.032, 0.022, 0.036, 0.116, 0.027, 0x23262c)
+  .box(-0.004, 0.036, 0.0235, 0.032, 0.112, 0.0255, 0x8fe8ff)       // painel
+  .box(-0.004, 0.096, 0.0255, 0.032, 0.103, 0.026, 0x1c3a48)        // visor
+  .build();
+const kitMats = { gun: allyMat, shield: std(new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.85 })) };
+function addKit(mesh) {
+  const k = { gun: new T.Mesh(kitGunGeo, allyMat), g3: new T.Mesh(kitG3Geo, g3Mat), sh: new T.Mesh(kitShieldGeo, kitMats.shield), med: medShield(),
+    aura: new T.Sprite(new T.SpriteMaterial({ map: auraTex, color: 0xffc830, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })) };
+  k.med.scale.setScalar(0.046); k.med.position.set(0.014, 0.074, 0.03);
+  k.aura.scale.set(0.24, 0.32, 1); k.aura.position.set(0, 0.062, 0);
+  mesh.add(k.gun, k.g3, k.sh, k.med, k.aura); mesh.kit = k; setKit(mesh, false, false); return k;
+}
+function setKit(mesh, champ, shield) { // mostra a arma ou o escudo (normal ou dourado) e a aura do campeão
+  const k = mesh.kit; if (!k) return;
+  k.gun.visible = !champ && !shield; k.g3.visible = champ && !shield;
+  k.sh.visible = !champ && shield; k.med.visible = champ && shield;
+  k.aura.visible = champ;
+  if (champ) k.aura.material.opacity = 0.8 + 0.2 * Math.sin(elapsed * 4 + mesh.id);
+}
+// ---- caveira vermelha por cima de cada inimigo abatido: 4 s e depois desvanece ----
+const skullTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
+  g.fillStyle = '#ff2a2a'; g.strokeStyle = '#2a0000'; g.lineWidth = 4;
+  g.beginPath(); g.arc(32, 26, 20, Math.PI * 0.85, Math.PI * 2.15); g.lineTo(46, 46); g.lineTo(18, 46); g.closePath(); g.fill(); g.stroke(); // crânio
+  g.beginPath(); g.rect(21, 44, 22, 12); g.fill(); g.stroke();                                                                          // maxilar
+  g.fillStyle = '#1a0000';
+  g.beginPath(); g.ellipse(23.5, 28, 6, 7, 0.2, 0, Math.PI * 2); g.ellipse(40.5, 28, 6, 7, -0.2, 0, Math.PI * 2); g.fill();            // olhos
+  g.beginPath(); g.moveTo(32, 35); g.lineTo(28, 42); g.lineTo(36, 42); g.closePath(); g.fill();                                           // nariz
+  g.fillRect(26.5, 46, 2.5, 9); g.fillRect(31, 46, 2.5, 9); g.fillRect(35.5, 46, 2.5, 9);                                                 // dentes
+  const t = new T.CanvasTexture(cv); t.magFilter = t.minFilter = T.LinearFilter; t.generateMipmaps = false; return t; })();
+const skulls = [];
+for (let i = 0; i < 12; i++) {
+  const s = new T.Sprite(new T.SpriteMaterial({ map: skullTex, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false, fog: false }));
+  s.scale.set(0.05, 0.05, 1); s.renderOrder = 6; s.visible = false; s.life = 0; scene.add(s); skulls.push(s);
+}
+const SKULL_T = 4, SKULL_FADE = 0.8;
+function spawnSkull(x, y, z) {
+  const s = skulls.find((k) => !k.visible) || skulls.reduce((a, b) => (a.life < b.life ? a : b));
+  s.position.set(x, y, z); s.life = SKULL_T + SKULL_FADE; s.material.opacity = 1; s.visible = true;
+}
+function updateSkulls(dt) {
+  for (const s of skulls) if (s.visible) {
+    s.life -= dt; if (s.life <= 0) { s.visible = false; continue; }
+    s.material.opacity = Math.min(1, s.life / SKULL_FADE); s.position.y += dt * 0.004; // sobe devagar enquanto desvanece
+    const k = s.life > SKULL_T ? 1 + (s.life - SKULL_T) * 0.8 : 1; s.scale.set(0.05 * k, 0.05 * k, 1); // pequeno "pop" ao aparecer
+  }
+}
+function skullBot(b) { spawnSkull(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z); }
 function nameTag(text, css) {
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 20;
   const g = cv.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 128, 20);
@@ -2449,20 +2554,22 @@ function nameTag(text, css) {
   s.scale.set(0.09, 0.014, 1); s.renderOrder = 5; scene.add(s); return s;
 }
 function dropTag(s) { scene.remove(s); s.material.map.dispose(); s.material.dispose(); }
-const meBody = new T.Mesh(playerGeo(NET.color), allyMat); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody);
+const meBody = new T.Mesh(playerGeo(NET.color), allyMat); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody); addKit(meBody);
 const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
 
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
   let p = NET.peers.get(id); if (p) return p;
   const color = safeColor(d.color), name = cleanName(d.name);
-  const mesh = new T.Mesh(playerGeo(color), allyMat); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh);
-  p = { id, name, color, isPeer: true, h: CFG.ph, mesh, tag: nameTag(name, color), plane: null,
+  const mesh = new T.Mesh(playerGeo(color), allyMat); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
+  p = { id, name, color, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
     hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false };
   p.tag.visible = false; p.tag.material.depthTest = true; // o nome não se vê através das paredes
   NET.peers.set(id, p); return p;
 }
+function peerLabel(id, name) { return (CHAMP.ids.has(id) ? '👑 ' : '') + name; }
+function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), p.color); p.tag.visible = false; p.tag.material.depthTest = true; }
 function dropPeer(p) {
   voiceDrop(p.id);
   scene.remove(p.mesh); p.mesh.geometry.dispose(); dropTag(p.tag);
@@ -2475,7 +2582,7 @@ function peerState(m) {
   p.npos.set(v[0], v[1], v[2]); p.nyaw = v[3]; p.hp = Math.max(0, Math.min(100, +m.hp || 0));
   if (!p.seen || (st === 'play' && p.st !== 'play')) { p.pos.copy(p.npos); p.yaw = p.nyaw; p.seen = true; }
   if (st !== p.st) { if (st === 'dead') p.fall = 0; p.st = st; renderLobby(); }
-  p.chute = !!m.ch; p.fly = nums(m.f, 6); p.inv = !!m.iv; p.mu = !!m.mu; p.cr = !!m.cr;
+  p.chute = !!m.ch; p.fly = nums(m.f, 6); p.inv = !!m.iv; p.mu = !!m.mu; p.cr = !!m.cr; p.sd = !!m.sd;
 }
 function updatePeers(dt) {
   const k = 1 - Math.exp(-dt * 14);
@@ -2492,6 +2599,7 @@ function updatePeers(dt) {
     } else if (p.plane) p.plane.visible = false;
     if (p.mesh.visible) {
       const m = p.mesh; m.position.copy(p.pos);
+      setKit(m, CHAMP.ids.has(p.id), p.sd && p.st === 'play');
       if (p.st === 'dead') { p.fall = Math.min(1, p.fall + dt * 3); m.rotation.set(-p.fall * Math.PI / 2, p.yaw + Math.PI, 0, 'YXZ'); m.position.y += p.fall * 0.01; }
       else m.rotation.set(0, p.yaw + Math.PI, 0, 'YXZ');
     }
@@ -2516,7 +2624,7 @@ function applySnap(m) {
     if (s[5] && !b.alive && b.pk && elapsed - b.pk < 1.5) return; // abate previsto à espera de confirmação
     if (s[5] && !b.alive) { resetBot(b); b.pos.set(s[0], s[1], s[2]); b.yaw = s[3]; if (b.tag) b.tag.visible = true; updateHUD(); }
     else if (!s[5] && b.alive) {
-      b.alive = false; b.dead = 0.001; b.pos.set(s[0], s[1], s[2]); SFX.kill();
+      b.alive = false; b.dead = 0.001; b.pos.set(s[0], s[1], s[2]); SFX.kill(); if (!b.pk) skullBot(b);
       if (b.tag) b.tag.visible = false; if (b.arrow) b.arrow.visible = false;
       _tmp.copy(b.pos); _tmp.y += 0.05; sparks(_tmp, 0xff9030, 18, 1.2); updateHUD();
     }
@@ -2562,6 +2670,7 @@ function netTick(dt) {
     if (CHIP.state === 'flying' && state === 'play') s.f = [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw, CHIP.pitch, CHIP.roll].map(r3);
     if (P.inv > 0 && state === 'play') s.iv = 1;
     if (P.crouch && state === 'play') s.cr = 1;
+    if (P.shield && P.swap > 0.5 && state === 'play') s.sd = 1; // escudo erguido: os outros veem-no na tua mão
     if (VOICE.muted || !VOICE.mic) s.mu = 1; // sem micro / mudo: acaba logo o death comms
     if (isFFA()) { s.sf = FFA.sf0 + shotsFired; s.sh = FFA.sh0 + shotsHit; } else { s.sf = shotsFired; s.sh = shotsHit; }
     const k = JSON.stringify(s); // só manda se mudou (ou 2x por segundo)
@@ -2592,14 +2701,15 @@ function netEvent(m) {
     case 'fire': { // tiros dos outros jogadores (só visual + som)
       const a = nums(m.a, 3), b = nums(m.b, 3); if (!a || !b) break;
       _o2.set(a[0], a[1], a[2]); _h2.set(b[0], b[1], b[2]);
-      spawnBeam(_o2, _h2, m.c === 1 ? 0xffd040 : 0x40f0ff, m.c === 1 ? 0.004 : 0.0035);
+      spawnBeam(_o2, _h2, m.c === 1 ? 0xffd040 : m.c === 2 ? 0xffd34a : 0x40f0ff, m.c ? 0.004 : 0.0035);
       const v = Math.max(0.1, 1 - _o2.distanceTo(P.pos) / 3);
-      if (m.c === 1) SFX.noise(0.05, 0.2 * v, 2600); else SFX.tone('square', 1500, 160, 0.11, 0.12 * v);
+      if (m.c === 1) SFX.noise(0.05, 0.2 * v, 2600); else if (m.c === 2) { SFX.gold(v * 0.7); sparks(_o2, 0xffe27a, 4, 0.35); } else SFX.tone('square', 1500, 160, 0.11, 0.12 * v);
       if (isAuth()) for (const bt of bots) if (bt.alive && bt.pos.distanceTo(_o2) < CFG.bot.hear) bt.alert = Math.max(bt.alert, 3);
       break;
     }
     case 'died': {
       const p = NET.peers.get(m.from | 0); if (!p) break;
+      if (isFFA()) spawnSkull(p.pos.x, p.pos.y + 0.14, p.pos.z); // no deathmatch todos são inimigos
       if ((m.kp | 0) === NET.id) { P.kills++; SFX.kill(); hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; if (isFFA() && state === 'play') { P.hp = Math.min(CFG.hp, P.hp + 20); updateHUD(); addFeed('+20 HP'); } addFeed('✝ ELIMINASTE ' + p.name + '!'); voiceDeath(p.id, p.name); }
       else addFeed('✝ ' + p.name + ' foi abatido ' + por(cleanTxt(m.by, 40)));
       break;
@@ -2662,6 +2772,7 @@ function roundWon(wid, wn) {
   endGame(true);
 }
 function leaveRoomLocal() {
+  CHAMP.ids = new Set(); CHAMP.wins.clear(); CHAMP.me = false;
   NET.on = false; NET.room = null; NET.mode = 'coop'; P.played = false; P.out = false; ffaClock(); micHUD();
   for (const p of NET.peers.values()) dropPeer(p);
   NET.peers.clear();
@@ -2704,7 +2815,7 @@ const TABB = { on: false, iv: 0 };
 function tabBoard(on) { // TAB premido: quadro ao vivo por cima do jogo
   if (on === TABB.on) return; TABB.on = on; clearInterval(TABB.iv);
   $('tabB').hidden = !on; if (!on) return;
-  const ask = () => { if (NET.on) netRaw({ t: 'board' }); else fillBoard($('tabBody'), [[NET.name, NET.color, P.kills, 0, 0, 0, shotsFired ? Math.round(100 * shotsHit / shotsFired) : 0, NET.id]]); };
+  const ask = () => { if (NET.on) netRaw({ t: 'board' }); else fillBoard($('tabBody'), [[NET.name, NET.color, P.kills, 0, 0, 0, shotsFired ? Math.round(100 * shotsHit / shotsFired) : 0, NET.id, 0]]); };
   ask(); TABB.iv = setInterval(ask, 1000);
 }
 function fillBoard(tb, list) {
@@ -2713,7 +2824,10 @@ function fillBoard(tb, list) {
     if (!Array.isArray(r)) continue;
     const tr = document.createElement('tr'); if ((r[7] | 0) === NET.id) tr.className = 'me';
     const td0 = document.createElement('td'), i = document.createElement('i'); i.style.background = safeColor(r[1]);
-    td0.append(i, cleanName(r[0])); tr.appendChild(td0);
+    td0.append(i, cleanName(r[0]));
+    if (CHAMP.ids.has(r[7] | 0)) { const c = document.createElement('span'); c.className = 'crown'; c.textContent = '👑'; c.title = 'mais vitórias nesta sala'; td0.appendChild(c); }
+    tr.appendChild(td0);
+    const tw = document.createElement('td'); tw.className = 'w'; tw.textContent = r[8] | 0; tr.appendChild(tw);
     for (const v of [r[2] | 0, r[3] | 0, r[4] | 0, Math.round(+r[5] || 0), (r[6] | 0) + '%']) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
     tb.appendChild(tr);
   }
@@ -2928,7 +3042,7 @@ function netOn(m) {
     case 'leave': { const p = NET.peers.get(m.id | 0); if (p) { addFeed('◀ ' + p.name + ' saiu da sala'); dropPeer(p); NET.peers.delete(p.id); renderLobby(); } break; }
     case 'name': {
       if ((m.id | 0) === NET.id) { NET.name = cleanName(m.name); $('nameIn').value = NET.name; }
-      else { const p = NET.peers.get(m.id | 0); if (p) { p.name = cleanName(m.name); dropTag(p.tag); p.tag = nameTag(p.name, p.color); p.tag.visible = false; p.tag.material.depthTest = true; } }
+      else { const p = NET.peers.get(m.id | 0); if (p) { p.name = cleanName(m.name); retag(p); } }
       renderLobby(); break;
     }
     case 'host': setHost(m.id | 0); break;
@@ -2941,6 +3055,7 @@ function netOn(m) {
     case 'vo': voiceRelayRx(m.from | 0, m.d); break;
     case 'ffaStart': ffaStart(Math.min(1800000, +m.left || 300000)); break;
     case 'chip': if (!isFFA()) chipNet(m); break;
+    case 'wins': setWins(m); break;
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
     case 'ffaEnd': FFA.over = true; ffaClock(); showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'pvp': { // levaste um tiro de outro jogador
@@ -2951,6 +3066,17 @@ function netOn(m) {
       hurt(d, 0.15, { name: p.name, pid: p.id, bi: -1 });
       break;
     }
+  }
+}
+function setWins(m) {
+  CHAMP.wins.clear();
+  if (Array.isArray(m.w)) for (const r of m.w.slice(0, 32)) if (Array.isArray(r)) CHAMP.wins.set(r[0] | 0, Math.max(0, r[1] | 0));
+  const old = CHAMP.ids; CHAMP.ids = new Set(Array.isArray(m.champ) ? m.champ.slice(0, 16).map((x) => x | 0) : []);
+  const was = CHAMP.me; CHAMP.me = CHAMP.ids.has(NET.id);
+  if (CHAMP.me && !was) { addFeed('👑 ÉS O CAMPEÃO DA SALA: G3 dourada e escudo medieval!'); SFX.gold(); }
+  else if (!CHAMP.me && was) addFeed('perdeste a coroa 👑');
+  for (const p of NET.peers.values()) if (old.has(p.id) !== CHAMP.ids.has(p.id)) {
+    retag(p); if (CHAMP.ids.has(p.id)) addFeed('👑 ' + p.name + ' é o campeão da sala (' + (CHAMP.wins.get(p.id) || 0) + (CHAMP.wins.get(p.id) === 1 ? ' vitória)' : ' vitórias)'));
   }
 }
 function netConnect() {
@@ -3253,8 +3379,12 @@ function updateFX(dt) {
   gun.position.set(gunBase.x + bx, gunBase.y + by + P.recoil * 0.006 - P.swap * 0.14, gunBase.z + P.recoil * 0.025);
   gun.rotation.x = P.recoil * 0.15;
   gun.visible = P.swap < 0.97;
-  shieldVM.visible = P.swap > 0.03;
+  if ((gun.geometry === g3Geo) !== CHAMP.me) { gun.geometry = CHAMP.me ? g3Geo : gunGeo; gun.material = CHAMP.me ? g3Mat : gunMat; flash.material.color.setHex(CHAMP.me ? 0xffe27a : 0x9ff8ff); muzLight.color.setHex(CHAMP.me ? 0xffd34a : 0x7ff4ff); }
+  shieldVM.visible = P.swap > 0.03 && !CHAMP.me; medVM.visible = P.swap > 0.03 && CHAMP.me;
   shieldVM.position.set(shieldBase.x + bx, shieldBase.y + by - (1 - P.swap) * 0.16, shieldBase.z);
+  medVM.position.copy(shieldVM.position);
+  setKit(meBody, CHAMP.me, false);
+  updateSkulls(dt);
   shieldTxt.hidden = !((P.shield || P.gb > 0) && state === 'play');
   shieldTxt.textContent = P.gb > 0 && !P.shield ? 'GUARD BREAK!' : P.swap < 1 ? 'A ERGUER…' : 'ESCUDO ERGUIDO';
   shieldTxt.style.color = P.gb > 0 && !P.shield ? '#f53' : P.swap < 1 ? '#ffd23a' : '';
