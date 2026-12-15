@@ -152,5 +152,13 @@ function rank(key, d) { // soma a variação de um deathmatch; devolve os pontos
   return p.rp;
 }
 
+// ---------------- arsenal (skins, caixas e créditos; a lógica está em server/inventory.js) ----------------
+function arsenal(key) { // objeto vivo do inventário da conta (criado na 1.ª vez, com um presente de boas-vindas)
+  const p = profiles.get(key); if (!p) return null;
+  if (!p.arsenal) p.arsenal = { coins: 150, crates: { mil: 1, fan: 1 }, items: [], eq: {}, nextU: 1, prog: 0 };
+  return p.arsenal;
+}
+const nameOf = (key) => (profiles.get(key) || {}).name || '';
+
 load();
-module.exports = { rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { arsenal, nameOf, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };

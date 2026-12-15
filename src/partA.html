@@ -121,6 +121,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #btnPlane{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:102px;width:62px;height:62px;background:rgba(40,160,220,.6);display:none}
 #shieldTxt{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#6fe8b0;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #btnScope{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(230,190,40,.55);font-size:12px;display:none}
+#btnKnife{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:174px;width:54px;height:54px;background:rgba(180,180,200,.45);font-size:11px}
 #scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 33vmin,rgba(0,0,0,.55) 33.3vmin,#000 34.2vmin)}
 #scope:before,#scope:after{content:"";position:absolute;background:rgba(0,0,0,.85)}
 #scope:before{left:0;right:0;top:50%;height:1px}
@@ -269,6 +270,8 @@ html,body{overscroll-behavior:none}
 #btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
 #btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
 #btnScope{right:36px;bottom:146px;width:58px;height:58px}
+#btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
+#touch.fly #btnKnife{display:none}
 #btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch{display:none}
@@ -295,6 +298,46 @@ html,body{overscroll-behavior:none}
   #gateForm{gap:7px}#gate{gap:7px}#ovSet .panel{gap:8px}#tabB{top:52px}
 }
 @media (max-height:500px) and (max-width:600px){#home{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- Arsenal: inventário, caixas, trocas ---- */
+#ovArs{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left;justify-content:flex-start;background:rgba(8,10,16,.97);z-index:20;overflow:auto}
+#ovArs button{font:600 13px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:8px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
+#ovArs button:hover{border-color:#5d6a85}#ovArs button:disabled{opacity:.4;cursor:default}
+#ovArs button.pri{background:#2a6a3a;border-color:#3f9a55}#ovArs button.bad{background:#5a1f1f;border-color:#8a3030}
+#ovArs header{width:100%;max-width:1040px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#ovArs h1{font:700 22px system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-shadow:none;color:var(--tx)}
+#arsCoins{font-weight:700;color:var(--y);font-size:16px}#arsProg{color:var(--mut);font-size:12px}#btnArsClose{margin-left:auto}
+#arsTabs,#arsFilt{display:flex;gap:6px;flex-wrap:wrap}#arsTabs button.on,#arsFilt button.on{background:#333d52;border-color:var(--y);color:#fff}
+#arsBody{width:100%;max-width:1040px;display:flex;flex-direction:column;gap:12px}
+#arsBody h3{font:700 14px system-ui,sans-serif;color:var(--mut);letter-spacing:1px;margin:6px 0 0}
+.ib{display:inline-block;min-width:16px;padding:0 5px;border-radius:8px;background:#c0281e;color:#fff;font:700 11px/16px system-ui,sans-serif;font-style:normal;text-align:center;margin-left:4px}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.icard{position:relative;background:var(--bg);border:1px solid var(--ln);border-bottom:4px solid var(--rc,#888);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.icard canvas{width:100%;aspect-ratio:3/2;border-radius:6px;background:radial-gradient(circle at 50% 40%,#2a3242,#141922)}
+.icard b{color:var(--tx);font-size:13px;line-height:1.2}.icard .rr{color:var(--rc);font-weight:700;font-size:11px}
+.icard .eqd{position:absolute;top:6px;left:6px;background:var(--y);color:#000;font:700 10px system-ui;padding:2px 6px;border-radius:6px}
+.icard .bt{display:flex;gap:5px;margin-top:2px}.icard .bt button{flex:1;padding:5px 4px!important;font-size:11px!important}
+.icard.sel{outline:2px solid var(--y)}.icard.pick{cursor:pointer}
+.eqrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.crates{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.crate{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.crate canvas{width:100%;max-width:260px;align-self:center}.crate .row{justify-content:flex-start}
+.crate .odds{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.crate .odds div{display:flex;gap:6px;align-items:baseline}.crate .odds span{flex:1}.crate .odds i{font-style:normal;color:var(--tx)}
+.trade{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.trade .sides{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}.trade .sides>div{display:flex;flex-direction:column;gap:3px}
+.trade .arrow{font-size:22px;align-self:center;color:var(--y)}.trade small{color:var(--mut)}
+.chip{display:inline-flex;gap:4px;align-items:center;border-left:3px solid var(--rc);padding:1px 6px;background:var(--bg2);border-radius:4px;font-size:12px}
+#ovArs input,#ovArs select{font:14px system-ui,sans-serif;padding:7px 9px;border-radius:8px;border:1px solid var(--ln);background:var(--bg2);color:var(--tx)}
+#ovArs .form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#reel{position:fixed;inset:0;z-index:30;background:rgba(4,6,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#reelWin{position:relative;width:min(920px,96vw);height:150px;overflow:hidden;border:2px solid var(--ln);border-radius:10px;background:#0c0f15}
+#reelStrip{position:absolute;left:0;top:10px;display:flex;gap:6px;will-change:transform}
+#reelStrip .icard{width:150px;flex:none;padding:6px}#reelStrip .icard canvas{aspect-ratio:auto;height:86px}
+#reelLine{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--y);box-shadow:0 0 12px var(--y);z-index:2}
+#reelOut{min-height:150px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#reelOut .icard{width:240px}#reelOut h2{font:800 22px system-ui,sans-serif;color:var(--rc)}
+@media (max-width:640px){.eqrow{grid-template-columns:repeat(2,1fr)}.trade .sides{grid-template-columns:1fr}.trade .arrow{display:none}}
 </style>
 </head>
 <body>
@@ -342,6 +385,7 @@ html,body{overscroll-behavior:none}
   <div id="btnFire" class="tbtn">FOGO</div>
   <div id="btnShield" class="tbtn">ESCUDO</div>
   <div id="btnScope" class="tbtn">MIRA</div>
+  <div id="btnKnife" class="tbtn">FACA</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
   <div id="btnUp" class="tbtn">SOBE</div>
@@ -358,6 +402,7 @@ html,body{overscroll-behavior:none}
     <nav id="topNav" hidden>
       <button id="btnLb" class="ghost">Recordes</button>
       <button id="btnRanks" class="ghost">Postos</button>
+      <button id="btnArs" class="ghost">Arsenal<i id="arsBadge" class="ib" hidden></i></button>
       <button id="btnHelp" class="ghost">Como jogar</button>
       <button id="btnSet" class="ghost">Definições</button>
       <button id="btnLogout" class="ghost">Sair da conta</button>
@@ -413,6 +458,12 @@ html,body{overscroll-behavior:none}
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
+</div>
+<div id="ovArs" class="ov" hidden>
+  <header><h1>🎒 ARSENAL</h1><span id="arsCoins"></span><span id="arsProg"></span><button id="btnArsClose">Fechar</button></header>
+  <header><nav id="arsTabs"><button data-t="inv" class="on">Inventário</button><button data-t="crates">Caixas</button><button data-t="trades">Trocas<i id="arsBadge2" class="ib" hidden></i></button></nav></header>
+  <div id="arsBody"></div>
+  <div id="reel" hidden><div id="reelWin"><div id="reelLine"></div><div id="reelStrip"></div></div><div id="reelOut"></div></div>
 </div>
 <div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no DEATHMATCH (FFA) com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
 <div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>

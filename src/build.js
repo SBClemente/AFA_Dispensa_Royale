@@ -4,8 +4,9 @@ const A = fs.readFileSync(path.join(__dirname, 'partA.html'), 'utf8');
 const B = fs.readFileSync(path.join(__dirname, 'game.html'), 'utf8');
 const U = fs.readFileSync(path.join(__dirname, '..', 'client', 'uniforms.js'), 'utf8'); // uniformes RUFA
 const RK = fs.readFileSync(path.join(__dirname, '..', 'client', 'ranks.js'), 'utf8'); // postos da Força Aérea
+const SKS = fs.readFileSync(path.join(__dirname, '..', 'client', 'skins.js'), 'utf8'); // skins / caixas / facas
 const MB = fs.readFileSync(path.join(__dirname, '..', 'client', 'mobile.js'), 'utf8'); // telemóvel: controlos táteis
-let html = A + '<script>\n' + U + '</script>\n<script>\n' + RK + '</script>\n<script>\n' + MB + '</script>\n' + B;
+let html = A + '<script>\n' + U + '</script>\n<script>\n' + RK + '</script>\n<script>\n' + MB + '</script>\n<script>\n' + SKS + '</script>\n' + B;
 const hashes = [];
 html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
   hashes.push("'sha256-" + crypto.createHash('sha256').update(code, 'utf8').digest('base64') + "'");
