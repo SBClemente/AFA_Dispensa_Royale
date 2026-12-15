@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-EwHfMyTDi9k9orl1SoL7MW03Ug3v+kqiKFHXLi7ITqU='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-b3fO7Vka/TcP+VgFAuOfrFUcTYE850gOfMgJXvvVS2U='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -162,6 +162,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #acctMsg.err{color:#ff6a5a;font-weight:bold}
 #acctWho{line-height:1.5}#acctWho b{color:#ffd23a;font-size:15px}
 #pinIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:64px;letter-spacing:3px}
+canvas.rk{display:inline-block;vertical-align:middle;flex:none}
+#board td.rk,#tabB td.rk{text-align:left;white-space:nowrap;font-size:12px}#board td.rk canvas,#tabB td.rk canvas{margin-right:5px}
+#board td.rk b.up{color:#6fe07a}#board td.rk b.dn{color:#ff6a5a}
+#rankUp{margin:2px auto 4px;display:flex;align-items:center;gap:12px;justify-content:center;font-size:17px;color:#ffd23a;font-weight:bold;text-shadow:0 0 8px rgba(255,190,0,.5)}
+#rankUp.dn{color:#ff8a7a;text-shadow:none}
+.rkbox{display:flex;align-items:center;gap:8px;margin-top:4px;cursor:pointer}.rkbox .t{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.rkbox .t b{font-size:14px}.rkbar{width:180px;height:6px;background:#333;border:1px solid #555}.rkbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#ffd23a)}
+.dots canvas.rk{border-bottom:2px solid #000}
+#ovRanks{justify-content:flex-start;background:rgba(8,10,20,.95);z-index:20;overflow:auto}
+#ovRanks h1{font-size:clamp(20px,4.5vw,34px)}#rkNote,#rkMine{max-width:760px;text-align:center;color:#cdd;font-size:13px}
+#rkGrid{display:flex;flex-direction:column;gap:8px;width:100%;max-width:900px;margin:6px 0 10px}
+#rkGrid h3{margin:4px 0 2px;font-size:13px;color:#9fd27a;letter-spacing:1px}#rkGrid .grp{display:flex;flex-wrap:wrap;gap:8px}
+#rkGrid .grp div{width:96px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;background:#1c2230;border:2px solid #333;font-size:11px;text-align:center;color:#cdd}
+#rkGrid .grp div.on{border-color:#ffd23a;background:#2f2f22}#rkGrid .grp div.got{border-color:#4a6a40}#rkGrid small{color:#9aa}
 #ovLb{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20;overflow:auto}
 #ovLb h1{font-size:clamp(22px,5vw,38px)}
 #lbTab{border-collapse:collapse;margin:6px auto 10px;font-size:15px}
@@ -264,6 +278,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   <div class="row">
     <button id="btnWard" class="small">UNIFORMES (RUFA)</button>
     <button id="btnLb" class="small">🏆 RECORDES CO-OP</button>
+    <button id="btnRanks" class="small">🎖 POSTOS</button>
     <button id="btnHelp" class="small">COMO JOGAR</button>
     <button id="btnMusic" class="small">♪ MÚSICA: ON</button>
     <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
@@ -277,16 +292,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no deathmatch). Dá para aterrar em cima do roupeiro</div>
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
     <div><b>DOGFIGHT</b>Deathmatch aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
+    <div><b>POSTOS</b>Com conta, o DEATHMATCH dá pontos de posto (tipo Elo): ganhar a postos mais altos vale muito. De Soldado a Marechal, como na Força Aérea</div>
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
 </div>
+<div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no DEATHMATCH (FFA) com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
 <div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><h1>UNIFORMES (RUFA)</h1><p id="wardNote"></p><div id="wardGrid"></div><button id="btnWardClose">FECHAR</button></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Game Chat <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button></div>
-<div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><table id="board"><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button></div>
+<div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ESPECTAR</button></div>
 <div id="ovErr" class="ov" hidden><h1>ERRO</h1><p id="errTxt"></p></div>
 
@@ -597,6 +614,120 @@ function build(T, id) { // devolve { geo, mat } partilhados: NUNCA fazer dispose
   return (cache[id] = { geo, mat });
 }
 root.RUFA = { LIST, IDS, DEFAULT, build, valid: (id) => (DEF[id] ? id : DEFAULT) };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// Postos da Força Aérea (Soldado -> Marechal) e pontos de posto ao estilo Elo, ganhos no deathmatch (FFA).
+// O src/build.js mete este ficheiro dentro do index.html (divisas desenhadas em canvas); o servidor usa a tabela e as contas.
+(function (root) {
+'use strict';
+// min = pontos para chegar ao posto. Os saltos crescem: subir fica cada vez mais difícil.
+const LIST = [
+  { name: 'Soldado', short: 'Sold', min: 0, g: 'Praças', ins: ['none'] },
+  { name: '2º Cabo', short: '2Cb', min: 100, g: 'Praças', ins: ['up', 1] },
+  { name: '1º Cabo', short: '1Cb', min: 220, g: 'Praças', ins: ['up', 2] },
+  { name: 'Cabo-Adjunto', short: 'CbAdj', min: 360, g: 'Praças', ins: ['cadj'] },
+  { name: '2º Furriel', short: '2Fur', min: 520, g: 'Sargentos', ins: ['down', 3] },
+  { name: 'Furriel', short: 'Fur', min: 700, g: 'Sargentos', ins: ['fur'] },
+  { name: '2º Sargento', short: '2Sar', min: 900, g: 'Sargentos', ins: ['up', 3] },
+  { name: '1º Sargento', short: '1Sar', min: 1120, g: 'Sargentos', ins: ['up', 4] },
+  { name: 'Sargento-Ajudante', short: 'SAj', min: 1360, g: 'Sargentos', ins: ['med', 0] },
+  { name: 'Sargento-Chefe', short: 'SCh', min: 1620, g: 'Sargentos', ins: ['med', 1] },
+  { name: 'Sargento-Mor', short: 'SMor', min: 1900, g: 'Sargentos', ins: ['med', 2] },
+  { name: 'Aspirante', short: 'Asp', min: 2200, g: 'Capitães e Subalternos', ins: ['diag'] },
+  { name: 'Alferes', short: 'Alf', min: 2520, g: 'Capitães e Subalternos', ins: ['bars', 1] },
+  { name: 'Tenente', short: 'Ten', min: 2860, g: 'Capitães e Subalternos', ins: ['bars', 2] },
+  { name: 'Capitão', short: 'Cap', min: 3220, g: 'Capitães e Subalternos', ins: ['bars', 3] },
+  { name: 'Major', short: 'Maj', min: 3600, g: 'Oficiais Superiores', ins: ['sup', 1] },
+  { name: 'Tenente-Coronel', short: 'TCor', min: 4000, g: 'Oficiais Superiores', ins: ['sup', 2] },
+  { name: 'Coronel', short: 'Cor', min: 4450, g: 'Oficiais Superiores', ins: ['sup', 3] },
+  { name: 'Brigadeiro-General', short: 'BGen', min: 4950, g: 'Oficiais Generais', ins: ['stars', 1] },
+  { name: 'Major-General', short: 'MGen', min: 5500, g: 'Oficiais Generais', ins: ['stars', 2] },
+  { name: 'Tenente-General', short: 'TGen', min: 6100, g: 'Oficiais Generais', ins: ['stars', 3] },
+  { name: 'General', short: 'Gen', min: 6800, g: 'Oficiais Generais', ins: ['stars', 4] },
+  { name: 'Marechal', short: 'Mar', min: 7600, g: 'Oficiais Generais', ins: ['stars', 5, 1] },
+];
+const of = (pts) => { pts = +pts || 0; let i = 0; while (i + 1 < LIST.length && pts >= LIST[i + 1].min) i++; return i; };
+
+// ---- Elo para várias pessoas: cada jogador é comparado com cada adversário pela classificação final ----
+// E = probabilidade esperada de ficar à frente (pela diferença de pontos); ficar à frente vale K·(1-E), ficar atrás custa K·E·LOSS.
+// Quem ganha a quem tem muito mais pontos recebe quase K inteiro; quem perde para um posto muito abaixo perde muito.
+const ELO = { K: 48, D: 600, LOSS: 0.6 };
+const expect = (a, b) => 1 / (1 + Math.pow(10, (b - a) / ELO.D));
+// players = [{ pts, place }] (place 0 = 1.º; empatados têm o mesmo place). Devolve a variação de cada um.
+function elo(players) {
+  const n = players.length; if (n < 2) return players.map(() => 0);
+  const size = Math.min(2, 1 + 0.2 * (n - 2)); // salas maiores valem um pouco mais
+  return players.map((a, i) => {
+    let sum = 0;
+    players.forEach((b, j) => {
+      if (i === j) return;
+      const S = a.place < b.place ? 1 : a.place > b.place ? 0 : 0.5, d = S - expect(a.pts, b.pts);
+      sum += d > 0 ? d : d * ELO.LOSS;
+    });
+    let v = Math.round(ELO.K * size * sum / (n - 1));
+    if (a.place === 0 && v < 1) v = 1; // o vencedor sobe sempre pelo menos 1
+    return Math.max(-a.pts, v) || 0; // nunca abaixo de 0
+  });
+}
+const api = { LIST, ELO, of, elo, expect };
+if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // no servidor pára aqui
+
+// ---------------- divisas (canvas, desenho base 40x56) ----------------
+const cache = new Map();
+function star(g, x, y, r, gold) {
+  g.beginPath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  g.closePath(); g.fillStyle = gold ? '#e8c24a' : '#c9ccd2'; g.fill(); g.lineWidth = 0.8; g.strokeStyle = gold ? '#7a5a10' : '#555a63'; g.stroke();
+}
+function chev(g, y, up, w) { // divisa em ^ (up) ou V
+  const a = up ? y + 7 : y, b = up ? y : y + 7;
+  g.beginPath(); g.moveTo(8, a); g.lineTo(20, b); g.lineTo(32, a);
+  g.lineCap = 'butt'; g.lineJoin = 'miter'; g.strokeStyle = '#3a3d48'; g.lineWidth = (w || 4) + 1.6; g.stroke();
+  g.strokeStyle = '#dfe2ea'; g.lineWidth = w || 4; g.stroke();
+}
+function bar(g, y, h, x0 = 5, x1 = 35) { g.fillStyle = '#3a3d48'; g.fillRect(x0, y - 0.6, x1 - x0, h + 1.2); g.fillStyle = '#e2e5ec'; g.fillRect(x0, y, x1 - x0, h); }
+function draw(i) {
+  if (cache.has(i)) return cache.get(i);
+  const c = document.createElement('canvas'), S = 2; c.width = 40 * S; c.height = 56 * S;
+  const g = c.getContext('2d'); g.scale(S, S);
+  // platina
+  const gr = g.createLinearGradient(0, 0, 0, 56); gr.addColorStop(0, '#34373d'); gr.addColorStop(1, '#1b1c20');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(3, 4); g.lineTo(20, 0.5); g.lineTo(37, 4); g.lineTo(37, 55); g.lineTo(3, 55); g.closePath(); g.fill();
+  g.strokeStyle = '#4c5058'; g.lineWidth = 1; g.stroke();
+  // águia dourada
+  g.fillStyle = '#c9a24a'; g.beginPath();
+  g.moveTo(20, 8); g.quadraticCurveTo(13, 4.5, 6.5, 6.5); g.lineTo(12, 8.6); g.lineTo(9.5, 9.6); g.lineTo(17.5, 10.6); g.lineTo(20, 13);
+  g.lineTo(22.5, 10.6); g.lineTo(30.5, 9.6); g.lineTo(28, 8.6); g.lineTo(33.5, 6.5); g.quadraticCurveTo(27, 4.5, 20, 8); g.fill();
+  const [t, n, gold] = LIST[i].ins;
+  if (t === 'up') for (let k = 0; k < n; k++) chev(g, 41 - k * 7, true);
+  else if (t === 'down') for (let k = 0; k < n; k++) chev(g, 30 + k * 7, false);
+  else if (t === 'cadj') { chev(g, 30, true); chev(g, 37, true); chev(g, 44, false, 3); }
+  else if (t === 'fur') { chev(g, 30, true, 3); for (let k = 0; k < 3; k++) chev(g, 35 + k * 6, false, 3); }
+  else if (t === 'med') {
+    if (n >= 1) bar(g, 37.5, 1.6, 3, 37); if (n >= 2) bar(g, 41.5, 1.6, 3, 37);
+    g.beginPath(); g.arc(20, 39.5 + (n === 2 ? 0 : 0), 8, 0, Math.PI * 2); g.fillStyle = '#2a2420'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#c9a24a'; g.stroke();
+    g.beginPath(); g.arc(20, 39.5, 5, 0, Math.PI * 2); g.lineWidth = 1; g.stroke(); star(g, 20, 39.5, 3.2, true);
+  } else if (t === 'diag') {
+    g.save(); g.beginPath(); g.rect(3, 14, 34, 41); g.clip();
+    g.beginPath(); g.moveTo(3, 26); g.lineTo(37, 56); g.strokeStyle = '#3a3d48'; g.lineWidth = 5.6; g.stroke(); g.strokeStyle = '#e2e5ec'; g.lineWidth = 4; g.stroke(); g.restore();
+  } else if (t === 'bars') for (let k = 0; k < n; k++) bar(g, 44 - k * 6, 3.6);
+  else if (t === 'sup') { bar(g, 44, 6); for (let k = 0; k < n; k++) bar(g, 38.5 - k * 4.4, 2.4); }
+  else if (t === 'stars') {
+    const P = { 1: [[20, 40]], 2: [[13, 42], [27, 42]], 3: [[20, 33], [12, 44], [28, 44]], 4: [[13, 34], [27, 34], [13, 46], [27, 46]],
+      5: [[20, 30], [11, 38], [29, 38], [13, 48], [27, 48]] }[n];
+    for (const [x, y] of P) star(g, x, y, n >= 4 ? 5.2 : 6, gold);
+  }
+  cache.set(i, c); return c;
+}
+api.draw = draw;
+api.canvas = (i, w) => { // cópia em tamanho w (px CSS) para o DOM
+  const src = draw(i), c = document.createElement('canvas'), h = Math.round(w * 1.4), dpr = Math.min(2, root.devicePixelRatio || 1);
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; c.className = 'rk';
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+  c.title = LIST[i].name; return c;
+};
+root.RANKS = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -1790,7 +1921,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { resetWorld(); resetPlayer(); P.kills = 0; dropAWP(); }
-function hideOverlays() { for (const id of ['ovStart', 'ovWard', 'ovLb', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
+function hideOverlays() { for (const id of ['ovStart', 'ovWard', 'ovLb', 'ovRanks', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -3661,10 +3792,11 @@ function updateSkulls(dt) {
   }
 }
 function skullBot(b) { spawnSkull(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z); }
-function nameTag(text, css) {
+function nameTag(text, css, rp) {
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 20;
   const g = cv.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 128, 20);
-  g.font = 'bold 14px monospace'; g.fillStyle = css; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 11);
+  const ri = rkIdx(rp); if (ri >= 0) g.drawImage(RANKS.draw(ri), 2, 1, 13, 18); // divisa do posto à esquerda
+  g.font = 'bold 14px monospace'; g.fillStyle = css; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, ri >= 0 ? 71 : 64, 11);
   const t = new T.CanvasTexture(cv); t.magFilter = t.minFilter = T.LinearFilter; t.generateMipmaps = false;
   const s = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false, depthTest: false }));
   s.scale.set(0.09, 0.014, 1); s.renderOrder = 5; scene.add(s); return s;
@@ -3678,14 +3810,15 @@ function addPeer(d) {
   let p = NET.peers.get(id); if (p) return p;
   const color = safeColor(d.color), name = cleanName(d.name);
   const mesh = new T.Mesh(); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
-  p = { id, name, color, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color), plane: null,
+  const rp = typeof d.rp === 'number' ? d.rp : -1;
+  p = { id, name, color, rp, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color, rp), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
     hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false };
   p.tag.visible = false; p.tag.material.depthTest = true; // o nome não se vê através das paredes
   NET.peers.set(id, p); return p;
 }
 function peerLabel(id, name) { return (CHAMP.ids.has(id) ? '👑 ' : '') + name; }
-function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), p.color); p.tag.visible = false; p.tag.material.depthTest = true; }
+function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), p.color, p.rp); p.tag.visible = false; p.tag.material.depthTest = true; }
 function dropPeer(p) {
   voiceDrop(p.id);
   scene.remove(p.mesh); dropTag(p.tag);
@@ -3923,6 +4056,7 @@ function ffaSpawnPoint() { // o ponto mais afastado dos outros jogadores
 }
 function ffaPlay() { if (FFA.over) { FFA.join = true; netRaw({ t: 'ffaNew' }); return; } resetPlayer(); startPlay(); }
 function ffaStart(left) {
+  $('rankUp').hidden = true;
   FFA.over = false; FFA.endAt = performance.now() + left; FFA.deaths = 0; P.kills = 0;
   shotsFired = shotsHit = 0; FFA.sf0 = FFA.sh0 = 0;
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
@@ -3951,6 +4085,10 @@ function fillBoard(tb, list) {
     td0.append(i, cleanName(r[0]));
     if (CHAMP.ids.has(r[7] | 0)) { const c = document.createElement('span'); c.className = 'crown'; c.textContent = '👑'; c.title = 'mais vitórias nesta sala'; td0.appendChild(c); }
     tr.appendChild(td0);
+    const tk = document.createElement('td'); tk.className = 'rk'; const ri = rkIdx(r[9]);
+    if (ri >= 0) { tk.append(RANKS.canvas(ri, 11), RANKS.LIST[ri].short); if (typeof r[10] === 'number') tk.append(' ', el('b', r[10] >= 0 ? 'up' : 'dn', (r[10] >= 0 ? '+' : '') + r[10])); }
+    else tk.textContent = '—';
+    tr.appendChild(tk);
     const tw = document.createElement('td'); tw.className = 'w'; tw.textContent = r[8] | 0; tr.appendChild(tw);
     for (const v of [r[2] | 0, r[3] | 0, r[4] | 0, Math.round(+r[5] || 0), (r[6] | 0) + '%']) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
     tb.appendChild(tr);
@@ -4189,6 +4327,7 @@ function netOn(m) {
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
     case 'lb': if (Array.isArray(m.list)) fillLb(m.list); break;
     case 'coopRec': coopRec(m); break;
+    case 'rank': onRank(m); break;
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
     case 'ffaEnd': FFA.over = true; ffaClock(); showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'pvp': { // levaste um tiro de outro jogador
@@ -4238,7 +4377,7 @@ function renderLobby() {
   start.className = home ? 'small' : '';
   if (!NET.want) return;
   const peers = [...NET.peers.values()];
-  const sig = JSON.stringify([NET.conn, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, CHIP.by, [...CHAMP.ids], peers.map((p) => [p.id, p.name, p.st])]);
+  const sig = JSON.stringify([NET.conn, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, CHIP.by, [...CHAMP.ids], myRp(), peers.map((p) => [p.id, p.name, p.st, p.rp])]);
   if (sig === lobbySig) return;
   lobbySig = sig;
   const ns = $('netStatus');
@@ -4251,13 +4390,15 @@ function renderLobby() {
     $('lbRoom').style.setProperty('--m', mc); $('roomBadge').style.setProperty('--m', mc); $('roomBadge').textContent = MODE_TXT[m] || m;
     $('roomName').textContent = NET.room ? NET.room.name : ''; roomClock();
     const R = $('roomPlayers'); R.textContent = '';
-    const add = (id, name, color, st, me) => {
-      const d = el('div', 'pl' + (me ? ' me' : '')), i = el('i'); i.style.background = color;
+    const add = (id, name, color, st, me, rp) => {
+      const d = el('div', 'pl' + (me ? ' me' : '')), i = el('i'); i.style.background = color; d.appendChild(i);
+      const ri = rkIdx(rp); if (ri >= 0) d.appendChild(RANKS.canvas(ri, 12)); // posto
       const tags = (id === NET.hostId ? ' ⚑' : '') + (CHIP.by && id === CHIP.by ? ' ✈' : '') + (CHAMP.ids.has(id) ? ' 👑' : '');
-      d.append(i, el('span', '', name + (me ? ' (tu)' : '') + tags), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
+      const sp = el('span', '', (ri >= 0 ? RANKS.LIST[ri].short + ' ' : '') + name + (me ? ' (tu)' : '') + tags); if (ri >= 0) sp.title = RANKS.LIST[ri].name;
+      d.append(sp, el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
     };
-    add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true);
-    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false);
+    add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true, myRp());
+    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false, p.rp);
     return;
   }
   if (!home) return;
@@ -4270,7 +4411,11 @@ function renderLobby() {
     const info = n + '/' + max + ' jogadores' + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
       (m !== 'coop' ? (r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
     t.append(b, el('small', '', info));
-    for (const c of (Array.isArray(r.cols) ? r.cols : []).slice(0, 14)) { const i = el('i'); i.style.background = safeColor(c); dots.appendChild(i); }
+    const rks = Array.isArray(r.rk) ? r.rk : [];
+    (Array.isArray(r.cols) ? r.cols : []).slice(0, 14).forEach((c, k) => {
+      const ri = rkIdx(rks[k]); if (ri >= 0) { const cv = RANKS.canvas(ri, 9); cv.style.borderBottomColor = safeColor(c); dots.appendChild(cv); return; }
+      const i = el('i'); i.style.background = safeColor(c); dots.appendChild(i);
+    });
     const go = el('button', '', full ? 'CHEIA' : 'ENTRAR'); go.disabled = full;
     const join = () => { if (!full) { NET.auto = true; netRaw({ t: 'join', room: r.id | 0 }); } };
     d.addEventListener('click', join); d.append(t, dots, go); L.appendChild(d);
@@ -4306,7 +4451,7 @@ function setOutfit(id) {
 function acctIn(m) { // login feito, ou saída da conta (sem nome)
   $('pinIn').value = '';
   if (!m.name) { ACC.me = null; acctStore(null); acctMsg(''); renderAcct(); return; }
-  ACC.me = { name: cleanName(m.name), stats: m.stats || {} };
+  ACC.me = { name: cleanName(m.name), stats: m.stats || {}, coop: m.coop && typeof m.coop === 'object' ? m.coop : null, rp: Math.max(0, +m.rp || 0), rpPeak: +m.rpPeak || 0, rpGames: +m.rpGames || 0 };
   if (typeof m.token === 'string') acctStore({ name: ACC.me.name, token: m.token });
   setOutfit(m.outfit);
   const p = m.prefs || {}; ACC.quiet = true; // aplica as preferências guardadas pelos próprios sliders
@@ -4327,6 +4472,38 @@ function renderAcct() {
   const b = document.createElement('b'); b.textContent = me.name; w.appendChild(b);
   w.appendChild(document.createTextNode(` · K/D ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2)} (${n('totalKills')}/${n('totalDeaths')}) · ${n('totalAssists')} assist. · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}` +
     (me.coop && +me.coop.t > 0 ? ` · 🏆 recorde co-op ${fmtT(me.coop.t)} (${me.coop.acc | 0}%)` : '')));
+  w.appendChild(rankBox(me.rp));
+}
+// ---------------- POSTOS (Força Aérea; pontos ganhos no deathmatch, guardados na conta) ----------------
+function rkIdx(rp) { return typeof rp === 'number' && rp >= 0 ? RANKS.of(rp) : -1; }
+function myRp() { return ACC.me ? Math.max(0, ACC.me.rp | 0) : -1; }
+function rankBox(rp) {
+  const i = RANKS.of(rp), cur = RANKS.LIST[i], nx = RANKS.LIST[i + 1], box = el('div', 'rkbox'), t = el('div', 't'), bar = el('div', 'rkbar'), f = el('i');
+  f.style.width = (nx ? Math.round(100 * (rp - cur.min) / (nx.min - cur.min)) : 100) + '%'; bar.appendChild(f);
+  t.append(el('b', '', cur.name), el('span', '', rp + ' pts' + (nx ? ' · ' + nx.name + ' aos ' + nx.min : ' · posto máximo')), bar);
+  box.append(RANKS.canvas(i, 30), t); box.title = 'ver todos os postos'; box.addEventListener('click', openRanks); return box;
+}
+function openRanks() {
+  const G = $('rkGrid'); G.textContent = ''; const mine = ACC.me ? RANKS.of(myRp()) : -1;
+  let grp = null, row = null;
+  RANKS.LIST.forEach((r, i) => {
+    if (r.g !== grp) { grp = r.g; G.appendChild(el('h3', '', grp.toUpperCase())); row = el('div', 'grp'); G.appendChild(row); }
+    const d = el('div', i === mine ? 'on' : i < mine ? 'got' : ''); d.append(RANKS.canvas(i, 34), el('b', '', r.name), el('small', '', r.min + ' pts')); row.appendChild(d);
+  });
+  const me = ACC.me, nx = me && RANKS.LIST[mine + 1];
+  $('rkMine').textContent = !me ? 'Entra numa conta (Nome + PIN) para teres posto: sem conta jogas como convidado.'
+    : `És ${RANKS.LIST[mine].name} com ${myRp()} pontos (máximo ${Math.max(me.rpPeak | 0, myRp())}, ${me.rpGames | 0} deathmatch${(me.rpGames | 0) === 1 ? '' : 'es'})` + (nx ? ` · faltam ${nx.min - myRp()} para ${nx.name}.` : ' · chegaste ao topo.');
+  $('ovRanks').hidden = false;
+}
+function onRank(m) { // fim de um deathmatch: pontos novos de um jogador
+  const id = m.id | 0, rp = Math.max(0, +m.rp || 0), d = +m.d || 0;
+  if (id !== NET.id) { const p = NET.peers.get(id); if (p) { p.rp = rp; retag(p); renderLobby(); } return; }
+  if (!ACC.me) return;
+  const a = RANKS.of(ACC.me.rp | 0), b = RANKS.of(rp); ACC.me.rp = rp; ACC.me.rpPeak = Math.max(ACC.me.rpPeak | 0, rp); ACC.me.rpGames = (ACC.me.rpGames | 0) + 1;
+  const txt = (d >= 0 ? '+' : '') + d + ' pontos de posto (' + rp + ')' + (b > a ? ' · PROMOVIDO A ' + RANKS.LIST[b].name.toUpperCase() + '!' : b < a ? ' · despromovido a ' + RANKS.LIST[b].name : '');
+  addFeed('🎖 ' + txt); if (b > a) SFX.gold(); 
+  const u = $('rankUp'); u.textContent = ''; u.className = d < 0 ? 'dn' : ''; u.append(RANKS.canvas(b, b > a ? 34 : 24), el('span', '', txt)); u.hidden = false;
+  renderAcct(); renderLobby();
 }
 // ---------------- recordes co-op (tabela vem do servidor, por conta) ----------------
 function fmtT(t) { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m ? m + ':' + (s < 10 ? '0' : '') + s.toFixed(1) : s.toFixed(1) + ' s'; }
@@ -4389,6 +4566,8 @@ function acctInit() {
   pin.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') go(); });
   $('btnLogin').addEventListener('click', go);
   $('btnLogout').addEventListener('click', () => netRaw({ t: 'logout', token: ACC.saved ? ACC.saved.token : '' }));
+  $('btnRanks').addEventListener('click', openRanks); $('btnRanksClose').addEventListener('click', () => { $('ovRanks').hidden = true; });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovRanks').hidden = true; });
   $('btnLb').addEventListener('click', openLb); $('btnLbClose').addEventListener('click', () => { $('ovLb').hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = true; });
   $('btnWard').addEventListener('click', openWard); $('btnWardClose').addEventListener('click', () => { $('ovWard').hidden = true; });
