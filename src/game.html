@@ -264,6 +264,70 @@ class Geo {
     }
     return this;
   }
+  // quad com a face virada para fora (longe de ctr), qualquer que seja a ordem dos pontos
+  oq(a, b, c, d, color, ctr) {
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    const m = [(a[0] + c[0]) / 2 - ctr[0], (a[1] + c[1]) / 2 - ctr[1], (a[2] + c[2]) / 2 - ctr[2]];
+    return n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0 ? this.quad(a, d, c, b, color) : this.quad(a, b, c, d, color);
+  }
+  // fuselagem/naceles moldadas: secções elípticas ao longo de z [z, yc, meia-largura, meia-altura, cor, xc]
+  loft(secs, sides = 10, color = 0xffffff) {
+    secs = secs.slice().sort((a, b) => a[0] - b[0]);
+    const base = this.p.length / 3, rings = [];
+    secs.forEach((s, i) => {
+      const [z, y, w, h] = s, x = s[5] || 0; _c.set(s[4] != null ? s[4] : color);
+      const pv = secs[Math.max(0, i - 1)], nx = secs[Math.min(secs.length - 1, i + 1)];
+      const dz = nx[0] - pv[0] || 1, slope = -((nx[2] + nx[3]) - (pv[2] + pv[3])) / 2 / dz; // inclinação da casca (normal em z)
+      rings.push(this.p.length / 3);
+      for (let k = 0; k <= sides; k++) {
+        const a = k / sides * 6.2832, ca = Math.cos(a), sa = Math.sin(a);
+        let nxv = ca / Math.max(w, 1e-4), nyv = sa / Math.max(h, 1e-4); const l = Math.hypot(nxv, nyv) || 1; nxv /= l; nyv /= l;
+        const nz = Math.max(-1, Math.min(1, slope)), nl = Math.hypot(nxv, nyv, nz) || 1, ny = nyv / nl, sh = 0.8 + 0.2 * ny;
+        this.p.push(x + ca * w, y + sa * h, z); this.n.push(nxv / nl, ny, nz / nl); this.u.push(0, 0);
+        this.c.push(_c.r * sh, _c.g * sh, _c.b * sh);
+      }
+    });
+    for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < sides; k++) {
+      const a = rings[i] + k, b = a + 1, d = rings[i + 1] + k, c = d + 1;
+      this.i.push(a, b, c, a, c, d);
+    }
+    for (const [s, sg] of [[secs[0], -1], [secs[secs.length - 1], 1]]) { // tampas
+      if (s[2] < 1e-3 && s[3] < 1e-3) continue;
+      const x = s[5] || 0, c0 = this.p.length / 3; _c.set(s[4] != null ? s[4] : color);
+      this.p.push(x, s[1], s[0]); this.n.push(0, 0, sg); this.u.push(0, 0); this.c.push(_c.r * 0.86, _c.g * 0.86, _c.b * 0.86);
+      for (let k = 0; k <= sides; k++) { const a = k / sides * 6.2832; this.p.push(x + Math.cos(a) * s[2], s[1] + Math.sin(a) * s[3], s[0]); this.n.push(0, 0, sg); this.u.push(0, 0); this.c.push(_c.r * 0.86, _c.g * 0.86, _c.b * 0.86); }
+      for (let k = 0; k < sides; k++) sg > 0 ? this.i.push(c0, c0 + 1 + k, c0 + 2 + k) : this.i.push(c0, c0 + 2 + k, c0 + 1 + k);
+    }
+    void base; return this;
+  }
+  // superfície com perfil (asa, estabilizador, deriva): A bordo de ataque/raiz, B fuga/raiz, C fuga/ponta, D ataque/ponta;
+  // n = direção da espessura (unitária); ta/tb = espessura na raiz/ponta. Perfil: 30% da corda é o mais grosso.
+  slab(A, B, Cc, Dd, ta, tb, n, color) {
+    const L = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
+    const off = (p, t) => [p[0] + n[0] * t, p[1] + n[1] * t, p[2] + n[2] * t];
+    const Mr = L(A, B, 0.3), Mt = L(Dd, Cc, 0.3);
+    const ctr = [(A[0] + B[0] + Cc[0] + Dd[0]) / 4, (A[1] + B[1] + Cc[1] + Dd[1]) / 4, (A[2] + B[2] + Cc[2] + Dd[2]) / 4];
+    const P = [[A, 0.45], [Mr, 1], [B, 0.12]], Q = [[Dd, 0.45], [Mt, 1], [Cc, 0.12]];
+    const up = (s, t) => off(s[0], s[1] * t / 2), dn = (s, t) => off(s[0], -s[1] * t / 2);
+    for (let k = 0; k < 2; k++) {
+      this.oq(up(P[k], ta), up(P[k + 1], ta), up(Q[k + 1], tb), up(Q[k], tb), color, ctr);
+      this.oq(dn(P[k], ta), dn(P[k + 1], ta), dn(Q[k + 1], tb), dn(Q[k], tb), color, ctr);
+      this.oq(up(P[k], ta), up(P[k + 1], ta), dn(P[k + 1], ta), dn(P[k], ta), color, ctr); // raiz
+      this.oq(up(Q[k], tb), up(Q[k + 1], tb), dn(Q[k + 1], tb), dn(Q[k], tb), color, ctr); // ponta
+    }
+    this.oq(up(P[0], ta), up(Q[0], tb), dn(Q[0], tb), dn(P[0], ta), color, ctr); // bordo de ataque
+    this.oq(up(P[2], ta), up(Q[2], tb), dn(Q[2], tb), dn(P[2], ta), color, ctr); // bordo de fuga
+    return this;
+  }
+  // pá de hélice/rotor: centro, eixo de rotação ('x'|'y'|'z'), ângulo, raio interior/exterior, corda, espessura
+  blade(cx, cy, cz, ax, ang, r0, r1, ch, th, color) {
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const M = ax === 'z' ? (u, v, w) => [u, v, w] : ax === 'y' ? (u, v, w) => [u, w, v] : (u, v, w) => [w, u, v]; // (raio, corda, eixo)
+    const pt = (r, c) => { const u = ca * r - sa * c, v = sa * r + ca * c, q = M(u, v, 0); return [cx + q[0], cy + q[1], cz + q[2]]; };
+    const nv = M(0, 0, 1);
+    return this.slab(pt(r0, ch / 2), pt(r0, -ch / 2), pt(r1, -ch * 0.35), pt(r1, ch * 0.35), th, th * 0.6, nv, color);
+  }
   build() {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
@@ -570,47 +634,94 @@ function pointInSolid(p) {
 // ================= ÁUDIO SINTETIZADO (Web Audio) =================
 const VOL = { sfx: 1, chat: 1 }; // volumes da pausa (guardados)
 try { const v = JSON.parse(localStorage.getItem('dr_vol') || '{}'); if (v.sfx >= 0) VOL.sfx = Math.min(1, +v.sfx); if (v.chat >= 0) VOL.chat = Math.min(1.5, +v.chat); } catch (e) { /* sem armazenamento */ }
+// Cadeia: sons → bus (volume) → compressor → colunas, com envio para um eco da sala (convolução com resposta gerada).
+// Sons no mundo passam por panorâmica (esquerda/direita), filtro de distância e Doppler (motores).
+const _aR = new T.Vector3(), _aF = new T.Vector3(), _aV = new T.Vector3(), _aC = new T.Vector3(), _aCV = new T.Vector3();
 const SFX = {
-  ctx: null, out: null, noiseBuf: null,
+  ctx: null, out: null, dst: null, noiseBuf: null, V: new Map(), roomSala: false,
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    this.ctx = new AC(); this.out = this.ctx.createGain(); this.out.gain.value = 0.4 * VOL.sfx; this.out.connect(this.ctx.destination);
-    const len = this.ctx.sampleRate * 0.5; this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const c = this.ctx = new AC();
+    this.out = c.createGain(); this.out.gain.value = 0.4 * VOL.sfx;
+    this.comp = c.createDynamicsCompressor(); // segura os picos (explosões + metralhadoras) sem distorcer
+    this.comp.threshold.value = -16; this.comp.knee.value = 12; this.comp.ratio.value = 4; this.comp.attack.value = 0.004; this.comp.release.value = 0.22;
+    this.out.connect(this.comp); this.comp.connect(c.destination);
+    this.send = c.createGain(); this.conv = c.createConvolver(); this.wet = c.createGain();
+    this.out.connect(this.send); this.send.connect(this.conv); this.conv.connect(this.wet); this.wet.connect(this.comp);
+    const len = c.sampleRate | 0; this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
     const ch = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    this.dst = this.out; this.room(this.roomSala);
+  },
+  room(sala) { // eco: quarto pequeno (curto) ou sala de aula (mais longo e brilhante)
+    this.roomSala = sala; const c = this.ctx; if (!c) return;
+    const sr = c.sampleRate, dur = sala ? 1.5 : 0.75, n = (sr * dur) | 0, b = c.createBuffer(2, n, sr);
+    for (let k = 0; k < 2; k++) {
+      const d = b.getChannelData(k); let lp = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / sr, pre = sala ? 0.018 : 0.008; if (t < pre) { d[i] = 0; continue; }
+        const e = Math.exp(-(t - pre) * (sala ? 4.2 : 7.5)), r = Math.random() * 2 - 1;
+        lp += (r - lp) * (0.25 + 0.6 * Math.exp(-t * 6)); // a cauda escurece com o tempo
+        d[i] = lp * e * (i % ((sala ? 977 : 613) + k * 37) < 3 && t < 0.12 ? 3 : 1); // primeiras reflexões
+      }
+    }
+    this.conv.buffer = b; this.send.gain.value = sala ? 0.32 : 0.22; this.wet.gain.value = sala ? 0.55 : 0.45;
+  },
+  // pan e filtro de distância para um ponto do mundo (a partir da câmara)
+  place(p, pan, lp) {
+    _aR.setFromMatrixColumn(camera.matrixWorld, 0); _aF.setFromMatrixColumn(camera.matrixWorld, 2).negate();
+    _aV.copy(p).sub(camera.position); const d = _aV.length() || 1e-3; _aV.multiplyScalar(1 / d);
+    const front = _aV.dot(_aF);
+    if (pan) pan.pan.value = Math.max(-1, Math.min(1, _aV.dot(_aR))) * Math.min(1, d * 4) * 0.85;
+    if (lp) lp.frequency.value = Math.max(700, (18000 / (1 + d * 0.9)) * (0.55 + 0.45 * Math.max(0, front + 0.3)));
+    return d;
+  },
+  at(p) { // os próximos tone/noise saem deste ponto do mundo (null = no ouvido)
+    const c = this.ctx; if (!c) return;
+    if (!p) { this.dst = this.out; return; }
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass';
+    const pan = c.createStereoPanner ? c.createStereoPanner() : null;
+    this.place(p, pan, lp);
+    if (pan) { lp.connect(pan); pan.connect(this.out); } else lp.connect(this.out);
+    this.dst = lp;
   },
   tone(type, f0, f1, dur, vol, delay = 0) {
     const c = this.ctx; if (!c || vol <= 0.001) return;
     const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + 0.02);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.dst); o.start(t); o.stop(t + dur + 0.02);
   },
-  noise(dur, vol, freq, delay = 0) {
-    const c = this.ctx; if (!c) return;
+  noise(dur, vol, freq, delay = 0, type = 'lowpass', q) {
+    const c = this.ctx; if (!c || vol <= 0.001) return;
     const t = c.currentTime + delay, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = this.noiseBuf; f.type = 'lowpass'; f.frequency.value = freq;
+    s.buffer = this.noiseBuf; f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + dur + 0.02);
+    s.connect(f); f.connect(g); g.connect(this.dst); s.start(t, dur < 0.45 ? Math.random() * 0.5 : 0); s.stop(t + dur + 0.02);
   },
-  laser() { this.tone('square', 1500, 160, 0.11, 0.18); this.tone('sawtooth', 2600, 500, 0.07, 0.07); },
+  laser(v = 1) { this.tone('square', 1500, 160, 0.11, 0.18 * v); this.tone('sawtooth', 2600, 500, 0.07, 0.07 * v); this.tone('sine', 220, 70, 0.09, 0.12 * v); },
   gold(v = 1) { // G3 dourada do campeão: estalo seco + cintilar (arpejo agudo e brilho de ruído)
-    this.noise(0.07, 0.32 * v, 2200); this.tone('square', 900, 110, 0.09, 0.13 * v);
+    this.noise(0.07, 0.32 * v, 2200); this.tone('square', 900, 110, 0.09, 0.13 * v); this.tone('sine', 160, 50, 0.12, 0.2 * v);
     [2093, 2637, 3136, 4186, 5274].forEach((f, i) => this.tone('sine', f, f * 1.015, 0.1, 0.055 * v, 0.025 + i * 0.03));
     this.noise(0.22, 0.045 * v, 9500, 0.03);
   },
-  awp(v = 1) { // estrondo da AWP + ferrolho (clac-clac)
-    this.noise(0.3, 0.95 * v, 1100); this.tone('sine', 150, 38, 0.4, 0.55 * v); this.noise(0.5, 0.22 * v, 350, 0.04);
+  awp(v = 1) { // estrondo da AWP (com cauda que ecoa) + ferrolho (clac-clac)
+    this.noise(0.04, 0.6 * v, 5000, 0, 'highpass'); this.noise(0.3, 0.95 * v, 1100); this.tone('sine', 150, 34, 0.5, 0.6 * v); this.noise(0.9, 0.22 * v, 350, 0.04);
     this.tone('square', 760, 520, 0.035, 0.07 * v, 0.62); this.noise(0.05, 0.12 * v, 5000, 0.62);
     this.tone('square', 600, 820, 0.035, 0.07 * v, 0.9); this.noise(0.05, 0.12 * v, 5000, 0.9);
+  },
+  gunFire(k, v = 1) { // armas dos aviões: metralhadora leve, .50 pesada e canhão rotativo (BRRRT)
+    if (k === 'hmg') { this.tone('sine', 125, 36, 0.18, 0.55 * v); this.noise(0.06, 0.45 * v, 1700); this.noise(0.03, 0.25 * v, 4200, 0, 'highpass'); this.noise(0.35, 0.12 * v, 480, 0.02); this.tone('square', 72, 44, 0.07, 0.1 * v); }
+    else if (k === 'cannon') { this.noise(0.03, 0.24 * v, 2600); this.tone('sawtooth', 120, 75, 0.035, 0.13 * v); this.tone('sine', 90, 45, 0.05, 0.16 * v); }
+    else { this.noise(0.035, 0.3 * v, 3600); this.tone('square', 190, 70, 0.05, 0.1 * v); this.noise(0.12, 0.07 * v, 900, 0.01); }
   },
   zoom() { this.tone('square', 2200, 2000, 0.025, 0.05); this.noise(0.03, 0.06, 7000); },
   awpPick() { this.tone('square', 300, 300, 0.06, 0.1); this.tone('square', 600, 600, 0.06, 0.1, 0.08); this.noise(0.08, 0.15, 4000, 0.16); },
   heal() { this.tone('sine', 880, 1320, 0.12, 0.05); this.tone('sine', 1320, 1760, 0.1, 0.035, 0.07); },
   c130(v) { this.tone('sawtooth', 62, 60, 0.3, 0.5 * v); this.tone('square', 124, 122, 0.3, 0.2 * v); },
   enemy(v) { this.tone('sawtooth', 700, 140, 0.16, 0.12 * v); this.tone('square', 350, 90, 0.12, 0.05 * v); },
-  hitBot() { this.tone('square', 420, 90, 0.07, 0.15); },
-  kill() { this.noise(0.3, 0.35, 1600); this.tone('square', 900, 50, 0.35, 0.15); },
+  hitBot() { this.tone('square', 420, 90, 0.07, 0.15); this.noise(0.03, 0.12, 5000, 0, 'highpass'); },
+  kill() { this.noise(0.3, 0.35, 1600); this.tone('square', 900, 50, 0.35, 0.15); this.tone('sine', 110, 40, 0.3, 0.25); },
   hurt() { this.noise(0.14, 0.4, 700); this.tone('triangle', 200, 60, 0.18, 0.3); },
   jump() { this.tone('triangle', 260, 620, 0.09, 0.1); },
   whoosh(v) { this.noise(0.12, 0.12 * v, 2500); this.tone('triangle', 320, 120, 0.12, 0.08 * v); },
@@ -621,7 +732,15 @@ const SFX = {
   paper(v) { this.noise(0.14, 0.2 * v, 7000); },
   ko(v) { this.tone('triangle', 900, 180, 0.45, 0.16 * v); this.tone('sine', 1200, 1250, 0.25, 0.06 * v, 0.2); },
   wake(v) { this.tone('triangle', 300, 760, 0.22, 0.1 * v); },
-  boom(v) { this.noise(0.7, 0.9 * v, 380); this.tone('sine', 95, 28, 0.6, 0.7 * v); this.noise(0.25, 0.4 * v, 2500); },
+  boom(v) { // explosão em camadas: estalo, golpe grave, ronco e destroços
+    this.noise(0.06, 0.6 * v, 4500, 0, 'highpass'); this.noise(0.7, 0.9 * v, 380); this.tone('sine', 95, 24, 0.9, 0.75 * v);
+    this.noise(1.3, 0.35 * v, 220, 0.03); this.noise(0.45, 0.25 * v, 2500, 0.06);
+  },
+  explode(p, v = 1) { // explosão num ponto do mundo
+    if (!this.ctx) return;
+    const d = p.distanceTo(camera.position), k = v * Math.max(0.12, 1 - d / (MAP === 'sala' ? 9 : 5));
+    this.at(p); this.boom(k); this.at(null);
+  },
   headshot() { this.tone('square', 1800, 1800, 0.06, 0.12); this.tone('square', 2400, 2400, 0.08, 0.1, 0.05); },
   overheat() { this.noise(0.6, 0.35, 5000); this.tone('sawtooth', 600, 120, 0.5, 0.12); },
   ready() { this.tone('triangle', 700, 1100, 0.1, 0.1); },
@@ -630,47 +749,102 @@ const SFX = {
     this.noise(1.2, 0.45 * v, 1800); this.tone('sine', 70, 40, 1.2, 0.5 * v);
   },
   rocket(v) { this.tone('sawtooth', 900, 260, 0.3, 0.08 * v); this.noise(0.3, 0.12 * v, 3000); },
-  eng: null,
-  engine(v) { // motor do avião (osciladores contínuos)
-    const c = this.ctx; if (!c) return;
-    if (!this.eng && v > 0) {
-      const g = c.createGain(), f = c.createBiquadFilter(), o1 = c.createOscillator(), o2 = c.createOscillator();
-      o1.type = 'sawtooth'; o1.frequency.value = 118; o2.type = 'square'; o2.frequency.value = 59.5;
-      f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0;
-      o1.connect(f); o2.connect(f); f.connect(g); g.connect(this.out); o1.start(); o2.start();
-      this.eng = { g, o1, o2 };
-    }
-    if (this.eng) {
-      this.eng.g.gain.setTargetAtTime(v, c.currentTime, 0.05);
-      if (v <= 0) { const e = this.eng; this.eng = null; setTimeout(() => { e.o1.stop(); e.o2.stop(); }, 300); }
-    }
+  launch(big, v = 1) { // disparo de míssil (ignição + rasgão a subir) ou de rocket
+    if (big) { this.tone('sine', 95, 38, 0.25, 0.45 * v); this.noise(0.08, 0.5 * v, 3000); this.noise(0.7, 0.35 * v, 1800, 0.02, 'bandpass', 0.7); this.tone('sawtooth', 160, 820, 0.45, 0.06 * v, 0.02); }
+    else { this.tone('sine', 120, 50, 0.12, 0.3 * v); this.noise(0.35, 0.35 * v, 2600, 0, 'bandpass', 0.8); this.tone('sawtooth', 300, 900, 0.25, 0.05 * v); }
   },
+  ricochet(v) { this.tone('sine', 2600, 900, 0.18, 0.06 * v); this.noise(0.05, 0.06 * v, 6000, 0, 'highpass'); },
+  rwr() { this.tone('square', 1250, 1250, 0.06, 0.075); },                                  // aviso de míssil
+  warn() { this.tone('square', 880, 880, 0.08, 0.06); this.tone('square', 660, 660, 0.08, 0.06, 0.11); }, // dano crítico
+  reload() { this.tone('square', 520, 300, 0.05, 0.08); this.noise(0.04, 0.1, 5000, 0.04, 'highpass'); },
   swap() { this.tone('square', 300, 520, 0.06, 0.08); this.noise(0.05, 0.12, 3000, 0.03); },
   block() { this.tone('square', 1500, 900, 0.09, 0.12); this.tone('triangle', 700, 400, 0.12, 0.12); this.noise(0.06, 0.2, 6000); },
-  mg() { this.noise(0.05, 0.28, 2600); this.tone('square', 210, 70, 0.05, 0.1); },
-  clunk() { this.tone('square', 520, 240, 0.08, 0.14); this.noise(0.08, 0.25, 4000); },
+  mg() { this.gunFire('mg', 1); },
+  clunk() { this.noise(0.08, 0.3, 3200); this.tone('square', 340, 170, 0.09, 0.12); this.tone('triangle', 950, 700, 0.14, 0.05); }, // bala no avião (chapa)
   chute() { this.noise(0.3, 0.35, 1400); this.tone('triangle', 180, 420, 0.25, 0.14); },
   bugle() { [392, 523, 659, 784].forEach((f, i) => this.tone('square', f, f, 0.12, 0.09, i * 0.11)); },
-  ceng: null,
-  chipEngine(v, thr) { // motor de 4 cilindros (Gipsy Major): serra + quadrada com "putt-putt" por modulação
+  // ---------- vozes contínuas (motores, rotor, assobio dos mísseis) ----------
+  voice(kind, opt) {
+    const c = this.ctx, t = c.currentTime, N = [], src = [];
+    const G = (v) => { const g = c.createGain(); g.gain.value = v; N.push(g); return g; };
+    const F = (type, f, q) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; N.push(b); return b; };
+    const O = (type, f) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; src.push(o); return o; };
+    const Nz = () => { const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true; src.push(s); return s; };
+    const master = G(0), lp = F('lowpass', 18000), pan = c.createStereoPanner ? c.createStereoPanner() : null;
+    master.connect(lp); if (pan) { lp.connect(pan); pan.connect(this.out); } else lp.connect(this.out);
+    const v = { kind, master, lp, pan, seen: 0, f: {} };
+    if (kind === 'piston') { // motor de pistões: serra + quadrada com "putt-putt" + latido do escape + zumbido da hélice
+      const o1 = O('sawtooth', 48), o2 = O('square', 25), lfo = O('square', 10), am = G(0.6), lg = G(0.4), f = F('lowpass', 600), ex = Nz(), bp = F('bandpass', 420, 1.2), eg = G(0.22), bz = O('sawtooth', 72), bf = F('bandpass', 300, 2), bg = G(0.12);
+      o1.connect(f); o2.connect(f); f.connect(am); am.connect(master); lfo.connect(lg); lg.connect(am.gain);
+      ex.connect(bp); bp.connect(eg); eg.connect(am); bz.connect(bf); bf.connect(bg); bg.connect(master);
+      v.set = (th, ab, dop) => { const f0 = (46 + th * 62) * dop; o1.frequency.setTargetAtTime(f0, c.currentTime, 0.1); o2.frequency.setTargetAtTime(f0 * 0.5 + 1.3, c.currentTime, 0.1); lfo.frequency.setTargetAtTime((9 + th * 24) * dop, c.currentTime, 0.1); f.frequency.setTargetAtTime(500 + th * 1600, c.currentTime, 0.1); bz.frequency.setTargetAtTime(f0 * 1.5, c.currentTime, 0.1); bf.frequency.setTargetAtTime(f0 * 3, c.currentTime, 0.1); };
+    } else if (kind === 'turboprop') { // turbo-hélice: zumbido grave de várias hélices (batimento), assobio da turbina, ronco
+      const a = O('sawtooth', 70), b = O('sawtooth', 70.9), s = O('sine', 35), f = F('lowpass', 500), g = G(0.42), wh = O('sine', 2400), wg = G(0.035), nz = Nz(), nf = F('lowpass', 320), ng = G(0.3);
+      a.connect(f); b.connect(f); s.connect(f); f.connect(g); g.connect(master); wh.connect(wg); wg.connect(master); nz.connect(nf); nf.connect(ng); ng.connect(master);
+      v.set = (th, ab, dop) => { const f0 = (68 + th * 40) * dop, T0 = c.currentTime; a.frequency.setTargetAtTime(f0, T0, 0.15); b.frequency.setTargetAtTime(f0 * 1.013, T0, 0.15); s.frequency.setTargetAtTime(f0 * 0.5, T0, 0.15); f.frequency.setTargetAtTime(380 + th * 900, T0, 0.15); wh.frequency.setTargetAtTime((2100 + th * 1500) * dop, T0, 0.2); };
+    } else if (kind === 'jet') { // reator: rugido (ruído em banda), assobio da turbina, pós-combustão (ronco grave com estalidos)
+      const nz = Nz(), bp = F('bandpass', 700, 0.6), rg = G(0.55), hs = F('highpass', 3200), hg = G(0.06), w1 = O('sine', 3000), w2 = O('sine', 4500), wg = G(0.03), w2g = G(0.015);
+      const nz2 = Nz(), ab1 = F('lowpass', 170), abg = G(0), sub = O('sine', 42), sg = G(0), cr = O('sawtooth', 13), crg = G(0);
+      nz.connect(bp); bp.connect(rg); rg.connect(master); nz.connect(hs); hs.connect(hg); hg.connect(master); w1.connect(wg); wg.connect(master); w2.connect(w2g); w2g.connect(master);
+      nz2.connect(ab1); ab1.connect(abg); abg.connect(master); sub.connect(sg); sg.connect(master); cr.connect(crg); crg.connect(abg.gain);
+      v.set = (th, ab, dop) => { const T0 = c.currentTime; bp.frequency.setTargetAtTime((450 + th * 1400) * dop, T0, 0.15); rg.gain.setTargetAtTime(0.3 + th * 0.35, T0, 0.15); hg.gain.setTargetAtTime(0.03 + th * 0.09, T0, 0.15);
+        w1.frequency.setTargetAtTime((2400 + th * 3800) * dop, T0, 0.25); w2.frequency.setTargetAtTime((3600 + th * 5600) * dop, T0, 0.25);
+        abg.gain.setTargetAtTime(ab ? 1.1 : 0, T0, 0.12); sg.gain.setTargetAtTime(ab ? 0.35 : 0, T0, 0.12); crg.gain.setTargetAtTime(ab ? 0.4 : 0, T0, 0.12); };
+    } else if (kind === 'heli') { // rotor: "whop-whop" (ruído e grave modulados à passagem das pás) + turbina + rotor de cauda
+      const bpf = opt && opt.bp || 20, nz = Nz(), nf = F('lowpass', 750), am = G(0.25), lfo = O('sawtooth', bpf), lg = G(0.75), body = O('sine', 58), bg = G(0.5);
+      const wh = O('sine', 4300), wg = G(0.03), tr = O('square', bpf * 4.6), tf = F('bandpass', 650, 3), tg = G(0.05);
+      nz.connect(nf); nf.connect(am); body.connect(bg); bg.connect(am); am.connect(master); lfo.connect(lg); lg.connect(am.gain);
+      wh.connect(wg); wg.connect(master); tr.connect(tf); tf.connect(tg); tg.connect(master);
+      v.set = (th, ab, dop) => { const T0 = c.currentTime, k = (0.92 + th * 0.12) * dop; lfo.frequency.setTargetAtTime(bpf * k, T0, 0.2); tr.frequency.setTargetAtTime(bpf * 4.6 * k, T0, 0.2); nf.frequency.setTargetAtTime(600 + th * 500, T0, 0.2); wh.frequency.setTargetAtTime((4100 + th * 500) * dop, T0, 0.3); };
+    } else if (kind === 'wind') { // vento na fuselagem (só o teu avião)
+      const nz = Nz(), f = F('bandpass', 900, 0.5); nz.connect(f); f.connect(master);
+      v.set = (th) => { f.frequency.setTargetAtTime(500 + th * 1500, c.currentTime, 0.2); };
+    } else if (kind === 'motor') { // motor de foguete (míssil/rocket): chiado rouco
+      const nz = Nz(), f = F('bandpass', 1900, 0.9), g = G(1), o = O('sawtooth', 95), og = G(0.12); nz.connect(f); f.connect(g); g.connect(master); o.connect(og); og.connect(master);
+      v.set = (th, ab, dop) => { f.frequency.setTargetAtTime(1900 * dop, c.currentTime, 0.05); o.frequency.setTargetAtTime(95 * dop, c.currentTime, 0.05); };
+    } else if (kind === 'seeker') { // tom do míssil: rosnar ao procurar, tom agudo quando tranca
+      const o = O('square', 900), tr = O('sine', 16), tg = G(0.5), g = G(0.5), f = F('lowpass', 2200);
+      o.connect(f); f.connect(g); g.connect(master); tr.connect(tg); tg.connect(g.gain);
+      v.set = (th) => { const T0 = c.currentTime; o.frequency.setTargetAtTime(th > 1.5 ? 1550 : 900, T0, 0.02); tg.gain.setTargetAtTime(th > 1.5 ? 0 : 0.5, T0, 0.02); o.type = th > 1.5 ? 'sine' : 'square'; };
+    }
+    for (const s of src) s.start(t);
+    v.stop = () => { const T0 = c.currentTime; master.gain.cancelScheduledValues(T0); master.gain.setTargetAtTime(0, T0, 0.08); setTimeout(() => { for (const s of src) { try { s.stop(); } catch (e) { /* já parou */ } } for (const n of [master, lp, pan, ...N]) if (n) n.disconnect(); }, 500); };
+    return v;
+  },
+  // mantém viva uma voz com chave (chamar todos os frames); pos = null → no teu ouvido
+  emit(key, kind, pos, vel, thr, ab, gain, opt) {
     const c = this.ctx; if (!c) return;
-    if (!this.ceng && v > 0) {
-      const g = c.createGain(), f = c.createBiquadFilter(), am = c.createGain(), lg = c.createGain();
-      const o1 = c.createOscillator(), o2 = c.createOscillator(), lfo = c.createOscillator();
-      o1.type = 'sawtooth'; o2.type = 'square'; lfo.type = 'square';
-      o1.frequency.value = 48; o2.frequency.value = 25; lfo.frequency.value = 10;
-      f.type = 'lowpass'; f.frequency.value = 600; g.gain.value = 0; am.gain.value = 0.6; lg.gain.value = 0.4;
-      o1.connect(f); o2.connect(f); f.connect(am); am.connect(g); g.connect(this.out); lfo.connect(lg); lg.connect(am.gain);
-      o1.start(); o2.start(); lfo.start();
-      this.ceng = { g, f, o1, o2, lfo };
-    }
-    if (this.ceng) {
-      const e = this.ceng, t = c.currentTime, f0 = 46 + thr * 62;
-      e.o1.frequency.setTargetAtTime(f0, t, 0.12); e.o2.frequency.setTargetAtTime(f0 * 0.5 + 1.3, t, 0.12);
-      e.lfo.frequency.setTargetAtTime(9 + thr * 24, t, 0.12); e.f.frequency.setTargetAtTime(500 + thr * 1500, t, 0.12);
-      e.g.gain.setTargetAtTime(Math.max(0, v), t, 0.08);
-      if (v <= 0) { this.ceng = null; setTimeout(() => { e.o1.stop(); e.o2.stop(); e.lfo.stop(); }, 400); }
-    }
+    let v = this.V.get(key);
+    if (v && v.kind !== kind) { v.stop(); v = null; }
+    if (!v) { v = this.voice(kind, opt); this.V.set(key, v); }
+    v.seen = c.currentTime;
+    let g = gain, dop = 1;
+    if (pos) {
+      const d = this.place(pos, v.pan, v.lp);
+      g *= 1 / (1 + Math.pow(d / (MAP === 'sala' ? 1.1 : 0.8), 1.5));
+      if (vel) { // Doppler à escala 1:18 (o som "anda" a ~19 m/s): aproxima-se = mais agudo
+        _aCV.subVectors(pos, camera.position).normalize();
+        const vr = -vel.dot(_aCV); dop = Math.max(0.7, Math.min(1.45, 19 / Math.max(5, 19 - vr)));
+      }
+    } else { if (v.pan) v.pan.pan.value = 0; v.lp.frequency.value = 18000; }
+    v.master.gain.setTargetAtTime(Math.max(0, g), c.currentTime, 0.06);
+    v.set(thr, ab, dop);
+  },
+  kill(key) { const v = this.V.get(key); if (v) { v.stop(); this.V.delete(key); } },
+  tick() { const c = this.ctx; if (!c) return; for (const [k, v] of this.V) if (c.currentTime - v.seen > 0.3) { v.stop(); this.V.delete(k); } },
+  engine(v) { if (v <= 0) this.kill('raid'); },
+  // o teu avião: motor do tipo certo + vento; v <= 0 desliga
+  chipEngine(v, thr, S, ab, spd) {
+    if (v <= 0 || !S) { this.kill('me'); this.kill('wind'); return; }
+    const kind = S.heli ? 'heli' : S.cls === 'jet' || S.id === 'kc390' ? 'jet' : S.cls === 'heavy' ? 'turboprop' : 'piston';
+    this.emit('me', kind, null, null, thr, ab, (S.heli ? 0.32 : 0.24) + thr * 0.14 + (ab ? 0.12 : 0), { bp: S.id === 'merlin' ? 15 : 21 });
+    this.emit('wind', 'wind', null, null, Math.min(1, spd || 0), false, Math.min(0.14, (spd || 0) * 0.1));
+  },
+  seeker(st) { if (!st) return this.kill('seek'); this.emit('seek', 'seeker', null, null, st, false, st > 1.5 ? 0.06 : 0.045); },
+  projVoice(kind, p) { // devolve { at(p), stop() } para o assobio de um projétil
+    if (!this.ctx) return null;
+    const key = 'pj' + Math.random(), self = this;
+    return { at(q) { self.emit(key, 'motor', q, null, 1, false, kind === 'msl' ? 0.35 : 0.22); }, stop() { self.kill(key); } };
   },
   win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone('square', f, f, 0.16, 0.14, i * 0.13)); },
   lose() { [392, 330, 262, 196].forEach((f, i) => this.tone('triangle', f, f * 0.97, 0.3, 0.2, i * 0.22)); }
@@ -787,7 +961,8 @@ const medVM = new T.Group(), medIn = medShield(); medIn.scale.setScalar(0.135); 
 medVM.scale.setScalar(0.6); medVM.visible = false; gunScene.add(medVM);
 const shieldTxt = $('shieldTxt');
 function toggleShield() {
-  if (state !== 'play' || P.chute || (typeof CHIP !== 'undefined' && CHIP.state === 'flying')) return;
+  if (typeof CHIP !== 'undefined' && CHIP.state === 'flying') { if (state === 'play') chipSecondary(); return; } // no avião: arma secundária
+  if (state !== 'play' || P.chute) return;
   if (!P.shield && P.gb > 0) return; // guard break: escudo bloqueado
   if (P.knife) { P.knife = false; P.kA = 0; } // o escudo vai para a mão: a faca guarda-se
   P.shield = !P.shield; input.fire = false; SFX.swap();
@@ -816,7 +991,7 @@ for (let i = 0; i < 10; i++) {
   const m = new T.Mesh(unitBox, new T.MeshBasicMaterial({ color: 0x40f0ff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
   m.visible = false; m.life = 0; scene.add(m); beams.push(m);
 }
-const _tmp = new T.Vector3();
+const _tmp = new T.Vector3(), _tmp2 = new T.Vector3();
 const muzLight = new T.PointLight(0x7ff4ff, 0, 0.7, 2); scene.add(muzLight);
 function spawnBeam(from, to, color, w) {
   const m = beams.find((b) => !b.visible) || beams[0];
@@ -1148,7 +1323,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { resetWorld(); resetPlayer(); P.kills = 0; dropAWP(); }
-function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
+function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick']) $(id).hidden = true; AIR.open = false; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -1282,7 +1457,7 @@ function playerFire() {
   _muz.set(0.022, -0.02, -0.05).applyQuaternion(camera.quaternion).add(_o);
   spawnBeam(_muz, _hit, CHAMP.me ? 0xffd34a : 0x40f0ff, CHAMP.me ? 0.004 : 0.0035); netFire(_muz, _hit, CHAMP.me ? 2 : 0);
   if (CHAMP.me) sparks(_muz, 0xffe27a, 4, 0.35);
-  flash.visible = true; flash.life = 0.04; muzLight.position.copy(_muz); muzLight.intensity = 1.6;
+  flash.visible = true; flash.life = 0.04; muzLight.color.setHex(0x7ff4ff); muzLight.position.copy(_muz); muzLight.intensity = 1.6;
   if (r.bot) {
     shotsHit++;
     const b = r.bot;
@@ -1834,21 +2009,7 @@ function updateBerts(b, dt) {
 }
 
 // ================= ATAQUE AÉREO: mini avião a cada 30 s =================
-const planeGeo = new Geo()
-  .box(-0.016, -0.016, -0.1, 0.016, 0.016, 0.08, 0x6d7d4c)      // fuselagem
-  .box(-0.012, -0.012, 0.08, 0.012, 0.012, 0.1, 0x3a3a3a)       // nariz
-  .box(-0.14, -0.004, -0.01, 0.14, 0.004, 0.035, 0x7d8d5a)      // asas
-  .box(-0.06, -0.003, -0.1, 0.06, 0.003, -0.075, 0x7d8d5a)      // estabilizador
-  .box(-0.003, 0.0, -0.1, 0.003, 0.045, -0.07, 0x6d7d4c)        // leme
-  .box(-0.009, 0.016, 0.0, 0.009, 0.028, 0.045, 0x9fd4ff)       // cockpit
-  .box(-0.1, -0.0045, 0.0, -0.07, 0.0045, 0.03, 0xd03030)       // marcas
-  .box(0.07, -0.0045, 0.0, 0.1, 0.0045, 0.03, 0xd03030)
-  .box(-0.012, -0.03, 0.01, -0.006, -0.016, 0.05, 0x444444)     // foguetes sob as asas
-  .box(0.006, -0.03, 0.01, 0.012, -0.016, 0.05, 0x444444)
-  .build();
-const plane = new T.Mesh(planeGeo, allyMat); plane.visible = false; scene.add(plane);
-const propeller = new T.Mesh(new Geo().box(-0.05, -0.005, -0.002, 0.05, 0.005, 0.002, 0x222222).build(), allyMat);
-propeller.position.z = 0.103; plane.add(propeller);
+const plane = new T.Mesh(new T.BufferGeometry(), allyMat); plane.visible = false; scene.add(plane); // Alpha Jet (modelo feito com a frota)
 const RAID = { on: false, t: 0, dur: 1, next: 30, a: new T.Vector3(), b: new T.Vector3(), targets: [] };
 const RAID_R = 0.7; // raio da explosão (m)
 const markerGeo = new T.RingGeometry(RAID_R * 0.85, RAID_R, 32).rotateX(-Math.PI / 2);
@@ -1953,9 +2114,8 @@ function updateRaid(dt) {
   plane.visible = f < 1;
   plane.position.lerpVectors(RAID.a, RAID.b, Math.min(1, f));
   plane.lookAt(RAID.b); plane.rotateZ(Math.sin(elapsed * 2) * 0.25);
-  propeller.rotation.z += dt * 70;
   const dp = plane.position.distanceTo(P.pos);
-  SFX.engine(f < 1 ? Math.max(0.02, 0.22 * (1 - dp / 5)) : 0);
+  if (f < 1) SFX.emit('raid', 'jet', plane.position, null, 0.85, false, 0.9);
   for (const tg of RAID.targets) {
     tg.marker.scale.setScalar(1 + 0.3 * Math.sin(elapsed * 14));
     tg.marker.material.opacity = 0.5 + 0.5 * Math.sin(elapsed * 14);
@@ -1976,12 +2136,12 @@ function updateRaid(dt) {
 // DHC-1 Chipmunk T.20 da Força Aérea Portuguesa à mesma escala 1:18 (envergadura ~0,58 m, comprimento ~0,43 m).
 // Branco com laranja fluorescente e Cruz de Cristo. As metralhadoras são invenção do jogo (o original é de instrução).
 const CK_W = 0xf0f0ec, CK_O = 0xff5a1e, CK_G = 0x8c8c8c, CK_K = 0x242424, CK_GL = 0x8ccfff, CK_R = 0xd01818;
-function cruzDeCristo(g, cx, cy, cz, s, vertical) { // cruz vermelha de pontas largas com cruz branca no meio
+function cruzDeCristo(g, cx, cy, cz, s, vertical, tk = 1) { // cruz vermelha de pontas largas com cruz branca no meio (tk: espessura, p/ modelos em metros reais)
   const b = (u0, v0, u1, v1, d0, d1, col) => vertical
     ? g.box(cx + d0, cy + v0, cz + u0, cx + d1, cy + v1, cz + u1, col)
     : g.box(cx + u0, cy + d0, cz + v0, cx + u1, cy + d1, cz + v1, col);
   const h = s / 2, a = s / 7, e = s / 4, sg = vertical ? Math.sign(cx) || 1 : 1;
-  const d0 = 0, d1 = 0.0012 * sg, w0 = 0.0012 * sg, w1 = 0.0022 * sg;
+  const d0 = 0, d1 = 0.0012 * sg * tk, w0 = 0.0012 * sg * tk, w1 = 0.0022 * sg * tk;
   const lo = (x, y) => Math.min(x, y), hi = (x, y) => Math.max(x, y);
   b(-h, -a, h, a, lo(d0, d1), hi(d0, d1), CK_R); b(-a, -h, a, h, lo(d0, d1), hi(d0, d1), CK_R);
   for (const k of [-1, 1]) { // pontas alargadas
@@ -1991,47 +2151,342 @@ function cruzDeCristo(g, cx, cy, cz, s, vertical) { // cruz vermelha de pontas l
   b(-h * 0.7, -a * 0.3, h * 0.7, a * 0.3, lo(w0, w1), hi(w0, w1), 0xffffff);
   b(-a * 0.3, -h * 0.7, a * 0.3, h * 0.7, lo(w0, w1), hi(w0, w1), 0xffffff);
 }
-const chipGeo = (() => {
-  const g = new Geo();
-  // fuselagem (nariz em +z)
-  g.box(-0.026, -0.03, -0.06, 0.026, 0.03, 0.11, CK_W)
-   .box(-0.021, -0.024, -0.16, 0.021, 0.027, -0.06, CK_W)
-   .box(-0.014, -0.016, -0.26, 0.014, 0.022, -0.16, CK_W)
-   .box(-0.0145, -0.0165, -0.21, 0.0145, 0.0225, -0.17, CK_O)         // faixa laranja traseira
-   .box(-0.024, -0.026, 0.11, 0.024, 0.024, 0.168, CK_O)              // capota do motor
-   .box(-0.011, -0.012, 0.168, 0.011, 0.01, 0.19, CK_O)               // cubo da hélice
-   .box(0.024, -0.014, 0.12, 0.031, -0.007, 0.155, CK_K).box(-0.031, -0.014, 0.12, -0.024, -0.007, 0.155, CK_K) // escapes
-   .box(-0.019, 0.03, -0.055, 0.019, 0.057, 0.075, CK_GL);            // canopy comprida (tandem)
-  for (const z of [-0.055, -0.01, 0.03, 0.069]) g.box(-0.0195, 0.03, z, 0.0195, 0.058, z + 0.006, CK_G); // armação
-  g.box(-0.003, 0.057, -0.05, 0.003, 0.0585, 0.07, CK_G)
-   .box(-0.002, 0.027, -0.1, 0.002, 0.048, -0.094, CK_K);             // antena
-  // asa baixa com diedro (centro + painéis exteriores + pontas laranja)
-  g.box(-0.1, -0.034, -0.042, 0.1, -0.024, 0.078, CK_W);
+// ---------------- FROTA DA FAP: modelos low-poly moldados ----------------
+// Cada modelo é desenhado em metros reais (nariz em +z, y para cima) e depois escalado para o jogo.
+// Fuselagens por secções elípticas (loft), asas/caudas com perfil (slab), hélices e rotores a girar (4 fotogramas).
+const GLS = 0x2b3a48, TYR = 0x1c1d1f, PRP = 0x26282a, STR = 0x5a5e62, TK = 14; // vidro, pneus, pás, pernas do trem, espessura das cruzes
+function wingP(g, r, t, ta, tb, col, tipCol, f) { // asa simétrica: r/t = [x, y, zBordoAtaque, zBordoFuga] na raiz/ponta
   for (const k of [-1, 1]) {
-    const x = (a) => k * a, lo = (a, b) => Math.min(x(a), x(b)), hi = (a, b) => Math.max(x(a), x(b));
-    g.box(lo(0.1, 0.22), -0.031, -0.036, hi(0.1, 0.22), -0.022, 0.07, CK_W)
-     .box(lo(0.22, 0.29), -0.027, -0.03, hi(0.22, 0.29), -0.019, 0.062, CK_O)
-     .box(lo(0.145, 0.155), -0.044, 0.02, hi(0.145, 0.155), -0.034, 0.112, CK_K) // metralhadora
-     .box(lo(0.062, 0.068), -0.078, 0.056, hi(0.062, 0.068), -0.03, 0.064, CK_G) // perna do trem
-     .box(lo(0.058, 0.072), -0.09, 0.045, hi(0.058, 0.072), -0.066, 0.075, CK_K) // roda
-     .box(lo(0.07, 0.095), -0.004, -0.255, hi(0.07, 0.095), 0.004, -0.205, CK_O); // pontas do estabilizador
-    cruzDeCristo(g, k * 0.19, -0.022, 0.017, 0.05, false);
-    cruzDeCristo(g, k * 0.0215, 0.003, -0.115, 0.034, true);
+    const A = [k * r[0], r[1], r[2]], B = [k * r[0], r[1], r[3]], Cc = [k * t[0], t[1], t[3]], Dd = [k * t[0], t[1], t[2]];
+    const dx = Cc[0] - B[0], dy = Cc[1] - B[1], sg = Math.sign(dx) || 1, l = Math.hypot(dx, dy) || 1, n = [-dy / l * sg, dx / l * sg, 0];
+    if (tipCol == null) { g.slab(A, B, Cc, Dd, ta, tb, n, col); continue; }
+    const L = (p, q) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f], Bm = L(B, Cc), Am = L(A, Dd), tm = ta + (tb - ta) * f;
+    g.slab(A, B, Bm, Am, ta, tm, n, col).slab(Am, Bm, Cc, Dd, tm, tb, n, tipCol);
   }
-  g.box(-0.07, -0.004, -0.255, 0.07, 0.004, -0.205, CK_W)            // estabilizador
-   .box(-0.004, 0.02, -0.262, 0.004, 0.066, -0.212, CK_W)             // deriva
-   .box(-0.0045, 0.058, -0.266, 0.0045, 0.085, -0.222, CK_O)          // topo do leme laranja
-   .box(-0.0035, 0.018, -0.215, 0.0035, 0.036, -0.17, CK_W)           // carenagem da deriva
-   .box(-0.003, -0.05, -0.236, 0.003, -0.014, -0.228, CK_G)           // roda de cauda
-   .box(-0.004, -0.06, -0.238, 0.004, -0.048, -0.224, CK_K);
-  return g.build();
-})();
+}
+function finP(g, r, t, ta, tb, col, tipCol, f, x = 0) { // deriva: r/t = [y, zBordoAtaque, zBordoFuga]
+  const A = [x, r[0], r[1]], B = [x, r[0], r[2]], Cc = [x, t[0], t[2]], Dd = [x, t[0], t[1]];
+  if (tipCol == null) return g.slab(A, B, Cc, Dd, ta, tb, [1, 0, 0], col);
+  const L = (p, q) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f], Bm = L(B, Cc), Am = L(A, Dd), tm = ta + (tb - ta) * f;
+  return g.slab(A, B, Bm, Am, ta, tm, [1, 0, 0], col).slab(Am, Bm, Cc, Dd, tm, tb, [1, 0, 0], tipCol);
+}
+const wheel = (g, x, y, z, r, w) => g.cyl('x', x, y, z, r, w, TYR, 10).cyl('x', x, y, z, r * 0.45, w * 1.08, 0x8a8e92, 8);
+const strut = (g, x, y0, y1, z, r) => g.cyl('y', x, (y0 + y1) / 2, z, r, y1 - y0, STR, 6);
+function roundW(g, w, f, s) { // cruzes no extradorso das asas, a uma fração f da envergadura (w = [raiz, ponta, espRaiz, espPonta])
+  const [r, t, ta, tb] = w, L = (a, b) => a + (b - a) * f, le = L(r[2], t[2]), te = L(r[3], t[3]);
+  for (const k of [-1, 1]) cruzDeCristo(g, k * L(r[0], t[0]), L(r[1], t[1]) + L(ta, tb) / 2 + 0.01, le + (te - le) * 0.35, s, false, TK);
+}
+// F-16M (Esq. 201/301): fuselagem com LERX, entrada de ar ventral, canopy em bolha, mísseis nas pontas
+function mF16(g) {
+  const C = 0x8b959c, D = 0x6f7a82, R = 0x5c656b, K = 0x2e3134, W = 0xe6e6e2;
+  g.loft([[7.55, 0.02, 0, 0, R], [6.9, 0.0, 0.26, 0.28, R], [6.2, 0.0, 0.44, 0.47, R], [5.75, 0.02, 0.5, 0.54, C], [4.4, 0.05, 0.6, 0.66, C], [3.0, 0.0, 0.76, 0.72, C],
+    [1.0, -0.05, 0.96, 0.76, C], [-1.6, -0.02, 0.9, 0.76, C], [-4.3, 0.06, 0.72, 0.66, C], [-6.3, 0.12, 0.56, 0.56, D], [-7.1, 0.15, 0.5, 0.5, K], [-7.9, 0.15, 0.42, 0.42, K]], 12);
+  g.loft([[5.55, 0.55, 0, 0, GLS], [5.0, 0.62, 0.3, 0.3, GLS], [4.2, 0.7, 0.42, 0.42, GLS], [3.3, 0.68, 0.39, 0.37, GLS], [2.4, 0.6, 0.22, 0.2, GLS]], 10);
+  g.loft([[2.7, 0.62, 0.0, 0.0, C], [1.6, 0.64, 0.36, 0.22, C], [-2.6, 0.6, 0.42, 0.26, D], [-4.2, 0.58, 0.24, 0.14, D]], 8); // dorso
+  g.loft([[-1.2, -0.42, 0.4, 0.32, C], [0.8, -0.62, 0.5, 0.4, C], [3.2, -0.82, 0.52, 0.38, C], [3.35, -0.84, 0.5, 0.35, K]], 10); // entrada de ar
+  for (const k of [-1, 1]) g.slab([k * 0.72, -0.05, 4.1], [k * 0.8, -0.05, 0.4], [k * 1.4, -0.07, 0.4], [k * 1.05, -0.06, 2.1], 0.12, 0.08, [0, 1, 0], C); // LERX
+  const WG = [[0.9, -0.08, 1.45, -2.6], [4.7, -0.08, -1.8, -2.9], 0.26, 0.08]; wingP(g, ...WG, C);
+  wingP(g, [0.55, -0.02, -4.9, -6.95], [2.85, -0.16, -6.45, -7.3], 0.14, 0.05, D);
+  finP(g, [0.6, -3.5, -6.95], [3.65, -6.0, -7.15], 0.2, 0.07, D);
+  for (const k of [-1, 1]) {
+    g.slab([k * 0.55, -0.55, -4.2], [k * 0.55, -0.55, -5.4], [k * 0.62, -1.05, -5.55], [k * 0.62, -1.05, -4.85], 0.06, 0.04, [1, 0, 0], D); // aletas ventrais
+    g.cyl('z', k * 4.87, -0.08, -1.6, 0.085, 2.9, W, 8).cyl('z', k * 4.87, -0.08, -0.1, 0.05, 0.25, 0x30343a, 6);     // AIM-9 nas pontas
+    g.box(k * 4.86 - 0.01, -0.3, -3.05, k * 4.86 + 0.01, 0.14, -2.75, W);
+    g.box(k * 3.0 - 0.05, -0.5, -1.4, k * 3.0 + 0.05, -0.12, 0.2, D).cyl('z', k * 3.0, -0.62, -0.7, 0.09, 3.4, W, 8); // pilone + AIM-120
+    strut(g, k * 1.15, -1.45, -0.6, -0.8, 0.07); wheel(g, k * 1.15, -1.5, -0.8, 0.33, 0.24);
+    cruzDeCristo(g, k * 0.52, -0.7, 1.4, 0.55, true, TK);
+  }
+  strut(g, 0, -1.5, -0.8, 3.3, 0.06); wheel(g, 0, -1.55, 3.3, 0.24, 0.16);
+  roundW(g, WG, 0.6, 0.8);
+  return { noz: [[0, 0.15, -7.95, 0.4]], muz: [[0.85, 0.35, 3.4]], sec: [[4.87, -0.08, -0.3], [-4.87, -0.08, -0.3]],
+    probes: [[0, 0, 7.55], [4.9, -0.08, -1.8], [-4.9, -0.08, -1.8], [0, 3.6, -6.6], [0, 0.15, -7.9], [2.85, -0.16, -6.9], [-2.85, -0.16, -6.9], [0, 1.1, 4.1], [0, -1.55, 0]] };
+}
+// DHC-1 Chipmunk T.20: branco com laranja fluorescente, canopy comprida (tandem), roda de cauda
+function mChip(g) {
+  const W = CK_W, O = CK_O, G2 = CK_G, K = CK_K;
+  g.loft([[3.72, 0.22, 0.17, 0.17, O], [4.08, 0.22, 0.0, 0.0, O]], 10);                                       // cubo da hélice
+  g.loft([[-3.8, 0.28, 0.08, 0.16, W], [-2.9, 0.2, 0.25, 0.33, W], [-2.5, 0.16, 0.29, 0.38, O], [-2.0, 0.13, 0.33, 0.43, O], [-1.6, 0.1, 0.36, 0.46, W],
+    [-0.4, 0.06, 0.45, 0.58, W], [1.0, 0.1, 0.5, 0.62, W], [2.3, 0.15, 0.5, 0.58, W], [2.35, 0.15, 0.49, 0.56, O], [3.2, 0.2, 0.42, 0.48, O], [3.72, 0.22, 0.3, 0.32, O]], 10);
+  g.loft([[-1.25, 0.56, 0, 0, GLS], [-0.6, 0.64, 0.3, 0.4, GLS], [0.6, 0.68, 0.36, 0.44, GLS], [1.6, 0.6, 0.3, 0.26, GLS], [1.95, 0.55, 0, 0, GLS]], 10); // canopy
+  for (const z of [-0.55, 0.1, 0.95]) g.loft([[z, 0.66, 0.37, 0.45, G2], [z + 0.07, 0.66, 0.37, 0.45, G2]], 10);                     // armação
+  const WG = [[0.42, -0.38, 1.15, -0.95], [5.22, 0.04, 0.72, -0.25], 0.32, 0.12]; wingP(g, ...WG, W, O, 0.82);
+  wingP(g, [0.18, 0.24, -2.85, -3.75], [1.75, 0.24, -3.1, -3.68], 0.12, 0.05, W, O, 0.55);
+  finP(g, [0.35, -2.55, -3.88], [1.45, -3.2, -3.78], 0.14, 0.06, W, O, 0.62);
+  for (const k of [-1, 1]) {
+    g.box(k * 0.5 - 0.06, -0.1, 2.55, k * 0.5 + 0.06, 0.0, 3.05, K);                       // escapes
+    g.cyl('z', k * 2.0, -0.46, 0.55, 0.05, 1.3, K, 6);                                        // metralhadoras (invenção do jogo)
+    strut(g, k * 1.0, -1.0, -0.38, 0.95, 0.06); wheel(g, k * 1.0, -1.0, 0.95, 0.24, 0.14);
+    cruzDeCristo(g, k * 0.41, 0.08, -1.1, 0.5, true, TK);
+  }
+  strut(g, 0, -0.45, -0.1, -3.4, 0.03); wheel(g, 0, -0.48, -3.42, 0.08, 0.06);
+  roundW(g, WG, 0.66, 0.85);
+  return { spins: [{ p: [0, 0.22, 3.95], ax: 'z', r: 1.04, n: 2, ch: 0.2, col: K, tip: 0xffd000 }], muz: [[2.0, -0.46, 1.25]],
+    probes: [[0, 0.22, 4.1], [5.22, 0.04, 0.2], [-5.22, 0.04, 0.2], [0, 1.45, -3.6], [0, 0.28, -3.85], [1.75, 0.24, -3.4], [-1.75, 0.24, -3.4], [0, 1.1, 0.4], [0, -1.24, 0.95]] };
+}
+// Socata TB-30 Epsilon: asa baixa, canopy em bolha, trem triciclo, hélice tripá
+function mTB30(g) {
+  const W = 0xf0f0ec, O = CK_O, K = CK_K;
+  g.loft([[3.55, 0.2, 0.19, 0.19, O], [3.88, 0.2, 0, 0, O]], 10);
+  g.loft([[-3.72, 0.3, 0.08, 0.14, O], [-2.4, 0.22, 0.24, 0.32, O], [-2.2, 0.2, 0.27, 0.36, W], [-1.0, 0.15, 0.42, 0.52, W], [0.3, 0.1, 0.55, 0.62, W],
+    [1.8, 0.12, 0.55, 0.6, W], [3.0, 0.15, 0.48, 0.52, W], [3.55, 0.2, 0.34, 0.36, W]], 10);
+  g.loft([[-1.35, 0.6, 0, 0, GLS], [-0.5, 0.72, 0.35, 0.44, GLS], [0.7, 0.74, 0.4, 0.47, GLS], [1.7, 0.64, 0.32, 0.3, GLS], [2.05, 0.58, 0, 0, GLS]], 10);
+  g.loft([[0.52, 0.74, 0.41, 0.48, K], [0.6, 0.74, 0.41, 0.48, K]], 10);
+  const WG = [[0.5, -0.32, 1.1, -0.75], [3.96, 0.05, 0.6, -0.15], 0.3, 0.12]; wingP(g, ...WG, W, O, 0.84);
+  wingP(g, [0.15, 0.25, -2.75, -3.6], [1.55, 0.25, -3.15, -3.65], 0.12, 0.05, O);
+  finP(g, [0.38, -2.2, -3.72], [1.5, -3.15, -3.78], 0.14, 0.06, W, O, 0.6);
+  for (const k of [-1, 1]) {
+    g.cyl('z', k * 2.3, -0.58, 0.05, 0.13, 1.4, 0x5a5e62, 8).cyl('z', k * 2.3, -0.58, 0.76, 0.1, 0.04, 0x222222, 8); // casulos de rockets
+    strut(g, k * 1.3, -0.95, -0.3, -0.2, 0.05); wheel(g, k * 1.3, -0.97, -0.2, 0.22, 0.13);
+    cruzDeCristo(g, k * 0.38, 0.17, -1.4, 0.45, true, TK);
+  }
+  strut(g, 0, -0.95, -0.4, 2.6, 0.045); wheel(g, 0, -0.97, 2.6, 0.18, 0.1);
+  roundW(g, WG, 0.62, 0.7);
+  return { spins: [{ p: [0, 0.2, 3.8], ax: 'z', r: 0.92, n: 3, ch: 0.2, col: K, tip: 0xffd000 }], muz: [[1.4, -0.4, 0.9]], sec: [[2.3, -0.58, 0.8], [-2.3, -0.58, 0.8]],
+    probes: [[0, 0.2, 3.88], [3.96, 0.05, 0.25], [-3.96, 0.05, 0.25], [0, 1.5, -3.5], [0, 0.3, -3.72], [1.55, 0.25, -3.4], [-1.55, 0.25, -3.4], [0, 1.2, 0.4], [0, -1.19, 0]] };
+}
+// AW119 Kx Koala (Esq. 552): cabine envidraçada, motor no dorso, cauda fina com estabilizador e derivas, esquis
+function mKoala(g) {
+  const C = 0xe9ecee, A = 0xd8401c, K = 0x2a2c2e;
+  g.loft([[-6.95, 1.3, 0.11, 0.13, C], [-6.3, 1.26, 0.15, 0.17, C], [-4.6, 1.22, 0.18, 0.2, A], [-4.0, 1.2, 0.19, 0.21, A], [-2.3, 1.12, 0.26, 0.28, C], [-1.8, 1.0, 0.45, 0.5, C],
+    [-1.0, 0.76, 0.78, 0.85, C], [0.2, 0.65, 0.86, 0.92, C], [1.4, 0.6, 0.86, 0.9, A], [1.9, 0.6, 0.84, 0.86, C], [2.6, 0.55, 0.74, 0.76, GLS], [3.2, 0.5, 0.42, 0.45, GLS], [3.42, 0.52, 0, 0, GLS]], 12);
+  g.loft([[-2.0, 1.55, 0.2, 0.16, C], [-1.4, 1.62, 0.52, 0.32, C], [0.7, 1.62, 0.52, 0.3, C], [1.05, 1.56, 0, 0, C]], 10);   // carenagem do motor
+  g.cyl('z', 0.3, 1.6, -2.05, 0.14, 0.3, K, 8);                                                                                 // escape
+  g.cyl('y', 0, 1.95, 0, 0.12, 0.42, K, 8).cyl('y', 0, 2.2, 0, 0.32, 0.12, 0x6a6e72, 10);                                       // mastro + cubo
+  for (const k of [-1, 1]) {
+    g.box(k * 0.865, 0.7, 0.2, k * 0.9, 1.25, 1.7, GLS).box(k * 0.82, 0.62, -0.8, k * 0.87, 1.2, 0.05, GLS);                        // janelas e porta
+    g.cyl('z', k * 1.1, -0.45, 0.35, 0.06, 3.9, K, 6).cyl('y', k * 1.0, -0.2, 1.3, 0.05, 0.5, K, 6).cyl('y', k * 1.0, -0.2, -0.9, 0.05, 0.5, K, 6); // esquis
+    g.cyl('z', k * 1.12, 0.0, 1.0, 0.15, 1.5, 0x3a3e42, 8).cyl('z', k * 1.12, 0.0, 1.78, 0.1, 0.06, 0x181818, 8);                  // casulos (metralhadora / rockets)
+    g.box(k * 0.6, -0.05, 0.7, k * 1.1, 0.05, 1.2, 0x3a3e42);
+    cruzDeCristo(g, k * 0.2, 1.24, -5.2, 0.42, true, TK);
+  }
+  g.cyl('x', 0, -0.2, 1.3, 0.05, 2.2, K, 6).cyl('x', 0, -0.2, -0.9, 0.05, 2.2, K, 6);
+  wingP(g, [0.12, 1.25, -5.3, -5.9], [1.35, 1.25, -5.4, -5.85], 0.12, 0.08, C);
+  for (const k of [-1, 1]) g.slab([k * 1.38, 1.0, -5.3], [k * 1.38, 1.0, -5.9], [k * 1.38, 1.6, -5.95], [k * 1.38, 1.6, -5.5], 0.05, 0.04, [1, 0, 0], A);
+  finP(g, [1.3, -6.15, -6.9], [2.45, -6.65, -7.05], 0.12, 0.06, C, A, 0.5);
+  finP(g, [1.1, -6.4, -6.9], [0.55, -6.75, -6.98], 0.1, 0.05, C);
+  return { heli: true, spins: [{ p: [0, 2.3, 0], ax: 'y', r: 5.42, n: 4, ch: 0.34, col: 0x2c2e30, tip: 0xe0e0d8, hub: 0.3 }, { p: [-0.22, 1.85, -6.85], ax: 'x', r: 0.95, n: 2, ch: 0.16, col: 0x2c2e30, tip: 0xe0e0d8, hub: 0.1 }],
+    muz: [[1.12, 0.0, 1.8]], sec: [[1.12, 0.0, 1.8], [-1.12, 0.0, 1.8]],
+    probes: [[0, 0.52, 3.42], [0, 1.3, -7.0], [0, 2.45, -6.9], [3.4, 2.3, 0], [-3.4, 2.3, 0], [0, 2.3, 3.4], [0, 2.3, -3.4], [1.12, -0.5, 0], [-1.12, -0.5, 0]] };
+}
+// AgustaWestland EH-101 Merlin (Esq. 751): fuselagem larga com rampa, 3 motores no dorso, 5 pás, trem com sponsons
+function mMerlin(g) {
+  const C = 0x6d7a6a, D = 0x56614f, K = 0x26282a;
+  g.loft([[-10.7, 3.2, 0.32, 0.38, C], [-9.6, 3.0, 0.42, 0.48, C], [-6.8, 2.7, 0.62, 0.58, C], [-5.0, 2.1, 1.12, 0.98, C], [-2.5, 1.4, 1.42, 1.52, C],
+    [6.5, 1.4, 1.42, 1.52, C], [8.3, 1.2, 1.2, 1.25, C], [9.1, 1.0, 0.72, 0.76, D], [9.45, 1.0, 0, 0, D]], 12);
+  g.box(-1.0, 1.75, 7.55, 1.0, 2.4, 8.5, GLS);                                                                                       // para-brisas
+  for (const k of [-1, 1]) {
+    for (const z of [5.6, 3.7, 1.8, -0.1]) g.box(k * 1.4, 1.75, z - 0.35, k * 1.46, 2.25, z + 0.35, GLS);                              // janelas da cabine
+    g.box(k * 1.18, 1.6, 7.0, k * 1.32, 2.3, 7.9, GLS);
+    g.loft([[-3.3, 0.45, 0, 0, C, k * 1.55], [-2.6, 0.45, 0.55, 0.55, C, k * 1.55], [0.4, 0.45, 0.5, 0.5, C, k * 1.55], [0.9, 0.42, 0, 0, C, k * 1.55]], 8); // sponsons
+    wheel(g, k * 1.95, -0.48, -1.2, 0.45, 0.32); strut(g, k * 1.8, -0.4, 0.2, -1.2, 0.08);
+    wheel(g, k * 0.22, -0.52, 6.8, 0.34, 0.2);
+    cruzDeCristo(g, k * 1.37, 1.6, -3.2, 1.0, true, TK);
+  }
+  strut(g, 0, -0.5, 0.1, 6.8, 0.07);
+  g.loft([[-3.7, 2.95, 0.6, 0.38, C], [-2.8, 3.06, 1.0, 0.55, C], [2.6, 3.06, 0.96, 0.55, C], [3.05, 3.0, 0, 0, C]], 10);         // 3 motores
+  g.cyl('z', 0.6, 3.1, 2.75, 0.24, 0.1, K, 8).cyl('z', -0.6, 3.1, 2.75, 0.24, 0.1, K, 8).cyl('z', 0, 3.4, 2.7, 0.22, 0.1, K, 8);
+  g.cyl('y', 0, 3.8, 0.4, 0.24, 0.55, K, 8).cyl('y', 0, 4.05, 0.4, 0.5, 0.18, 0x6a6e72, 10);
+  finP(g, [3.0, -9.3, -10.8], [5.95, -10.6, -11.3], 0.42, 0.2, C);
+  g.slab([0.2, 4.25, -10.3], [0.2, 4.25, -11.2], [2.65, 4.45, -11.2], [2.65, 4.45, -10.65], 0.18, 0.08, [0, 1, 0], C);
+  return { heli: true, spins: [{ p: [0, 4.2, 0.4], ax: 'y', r: 9.3, n: 5, ch: 0.6, col: 0x2a2c2e, tip: 0xd8d8d0, hub: 0.5 }, { p: [-0.55, 5.0, -10.6], ax: 'x', r: 2.0, n: 4, ch: 0.24, col: 0x2a2c2e, hub: 0.18 }],
+    muz: [[1.45, 1.55, 4.6]],
+    probes: [[0, 1.0, 9.45], [0, 3.2, -11.0], [0, 5.95, -11.0], [5.6, 4.2, 0.4], [-5.6, 4.2, 0.4], [0, 4.2, 6.0], [0, 4.2, -5.2], [1.95, -0.93, -1.2], [-1.95, -0.93, -1.2]] };
+}
+// transporte genérico de asa alta/baixa (C-295M, P-3C, KC-390, C-130H): secções e superfícies por parâmetros
+function mTransport(g, o) {
+  const C = o.c, D = o.d, R = o.r || D, K = 0x26282a;
+  g.loft(o.fus, 12);
+  for (const k of [-1, 1]) {
+    g.box(k * o.win[0] - 0.04, o.win[1], o.win[3], k * o.win[0] + 0.04, o.win[2], o.win[4], GLS);                  // janelas laterais do cockpit
+    for (let z = o.cab[0]; z > o.cab[1]; z -= o.cab[2]) g.box(k * o.cab[3] - 0.03, o.cab[4] - 0.18, z - 0.2, k * o.cab[3] + 0.03, o.cab[4] + 0.18, z + 0.2, GLS); // vigias
+    if (o.spon) g.loft(o.spon.map((s) => [s[0], s[1], s[2], s[3], C, k * o.sponX]), 8);
+    for (const z of o.mainZ) { wheel(g, k * o.mainX, o.gy, z, o.wr, o.wr * 0.7); strut(g, k * o.mainX, o.gy, o.gy + o.wr * 1.6, z, o.wr * 0.18); }
+  }
+  g.box(-o.win[0] * 0.8, o.win[2] - 0.12, o.win[4] - 0.05, o.win[0] * 0.8, o.win[2] + 0.06, o.win[4] + 0.25, GLS);    // para-brisas
+  wheel(g, 0, o.gy, o.noseZ, o.wr * 0.72, o.wr * 0.9); strut(g, 0, o.gy, o.gy + o.wr * 2.2, o.noseZ, o.wr * 0.14);
+  if (o.fair) g.loft(o.fair, 8);
+  wingP(g, o.wing[0], o.wing[1], o.wing[2], o.wing[3], C);
+  wingP(g, o.ht[0], o.ht[1], o.ht[2], o.ht[3], C);
+  finP(g, o.fin[0], o.fin[1], o.fin[2], o.fin[3], C, o.finTip, 0.82);
+  if (o.fill) finP(g, o.fill[0], o.fill[1], o.fill[2], o.fill[3], C);
+  const spins = [], noz = [];
+  for (const e of o.eng) for (const k of [-1, 1]) {
+    const x = k * e.x;
+    if (e.jet) { // turbofan: entrada escura à frente, tubeira atrás, pilone até à asa
+      g.loft([[e.z0, e.y, e.r * 0.72, e.r * 0.72, R, x], [e.z0 + 0.5, e.y, e.r * 0.95, e.r * 0.95, C, x], [e.z1 - 1.2, e.y, e.r * 1.04, e.r * 1.04, C, x], [e.z1 - 0.12, e.y, e.r * 0.98, e.r * 0.98, D, x], [e.z1, e.y, e.r * 0.9, e.r * 0.9, K, x]], 12);
+      g.slab([x, e.y + e.r * 0.8, e.z0 + 3.4], [x, e.y + e.r * 0.8, e.z0 + 0.6], [x, e.py, e.z0 + 0.1], [x, e.py, e.z0 + 2.2], 0.3, 0.22, [1, 0, 0], C);
+      noz.push([x, e.y, e.z0, e.r * 0.6]);
+    } else { // turbo-hélice: nacele + cone + hélice
+      g.loft([[e.z1, e.y + e.r * 0.35, e.r * 0.28, e.r * 0.4, C, x], [e.z1 + 2.0, e.y + e.r * 0.1, e.r * 0.85, e.r * 1.05, C, x], [e.z0 - 1.0, e.y, e.r, e.r * 1.15, C, x], [e.z0, e.y, e.r * 0.78, e.r * 0.85, C, x]], 10);
+      g.loft([[e.z0, e.y, e.r * 0.55, e.r * 0.55, K, x], [e.z0 + 0.9, e.y, 0, 0, K, x]], 10);
+      spins.push({ p: [x, e.y, e.z0 + 0.2], ax: 'z', r: e.pr, n: e.blades, ch: e.pr * 0.17, col: PRP, hub: e.r * 0.5 });
+    }
+  }
+  roundW(g, o.wing, o.rnd[0], o.rnd[1]); for (const k of [-1, 1]) cruzDeCristo(g, k * o.rndF[0], o.rndF[1], o.rndF[2], o.rndF[3], true, TK);
+  if (o.ramp) g.slab([-1.3, o.ramp[0], o.ramp[1]], [-1.3, o.ramp[0] - 1.6, o.ramp[2]], [1.3, o.ramp[0] - 1.6, o.ramp[2]], [1.3, o.ramp[0], o.ramp[1]], 0.18, 0.18, [0, 1, 0], K); // rampa aberta
+  return { spins, noz, muz: o.muz, probes: o.probes };
+}
+const mC295 = (g) => mTransport(g, { c: 0x9aa3a6, d: 0x7d878b, r: 0x6a7378,
+  fus: [[-12.15, 2.0, 0.22, 0.25], [-8.8, 1.55, 0.62, 0.6], [-5.5, 0.75, 1.15, 1.05], [-2.5, 0.2, 1.4, 1.45], [9.8, 0.15, 1.38, 1.42], [11.2, 0.05, 1.12, 1.18], [11.95, -0.05, 0.55, 0.6, 0x6a7378], [12.25, -0.05, 0, 0, 0x6a7378]].map((s) => s[4] ? s : s.concat(0x9aa3a6)),
+  win: [1.12, 0.55, 1.05, 10.3, 11.25], cab: [8.4, -3.4, 1.55, 1.38, 0.55], spon: [[-3.7, -0.85, 0, 0], [-2.9, -0.9, 0.48, 0.55], [1.2, -0.9, 0.48, 0.55], [1.9, -0.85, 0, 0]], sponX: 1.45,
+  mainX: 1.65, mainZ: [-0.3, -1.5], gy: -1.6, wr: 0.42, noseZ: 9.4,
+  fair: [[-1.7, 1.45, 0, 0, 0x9aa3a6], [-1.0, 1.52, 1.0, 0.35, 0x9aa3a6], [2.0, 1.52, 1.0, 0.35, 0x9aa3a6], [2.6, 1.45, 0, 0, 0x9aa3a6]],
+  wing: [[1.3, 1.5, 2.0, -0.7], [12.9, 1.78, 1.15, -0.35], 0.5, 0.18], ht: [[0.2, 2.05, -10.0, -11.7], [4.3, 2.15, -10.9, -12.0], 0.22, 0.1],
+  fin: [[2.2, -7.6, -11.95], [8.4, -10.8, -12.3], 0.32, 0.14], finTip: 0x7d878b, fill: [[1.6, -5.2, -8.0], [2.6, -7.6, -8.2], 0.2, 0.2],
+  eng: [{ x: 3.9, y: 1.12, r: 0.6, z0: 4.1, z1: -2.2, pr: 1.95, blades: 6 }],
+  rnd: [0.68, 1.5], rndF: [0.99, 1.02, -6.6, 1.1], muz: [[1.25, -0.45, 10.4]],
+  probes: [[0, -0.05, 12.25], [12.9, 1.78, 0.4], [-12.9, 1.78, 0.4], [0, 8.4, -11.5], [0, 2.0, -12.15], [4.3, 2.15, -11.4], [-4.3, 2.15, -11.4], [0, 1.3, 10.6], [0, -2.0, 0]] });
+const mP3 = (g) => mTransport(g, { c: 0xc4c9cc, d: 0x8a9296, r: 0x5a6266,
+  fus: [[-19.9, 1.0, 0, 0, 0x8a9296], [-19.5, 1.0, 0.18, 0.18, 0x8a9296], [-17.2, 1.0, 0.22, 0.22, 0x8a9296], [-17.0, 1.0, 0.32, 0.32], [-15.5, 0.95, 0.6, 0.62], [-11.5, 0.5, 1.25, 1.25],
+    [-6.0, 0.0, 1.68, 1.72], [14.5, 0.0, 1.65, 1.72], [16.0, -0.15, 1.3, 1.35], [16.9, -0.35, 0.65, 0.7, 0x5a6266], [17.35, -0.4, 0, 0, 0x5a6266]].map((s) => s[4] ? s : s.concat(0xc4c9cc)),
+  win: [1.22, 0.6, 1.22, 14.6, 15.9], cab: [12.0, -9.0, 2.2, 1.66, 0.5], mainX: 4.6, mainZ: [-0.5], gy: -2.65, wr: 0.55, noseZ: 13.5,
+  wing: [[1.6, -0.85, 3.2, -1.9], [15.2, 0.35, 0.4, -1.1], 0.62, 0.22], ht: [[0.5, 1.25, -13.6, -16.0], [7.0, 1.8, -15.4, -16.6], 0.3, 0.12],
+  fin: [[1.4, -10.5, -16.7], [9.2, -15.3, -17.1], 0.36, 0.14], finTip: 0x8a9296, fill: [[1.5, -6.5, -11.0], [2.4, -10.5, -11.0], 0.22, 0.22],
+  eng: [{ x: 4.6, y: -0.22, r: 0.62, z0: 5.5, z1: -2.8, pr: 2.05, blades: 4 }, { x: 9.4, y: 0.02, r: 0.6, z0: 5.0, z1: -2.6, pr: 2.05, blades: 4 }],
+  rnd: [0.72, 1.7], rndF: [1.47, 0.3, -9.0, 1.3], muz: [[1.45, -0.75, 14.0]],
+  probes: [[0, -0.4, 17.35], [15.2, 0.35, -0.4], [-15.2, 0.35, -0.4], [0, 9.2, -16.4], [0, 1.0, -19.9], [7.0, 1.8, -16.0], [-7.0, 1.8, -16.0], [0, 1.3, 15.2], [0, -3.2, -0.5]] });
+const mKC390 = (g) => mTransport(g, { c: 0xa4abb0, d: 0x7d868c, r: 0x4e555a,
+  fus: [[-17.4, 3.2, 0.25, 0.25], [-14.5, 2.7, 0.85, 0.75], [-10.5, 1.4, 1.65, 1.45], [-5.5, 0.25, 2.2, 2.2], [14.2, 0.25, 2.1, 2.15], [16.0, 0.0, 1.6, 1.65], [17.1, -0.25, 0.72, 0.78, 0x4e555a], [17.55, -0.3, 0, 0, 0x4e555a]].map((s) => s[4] ? s : s.concat(0xa4abb0)),
+  win: [1.42, 1.1, 1.75, 14.6, 15.9], cab: [12.0, -5.0, 2.4, 2.17, 0.9], spon: [[-4.4, -1.35, 0, 0], [-3.5, -1.45, 0.58, 0.62], [1.2, -1.45, 0.58, 0.62], [2.0, -1.4, 0, 0]], sponX: 2.0,
+  mainX: 2.15, mainZ: [-0.5, -1.9], gy: -2.35, wr: 0.55, noseZ: 13.0,
+  fair: [[-4.0, 2.05, 0, 0, 0xa4abb0], [-2.5, 2.2, 1.5, 0.5, 0xa4abb0], [3.6, 2.2, 1.5, 0.5, 0xa4abb0], [4.5, 2.05, 0, 0, 0xa4abb0]],
+  wing: [[1.9, 2.1, 3.6, -2.2], [17.5, 1.45, -3.6, -5.4], 0.75, 0.25], ht: [[0.3, 10.95, -14.4, -16.5], [6.4, 10.95, -16.0, -17.2], 0.3, 0.12],
+  fin: [[2.6, -9.0, -15.6], [11.0, -14.5, -16.8], 0.42, 0.22], finTip: 0x7d868c,
+  eng: [{ x: 6.4, y: 0.72, r: 1.0, z0: 0.2, z1: 6.3, py: 1.9, jet: true }],
+  rnd: [0.68, 2.0], rndF: [1.84, 1.05, -9.0, 1.4], muz: [[1.6, -0.6, 14.4]],
+  probes: [[0, -0.3, 17.55], [17.5, 1.45, -4.5], [-17.5, 1.45, -4.5], [0, 11.0, -15.6], [0, 3.2, -17.4], [6.4, 10.95, -16.6], [-6.4, 10.95, -16.6], [0, 2.0, 15.0], [0, -2.9, -1.2]] });
+function mC130(g, o) {
+  return mTransport(g, { c: 0x8a9080, d: 0x6c7266, r: 0x4a4e48,
+    fus: [[-14.8, 2.8, 0.32, 0.32], [-12.0, 2.2, 0.95, 0.8], [-8.0, 1.0, 1.75, 1.5], [-4.0, 0.2, 2.15, 2.1], [12.6, 0.2, 2.0, 2.05], [13.9, -0.05, 1.45, 1.5, 0x4a4e48], [14.6, -0.3, 0.62, 0.62, 0x4a4e48], [14.9, -0.35, 0, 0, 0x4a4e48]].map((s) => s[4] ? s : s.concat(0x8a9080)),
+    win: [1.3, 1.05, 1.7, 12.5, 13.6], cab: [10.5, -4.0, 2.4, 2.12, 0.7], spon: [[-4.0, -1.15, 0, 0], [-3.2, -1.3, 0.58, 0.66], [1.8, -1.3, 0.58, 0.66], [2.5, -1.25, 0, 0]], sponX: 2.05,
+    mainX: 2.15, mainZ: [0.3, -1.6], gy: -2.0, wr: 0.6, noseZ: 11.0,
+    fair: [[-3.0, 2.1, 0, 0, 0x8a9080], [-2.2, 2.25, 1.3, 0.45, 0x8a9080], [2.8, 2.25, 1.3, 0.45, 0x8a9080], [3.4, 2.1, 0, 0, 0x8a9080]],
+    wing: [[2.0, 2.15, 2.5, -2.4], [20.2, 2.35, 1.2, -0.9], 0.8, 0.28], ht: [[0.5, 2.85, -11.2, -14.1], [7.9, 2.85, -12.7, -14.3], 0.3, 0.12],
+    fin: [[2.9, -8.4, -14.6], [11.0, -12.4, -14.4], 0.4, 0.2], finTip: 0x6c7266, fill: [[2.3, -5.5, -9.5], [3.2, -8.4, -9.0], 0.25, 0.25],
+    eng: [{ x: 5.0, y: 1.45, r: 0.65, z0: 5.0, z1: -2.4, pr: 2.05, blades: 4 }, { x: 10.2, y: 1.55, r: 0.65, z0: 4.8, z1: -2.2, pr: 2.05, blades: 4 }],
+    rnd: [0.7, 2.2], rndF: [1.82, 0.9, -7.5, 1.4], muz: [[1.9, -0.6, 12.6]], ramp: o && o.ramp ? [0.6, -9.0, -12.2] : null,
+    probes: [[0, -0.35, 14.9], [20.2, 2.35, 0.1], [-20.2, 2.35, 0.1], [0, 11.0, -13.4], [0, 2.8, -14.8], [7.9, 2.85, -13.5], [-7.9, 2.85, -13.5], [0, 1.9, 13.0], [0, -2.6, -0.6]] });
+}
+// Dassault/Dornier Alpha Jet A (ataque ao solo, retirado em 2018): o mini avião dos ataques aéreos do co-op
+function mAlpha(g) {
+  const C = 0x6d7d4c, D = 0x55643a, K = 0x2a2c2e;
+  g.loft([[-6.45, 0.4, 0.26, 0.28, K], [-6.1, 0.38, 0.3, 0.32, D], [-4.5, 0.3, 0.45, 0.5, C], [-1.5, 0.15, 0.7, 0.72, C], [2.5, 0.1, 0.62, 0.7, C], [4.8, 0.05, 0.5, 0.55, C], [6.1, 0.0, 0.3, 0.32, D], [6.65, 0.0, 0, 0, D]], 10);
+  g.loft([[0.2, 0.62, 0, 0, GLS], [1.0, 0.76, 0.38, 0.4, GLS], [2.6, 0.82, 0.42, 0.44, GLS], [4.2, 0.68, 0.3, 0.3, GLS], [4.6, 0.6, 0, 0, GLS]], 10);
+  for (const k of [-1, 1]) {
+    g.loft([[-1.6, 0.2, 0.3, 0.38, C, k * 0.72], [1.5, 0.2, 0.34, 0.44, C, k * 0.72], [1.6, 0.2, 0.32, 0.42, K, k * 0.72]], 8);
+    g.cyl('z', k * 2.4, -0.2, -0.6, 0.22, 2.2, 0x444444, 8).box(k * 2.4 - 0.04, -0.05, -1.2, k * 2.4 + 0.04, 0.42, 0.0, D);
+    cruzDeCristo(g, k * 0.54, 0.26, -3.6, 0.45, true, TK);
+  }
+  const WG = [[0.7, 0.45, 0.9, -1.9], [4.55, 0.12, -1.4, -2.6], 0.3, 0.1]; wingP(g, ...WG, C);
+  wingP(g, [0.2, 0.62, -4.3, -5.6], [2.2, 0.78, -5.2, -5.9], 0.14, 0.06, C);
+  finP(g, [0.65, -2.8, -5.7], [2.9, -5.0, -6.05], 0.2, 0.08, C);
+  roundW(g, WG, 0.6, 0.75);
+  return {};
+}
+// constrói o modelo à escala do jogo: corpo, versão estacionada (com pás), 4 fotogramas das pás e disco translúcido
+const SPIN_F = 4;
+function spinBlades(g, sp, k) {
+  const step = 6.2832 / sp.n, a0 = k / SPIN_F * step, hub = sp.hub || sp.r * 0.12, th = sp.th || sp.ch * 0.22;
+  for (let b = 0; b < sp.n; b++) {
+    const a = a0 + b * step, [x, y, z] = sp.p;
+    if (sp.tip != null) g.blade(x, y, z, sp.ax, a, hub, sp.r * 0.88, sp.ch, th, sp.col).blade(x, y, z, sp.ax, a, sp.r * 0.88, sp.r, sp.ch * 0.85, th, sp.tip);
+    else g.blade(x, y, z, sp.ax, a, hub, sp.r, sp.ch, th, sp.col);
+  }
+}
+function acMake(model, real, span, o) {
+  const g = new Geo(), info = model(g, o) || {}, s = span / real, S3 = (p) => p.map((v) => v * s), spins = info.spins || [];
+  const geo = g.build().scale(s, s, s); geo.computeBoundingBox();
+  let frames = null, disc = null, parked = geo;
+  if (spins.length) {
+    frames = []; for (let k = 0; k < SPIN_F; k++) { const b = new Geo(); for (const sp of spins) spinBlades(b, sp, k); frames.push(b.build().scale(s, s, s)); }
+    const d = new Geo(); for (const sp of spins) d.cyl(sp.ax, sp.p[0], sp.p[1], sp.p[2], sp.r * 0.97, sp.r * 0.012, 0xc4c8cc, 20); disc = d.build().scale(s, s, s);
+    const g2 = new Geo(); model(g2, o); for (const sp of spins) spinBlades(g2, sp, 1); parked = g2.build().scale(s, s, s);
+  }
+  return { geo, parked, frames, disc, heli: !!info.heli, nB: spins.length ? spins[0].n : 2, bb: geo.boundingBox,
+    muz: (info.muz || [[0, 0, real * 0.4]]).map(S3), secP: (info.sec || []).map(S3), noz: (info.noz || []).map(S3), probes: (info.probes || []).map(S3) };
+}
+// pás a girar + disco translúcido (2 malhas por avião, partilhadas por tipo)
+const discMat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide });
+const flameMat = new T.MeshBasicMaterial({ color: 0xff9a40, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+const flameGeo = new T.ConeGeometry(1, 1, 10, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -0.5); // aponta para trás (-z)
+function mkSpin(obj, mat) {
+  const sp = { b: new T.Mesh(new T.BufferGeometry(), mat), d: new T.Mesh(new T.BufferGeometry(), discMat), f: new T.Mesh(flameGeo, flameMat), ph: Math.random(), V: null };
+  sp.b.visible = sp.d.visible = sp.f.visible = false; sp.d.renderOrder = 2; sp.f.renderOrder = 3; obj.add(sp.b, sp.d, sp.f); return sp;
+}
+function spinSet(sp, V) {
+  sp.V = V; const on = !!(V && V.frames); sp.b.visible = on; sp.d.visible = false;
+  if (on) { sp.b.geometry = V.frames[0]; sp.d.geometry = V.disc; }
+  const n = V && V.noz[0]; sp.f.visible = false; if (n) { sp.f.position.set(n[0], n[1], n[2]); sp.f.scale.setScalar(n[3] * 2); }
+}
+// thr 0..1; ab = pós-combustão
+function spinTick(sp, dt, thr, ab) {
+  const V = sp.V; if (!V) return;
+  if (V.frames) {
+    const rps = V.heli ? 3.2 + thr * 1.6 : 1.2 + thr * 9;
+    sp.ph = (sp.ph + rps * dt * V.nB) % 1; sp.b.geometry = V.frames[Math.floor(sp.ph * SPIN_F) % SPIN_F];
+    sp.d.visible = V.heli || thr > 0.12;
+  }
+  if (V.noz.length && V.fm.ab) { // chama da pós-combustão (F-16)
+    const n = V.noz[0], k = ab ? 1 : thr > 0.6 ? 0.35 * (thr - 0.6) / 0.4 : 0;
+    sp.f.visible = k > 0.02; if (sp.f.visible) sp.f.scale.set(n[3] * 0.95, n[3] * 0.95, n[3] * (1.5 + 3.5 * k) * (0.85 + Math.random() * 0.3));
+    flameMat.opacity = 0.3 + 0.3 * k; // translúcida: não tapa o avião visto de trás
+  }
+}
+// ---------------- dados da frota: classe de voo, armas, vida ----------------
+const FM = { // física por classe: aceleração, arrasto, gravidade, resposta (inércia), perda na curva, picada, inclinação, câmara
+  jet: { acc: 1.5, drag: 0.35, grav: 1.35, resp: 9, bleed: 0.42, pr: 2.2, bank: 0.55, rollMax: 1.35, rr: 9, corner: 0.55, ab: 1.35, lag: 24, camRoll: 0.32, fov: 10 },
+  prop: { acc: 0.8, drag: 0.5, grav: 1.1, resp: 7, bleed: 0.18, pr: 1.7, bank: 0.42, rollMax: 1.0, rr: 5.5, corner: 0.42, ab: 0, lag: 30, camRoll: 0.2, fov: 5 },
+  heavy: { acc: 0.42, drag: 0.3, grav: 1.25, resp: 2.3, bleed: 0.22, pr: 0.9, bank: 0.36, rollMax: 0.55, rr: 1.8, corner: 0.5, ab: 0, lag: 12, camRoll: 0.12, fov: 4 },
+  heli: { acc: 1.6, drag: 0, grav: 0, resp: 6, bleed: 0, pr: 1.2, bank: 0, rollMax: 0.32, rr: 4, corner: 0, ab: 0, lag: 18, camRoll: 0.1, fov: 3 },
+};
+const GUN = { // c = tipo de traçador na rede; dmg = × (10 de dano por bala a curta distância)
+  mg: { rate: 0.075, dmg: 0.5, spread: 0.02, col: 0xffd040, w: 0.004, c: 1, snd: 'mg', txt: 'metralhadoras' },
+  cannon: { rate: 0.045, dmg: 0.42, spread: 0.012, col: 0xfff2b0, w: 0.0035, c: 5, snd: 'cannon', txt: 'canhão M61 20 mm' },
+  hmg: { rate: 0.11, dmg: 0.95, spread: 0.032, col: 0xff9a30, w: 0.006, c: 4, snd: 'hmg', txt: 'metralhadoras pesadas .50' },
+  hmgL: { rate: 0.09, dmg: 0.62, spread: 0.026, col: 0xffb040, w: 0.005, c: 4, snd: 'hmg', txt: 'metralhadora 12,7 mm' },
+};
+const SEC = {
+  msl: { kind: 'msl', n: 2, reload: 6, dmg: 38, txt: '2 mísseis AIM-9 (guiados)' },
+  rkt: { kind: 'rkt', n: 4, reload: 4, dmg: 22, txt: '4 rockets' },
+  rkt6: { kind: 'rkt', n: 6, reload: 5, dmg: 20, txt: '6 rockets' },
+};
+// real = envergadura (ou rotor) em metros; vmax m/s, viragem rad/s, perda m/s (à escala da sala)
+const FLEET = [
+  { id: 'f16', name: 'F-16M', short: 'F-16', cls: 'jet', real: 9.96, vmax: 3.0, turn: 2.0, stall: 1.0, hp: 75, gun: GUN.cannon, sec: SEC.msl, mdl: mF16, tag: 'Caça · o mais rápido · pós-combustão' },
+  { id: 'chip', name: 'CHIPMUNK Mk20', short: 'CHIPMUNK', cls: 'prop', real: 10.45, vmax: 1.8, turn: 2.45, stall: 0.42, hp: 90, gun: GUN.mg, sec: null, mdl: mChip, tag: 'Hélice · o mais ágil' },
+  { id: 'tb30', name: 'EPSILON TB-30', short: 'TB-30', cls: 'prop', real: 7.92, vmax: 2.15, turn: 2.25, stall: 0.5, hp: 85, gun: GUN.mg, sec: SEC.rkt, mdl: mTB30, tag: 'Hélice · ágil · rockets' },
+  { id: 'koala', name: 'AW119 KOALA', short: 'KOALA', cls: 'heli', real: 10.83, vmax: 1.5, turn: 2.4, stall: 0, hp: 100, gun: GUN.hmgL, sec: SEC.rkt6, mdl: mKoala, heli: true, acc: 1.7, climb: 1.05, tag: 'Helicóptero · paira · rockets' },
+  { id: 'merlin', name: 'EH-101 MERLIN', short: 'MERLIN', cls: 'heli', real: 18.59, vmax: 1.3, turn: 1.6, stall: 0, hp: 180, gun: GUN.hmg, sec: null, mdl: mMerlin, heli: true, acc: 0.95, climb: 0.8, tag: 'Helicóptero pesado · paira · blindado' },
+  { id: 'c295', name: 'C-295M', short: 'C-295', cls: 'heavy', real: 25.81, vmax: 1.8, turn: 1.45, stall: 0.6, hp: 185, gun: GUN.hmg, sec: null, mdl: mC295, tag: 'Pesado · .50 · resistente' },
+  { id: 'p3', name: 'P-3C ORION', short: 'P-3C', cls: 'heavy', real: 30.37, vmax: 2.0, turn: 1.35, stall: 0.65, hp: 200, gun: GUN.hmg, sec: SEC.rkt, mdl: mP3, tag: 'Pesado · .50 + rockets' },
+  { id: 'kc390', name: 'KC-390', short: 'KC-390', cls: 'heavy', real: 35.05, vmax: 2.45, turn: 1.3, stall: 0.75, hp: 210, gun: GUN.hmg, sec: null, mdl: mKC390, tag: 'Pesado a jato · rápido em reta' },
+  { id: 'c130', name: 'C-130H', short: 'C-130', cls: 'heavy', real: 40.41, vmax: 1.75, turn: 1.3, stall: 0.6, hp: 240, gun: GUN.hmg, sec: null, mdl: mC130, tag: 'Pesado · o mais resistente' },
+];
+// tamanhos: proporção real comprimida (sala grande: mais diferença; quarto: tudo mais pequeno para caber)
+const SPAN_AT = { sala: (r) => 0.58 * Math.pow(r / 10.45, 0.55), quarto: (r) => 0.58 * Math.pow(r / 10.45, 0.3) };
+FLEET.forEach((f, i) => {
+  f.i = i; f.fm = FM[f.cls]; f.V = {};
+  for (const m of ['sala', 'quarto']) {
+    const span = SPAN_AT[m](f.real), A = acMake(f.mdl, f.real, span), bb = A.bb, V = Object.create(f);
+    Object.assign(V, A, { span, map: m });
+    if (m === 'quarto') V.vmax = f.vmax * 0.85;
+    V.gear = Math.max(0.02, -bb.min.y);                                       // do eixo ao fundo (rodas/esquis)
+    V.hb = 0.26 * ((bb.max.x - bb.min.x) + (bb.max.z - bb.min.z)) / 2;        // hitbox: os grandes são alvos maiores (e têm mais vida)
+    V.hv = Math.max(0.05, 0.45 * (bb.max.y - bb.min.y));
+    V.cam = Math.max(1, span / 0.58 * 0.95) * (f.heli ? 1.1 : 1);
+    f.V[m] = V;
+  }
+});
+const acV = (f) => f.V[MAP === 'sala' ? 'sala' : 'quarto'];
+const chipGeo = FLEET[1].V.quarto.geo; // Chipmunk do co-op (envergadura 0,58 m)
 const chipMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const chip = new T.Mesh(chipGeo, chipMat); chip.rotation.order = 'YXZ'; chip.visible = false; scene.add(chip);
-const chipProp = new T.Mesh(new Geo().box(-0.005, -0.078, -0.002, 0.005, 0.078, 0.002, CK_K)
-  .box(-0.004, 0.066, -0.0025, 0.004, 0.078, 0.0025, 0xffd000).box(-0.004, -0.078, -0.0025, 0.004, -0.066, 0.0025, 0xffd000).build(), chipMat);
-chipProp.position.z = 0.192; chip.add(chipProp);
-const chipTag = label('CHIPMUNK', '#7fd8ff'); chipTag.scale.set(0.12, 0.03, 1); chipTag.material.depthTest = false; chipTag.visible = false;
+const chipSpin = mkSpin(chip, chipMat); spinSet(chipSpin, FLEET[1].V.quarto);
+plane.geometry = acMake(mAlpha, 9.11, 0.28).geo; // ataque aéreo do co-op: Alpha Jet
+const chipTags = {}; // etiqueta por cima da aeronave estacionada (uma por nome, criada quando é precisa)
+function chipTagOf(t) { let s = chipTags[t]; if (!s) { s = chipTags[t] = label(t, '#7fd8ff'); s.scale.set(0.12, 0.03, 1); s.material.depthTest = false; s.visible = false; } return s; }
+let chipTag = chipTagOf('CHIPMUNK');
+function setChipTag(t) { if (chipTags[t] === chipTag) return; chipTag.visible = false; chipTag = chipTagOf(t); }
 // paraquedas: cúpula low-poly + 4 cordas
 const chute = new T.Group();
 chute.add(new T.Mesh(new T.SphereGeometry(0.11, 8, 3, 0, Math.PI * 2, 0, Math.PI / 2.3),
@@ -2045,15 +2500,23 @@ chute.add(new T.Mesh(new T.SphereGeometry(0.106, 8, 1, 0, Math.PI * 2, Math.PI /
 chute.children[2].position.y = 0.2;
 chute.visible = false; scene.add(chute);
 
-let GEAR = 0.09;                             // altura do eixo da fuselagem acima das rodas (muda com o avião no dogfight)
-const CHIP_SPOT = [0.47, 0.76 + GEAR, 3.45]; // em cima da secretária, virado para o portátil (+z)
+// Chipmunk do co-op: o modelo da frota à escala do quarto, afinado como antes
+const SPEC_Q = Object.assign(Object.create(FLEET[1].V.quarto), { name: 'CHIPMUNK', vmax: 1.6, turn: 1.9, stall: 0.5, hp: 100 });
+let GEAR = SPEC_Q.gear;                      // altura do eixo da fuselagem acima das rodas (muda com o avião)
+const CHIP_SPOT = [0.47, 0.76, 3.45];        // em cima da secretária (tampo), virado para o portátil (+z)
 const CHIP = { state: 'hidden', next: 20, hp: 100, maxHp: 100, yaw: 0, pitch: 0, roll: 0, spd: 0, thr: 0, sink: 0,
   ground: true, fireCd: 0, gunSide: 1, flash: 0, bump: 0, vel: new T.Vector3(), spin: 0, hearT: 0, firstTime: true, by: 0, req: 0, lastSrc: null, lastSrcT: -9,
-  spec: null };
-// Chipmunk do quarto: velocidade máx., viragem, perda, dano por bala, câmara, boca das metralhadoras
-const SPEC_Q = { i: -1, name: 'CHIPMUNK', vmax: 1.6, turn: 1.9, stall: 0.5, dmg: 0.5, cam: 1, muz: [0.15, -0.039, 0.115], heli: false, hp: 100 };
+  spec: null, yr: 0, vy: 0, hv: new T.Vector3(), ab: false, ammo: 0, rl: 0, secCd: 0, secSide: 1, lockId: 0, lockT: 0 };
 CHIP.spec = SPEC_Q;
-let CH_PROBES = [[0, 0, 0.19], [0.285, -0.022, 0.02], [-0.285, -0.022, 0.02], [0, 0.07, -0.25], [0, 0.058, 0.0], [0.09, 0.0, -0.23], [-0.09, 0.0, -0.23]];
+let CH_PROBES = SPEC_Q.probes;
+const DM_HP = 1.8;                     // deathmatch: as aeronaves do quarto aguentam 1,8× mais
+const DMA = { ct: 1 };                 // deathmatch: tipo da aeronave em jogo no quarto (o servidor sorteia e muda de tempos a tempos)
+function dmSpec() { return NET.on && NET.mode === 'ffa' ? FLEET[DMA.ct].V.quarto : SPEC_Q; }
+function chipUse(S) { // troca o avião que usas (tipo e escala do mapa)
+  CHIP.spec = S; CH_PROBES = S.probes; GEAR = S.gear; chip.geometry = S.geo; spinSet(chipSpin, S);
+  CHIP.maxHp = Math.round(S.hp * (NET.on && NET.mode === 'ffa' ? DM_HP : 1));
+  CHIP.ammo = S.sec ? S.sec.n : 0; CHIP.rl = 0; CHIP.secCd = 0; CHIP.lockId = 0; CHIP.lockT = 0;
+}
 const _cq = new T.Quaternion(), _cqi = new T.Quaternion(), _cv = new T.Vector3(), _cf = new T.Vector3(), _cprev = new T.Vector3();
 const chipHud = $('chipHud'), chipBar = $('chipBar'), chipTxt = $('chipTxt'), promptEl = $('prompt'), chuteTxt = $('chuteTxt'), btnPlane = $('btnPlane');
 function resetChip() {
@@ -2065,10 +2528,20 @@ function resetChip() {
   SFX.chipEngine(0, 0);
 }
 function parkChip() {
+  chipUse(dmSpec());
   CHIP.state = 'parked'; CHIP.hp = CHIP.maxHp; CHIP.yaw = 0; CHIP.pitch = 0; CHIP.roll = 0; CHIP.spd = 0; CHIP.thr = 0;
-  chip.position.set(CHIP_SPOT[0], CHIP_SPOT[1], CHIP_SPOT[2]); chip.rotation.set(0, 0, 0); chip.visible = true; chipMat.emissive.setRGB(0, 0, 0);
-  addFeed(CHIP.firstTime ? '✈ CHIPMUNK da FAP pronto na secretária!' : '✈ novo CHIPMUNK na secretária');
+  chip.position.set(CHIP_SPOT[0], CHIP_SPOT[1] + GEAR + 0.002, CHIP_SPOT[2]); chipPose(); chipDepenetrate(); chip.visible = true; chipMat.emissive.setRGB(0, 0, 0);
+  const nm = CHIP.spec.name; setChipTag(CHIP.spec.short);
+  addFeed(CHIP.firstTime ? '✈ ' + nm + ' da FAP pronto na secretária!' : '✈ novo ' + nm + ' na secretária');
   CHIP.firstTime = false; SFX.bugle();
+}
+function chipType(ct) { // deathmatch: o servidor sorteou outra aeronave para o quarto
+  if (!FLEET[ct] || ct === DMA.ct) return; DMA.ct = ct;
+  if (!(NET.on && NET.mode === 'ffa') || CHIP.state !== 'parked') return;
+  const g0 = GEAR; chipUse(dmSpec()); CHIP.hp = CHIP.maxHp; setChipTag(CHIP.spec.short);
+  chip.position.y += GEAR - g0; chipPose(); chipDepenetrate();
+  sparks(chip.position, 0xfff0c0, 14, 0.8); SFX.bugle();
+  addFeed('✈ a aeronave da secretária mudou: ' + CHIP.spec.name);
 }
 function chipForward(v) { const cp = Math.cos(CHIP.pitch); return v.set(Math.sin(CHIP.yaw) * cp, Math.sin(CHIP.pitch), Math.cos(CHIP.yaw) * cp); }
 function chipPose() {
@@ -2078,22 +2551,24 @@ function chipPose() {
 function canBoard() {
   if (CHIP.state !== 'parked' || P.chute) return false;
   const dx = P.pos.x - chip.position.x, dz = P.pos.z - chip.position.z;
-  return Math.hypot(dx, dz) < 0.42 && Math.abs(P.pos.y - (chip.position.y - GEAR)) < 0.25;
+  return Math.hypot(dx, dz) < Math.max(0.42, CHIP.spec.span * 0.62) && Math.abs(P.pos.y - (chip.position.y - GEAR)) < 0.25;
 }
 function enterChip() {
   P.shield = false; P.swap = 0; $('btnShield').textContent = 'ESCUDO';
   P.inPlane = true; P.crouch = false; P.cr = 0; P.sprint = false; input.jump = false; // só controlos do avião
-  CHIP.state = 'flying'; CHIP.thr = 0; CHIP.spd = 0; CHIP.ground = true; CHIP.sink = 0; CHIP.bump = 0;
+  CHIP.state = 'flying'; CHIP.thr = 0; CHIP.spd = 0; CHIP.ground = true; CHIP.sink = 0; CHIP.bump = 0; CHIP.yr = 0; CHIP.vy = 0; CHIP.hv.set(0, 0, 0); CHIP.ab = false;
   P.yaw = P.cy = CHIP.yaw + Math.PI; P.pitch = P.cp = 0; P.vel.set(0, 0, 0); input.fire = false;
   chipTag.visible = false; promptEl.hidden = true; chipHud.hidden = false;
-  addFeed(IS_TOUCH_ACTIVE ? 'a pilotar! joystick acelera · direita aponta' : 'a pilotar! W acelera · rato aponta' + (isAir() ? '' : ' · F sai'));
+  const S = CHIP.spec, sec = S.sec ? (IS_TOUCH_ACTIVE ? ' · ' : ' · R/botão direito: ') + (S.sec.kind === 'msl' ? 'mísseis' : 'rockets') : '';
+  if (S.heli) addFeed(IS_TOUCH_ACTIVE ? S.name + ': joystick move · direita aponta (para cima/baixo sobe/desce)' + sec : S.name + ': W/S frente/trás · A/D lados · Espaço/C sobe/desce · rato aponta' + sec);
+  else addFeed((IS_TOUCH_ACTIVE ? S.name + ': joystick acelera · direita aponta' : S.name + ': W acelera · rato aponta' + (S.fm.ab ? ' · Shift pós-combustão' : '') + (isAir() ? '' : ' · F sai')) + sec);
   SFX.ready();
 }
 function exitChip() { // no chão: trava e sai a pé; no ar: salta de paraquedas (o avião cai)
   P.inPlane = false;
   if (CHIP.ground) {
     CHIP.state = 'parked'; CHIP.thr = 0; CHIP.spd = 0; CHIP.roll = 0;
-    _cv.set(0, -GEAR, -0.32).applyQuaternion(_cq).add(chip.position); // atrás da cauda: fora da hitbox do avião
+    _cv.set(0, -GEAR, CHIP.spec.bb.min.z - 0.08).applyQuaternion(_cq).add(chip.position); // atrás da cauda: fora da hitbox do avião
     P.pos.set(_cv.x, chip.position.y - GEAR + 0.005, _cv.z); P.vel.set(0, 0, 0);
     P.yaw = P.cy = CHIP.yaw + Math.PI; P.pitch = P.cp = 0;
     chipHud.hidden = true; SFX.chipEngine(0, 0);
@@ -2230,80 +2705,140 @@ function chipHitTest(p) {
          (x < 0.1 && y > -0.03 && y < 0.03 && z > -0.27 && z < -0.19);
 }
 function chipFire() {
-  CHIP.fireCd = 0.075; CHIP.gunSide = -CHIP.gunSide; shotsFired++;
-  SFX.mg();
+  const S = CHIP.spec, G = S.gun, RG = MAP === 'sala' ? 12 : 8;
+  CHIP.fireCd = G.rate; CHIP.gunSide = -CHIP.gunSide; shotsFired++;
+  SFX.gunFire(G.snd, 1);
   // converge para onde a mira (centro do ecrã) aponta, dentro de um cone à frente do avião
-  aimRay(); const tw0 = rayWorld(O, Dv, 8), r0 = rayBots(tw0, false);
+  aimRay(); const tw0 = rayWorld(O, Dv, RG), r0 = rayBots(tw0, false);
   if (NET.on) { const p0 = rayPeers(r0.t); if (p0.p) r0.t = p0.t; } // deathmatch: as balas convergem no jogador na mira (antes passavam ao lado)
   _hit.copy(_d).multiplyScalar(r0.t).add(_o);
-  const M = CHIP.spec.muz; _muz.set(CHIP.gunSide * M[0], M[1], M[2]).applyQuaternion(_cq).add(chip.position);
+  const M = S.muz[0]; _muz.set(CHIP.gunSide * M[0], M[1], M[2]).applyQuaternion(_cq).add(chip.position);
   chipForward(_cf);
   _d.copy(_hit).sub(_muz).normalize();
-  if (_d.dot(_cf) < 0.94) _d.copy(_cf);
-  _d.x += (Math.random() - 0.5) * 0.02; _d.y += (Math.random() - 0.5) * 0.02; _d.z += (Math.random() - 0.5) * 0.02; _d.normalize();
+  if (_d.dot(_cf) < (S.heli ? 0.9 : 0.94)) _d.copy(_cf);
+  const sp = G.spread; _d.x += (Math.random() - 0.5) * sp; _d.y += (Math.random() - 0.5) * sp; _d.z += (Math.random() - 0.5) * sp; _d.normalize();
   _o.copy(_muz); O[0] = _o.x; O[1] = _o.y; O[2] = _o.z; Dv[0] = _d.x; Dv[1] = _d.y; Dv[2] = _d.z;
-  const tw = rayWorld(O, Dv, 8), r = rayBots(tw, IS_TOUCH_ACTIVE);
+  const tw = rayWorld(O, Dv, RG), r = rayBots(tw, IS_TOUCH_ACTIVE);
   const pr = NET.on ? rayPeers(r.t) : null; if (pr && pr.p) { r.t = pr.t; r.bot = null; }
   _hit.copy(_d).multiplyScalar(r.t).add(_o);
-  spawnBeam(_muz, _hit, 0xffd040, 0.004); netFire(_muz, _hit, 1);
+  spawnBeam(_muz, _hit, G.col, G.w); netFire(_muz, _hit, G.c);
+  muzLight.color.setHex(0xffc060); muzLight.position.copy(_muz); muzLight.intensity = G.c === 4 ? 1.6 : 0.9; // clarão da boca (luz)
+  P.shake = Math.max(P.shake, G.c === 4 ? 0.07 : G.c === 5 ? 0.04 : 0.02);
   for (const b of bots) if (b.alive && b.pos.distanceTo(chip.position) < 2.2) b.alert = Math.max(b.alert, 3);
   if (r.bot) {
     shotsHit++;
     const fall = r.t <= 1 ? 1 : Math.max(0.5, 1 - 0.5 * (r.t - 1) / 2);
     sparks(_hit, 0xffe080, 6, 0.7); hitm.className = ''; hitmT = 0.12; hitm.style.opacity = '1';
-    damageBot(r.bot, 0.5 * fall, 'O CHIPMUNK');
-  } else if (pr && pr.p) pvpHit(pr.p, r.t, CHIP.spec.dmg);
-  else if (r.t < 8) sparks(_hit, 0xffd080, 3, 0.4);
+    damageBot(r.bot, G.dmg * fall, 'O ' + S.short);
+  } else if (pr && pr.p) pvpHit(pr.p, r.t, G.dmg);
+  else if (r.t < RG) { sparks(_hit, 0xffd080, G.c === 4 ? 6 : 3, G.c === 4 ? 0.7 : 0.4); if (G.c === 4 && Math.random() < 0.5) SFX.ricochet(sfxVol(_hit)); }
 }
-function chipFly(dt) {
-  const C = CHIP;
-  // leme: A/D ou joystick para os lados; acelerador: W/S ou joystick para cima/baixo
-  if (keys.KeyA || keys.ArrowLeft) P.yaw += dt * 1.6 * sens; if (keys.KeyD || keys.ArrowRight) P.yaw -= dt * 1.6 * sens;
-  if (keys.ArrowUp || keys.Space) P.pitch += dt * 1.2 * sens; // subir: rato, seta ou Espaço
-  if (keys.ArrowDown || keys.KeyC || keys.ControlLeft || keys.ControlRight) P.pitch -= dt * 1.2 * sens; // descer: rato, seta, C ou Ctrl
-  P.pitch += input.climb * dt * 1.2 * sens;
-  P.yaw -= input.mx * dt * 1.6;
+// ---- asa fixa: caças, aviões a hélice e pesados (energia, velocidade de canto, inércia) ----
+const _vw = new T.Vector3();
+function wingFly(dt, dy) {
+  const C = CHIP, S = C.spec, K = S.fm;
   let th = 0; if (keys.KeyW) th += 1; if (keys.KeyS) th -= 1; th -= input.mz;
-  C.thr = Math.max(0, Math.min(1, C.thr + th * dt * 0.9));
-  edgeLook(dt);
-  P.pitch = Math.max(-1.1, Math.min(1.1, P.pitch)); P.yaw = Math.atan2(Math.sin(P.yaw), Math.cos(P.yaw));
-  // o avião persegue a direção da câmara com viragem limitada
-  const wantYaw = P.yaw + Math.PI;
-  let dy = Math.atan2(Math.sin(wantYaw - C.yaw), Math.cos(wantYaw - C.yaw));
-  const S = C.spec, yr = Math.max(-S.turn, Math.min(S.turn, dy * 3)) * (C.ground ? 0.7 : 1);
-  C.yaw += yr * dt;
-  const tgt = C.thr * S.vmax;
-  C.spd += (tgt - C.spd) * Math.min(1, dt * (tgt > C.spd ? 0.9 : C.ground ? 1.6 : 0.45));
-  if (!C.ground && !S.heli) C.spd -= Math.sin(C.pitch) * dt * 1.1; // subir custa velocidade, picar ganha
-  C.spd = Math.max(0, Math.min(S.vmax * 1.45, C.spd));
-  const flyable = C.spd > S.stall || (S.heli && C.thr > 0.15); // helicóptero: paira
+  C.thr = Math.max(0, Math.min(1, C.thr + th * dt * (K.ab ? 1.2 : 0.9)));
+  const boost = keys.ShiftLeft || keys.ShiftRight || (IS_TOUCH_ACTIVE && input.mz < -0.92);
+  C.ab = !!(K.ab && boost && C.thr > 0.9 && !C.ground);
+  const vmax = S.vmax * (C.ab ? K.ab : 1), tgt = C.thr * vmax;
+  C.spd += (tgt - C.spd) * Math.min(1, dt * (tgt > C.spd ? K.acc * (C.ab ? 1.4 : 1) : C.ground ? 1.6 : K.drag));
+  if (!C.ground) C.spd -= Math.sin(C.pitch) * dt * K.grav; // subir custa velocidade, picar ganha
+  // viragem: fraca perto da perda, máxima na velocidade de canto, um pouco pior muito depressa
+  const vc = Math.max(S.stall * 1.25, K.corner * S.vmax), s0 = S.stall * 0.5;
+  let eff = C.spd <= vc ? Math.max(0.3, Math.min(1, (C.spd - s0) / Math.max(0.01, vc - s0))) : Math.max(0.72, 1 - 0.28 * (C.spd - vc) / Math.max(0.1, S.vmax * 1.35 - vc));
+  if (C.ground) eff = Math.max(0.5, eff) * 0.7;
+  const yrMax = S.turn * eff, want = Math.max(-yrMax, Math.min(yrMax, dy * 3));
+  C.yr += (want - C.yr) * Math.min(1, dt * K.resp); // os pesados demoram a entrar e a sair da curva
+  C.yaw += C.yr * dt;
+  if (!C.ground) C.spd -= Math.abs(C.yr) / S.turn * dt * K.bleed * C.spd; // curvas apertadas gastam energia
+  C.spd = Math.max(0, Math.min(vmax * 1.45, C.spd));
+  const flyable = C.spd > S.stall;
   let wantP = P.pitch;
   if (!flyable) wantP = C.ground ? 0 : Math.min(P.pitch, -0.45); // perda de sustentação: o nariz cai
   if (C.ground) wantP = flyable ? Math.max(0, wantP) : 0;
-  C.pitch += Math.max(-1.6, Math.min(1.6, (wantP - C.pitch) * 3)) * dt;
-  C.roll += (Math.max(-0.9, Math.min(0.9, -yr * 0.42)) * (C.ground ? 0.1 : 1) - C.roll) * Math.min(1, dt * 5);
+  C.pitch += Math.max(-K.pr, Math.min(K.pr, (wantP - C.pitch) * 3)) * dt;
+  const bank = C.ground ? 0 : Math.max(-K.rollMax, Math.min(K.rollMax, -C.yr / S.turn * K.rollMax * 1.15));
+  C.roll += (bank - C.roll) * Math.min(1, dt * K.rr);
+  if (!flyable && !C.ground) { C.roll += Math.sin(elapsed * 11) * dt * (K.ab ? 1.4 : 0.6); P.shake = Math.max(P.shake, 0.05); } // perda: abana e cai uma asa
   C.sink = !flyable && !C.ground ? Math.min(1.6, C.sink + dt * 2.2) : Math.max(0, C.sink - dt * 3);
   chipForward(_cf);
-  const vy = S.heli ? Math.sin(C.pitch) * 1.1 - C.sink : _cf.y * C.spd - C.sink; // helicóptero sobe/desce sem precisar de velocidade
-  // movimento em sub-passos com colisão por pontos (nariz, pontas das asas, cauda, canopy)
-  const steps = Math.max(1, Math.ceil(C.spd * dt / 0.02));
+  C.vy = _cf.y * C.spd - C.sink;
+  _vw.set(_cf.x * C.spd, C.vy, _cf.z * C.spd);
+}
+// ---- helicóptero: paira no mesmo sítio; cíclico (W/S/A/D), coletivo (Espaço/C ou olhar para cima/baixo), pedais (rato) ----
+function heliFly(dt, dy) {
+  const C = CHIP, S = C.spec, K = S.fm;
+  const want = Math.max(-S.turn, Math.min(S.turn, dy * 3));
+  C.yr += (want - C.yr) * Math.min(1, dt * K.resp); C.yaw += C.yr * dt;
+  const fw = Math.max(-1, Math.min(1, (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - input.mz));
+  const sd = Math.max(-1, Math.min(1, (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + input.mx));
+  const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), rx = -fz, rz = fx; // frente e direita do piloto
+  const tf = fw * (fw > 0 ? S.vmax : S.vmax * 0.45), ts = sd * S.vmax * 0.6, a = Math.min(1, dt * S.acc * (C.ground ? 0.5 : 1));
+  C.hv.x += (fx * tf + rx * ts - C.hv.x) * a; C.hv.z += (fz * tf + rz * ts - C.hv.z) * a;
+  let cl = Math.max(-1, Math.min(1, (keys.Space || keys.ArrowUp ? 1 : 0) - (keys.KeyC || keys.ControlLeft || keys.ControlRight || keys.ArrowDown ? 1 : 0) + input.climb));
+  if (!cl && Math.abs(P.pitch) > 0.3) cl = Math.max(-1, Math.min(1, (P.pitch - Math.sign(P.pitch) * 0.3) * 2.2));
+  C.vy += (cl * S.climb - C.vy) * Math.min(1, dt * 2.5);
+  C.thr = Math.min(1, 0.45 + 0.3 * Math.abs(fw) + 0.15 * Math.abs(sd) + 0.25 * Math.max(0, cl));
+  const fsp = C.hv.x * fx + C.hv.z * fz, ssp = C.hv.x * rx + C.hv.z * rz;
+  C.spd = Math.hypot(C.hv.x, C.hv.z);
+  const tilt = -fsp / S.vmax * 0.2 - (tf - fsp) / S.vmax * 0.14; // nariz em baixo a acelerar, em cima a travar
+  C.pitch += (Math.max(-0.35, Math.min(0.35, P.pitch * 0.5)) + tilt - C.pitch) * Math.min(1, dt * 4);
+  C.roll += (Math.max(-K.rollMax, Math.min(K.rollMax, ssp / S.vmax * 0.3 + (ts - ssp) / S.vmax * 0.15 - C.yr * 0.06)) - C.roll) * Math.min(1, dt * K.rr);
+  if (C.ground) { C.pitch = Math.max(0, C.pitch) * 0.3; C.roll *= 0.3; }
+  C.sink = 0; C.ab = false;
+  _vw.set(C.hv.x, C.vy, C.hv.z);
+}
+// helicóptero bate em algo: ressalta pela normal (dano conforme a velocidade)
+function heliBounce(c) {
+  const C = CHIP; chip.position.copy(_cprev);
+  _cn.set(c.nx, c.ny, c.nz); _cpt.set(c.x, c.y, c.z);
+  const vn = C.hv.x * _cn.x + C.vy * _cn.y + C.hv.z * _cn.z, impact = Math.max(0, -vn);
+  if (vn < 0) { C.hv.x -= _cn.x * vn * 1.5; C.hv.z -= _cn.z * vn * 1.5; C.vy -= _cn.y * vn * 1.5; }
+  chipDepenetrate();
+  sparks(_cpt, 0xffe0a0, (6 + Math.min(20, impact * 25)) | 0, 0.6 + impact);
+  P.shake = Math.max(P.shake, 0.12 + impact * 0.5); C.flash = Math.max(C.flash, 0.05);
+  if (C.bump <= 0) {
+    if (impact > 0.45) { C.bump = 0.3; SFX.thud(1); chipDamage(6 + 26 * (impact - 0.45)); if (C.state !== 'flying') return false; addFeed('o ' + C.spec.short + ' bateu com o rotor!'); }
+    else { C.bump = 0.15; SFX.kick(0.5); }
+  }
+  return true;
+}
+function chipFly(dt) {
+  const C = CHIP, S = C.spec, K = S.fm, heli = !!S.heli;
+  // olhar: rato, setas, bordas do ecrã; no avião A/D também viram (no helicóptero A/D são laterais)
+  if (keys.ArrowLeft || (!heli && keys.KeyA)) P.yaw += dt * 1.6 * sens; if (keys.ArrowRight || (!heli && keys.KeyD)) P.yaw -= dt * 1.6 * sens;
+  if (!heli) {
+    if (keys.ArrowUp || keys.Space) P.pitch += dt * 1.2 * sens; // subir: rato, seta ou Espaço
+    if (keys.ArrowDown || keys.KeyC || keys.ControlLeft || keys.ControlRight) P.pitch -= dt * 1.2 * sens; // descer: rato, seta, C ou Ctrl
+    P.pitch += input.climb * dt * 1.2 * sens; // telemóvel: SOBE/DESCE
+    P.yaw -= input.mx * dt * 1.6;
+  }
+  edgeLook(dt);
+  P.pitch = Math.max(-1.1, Math.min(1.1, P.pitch)); P.yaw = Math.atan2(Math.sin(P.yaw), Math.cos(P.yaw));
+  // o avião persegue a direção da câmara com viragem limitada (cada classe à sua maneira)
+  const wantYaw = P.yaw + Math.PI, dy = Math.atan2(Math.sin(wantYaw - C.yaw), Math.cos(wantYaw - C.yaw));
+  if (heli) heliFly(dt, dy); else wingFly(dt, dy);
+  // movimento em sub-passos com colisão por pontos (nariz, pontas das asas/rotor, cauda, canopy)
+  const steps = Math.max(1, Math.ceil(_vw.length() * dt / 0.02));
   C.bump -= dt;
   chipDepenetrate(); // nunca começa a frame entalado
   for (let k = 0; k < steps; k++) {
     _cprev.copy(chip.position);
-    chip.position.x += _cf.x * C.spd * dt / steps; chip.position.z += _cf.z * C.spd * dt / steps; chip.position.y += vy * dt / steps;
+    chip.position.addScaledVector(_vw, dt / steps);
     // chão / tampo por baixo das rodas
     const fl = groundBelow(chip.position.x, _cprev.y, chip.position.z);
     if (chip.position.y - GEAR < fl) {
-      if (!C.ground && (vy < -0.85 || Math.abs(C.roll) > 0.6)) { // aterragem dura
-        const d = 12 + 30 * Math.max(0, -vy - 0.85); addFeed('aterragem dura!'); chipDamage(d); if (C.state !== 'flying') return;
-        C.spd *= 0.5;
+      if (!C.ground && (_vw.y < -0.85 || Math.abs(C.roll) > 0.6)) { // aterragem dura
+        const d = 12 + 30 * Math.max(0, -_vw.y - 0.85); addFeed('aterragem dura!'); chipDamage(d); if (C.state !== 'flying') return;
+        C.spd *= 0.5; C.hv.multiplyScalar(0.5);
       }
       chip.position.y = fl + GEAR; C.ground = true; C.sink = 0; if (C.pitch < 0) C.pitch = 0;
+      if (heli) { C.vy = Math.max(0, C.vy); _vw.y = Math.max(0, _vw.y); }
     } else if (chip.position.y - GEAR > fl + 0.012) C.ground = false;
     chipPose();
     const c = chipContact();
-    if (c) { if (!chipBounce(c)) return; break; }
+    if (c) { if (!(heli ? heliBounce(c) : chipBounce(c))) return; break; }
   }
   // atropelar bots com a hélice
   for (const b of bots) {
@@ -2317,18 +2852,19 @@ function chipFly(dt) {
   // o jogador "está" no avião: os inimigos apontam para aqui
   P.pos.set(chip.position.x, chip.position.y - 0.055, chip.position.z); P.vel.set(0, 0, 0); P.ground = false;
   if ((C.hearT -= dt) <= 0) { C.hearT = 0.3; for (const b of bots) if (b.alive && b.pos.distanceTo(chip.position) < 1.4) b.alert = Math.max(b.alert, 1); }
-  chipProp.rotation.z += dt * (8 + C.thr * 80);
+  spinTick(chipSpin, dt, C.thr, C.ab);
   C.fireCd -= dt;
   if (input.fire && C.fireCd <= 0) chipFire();
+  secTick(dt);
   if (C.flash > 0) { C.flash -= dt; chipMat.emissive.setRGB(0.6, 0.1, 0.05); } else chipMat.emissive.setRGB(0, 0, 0);
-  if (C.hp < 35 && Math.random() < dt * 20) { _cv.set(0, 0.02, 0.12).applyQuaternion(_cq).add(chip.position); sparks(_cv, 0x333333, 1, 0.25); }
-  SFX.chipEngine(0.16 + C.thr * 0.12, C.thr);
-  // câmara de perseguição (atrás e acima), sem atravessar paredes
-  P.shake = Math.max(0, P.shake - dt);
-  const kS = 1 - Math.exp(-dt * 30);
+  if (C.hp < C.maxHp * 0.35 && Math.random() < dt * 20) { _cv.set(0, 0.02, 0.12).applyQuaternion(_cq).add(chip.position); sparks(_cv, 0x333333, 1, 0.25); }
+  SFX.chipEngine(0.16 + C.thr * 0.12, C.thr, S, C.ab, C.spd / S.vmax);
+  // câmara de perseguição (atrás e acima), sem atravessar paredes; caças mais "soltos", pesados mais lentos
+  P.shake = Math.max(C.ab ? 0.035 : 0, P.shake - dt);
+  const kS = 1 - Math.exp(-dt * K.lag);
   P.cy += Math.atan2(Math.sin(P.yaw - P.cy), Math.cos(P.yaw - P.cy)) * kS; P.cp += (P.pitch - P.cp) * kS;
-  const cpp = Math.cos(P.cp);
-  const cd = 0.62 * S.cam; _cv.set(Math.sin(P.cy) * cpp * cd, -Math.sin(P.cp) * cd + 0.14 * S.cam, Math.cos(P.cy) * cpp * cd); // atrás = -frente da câmara
+  const cpp = Math.cos(P.cp), sk = 1 + (C.ab ? 0.18 : 0) + Math.min(0.15, C.spd / S.vmax * 0.08); // a câmara afasta-se com a velocidade
+  const cd = 0.62 * S.cam * sk; _cv.set(Math.sin(P.cy) * cpp * cd, -Math.sin(P.cp) * cd + 0.14 * S.cam, Math.cos(P.cy) * cpp * cd); // atrás = -frente da câmara
   O[0] = chip.position.x; O[1] = chip.position.y + 0.06; O[2] = chip.position.z;
   const cl = _cv.length(); Dv[0] = _cv.x / cl; Dv[1] = (_cv.y - 0.06) / cl; Dv[2] = _cv.z / cl;
   const dl = Math.hypot(Dv[0], Dv[1], Dv[2]); Dv[0] /= dl; Dv[1] /= dl; Dv[2] /= dl;
@@ -2338,21 +2874,181 @@ function chipFly(dt) {
   camera.position.x = Math.max(0.02, Math.min(W - 0.02, camera.position.x)); camera.position.z = Math.max(0.02, Math.min(D - 0.02, camera.position.z));
   camera.position.y = Math.max(0.02, Math.min(H - 0.02, camera.position.y));
   const sh = Math.min(P.shake, 1.5) * 0.08;
-  camera.rotation.set(P.cp + (Math.random() - 0.5) * sh, P.cy + (Math.random() - 0.5) * sh, C.roll * 0.15);
+  camera.rotation.set(P.cp + (Math.random() - 0.5) * sh, P.cy + (Math.random() - 0.5) * sh, C.roll * K.camRoll);
   camera.updateMatrixWorld();
+  camFov(72 + K.fov * Math.min(1.4, C.spd / S.vmax) + (C.ab ? 9 : 0), dt); // sensação de velocidade
   // HUD do avião
   const hf = Math.max(0, C.hp) / C.maxHp;
   chipBar.style.width = (hf * 100).toFixed(0) + '%';
   chipBar.style.background = hf > 0.5 ? '#7fd8ff' : hf > 0.25 ? '#ffd23a' : '#ff4a3a';
-  chipTxt.textContent = C.spec.name + ' ' + Math.ceil(Math.max(0, C.hp) * 100 / C.maxHp) + '% · MOTOR ' + Math.round(C.thr * 100) + '% · ' + (C.ground ? 'NO CHÃO' : C.spd < 0.6 ? 'PERDA!' : C.spd.toFixed(1) + ' m/s');
+  const st = C.ground ? 'NO CHÃO' : heli ? (C.spd < 0.12 && Math.abs(C.vy) < 0.1 ? 'A PAIRAR' : C.spd.toFixed(1) + ' m/s') : C.spd < S.stall ? 'PERDA!' : C.ab ? 'PÓS-COMBUSTÃO ' + C.spd.toFixed(1) : C.spd.toFixed(1) + ' m/s';
+  const W2 = S.sec ? ' · ' + (S.sec.kind === 'msl' ? 'MÍSSEIS ' : 'ROCKETS ') + C.ammo + (C.ammo < S.sec.n ? ' (' + Math.ceil(C.rl) + 's)' : '') : '';
+  chipTxt.textContent = S.short + ' ' + Math.ceil(Math.max(0, C.hp) * 100 / C.maxHp) + '% · ' + (heli ? 'ROTOR ' : 'MOTOR ') + Math.round(C.thr * 100) + '% · ' + st + W2;
+  if (hf < 0.25 && !C.ground && (C.warnT = (C.warnT || 0) - dt) <= 0) { C.warnT = 0.6; SFX.warn(); } // alarme de dano
+}
+function camFov(t, dt) {
+  const f = camera.fov + (t - camera.fov) * Math.min(1, dt * 3);
+  if (Math.abs(f - camera.fov) > 0.02) { camera.fov = f; camera.updateProjectionMatrix(); }
+}
+// ================= MÍSSEIS (F-16, guiados) E ROCKETS (TB-30, Koala, P-3C) =================
+// Quem dispara simula e decide o dano; os outros veem o mesmo projétil (evento 'pj') e a explosão ('px').
+const PROJ = [], PXSEEN = [], projMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
+const mslGeo = new Geo().cyl('z', 0, 0, 0, 0.0055, 0.12, 0xf2f2ee, 8).cyl('z', 0, 0, 0.066, 0.004, 0.014, 0x3a3e42, 8)
+  .box(-0.014, -0.0006, -0.06, 0.014, 0.0006, -0.042, 0x9aa0a4).box(-0.0006, -0.014, -0.06, 0.0006, 0.014, -0.042, 0x9aa0a4)
+  .box(-0.009, -0.0006, 0.03, 0.009, 0.0006, 0.04, 0x9aa0a4).box(-0.0006, -0.009, 0.03, 0.0006, 0.009, 0.04, 0x9aa0a4).build();
+const rktGeo = new Geo().cyl('z', 0, 0, 0, 0.004, 0.075, 0x8a8e92, 8).cyl('z', 0, 0, 0.042, 0.0028, 0.01, 0xd0c060, 8)
+  .box(-0.008, -0.0005, -0.038, 0.008, 0.0005, -0.028, 0x5a5e62).box(-0.0005, -0.008, -0.038, 0.0005, 0.008, -0.028, 0x5a5e62).build();
+const projFlameGeo = new T.ConeGeometry(0.008, 0.05, 8, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -0.085);
+const _pq = new T.Quaternion(), _pqI = new T.Quaternion(), _pz = new T.Vector3(0, 0, 1), _pd = new T.Vector3(), _pt = new T.Vector3();
+let projN = 0;
+function projSpawn(kind, a, d, spd, tg, own, n, dmg) {
+  let p = PROJ.find((q) => !q.on);
+  if (!p) {
+    if (PROJ.length >= 24) return null;
+    p = { m: new T.Mesh(mslGeo, projMat), pos: new T.Vector3(), dir: new T.Vector3(), on: false };
+    const fl = new T.Mesh(projFlameGeo, flameMat); p.m.add(fl); p.fl = fl; scene.add(p.m); PROJ.push(p);
+  }
+  Object.assign(p, { on: true, kind, spd, tg, own, n, dmg, t: 0, smoke: 0 });
+  p.m.geometry = kind === 'msl' ? mslGeo : rktGeo; p.fl.scale.setScalar(kind === 'msl' ? 1 : 0.7);
+  p.pos.copy(a); p.dir.copy(d).normalize(); p.m.position.copy(a); p.m.quaternion.setFromUnitVectors(_pz, p.dir); p.m.visible = true;
+  p.snd = SFX.projVoice(kind, a);
+  return p;
+}
+function projTarget(id, out) { // onde está o alvo (como este PC o vê)
+  if (id === NET.id) { if (state !== 'play') return null; return CHIP.state === 'flying' ? out.copy(chip.position) : out.set(P.pos.x, P.pos.y + 0.06, P.pos.z); }
+  const q = NET.peers.get(id); if (!q || q.st !== 'play' || q.hp <= 0) return null;
+  return q.fly ? out.set(q.fly[0], q.fly[1], q.fly[2]) : out.set(q.pos.x, q.pos.y + 0.06, q.pos.z);
+}
+function projKill(p, at, hitWorld) {
+  p.on = false; p.m.visible = false; if (p.snd) { p.snd.stop(); p.snd = null; }
+  projBoom(at, p.kind === 'msl', hitWorld);
+  if (!p.own) { PXSEEN.push(p.n); if (PXSEEN.length > 16) PXSEEN.shift(); return; }
+  netEv({ e: 'px', n: p.n, k: p.kind === 'msl' ? 1 : 2, p: [r3(at.x), r3(at.y), r3(at.z)] });
+  if (!isFFA()) return;
+  const R = p.kind === 'msl' ? 0.32 : 0.26; let any = false;
+  for (const q of NET.peers.values()) { // dano por área, mais forte no centro (o alvo direto leva tudo)
+    if (q.st !== 'play' || q.hp <= 0 || !projTarget(q.id, _pt)) continue;
+    const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb : 0.05, dd = Math.max(0, _pt.distanceTo(at) - hb * 0.6);
+    if (dd > R) continue;
+    if (q.inv) { sparks(_pt, 0x8fe8ff, 6, 0.5); continue; }
+    const d = Math.round(10 * p.dmg * (1 - 0.6 * dd / R)) / 10; any = true;
+    netSend({ t: 'pvp', to: q.id, d, k: 1 });
+  }
+  if (any) { shotsHit++; hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; SFX.hitBot(); }
+}
+function projBoom(at, big, hitWorld) {
+  const b = booms.find((x) => !x.m.visible) || booms[0];
+  b.m.position.copy(at); b.t = big ? 0.12 : 0.28; b.m.visible = true;
+  sparks(at, 0xffa030, big ? 26 : 16, 1.8); sparks(at, 0x555555, big ? 14 : 8, 1.0); if (hitWorld) sparks(at, 0xc8b89a, 8, 0.8);
+  SFX.explode(at, big ? 0.9 : 0.6);
+  const dp = at.distanceTo(camera.position); P.shake = Math.max(P.shake, Math.max(0, (big ? 0.5 : 0.35) * (1 - dp / 3)));
+}
+function updateProj(dt) {
+  for (const p of PROJ) {
+    if (!p.on) continue;
+    p.t += dt;
+    if (p.kind === 'msl') {
+      p.spd = Math.min(5.5, p.spd + dt * 7);
+      if (p.tg && p.t > 0.15 && projTarget(p.tg, _pt)) { // guia: vira para o alvo com viragem limitada (dá para fugir com curvas apertadas)
+        _pd.copy(_pt).sub(p.pos); const dist = _pd.length(); _pd.multiplyScalar(1 / (dist || 1));
+        const ang = Math.acos(Math.max(-1, Math.min(1, p.dir.dot(_pd)))), mx = 2.8 * dt;
+        if (ang < 1.9) { if (ang > mx) { _pq.setFromUnitVectors(p.dir, _pd); _pq.slerp(_pqI, 1 - mx / ang); p.dir.applyQuaternion(_pq).normalize(); } else p.dir.copy(_pd); }
+        const tq = NET.peers.get(p.tg);
+        if (p.own && dist < 0.07 + (tq && tq.fly ? acV(FLEET[tq.ft] || FLEET[1]).hb * 0.55 : 0)) { projKill(p, p.pos, false); continue; }
+      }
+    }
+    // avança e bate no mundo
+    const step = p.spd * dt; O[0] = p.pos.x; O[1] = p.pos.y; O[2] = p.pos.z; Dv[0] = p.dir.x; Dv[1] = p.dir.y; Dv[2] = p.dir.z;
+    const tw = rayWorld(O, Dv, step + 0.01);
+    if (tw <= step) { p.pos.addScaledVector(p.dir, Math.max(0, tw - 0.01)); projKill(p, p.pos, true); continue; }
+    p.pos.addScaledVector(p.dir, step);
+    if (p.own && isFFA()) { // espoleta de proximidade: qualquer jogador perto
+      let hit = false;
+      for (const q of NET.peers.values()) { if (q.st === 'play' && q.hp > 0 && projTarget(q.id, _pt) && _pt.distanceTo(p.pos) < (q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05) + 0.03) { hit = true; break; } }
+      if (hit) { projKill(p, p.pos, false); continue; }
+    }
+    if (p.t > (p.kind === 'msl' ? 3.6 : 2.4)) { projKill(p, p.pos, false); continue; }
+    p.m.position.copy(p.pos); p.m.quaternion.setFromUnitVectors(_pz, p.dir);
+    p.fl.scale.z = 0.8 + Math.random() * 0.5;
+    if ((p.smoke -= dt) <= 0) { p.smoke = 0.025; _pt.copy(p.pos).addScaledVector(p.dir, -0.06); sparks(_pt, p.kind === 'msl' ? 0xd8d8d8 : 0xb0b0b0, 1, 0.04); }
+    if (p.snd) p.snd.at(p.pos);
+  }
+  mwarnTick(dt);
+}
+function mwarnTick(dt) { // aviso de míssil (RWR): bips enquanto um míssil te persegue
+  let on = false;
+  if (MWARN.t > 0) { MWARN.t -= dt; on = state === 'play' && PROJ.some((q) => q.on && !q.own && q.kind === 'msl' && q.tg === NET.id); if (!on) MWARN.t = 0; }
+  mslWarnEl.hidden = !on;
+  if (on && (MWARN.beep -= dt) <= 0) { let d = 9; for (const q of PROJ) if (q.on && !q.own && q.tg === NET.id) d = Math.min(d, q.pos.distanceTo(P.pos)); MWARN.beep = Math.max(0.08, Math.min(0.4, d / 12)); SFX.rwr(); }
+}
+function projClear() { for (const p of PROJ) if (p.on) { p.on = false; p.m.visible = false; if (p.snd) { p.snd.stop(); p.snd = null; } } }
+// trancar o alvo (F-16): mantém alguém dentro do círculo durante 0,7 s
+const lockEl = $('lockBox'), mslWarnEl = $('mslWarn'), MWARN = { t: 0, beep: 0 };
+function lockTick(dt) {
+  const C = CHIP, S = C.spec;
+  let best = null, bestA = 0.33;
+  if (S.sec && S.sec.kind === 'msl' && C.ammo > 0 && NET.on && isFFA()) {
+    camera.getWorldDirection(_pd);
+    for (const q of NET.peers.values()) {
+      if (q.st !== 'play' || q.hp <= 0 || q.inv || !projTarget(q.id, _pt)) continue;
+      _pt.sub(chip.position); const d = _pt.length(); if (d < 0.35 || d > 9) continue; _pt.multiplyScalar(1 / d);
+      const a = Math.acos(Math.max(-1, Math.min(1, _pt.dot(_pd)))); if (a >= bestA) continue;
+      O[0] = chip.position.x; O[1] = chip.position.y; O[2] = chip.position.z; Dv[0] = _pt.x; Dv[1] = _pt.y; Dv[2] = _pt.z;
+      if (rayWorld(O, Dv, d) < d - 0.08) continue; // atrás de uma parede
+      best = q; bestA = a;
+    }
+  }
+  if (best && best.id === C.lockId) C.lockT += dt; else { C.lockId = best ? best.id : 0; C.lockT = 0; }
+  const locked = !!best && C.lockT >= 0.7;
+  SFX.seeker(best ? (locked ? 2 : 1) : 0);
+  lockEl.hidden = !best;
+  if (best) {
+    projTarget(best.id, _pt).project(camera);
+    lockEl.style.left = ((_pt.x + 1) / 2 * innerWidth).toFixed(0) + 'px'; lockEl.style.top = ((1 - _pt.y) / 2 * innerHeight).toFixed(0) + 'px';
+    lockEl.className = locked ? 'on' : '';
+  }
+  return locked ? best.id : 0;
+}
+function secTick(dt) {
+  const C = CHIP, W = C.spec.sec;
+  C.secCd -= dt;
+  if (W && C.ammo < W.n && (C.rl -= dt) <= 0) { C.ammo++; C.rl = C.ammo < W.n ? W.reload : 0; SFX.reload(); }
+  C.lockTarget = W && W.kind === 'msl' ? lockTick(dt) : 0;
+  if (!W || W.kind !== 'msl') { lockEl.hidden = true; SFX.seeker(0); }
+}
+function chipSecondary() {
+  const C = CHIP, S = C.spec, Wp = S.sec;
+  if (!Wp || C.state !== 'flying' || C.ammo <= 0 || C.secCd > 0) return;
+  C.ammo--; C.secCd = Wp.kind === 'msl' ? 0.6 : 0.2; if (C.rl <= 0) C.rl = Wp.reload;
+  C.secSide = -C.secSide; const pt = S.secP.length ? S.secP : S.muz, M = pt[pt.length > 1 ? (C.secSide > 0 ? 0 : 1) : 0];
+  _muz.set(M[0], M[1], M[2]).applyQuaternion(_cq).add(chip.position);
+  chipForward(_cf);
+  if (Wp.kind === 'rkt') { // rockets: para onde a mira aponta (cone estreito)
+    aimRay(); const tw = rayWorld(O, Dv, MAP === 'sala' ? 12 : 8); _hit.copy(_d).multiplyScalar(tw).add(_o);
+    _pd.copy(_hit).sub(_muz).normalize(); if (_pd.dot(_cf) < 0.95) _pd.copy(_cf);
+  } else _pd.copy(_cf);
+  const tg = Wp.kind === 'msl' ? C.lockTarget || 0 : 0, n = ((NET.id || 1) * 997 + (++projN)) % 1000000;
+  const spd = C.spd * (S.heli ? 0 : 1) + (Wp.kind === 'msl' ? 1.2 : 4.6);
+  projSpawn(Wp.kind, _muz, _pd, spd, tg, true, n, Wp.dmg);
+  if (NET.on) netEv({ e: 'pj', k: Wp.kind === 'msl' ? 1 : 2, n, a: [r3(_muz.x), r3(_muz.y), r3(_muz.z)], d: [r3(_pd.x), r3(_pd.y), r3(_pd.z)], s: r3(spd), tg });
+  SFX.launch(Wp.kind === 'msl'); P.shake = Math.max(P.shake, 0.1);
+  if (Wp.kind === 'msl') addFeed(tg ? '🚀 FOX-2! míssil guiado' : '🚀 míssil sem alvo trancado');
+}
+function secBtn() { // telemóvel: no avião, o botão do escudo dispara mísseis/rockets
+  const b = $('btnShield'), C = CHIP, on = C.state === 'flying' && !!C.spec.sec;
+  touchLayer.classList.toggle('sec', on);
+  const t = on ? (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'ROCKET ') + C.ammo : 'ESCUDO';
+  if (b.textContent !== t) b.textContent = t;
 }
 function updateChip(dt) {
   const C = CHIP;
+  if (C.state !== 'flying') { if (!lockEl.hidden) lockEl.hidden = true; SFX.seeker(0); if (!P.scope && camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); } }
+  if (IS_TOUCH_ACTIVE) secBtn();
   if (isAir()) { airPads(dt); promptEl.hidden = true; btnPlane.style.display = 'none'; return; }
   if (C.state === 'hidden' || C.state === 'gone') { if ((C.next -= dt) <= 0) parkChip(); }
   else if (C.state === 'parked') {
-    chipTag.visible = true; chipTag.position.set(chip.position.x, chip.position.y + 0.13 + Math.sin(elapsed * 4) * 0.01, chip.position.z);
-    chipProp.rotation.z += dt * 0.5;
+    chipTag.visible = true; chipTag.position.set(chip.position.x, chip.position.y + CHIP.spec.bb.max.y + 0.06 + Math.sin(elapsed * 4) * 0.01, chip.position.z);
+    spinTick(chipSpin, dt * 0.05, 0, false);
   } else if (C.state === 'wreck') { // cai a rodar a deitar fumo e explode ao bater
     C.vel.y -= 7 * dt; chip.position.addScaledVector(C.vel, dt);
     C.roll += C.spin * dt; C.pitch = Math.max(-1.2, C.pitch - dt * 1.5); chipPose();
@@ -2373,9 +3069,9 @@ function updateChip(dt) {
   chuteTxt.hidden = !P.chute;
   const board = canBoard();
   promptEl.hidden = !board || IS_TOUCH_ACTIVE;
+  if (board && promptEl.dataset.t !== CHIP.spec.short) { promptEl.dataset.t = CHIP.spec.short; promptEl.textContent = 'F · PILOTAR O ' + CHIP.spec.short; }
   btnPlane.style.display = IS_TOUCH_ACTIVE && (board || C.state === 'flying') ? 'flex' : 'none';
   btnPlane.textContent = C.state === 'flying' ? 'SAIR' : 'AVIÃO';
-  $('btnShield').style.display = C.state === 'flying' ? 'none' : '';
 }
 function chipNet(m) { // alguém (ou tu) pegou / largou / perdeu o Chipmunk
   const from = m.from | 0, o = m.o | 0;
@@ -2416,27 +3112,9 @@ function hurt(dmg, shake, src) {
 }
 
 // ================= CARGA: um C-130 da FAP larga uma caixa com uma AWP (cama 1, cama 2 ou secretária) =================
-const c130Geo = (() => {
-  const g = new Geo(), GR = 0x8a9080, GD = 0x6c7266, K = 0x2a2c2e;
-  g.box(-0.035, -0.035, -0.2, 0.035, 0.035, 0.2, GR)              // fuselagem
-   .box(-0.03, -0.03, 0.2, 0.03, 0.026, 0.245, GR)                 // nariz
-   .box(-0.022, -0.024, 0.245, 0.022, 0.016, 0.262, 0x3a3d3a)      // radome
-   .box(-0.027, 0.012, 0.215, 0.027, 0.03, 0.24, 0x1d2a38)         // vidros do cockpit
-   .box(-0.03, -0.012, -0.29, 0.03, 0.035, -0.2, GR)               // cauda a subir
-   .box(-0.026, -0.018, -0.27, 0.026, -0.01, -0.2, K)              // rampa de carga aberta
-   .box(-0.3, 0.035, -0.02, 0.3, 0.046, 0.065, GR)                 // asa alta
-   .box(-0.004, 0.035, -0.31, 0.004, 0.165, -0.23, GR)             // deriva
-   .box(-0.13, 0.05, -0.32, 0.13, 0.058, -0.26, GR)                // estabilizador
-   .box(-0.046, -0.045, -0.06, -0.035, -0.02, 0.06, GD).box(0.035, -0.045, -0.06, 0.046, -0.02, 0.06, GD); // carenagens do trem
-  for (const x of [-0.2, -0.1, 0.1, 0.2]) g.box(x - 0.013, 0.02, 0.0, x + 0.013, 0.046, 0.1, GD).box(x - 0.006, 0.027, 0.1, x + 0.006, 0.039, 0.108, K); // 4 motores
-  for (const k of [-1, 1]) { cruzDeCristo(g, k * 0.0355, 0.0, -0.1, 0.045, true); cruzDeCristo(g, k * 0.24, 0.0462, 0.02, 0.05, false); }
-  return g.build();
-})();
-const c130 = new T.Mesh(c130Geo, allyMat); c130.visible = false; scene.add(c130);
-const c130Props = [-0.2, -0.1, 0.1, 0.2].map((x) => {
-  const p = new T.Mesh(new Geo().box(-0.032, -0.0035, -0.001, 0.032, 0.0035, 0.001, 0x1a1a1a).build(), allyMat);
-  p.position.set(x, 0.033, 0.11); c130.add(p); return p;
-});
+const c130M = Object.assign(acMake(mC130, 40.41, 0.6, { ramp: true }), { fm: FM.heavy, heli: false }); // C-130H com a rampa aberta
+const c130 = new T.Mesh(c130M.geo, allyMat); c130.visible = false; scene.add(c130);
+const c130Spin = mkSpin(c130, allyMat); spinSet(c130Spin, c130M);
 const crate = new T.Group();
 crate.add(new T.Mesh(new Geo(true).box(-0.035, 0, -0.035, 0.035, 0.055, 0.035, 0x56602e, 0.05)
   .box(-0.0356, 0.021, -0.0356, 0.0356, 0.03, 0.0356, 0xe0b020)        // faixa amarela
@@ -2491,8 +3169,7 @@ function updateCargo(dt) {
     CARGO.t += dt; const f = CARGO.t / CARGO.dur;
     c130.position.lerpVectors(CARGO.a, CARGO.b, Math.min(1, f));
     c130.lookAt(CARGO.b); c130.rotateZ(Math.sin(elapsed * 1.1) * 0.06);
-    for (const p of c130Props) p.rotation.z += dt * 60;
-    if ((CARGO.sndT -= dt) <= 0) { CARGO.sndT = 0.24; SFX.c130(Math.max(0.03, 0.3 * (1 - c130.position.distanceTo(P.pos) / 5))); }
+    spinTick(c130Spin, dt, 0.9, false); SFX.emit('c130', 'turboprop', c130.position, null, 0.9, false, 1.1);
     if (CARGO.crate === 'plane' && f >= CARGO.dropAt) {
       CARGO.crate = 'fall'; crate.position.set(CARGO.cp.x, c130.position.y - 0.07, CARGO.cp.z);
       crate.visible = true; crateChute.visible = true; SFX.chute(); addFeed('📦 caixa largada!');
@@ -2719,104 +3396,13 @@ const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT
   PADS.push({ x: 1.45, z: 1.25, yaw: Math.PI / 2 }); // secretária do professor
   for (const k in GS) { const m = new T.Mesh(GS[k].build(), MAT_S[k]); m.matrixAutoUpdate = false; SALAG.add(m); }
 }
-// ---------------- frota da FAP (low-poly procedural, nariz em +z) ----------------
-// Envergadura normalizada para a sala: real 7,9 m (TB-30) → 0,55 m ... real 40,4 m (C-130H) → 0,95 m.
-const spanFor = (real) => 0.55 + 0.4 * (real - 7.9) / (40.4 - 7.9);
-// modelo genérico de avião em unidades de envergadura (x ∈ [-0,5; 0,5])
-function acGeo(a) {
-  const g = new Geo(), C = a.col, C2 = a.col2 || a.col, K = 0x26282a, GL = 0x1d2a38, L = a.len, r = a.fr, zt = -L / 2, zn = L / 2;
-  const wy = a.wing === 'high' ? r * 0.8 : a.wing === 'low' ? -r * 0.75 : 0, wz = a.wz, c = a.chord;
-  g.cyl('z', 0, 0, (zt + L * 0.25 + zn - L * 0.12) / 2, r, L * 0.63, C, 8)                       // fuselagem
-   .cyl('z', 0, r * 0.15, zt + L * 0.125, r * 0.6, L * 0.25, C, 8)                                  // cone de cauda
-   .cyl('z', 0, -r * 0.08, zn - L * 0.06, r * 0.78, L * 0.12, a.nose || C, 8);                      // nariz
-  if (a.bubble) g.box(-r * 0.55, r * 0.6, zn - L * 0.34, r * 0.55, r * 1.35, zn - L * 0.12, GL);     // canopy em bolha
-  else g.box(-r * 0.7, r * 0.35, zn - L * 0.14, r * 0.7, r * 0.75, zn - L * 0.07, GL);             // vidros do cockpit
-  // asa (centro + 2 painéis afilados com flecha) e pontas na cor de destaque
-  g.box(-0.2, wy - 0.012, wz - c / 2, 0.2, wy + 0.012, wz + c / 2, C);
-  for (const k of [-1, 1]) {
-    const x = (v) => k * v, lo = (p, q) => Math.min(x(p), x(q)), hi = (p, q) => Math.max(x(p), x(q)), sw = a.sweep || 0;
-    g.box(lo(0.2, 0.42), wy - 0.01, wz - c * 0.4 - sw * 0.5, hi(0.2, 0.42), wy + 0.01, wz + c * 0.4 - sw * 0.5, C)
-     .box(lo(0.42, 0.5), wy - 0.008, wz - c * 0.3 - sw, hi(0.42, 0.5), wy + 0.008, wz + c * 0.3 - sw, C2);
-    cruzDeCristo(g, k * 0.33, wy + 0.0105, wz - sw * 0.5, 0.07, false);
-    // estabilizador
-    const ty = a.ttail ? r + a.fin * 0.95 : r * 0.2, tz = zt + 0.07;
-    g.box(lo(0, a.tail / 2), ty - 0.007, tz - 0.05, hi(0, a.tail / 2), ty + 0.007, tz + 0.05, C);
-  }
-  g.box(-0.01, r * 0.3, zt, 0.01, r + a.fin, zt + 0.16, C).box(-0.011, r + a.fin * 0.7, zt - 0.005, 0.011, r + a.fin, zt + 0.12, C2); // deriva
-  cruzDeCristo(g, r * 0.62, 0, zt + L * 0.2, 0.05, true); cruzDeCristo(g, -r * 0.62, 0, zt + L * 0.2, 0.05, true);
-  for (const ex of a.eng || []) { // motores: turbo-hélice (com disco da hélice) ou reator sob a asa
-    const ey = a.jets ? wy - 0.045 : wy - 0.005;
-    g.cyl('z', ex, ey, wz + c * 0.25, a.jets ? 0.032 : 0.026, a.jets ? 0.2 : 0.19, a.jets ? 0x9aa2a6 : C, 8);
-    if (!a.jets) g.cyl('z', ex, ey, wz + c * 0.25 + 0.1, 0.06, 0.003, 0x6a6e72, 10);
-  }
-  if (a.prop) g.cyl('z', 0, -r * 0.08, zn + 0.004, 0.09, 0.003, 0x6a6e72, 10);                        // hélice no nariz
-  if (a.jet) g.cyl('z', 0, r * 0.1, zt - 0.01, r * 0.55, 0.06, K, 8);                                // tubeira do F-16
-  if (a.intake) g.box(-r * 0.6, -r * 1.35, zn - L * 0.42, r * 0.6, -r * 0.6, zn - L * 0.25, K);     // entrada de ar
-  if (a.tips) for (const k of [-1, 1]) g.cyl('z', k * 0.5, wy, wz - 0.02, 0.012, 0.22, 0xe8e8e8, 6); // mísseis nas pontas
-  if (a.mad) g.cyl('z', 0, r * 0.4, zt - 0.06, 0.012, 0.14, C, 6);                                    // cauda MAD (P-3)
-  for (const k of [-1, 1]) g.box(k * r * 0.6 - 0.008, -r - 0.06, zn - L * 0.3, k * r * 0.6 + 0.008, -r * 0.6, zn - L * 0.3 + 0.03, K); // trem
-  g.box(-0.008, -r - 0.06, zn - 0.05, 0.008, -r * 0.6, zn - 0.02, K);
-  return g;
-}
-function heliGeo(a) { // helicóptero: cabine, cauda fina, rotor (estático, com disco) e esquis ou rodas
-  const g = new Geo(), C = a.col, C2 = a.col2, K = 0x26282a, GL = 0x1d2a38, L = a.len, r = a.fr;
-  g.box(-r, -r * 0.8, -L * 0.15, r, r * 0.9, L * 0.32, C)
-   .box(-r * 0.85, -r * 0.7, L * 0.32, r * 0.85, r * 0.55, L * 0.42, GL)
-   .box(-r * 0.3, -r * 0.1, -L * 0.62, r * 0.3, r * 0.4, -L * 0.15, C)
-   .box(-0.008, r * 0.1, -L * 0.66, 0.008, r * 1.5, -L * 0.56, C2)
-   .box(-0.1, r * 0.25, -L * 0.6, 0.1, r * 0.33, -L * 0.55, C)
-   .box(-r * 0.55, r * 0.9, -0.05, r * 0.55, r * 1.25, 0.12, C)                                       // motores
-   .box(-0.012, r * 1.25, -0.012, 0.012, r * 1.5, 0.012, K);                                        // mastro
-  for (let k = 0; k < a.blades; k++) { const t = k / a.blades * 6.2832, cx = 0.25 * Math.cos(t), cz = 0.25 * Math.sin(t); g.box(cx - 0.25, r * 1.5, cz - 0.014, cx + 0.25, r * 1.5 + 0.005, cz + 0.014, 0x333538, 0.5, -t); } // pás do rotor
-  g.box(0.012, r * 0.6, -L * 0.64 - 0.05, 0.016, r * 0.64, -L * 0.64 + 0.05, 0x333538);  // rotor de cauda
-  if (a.skids) for (const k of [-1, 1]) g.box(k * r * 0.9 - 0.01, -r - 0.07, -L * 0.15, k * r * 0.9 + 0.01, -r - 0.05, L * 0.38, K).box(k * r * 0.7 - 0.006, -r - 0.06, 0, k * r * 0.7 + 0.006, -r * 0.8, 0.02, K);
-  else for (const z of [L * 0.3, -L * 0.05]) g.box(-r * 1.1, -r - 0.06, z - 0.02, r * 1.1, -r * 0.7, z + 0.02, K);
-  g.box(-r - 0.002, -r * 0.2, 0, -r, r * 0.3, L * 0.25, C2).box(r, -r * 0.2, 0, r + 0.002, r * 0.3, L * 0.25, C2);              // faixa
-  cruzDeCristo(g, r + 0.003, 0.0, L * 0.1, 0.05, true); cruzDeCristo(g, -r - 0.003, 0.0, L * 0.1, 0.05, true);
-  return g;
-}
-// dados reais (envergadura/rotor, m) → escala; o resto é afinação de jogo:
-// vmax m/s, viragem rad/s, perda m/s, vida, dano por bala (× o do Chipmunk = 0,5)
-const FLEET = [
-  { id: 'f16', name: 'F-16M', real: 9.96, vmax: 2.5, turn: 2.0, stall: 0.7, hp: 70, dmg: 0.6,
-    model: () => acGeo({ col: 0x8b959c, col2: 0x6f7a82, len: 1.5, fr: 0.05, wing: 'mid', wz: -0.12, chord: 0.36, sweep: 0.12, tail: 0.5, fin: 0.17, bubble: true, jet: true, intake: true, tips: true, nose: 0x5f686e }) },
-  { id: 'chip', name: 'CHIPMUNK Mk20', real: 10.45, vmax: 1.9, turn: 2.2, stall: 0.5, hp: 85, dmg: 0.5, model: null },
-  { id: 'tb30', name: 'EPSILON TB-30', real: 7.92, vmax: 2.1, turn: 2.15, stall: 0.55, hp: 80, dmg: 0.5,
-    model: () => acGeo({ col: 0xf0f0ec, col2: CK_O, len: 0.95, fr: 0.045, wing: 'low', wz: 0.04, chord: 0.2, sweep: 0.02, tail: 0.36, fin: 0.12, bubble: true, prop: true, nose: CK_O }) },
-  { id: 'koala', name: 'AW119 KOALA', real: 10.83, vmax: 1.6, turn: 2.4, stall: 0, hp: 85, dmg: 0.45, heli: true,
-    model: () => heliGeo({ col: 0xe9ecee, col2: 0xd8401c, len: 0.95, fr: 0.06, blades: 4, skids: true }) },
-  { id: 'merlin', name: 'EH-101 MERLIN', real: 18.59, vmax: 1.5, turn: 1.9, stall: 0, hp: 125, dmg: 0.5, heli: true,
-    model: () => heliGeo({ col: 0x6d7a6a, col2: 0x4e5a4c, len: 1.05, fr: 0.075, blades: 5, skids: false }) },
-  { id: 'c295', name: 'C-295M', real: 25.81, vmax: 1.8, turn: 1.6, stall: 0.55, hp: 130, dmg: 0.5,
-    model: () => acGeo({ col: 0x9aa3a6, col2: 0x7d878b, len: 0.95, fr: 0.05, wing: 'high', wz: 0.08, chord: 0.11, tail: 0.32, fin: 0.14, eng: [-0.15, 0.15], nose: 0x7d878b }) },
-  { id: 'p3', name: 'P-3C ORION', real: 30.37, vmax: 1.9, turn: 1.5, stall: 0.6, hp: 140, dmg: 0.5,
-    model: () => acGeo({ col: 0xd8dadb, col2: 0x8a9296, len: 1.17, fr: 0.05, wing: 'low', wz: 0.1, chord: 0.12, tail: 0.38, fin: 0.14, eng: [-0.3, -0.15, 0.15, 0.3], mad: true, nose: 0x5a6266 }) },
-  { id: 'kc390', name: 'KC-390', real: 35.05, vmax: 2.2, turn: 1.4, stall: 0.65, hp: 145, dmg: 0.5,
-    model: () => acGeo({ col: 0xa4abb0, col2: 0x7d868c, len: 1.0, fr: 0.055, wing: 'high', wz: 0.05, chord: 0.12, sweep: 0.06, tail: 0.36, fin: 0.16, ttail: true, eng: [-0.18, 0.18], jets: true, nose: 0x5e666b }) },
-  { id: 'c130', name: 'C-130H', real: 40.41, vmax: 1.7, turn: 1.4, stall: 0.55, hp: 155, dmg: 0.5, model: null },
-];
-FLEET.forEach((f, i) => {
-  f.i = i; f.span = spanFor(f.real); f.ty = f.id;
-  let geo, s;
-  if (f.id === 'chip') { s = f.span / 0.58; geo = chipGeo.clone().scale(s, s, s); }
-  else if (f.id === 'c130') { s = f.span / 0.6; geo = c130Geo.clone().scale(s, s, s); }
-  else { s = f.span; geo = f.model().build().scale(s, s, s); }
-  f.geo = geo; geo.computeBoundingBox(); const bb = geo.boundingBox;
-  f.gear = Math.max(0.03, -bb.min.y);                         // do eixo ao fundo (rodas/esquis)
-  f.hb = 0.3 * f.span; f.hv = Math.max(0.05, 0.45 * (bb.max.y - bb.min.y)); // hitbox: equilibra aviões grandes (mais vida) e pequenos
-  const ny = (bb.max.y + bb.min.y) / 2;
-  f.probes = [[0, ny * 0.5, bb.max.z * 0.95], [bb.max.x * 0.95, ny, 0], [bb.min.x * 0.95, ny, 0], [0, bb.max.y * 0.9, bb.min.z * 0.9],
-    [0, bb.max.y * 0.7, bb.max.z * 0.4], [bb.max.x * 0.35, ny, bb.min.z * 0.9], [bb.min.x * 0.35, ny, bb.min.z * 0.9]];
-  f.cam = Math.max(1, f.span / 0.58 * 0.95);
-  f.muz = [0.25 * f.span, bb.min.y * 0.35, bb.max.z * 0.6];
-});
 // um avião estacionado em cada bancada (tipos variados, sempre os mesmos lugares)
 const padMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 PADS.forEach((p, i) => {
-  p.type = FLEET[(i * 4) % FLEET.length]; p.y = 0.76; p.hideT = 0;
-  p.mesh = new T.Mesh(p.type.geo, padMat); p.mesh.rotation.set(0, p.yaw, 0); p.mesh.position.set(p.x, p.y + p.type.gear, p.z); SALAG.add(p.mesh);
+  p.type = FLEET[(i * 4) % FLEET.length]; p.y = 0.76; p.hideT = 0; const V = p.type.V.sala;
+  p.mesh = new T.Mesh(V.parked, padMat); p.mesh.rotation.set(0, p.yaw, 0); p.mesh.position.set(p.x, p.y + V.gear, p.z); SALAG.add(p.mesh);
 });
-const SUN_Q = sun.position.clone(), PROBES_Q = CH_PROBES, GEAR_Q = GEAR;
+const SUN_Q = sun.position.clone();
 let MAP = 'quarto';
 function setMap(id) {
   if (id === MAP) return; MAP = id;
@@ -2824,12 +3410,12 @@ function setMap(id) {
   W = m.W; D = m.D; H = m.H;
   SOLIDS.length = 0; for (const s of m.solids) SOLIDS.push(s);
   RAMPS.length = 0; for (const r of m.ramps) RAMPS.push(r);
-  ROOMG.visible = !sala; SALAG.visible = sala; for (const h of HEALS) h.g.visible = !sala;
+  SFX.room(sala); ROOMG.visible = !sala; SALAG.visible = sala; for (const h of HEALS) h.g.visible = !sala;
   radarFurn = furnOf(); RAD_M = sala ? 4.5 : 2.8;
   scene.fog.near = sala ? 9 : 3.5; scene.fog.far = sala ? 26 : 12; camera.far = sala ? 26 : 12; camera.updateProjectionMatrix();
   sun.target.position.set(W / 2, 0, D / 2); sun.target.updateMatrixWorld();
   if (sala) sun.position.set(W / 2 + 7.2, 4.1, D / 2 + 3.4); else sun.position.copy(SUN_Q); // a luz entra pelas janelas
-  if (!sala) { CHIP.spec = SPEC_Q; CH_PROBES = PROBES_Q; GEAR = GEAR_Q; chip.geometry = chipGeo; chipProp.visible = true; CHIP.maxHp = 100; }
+  if (!sala) chipUse(SPEC_Q);
 }
 function airPads(dt) { if (CHIP.grace > 0) CHIP.grace -= dt; for (const p of PADS) { if (p.hideT > 0) p.hideT -= dt; p.mesh.visible = p.hideT <= 0; } }
 function airBoard() { // nasce dentro do avião de uma bancada longe dos outros
@@ -2838,17 +3424,59 @@ function airBoard() { // nasce dentro do avião de uma bancada longe dos outros
     let d = 30; for (const q of NET.peers.values()) if (q.st === 'play') { const f = q.fly; d = Math.min(d, Math.hypot((f ? f[0] : q.pos.x) - p.x, (f ? f[2] : q.pos.z) - p.z)); }
     d += Math.random() * 2.5; if (d > bd) { bd = d; best = p; }
   }
-  const f = best.type;
-  CHIP.spec = f; CH_PROBES = f.probes; GEAR = f.gear; CHIP.maxHp = f.hp; CHIP.hp = f.hp;
-  chip.geometry = f.geo; chipProp.visible = false; chipMat.emissive.setRGB(0, 0, 0);
-  CHIP.yaw = best.yaw; CHIP.pitch = CHIP.roll = 0; chip.position.set(best.x, best.y + f.gear + 0.002, best.z); chipPose(); chip.visible = true;
-  for (const p of PADS) p.hideT = 0; best.hideT = 4; // o avião estacionado "é" o teu: volta a aparecer depois de descolares
+  const i = AIR.pick >= 0 ? AIR.pick : airRandom();
+  if (AIR.pick >= 0) { AIR.last = i; try { localStorage.setItem('dr_lastAc', String(i)); } catch (e) { /* sem armazenamento */ } }
+  AIR.pick = -1;
+  const S = FLEET[i].V.sala;
+  chipUse(S); CHIP.hp = CHIP.maxHp; chipMat.emissive.setRGB(0, 0, 0);
+  CHIP.yaw = best.yaw; CHIP.pitch = CHIP.roll = 0; chip.position.set(best.x, best.y + S.gear + 0.002, best.z); chipPose();
+  for (let k = 0; k < 25 && chipContact(); k++) { chip.position.y += 0.02; chipPose(); } // não nasce entalado nas cadeiras
+  chip.visible = true;
+  for (const p of PADS) p.hideT = 0; best.hideT = 4; // o avião estacionado dá lugar ao teu: volta a aparecer depois de descolares
   CHIP.state = 'parked'; enterChip();
-  CHIP.thr = 0.85; CHIP.spd = f.heli ? 0.4 : 1.0; CHIP.lastSrc = null; CHIP.grace = 1.5; // descola logo
-  P.pitch = P.cp = 0.22; // nariz ligeiramente para cima: sai da mesa já a subir
+  CHIP.thr = S.heli ? 0.6 : 0.85; CHIP.spd = S.heli ? 0 : Math.max(1.0, S.stall * 1.3); CHIP.vy = S.heli ? 0.45 : 0; CHIP.lastSrc = null; CHIP.grace = 1.5; // descola logo
+  P.pitch = P.cp = S.heli ? 0 : 0.22; // nariz ligeiramente para cima: sai da mesa já a subir
   P.hp = 100; chipHud.hidden = false; updateHUD();
-  addFeed('✈ ' + f.name + ' · sem ejeção: abate ou sê abatido');
+  addFeed('✈ ' + S.name + ' · ' + S.gun.txt + (S.sec ? ' + ' + S.sec.txt : '') + ' · sem ejeção');
 }
+// ---- escolha da aeronave antes de entrar (e a cada vida): nunca a mesma 2 vezes seguidas ----
+const AIR = { pick: -1, last: -1, open: false, then: null, t: 0, built: false };
+try { const v = parseInt(localStorage.getItem('dr_lastAc'), 10); if (v >= 0 && v < FLEET.length) AIR.last = v; } catch (e) { /* sem armazenamento */ }
+function airRandom() { let i; do i = (Math.random() * FLEET.length) | 0; while (i === AIR.last && FLEET.length > 1); return i; }
+function airPickOpen(then, secs) {
+  if (!isAir()) { then(); return; }
+  AIR.then = then; AIR.open = true; AIR.t = secs || 15;
+  const grid = $('pickGrid');
+  if (!AIR.built) { // cartões (DOM + textContent, sem HTML dinâmico)
+    AIR.built = true;
+    const bar = (lbl, v) => { const r = document.createElement('div'); r.className = 'pb'; const l = document.createElement('span'); l.textContent = lbl; const b = document.createElement('i'); b.style.width = Math.round(Math.max(0.08, Math.min(1, v)) * 100) + '%'; r.append(l, b); return r; };
+    FLEET.forEach((f, i) => {
+      const c = document.createElement('button'); c.className = 'pk ' + f.cls; c.dataset.i = i;
+      const h = document.createElement('b'); h.textContent = (i + 1) + ' · ' + f.name;
+      const t = document.createElement('small'); t.textContent = f.tag;
+      const w = document.createElement('em'); w.textContent = f.gun.txt + (f.sec ? ' + ' + f.sec.txt : '');
+      const u = document.createElement('u'); u.textContent = 'usaste na última vida';
+      c.append(h, t, bar('Velocidade', f.vmax * (f.fm.ab || 1) / 4), bar('Agilidade', (f.turn - 1.1) / 1.4), bar('Vida', f.hp / 240), w, u);
+      c.addEventListener('click', () => airPickDo(i));
+      grid.append(c);
+    });
+  }
+  for (const c of grid.children) c.disabled = (+c.dataset.i) === AIR.last;
+  if (document.exitPointerLock && locked) document.exitPointerLock();
+  $('ovPick').hidden = false; airPickTick(0);
+}
+function airPickDo(i) {
+  if (!AIR.open || i === AIR.last || !FLEET[i]) return;
+  AIR.open = false; AIR.pick = i; $('ovPick').hidden = true; SFX.init(); SFX.ready();
+  const f = AIR.then; AIR.then = null; if (f) f();
+}
+function airPickTick(dt) {
+  if (!AIR.open) return;
+  if (!isAir()) { AIR.open = false; AIR.then = null; $('ovPick').hidden = true; return; }
+  AIR.t -= dt; $('pickT').textContent = 'escolha automática em ' + Math.max(0, Math.ceil(AIR.t)) + ' s · teclas 1–9';
+  if (AIR.t <= 0) airPickDo(airRandom());
+}
+addEventListener('keydown', (e) => { if (AIR.open && /^Digit[1-9]$/.test(e.code)) airPickDo(+e.code.slice(5) - 1); });
 function airDown() { // abatido no dogfight: explode e morres (o último a acertar-te fica com o abate)
   P.inPlane = false; CHIP.state = 'gone'; chipHud.hidden = true; SFX.chipEngine(0, 0);
   chipBoom(chip.position, true); chip.visible = false;
@@ -3203,7 +3831,23 @@ function peerState(m) {
   p.npos.set(v[0], v[1], v[2]); p.nyaw = v[3]; p.hp = Math.max(0, Math.min(100, +m.hp || 0));
   if (!p.seen || (st === 'play' && p.st !== 'play')) { p.pos.copy(p.npos); p.yaw = p.nyaw; p.seen = true; }
   if (st !== p.st) { if (st === 'dead') p.fall = 0; p.st = st; renderLobby(); }
-  p.chute = !!m.ch; p.fly = nums(m.f, 6); p.ft = p.fly && m.f.length > 6 && FLEET[m.f[6] | 0] ? m.f[6] | 0 : -1; p.inv = !!m.iv; p.mu = !!m.mu; p.cr = !!m.cr; p.sd = !!m.sd; p.aw = !!m.aw; p.kn = !!m.kn;
+  p.chute = !!m.ch; p.fly = nums(m.f, 6); p.ft = p.fly && m.f.length > 6 && FLEET[m.f[6] | 0] ? m.f[6] | 0 : -1;
+  const e7 = p.fly && m.f.length > 7 ? Math.max(0, +m.f[7] | 0) : 60; p.ab = e7 >= 1000; p.thr = Math.min(1, (e7 % 1000) / 100); p.inv = !!m.iv; p.mu = !!m.mu; p.cr = !!m.cr; p.sd = !!m.sd; p.aw = !!m.aw; p.kn = !!m.kn;
+}
+function peerAudio() { // motores dos outros: os 3 mais perto, posicionados e com Doppler; passagem rasante = sopro
+  if (!SFX.ctx || state === 'menu') return;
+  const L = [];
+  for (const p of NET.peers.values()) if (p.plane && p.plane.visible) { p.ad = p.plane.position.distanceTo(camera.position); L.push(p); }
+  L.sort((a, b) => a.ad - b.ad);
+  for (let i = 0; i < Math.min(3, L.length); i++) {
+    const p = L[i], S = p.plane.V, kind = S.heli ? 'heli' : S.cls === 'jet' || S.id === 'kc390' ? 'jet' : S.cls === 'heavy' ? 'turboprop' : 'piston';
+    SFX.emit('p' + p.id, kind, p.plane.position, p.plane.vel, p.thr, p.ab, 0.8 + p.thr * 0.35 + (p.ab ? 0.35 : 0), { bp: S.id === 'merlin' ? 15 : 21 });
+    const v = p.plane.vel.length();
+    if (p.ad < 0.6 + S.span * 0.4 && v > 1.4 && !(p.wT > elapsed)) { // passou-te rente
+      p.wT = elapsed + 1.5; SFX.at(p.plane.position); SFX.noise(0.7, Math.min(0.4, v * 0.1), 1300, 0, 'bandpass', 0.6); SFX.tone('sawtooth', 220, 120, 0.5, 0.04); SFX.at(null);
+      P.shake = Math.max(P.shake, 0.12);
+    }
+  }
 }
 function updatePeers(dt) {
   const k = 1 - Math.exp(-dt * 14);
@@ -3212,13 +3856,15 @@ function updatePeers(dt) {
     p.yaw += Math.atan2(Math.sin(p.nyaw - p.yaw), Math.cos(p.nyaw - p.yaw)) * k;
     const show = p.st === 'play' || p.st === 'dead', flying = !!(p.st === 'play' && p.fly);
     p.mesh.visible = show && !flying && !(p.inv && p.st === 'play' && Math.sin(elapsed * 30) < 0); // a piscar = proteção de spawn
-    if (flying) { // a pilotar o Chipmunk dele
-      if (!p.plane) { p.plane = new T.Mesh(chipGeo, chipMat); p.plane.rotation.order = 'YXZ'; p.plane.prop = chipProp.clone(); p.plane.add(p.plane.prop); scene.add(p.plane); }
-      const ft = FLEET[p.ft], geo = ft ? ft.geo : chipGeo; // dogfight: o modelo do avião dele
-      if (p.plane.geometry !== geo) { p.plane.geometry = geo; p.plane.prop.visible = !ft; }
-      if (!p.plane.visible) p.plane.position.set(p.fly[0], p.fly[1], p.fly[2]); else p.plane.position.lerp(_tmp.set(p.fly[0], p.fly[1], p.fly[2]), k);
+    if (flying) { // a pilotar a aeronave dele (o tipo vem no estado)
+      if (!p.plane) { p.plane = new T.Mesh(chipGeo, chipMat); p.plane.rotation.order = 'YXZ'; p.plane.spin = mkSpin(p.plane, chipMat); p.plane.V = null; p.plane.vel = new T.Vector3(); scene.add(p.plane); }
+      const V = acV(FLEET[p.ft] || FLEET[1]);
+      if (p.plane.V !== V) { p.plane.V = V; p.plane.geometry = V.geo; spinSet(p.plane.spin, V); }
+      _tmp.copy(p.plane.position);
+      if (!p.plane.visible) p.plane.position.set(p.fly[0], p.fly[1], p.fly[2]); else p.plane.position.lerp(_tmp2.set(p.fly[0], p.fly[1], p.fly[2]), k);
+      if (p.plane.visible && dt > 0) p.plane.vel.lerp(_tmp.subVectors(p.plane.position, _tmp).multiplyScalar(1 / dt), Math.min(1, dt * 8)); else p.plane.vel.set(0, 0, 0); // para o efeito Doppler
       p.plane.visible = true; p.plane.rotation.set(-p.fly[4], p.fly[3], p.fly[5]);
-      p.plane.prop.rotation.z += dt * 60;
+      spinTick(p.plane.spin, dt, p.thr, p.ab);
     } else if (p.plane) p.plane.visible = false;
     if (p.mesh.visible) {
       const m = p.mesh; m.position.copy(p.pos);
@@ -3290,7 +3936,7 @@ function netTick(dt) {
     NET.stT = 0.05; // o teu boneco, 20x por segundo
     const s = { t: 'st', x: r3(P.pos.x), y: r3(P.pos.y), z: r3(P.pos.z), yaw: r3(P.yaw), hp: Math.ceil(Math.max(0, P.hp)), s: STATE_CODE[state] || 0, ch: P.chute ? 1 : 0 };
     if (state === 'dead' || state === 'lose') { s.x = r3(DC.body.x); s.y = r3(DC.body.y); s.z = r3(DC.body.z); s.yaw = r3(DC.yaw0); }
-    if (CHIP.state === 'flying' && state === 'play') { s.f = [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw, CHIP.pitch, CHIP.roll].map(r3); if (isAir()) s.f.push(CHIP.spec.i); }
+    if (CHIP.state === 'flying' && state === 'play') { s.f = [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw, CHIP.pitch, CHIP.roll].map(r3); s.f.push(CHIP.spec.i, Math.round(CHIP.thr * 20) * 5 + (CHIP.ab ? 1000 : 0)); } // tipo + motor (som e chama dos outros)
     if (P.inv > 0 && state === 'play') s.iv = 1;
     if (P.crouch && state === 'play') s.cr = 1;
     if (P.shield && P.swap > 0.5 && state === 'play') s.sd = 1;
@@ -3326,9 +3972,13 @@ function netEvent(m) {
     case 'fire': { // tiros dos outros jogadores (só visual + som)
       const a = nums(m.a, 3), b = nums(m.b, 3); if (!a || !b) break;
       _o2.set(a[0], a[1], a[2]); _h2.set(b[0], b[1], b[2]);
-      spawnBeam(_o2, _h2, m.c === 1 ? 0xffd040 : m.c === 2 ? 0xffd34a : m.c === 3 ? 0xfff4d0 : 0x40f0ff, m.c === 3 ? 0.006 : m.c ? 0.004 : 0.0035);
-      const v = Math.max(0.1, 1 - _o2.distanceTo(P.pos) / 3);
-      if (m.c === 3) SFX.awp(Math.max(0.25, v)); else if (m.c === 1) SFX.noise(0.05, 0.2 * v, 2600); else if (m.c === 2) { SFX.gold(v * 0.7); sparks(_o2, 0xffe27a, 4, 0.35); } else SFX.tone('square', 1500, 160, 0.11, 0.12 * v);
+      const c = m.c | 0;
+      spawnBeam(_o2, _h2, c === 1 ? 0xffd040 : c === 2 ? 0xffd34a : c === 3 ? 0xfff4d0 : c === 4 ? 0xff9a30 : c === 5 ? 0xfff2b0 : 0x40f0ff, c === 3 || c === 4 ? 0.006 : c ? 0.004 : 0.0035);
+      const v = Math.max(0.1, 1 - _o2.distanceTo(P.pos) / (isAir() ? 6 : 3));
+      SFX.at(_o2); // som posicionado (esquerda/direita, distância, eco da sala)
+      if (c === 3) SFX.awp(Math.max(0.25, v)); else if (c === 1) SFX.gunFire('mg', v * 0.8); else if (c === 4) SFX.gunFire('hmg', v * 0.8); else if (c === 5) SFX.gunFire('cannon', v * 0.8);
+      else if (c === 2) { SFX.gold(v * 0.7); sparks(_o2, 0xffe27a, 4, 0.35); } else SFX.laser(v * 0.7);
+      SFX.at(null);
       if (isAuth()) for (const bt of bots) if (bt.alive && bt.pos.distanceTo(_o2) < CFG.bot.hear) bt.alert = Math.max(bt.alert, 3);
       break;
     }
@@ -3337,6 +3987,20 @@ function netEvent(m) {
       if (isFFA()) spawnSkull(p.pos.x, p.pos.y + 0.14, p.pos.z); // no deathmatch todos são inimigos
       if ((m.kp | 0) === NET.id) { P.kills++; SFX.kill(); hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; if (isFFA() && state === 'play') { P.hp = Math.min(CFG.hp, P.hp + 20); updateHUD(); addFeed('+20 HP'); } addFeed('✝ ELIMINASTE ' + p.name + '!'); voiceDeath(p.id, p.name); }
       else addFeed('✝ ' + p.name + ' foi abatido ' + por(cleanTxt(m.by, 40)));
+      break;
+    }
+    case 'pj': { // míssil/rocket de outro jogador (só visual; o dano vem de quem disparou)
+      const a = nums(m.a, 3), d = nums(m.d, 3); if (!a || !d || !(Math.hypot(d[0], d[1], d[2]) > 0.1)) break;
+      const tg = m.tg | 0, k = m.k === 1 ? 'msl' : 'rkt';
+      projSpawn(k, _o2.set(a[0], a[1], a[2]), _h2.set(d[0], d[1], d[2]), Math.min(8, Math.max(0.5, +m.s || 3)), tg, false, m.n | 0, 0);
+      SFX.at(_o2); SFX.launch(k === 'msl', 0.7); SFX.at(null);
+      if (k === 'msl' && tg === NET.id && state === 'play') { MWARN.t = 4; addFeed('⚠ MÍSSIL! faz curvas apertadas para fugir'); }
+      break;
+    }
+    case 'px': { // explosão de um míssil/rocket de outro jogador
+      const q = PROJ.find((x) => x.on && !x.own && x.n === (m.n | 0)), at = nums(m.p, 3);
+      if (q) { q.on = false; q.m.visible = false; if (q.snd) { q.snd.stop(); q.snd = null; } }
+      if (at && (q || !PXSEEN.includes(m.n | 0))) projBoom(_o2.set(at[0], at[1], at[2]), m.k !== 2, false); // se já explodiu aqui (parede), não repete
       break;
     }
     case 'cargo': if (!isAuth()) { const a = nums(m.a, 3), b = nums(m.b, 3); if (a && b) applyCargo(m.id | 0, m.s | 0, a, b); } break;
@@ -3358,7 +4022,7 @@ function rayPeers(maxT) {
   let best = maxT, hit = null;
   if (NET.on) for (const p of NET.peers.values()) {
     if (p.st !== 'play' || p.hp <= 0) continue;
-    if (p.fly) { const f = FLEET[p.ft], hb = f ? f.hb : 0.12, hv = f ? f.hv : 0.065; BA[0] = p.fly[0] - hb; BA[1] = p.fly[1] - hv; BA[2] = p.fly[2] - hb; BB[0] = p.fly[0] + hb; BB[1] = p.fly[1] + hv * 1.1; BB[2] = p.fly[2] + hb; }
+    if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]), hb = f.hb, hv = f.hv; BA[0] = p.fly[0] - hb; BA[1] = p.fly[1] - hv; BA[2] = p.fly[2] - hb; BB[0] = p.fly[0] + hb; BB[1] = p.fly[1] + hv * 1.1; BB[2] = p.fly[2] + hb; }
     else { BA[0] = p.pos.x - 0.03; BA[1] = p.pos.y; BA[2] = p.pos.z - 0.03; BB[0] = p.pos.x + 0.03; BB[1] = p.pos.y + 0.105; BB[2] = p.pos.z + 0.03; }
     const t = rayBox(O, Dv, BA, BB, best);
     if (t < best) { best = t; hit = p; }
@@ -3427,13 +4091,13 @@ function ffaSpawnPoint() { // o ponto mais afastado dos outros jogadores
   }
   return best;
 }
-function ffaPlay() { if (FFA.over) { FFA.join = true; netRaw({ t: 'ffaNew' }); return; } resetPlayer(); startPlay(); }
+function ffaPlay() { if (FFA.over) { FFA.join = true; netRaw({ t: 'ffaNew' }); return; } airPickOpen(() => { if (!FFA.over) { resetPlayer(); startPlay(); } }); }
 function ffaStart(left) {
   $('rankUp').hidden = true;
   FFA.over = false; FFA.endAt = performance.now() + left; FFA.deaths = 0; P.kills = 0;
   shotsFired = shotsHit = 0; FFA.sf0 = FFA.sh0 = 0;
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
-  if (go) { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); }
+  if (go) { if (isAir()) { airPickOpen(() => { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); }, 12); } else { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); } }
   addFeed((isAir() ? 'DOGFIGHT · ' : 'DEATHMATCH · ') + Math.round(left / 60000) + ':00 · boa sorte'); updateHUD(); ffaClock();
 }
 function ffaClock() {
@@ -3656,7 +4320,7 @@ function netOn(m) {
     case 'rooms': NET.rooms = Array.isArray(m.list) ? m.list.filter((r) => r && typeof r === 'object').slice(0, 50) : []; renderLobby(); break;
     case 'welcome': { // entraste numa sala
       NET.on = true; NET.hostId = m.host | 0; NET.room = { id: m.room | 0, name: cleanTxt(m.roomName, 16) };
-      CHIP.by = m.chip | 0; NET.mode = m.mode === 'ffa' || m.mode === 'air' ? m.mode : 'coop'; setMap(NET.mode === 'air' ? 'sala' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
+      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = m.mode === 'ffa' || m.mode === 'air' ? m.mode : 'coop'; setMap(NET.mode === 'air' ? 'sala' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
       for (const p of NET.peers.values()) dropPeer(p);
       NET.peers.clear();
       if (Array.isArray(m.players)) for (const d of m.players) if (d && typeof d === 'object') addPeer(d);
@@ -3699,7 +4363,8 @@ function netOn(m) {
     case 'rtc': voiceSignal(m.from | 0, m.d); break;
     case 'vo': voiceRelayRx(m.from | 0, m.d); break;
     case 'ffaStart': ffaStart(Math.min(1800000, +m.left || 300000)); break;
-    case 'chip': chipNet(m); break;
+    case 'chip': chipNet(m); if (m.ct != null) chipType(m.ct | 0); break;
+    case 'chipType': chipType(m.ct | 0); break;
     case 'wins': setWins(m); break;
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
     case 'lb': if (Array.isArray(m.list)) fillLb(m.list); break;
@@ -3708,7 +4373,7 @@ function netOn(m) {
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
     case 'ffaEnd': FFA.over = true; ffaClock(); showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'pvp': { // levaste um tiro de outro jogador
-      const p = NET.peers.get(m.from | 0), d = Math.min(m.aw || m.kn ? 100 : 25, +m.d || 0); // AWP e facada nas costas: até 100
+      const p = NET.peers.get(m.from | 0), d = Math.min(m.aw || m.kn ? 100 : m.k ? 50 : 25, +m.d || 0); // AWP e facada nas costas: até 100; k: míssil/rocket (explosão)
       if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || !isFFA()) break;
       if (shieldBlocks(p.pos.x - P.pos.x, p.pos.z - P.pos.z)) { blockFX(_tmp.set(P.pos.x, P.pos.y + 0.06, P.pos.z), m.aw ? 1.5 : m.kn ? 0.3 : 0.1 + d * 0.012); break; } // AWP no escudo = guard break
       FFA.dmgBy.set(p.id, elapsed); netRaw({ t: 'took', by: p.id, d: Math.round(Math.min(d, Math.max(0, P.hp)) * 10) / 10 });
@@ -4332,7 +4997,9 @@ function updateDeathCam(dt) {
 }
 function finishDeathCam() {
   if (state !== 'dead') return;
-  if (!isFFA()) endGame(false); else if (!FFA.over) { resetPlayer(); startPlay(); }
+  if (!isFFA()) endGame(false);
+  else if (isAir()) { if (!AIR.open && !FFA.over) airPickOpen(() => { if (state === 'dead' && !FFA.over) { resetPlayer(); startPlay(); } }, 10); } // dogfight: escolhe a próxima aeronave
+  else if (!FFA.over) { resetPlayer(); startPlay(); }
 }
 canvas.addEventListener('pointerdown', () => {
   if (state === 'spec') SPEC.i++;
@@ -4398,7 +5065,8 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   staBar.style.width = (P.sta * 100).toFixed(0) + '%'; staEl.className = P.staLock ? 'lock' : P.sta >= 1 ? 'full' : '';
   lockHint.hidden = locked || IS_TOUCH_ACTIVE || elapsed - P.t0 > 8;
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : P.inPlane
-    ? 'W/S motor · A/D leme\nRato ou Espaço/C: subir/descer\nClique metralhadora\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
+    ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nRato ou Espaço/C: subir/descer\n')
+      + 'Clique ' + CHIP.spec.gun.txt + (CHIP.spec.sec ? '\nBtn dir./R ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
     : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : 'Clique disparar · Btn dir./R escudo\n3 faca\n') + (P.awp && !P.knife ? 'Roda do rato (clique): mira AWP\n' : '') + 'F avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
@@ -4409,13 +5077,13 @@ function worldUpdate(dt) {
   elapsed += dt;
   if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { updateBots(dt); updateAllies(dt); } else netInterp(dt);
   updateThrows(dt);
-  updateShots(dt);
+  updateShots(dt); updateProj(dt); airPickTick(dt);
   if (!isFFA()) updateRaid(dt);
   if (!isAir()) { updateCargo(dt); updateHeals(dt); } updateAWP();
   tickFeed(dt);
   updateShock(dt);
   if (!bots[bots.length - 1].alive) screamEl.hidden = true;
-  if (NET.on) { updatePeers(dt); netTick(dt); voiceUpdate(); if (isAuth() && !isFFA()) checkRound(dt); }
+  if (NET.on) { updatePeers(dt); peerAudio(); netTick(dt); voiceUpdate(); if (isAuth() && !isFFA()) checkRound(dt); }
   if ((hudT -= dt) <= 0) { hudT = 0.25; updateAllyHUD(); ffaClock(); }
   if ((radarT -= dt) <= 0) { radarT = 1 / 15; if (state === 'play') radarDraw(); }
 }
@@ -4539,6 +5207,7 @@ function frame() {
     camera.rotation.set(-0.15, Math.sin(elapsed * 0.15) * 0.5 - 0.2, 0);
   }
   if (state !== 'play') { SFX.chipEngine(0, 0); if (state !== 'dead' && state !== 'spec') SFX.engine(0); }
+  SFX.tick(); // desliga motores/assobios que deixaram de ser atualizados
   if (state !== 'pause') updateFX(dt);
   if (state !== 'play') { lockHint.hidden = true; if (KH.txt) { KH.txt = ''; keysEl.hidden = true; } }
   updateShadows();
