@@ -39,6 +39,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #board tr.me,#tabB tr.me{background:rgba(255,210,58,.22)}
 #tabB{position:fixed;left:50%;top:14%;transform:translateX(-50%);background:rgba(10,10,14,.82);border:1px solid #666;padding:6px 10px;z-index:30;pointer-events:none;color:#fff}
 #board i,#tabB i{display:inline-block;width:10px;height:10px;margin-right:6px}
+#board .crown,#tabB .crown{margin-left:6px;color:#ffd23a;text-shadow:0 0 6px #ffb000}
+#board td.w,#tabB td.w{color:#ffd23a;font-weight:bold}
 #modeIn{font:bold 13px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px}
 #boss{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(46vw,300px);text-align:center;font-size:12px;text-shadow:1px 1px 0 #000;color:#ff9be6}
 #bossWrap{height:8px;border:1px solid #fff;background:#301028;margin-top:2px}
@@ -191,8 +193,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 </div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Game Chat <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button></div>
-<div id="tabB" hidden><table><thead><tr><th>Jogador</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><table id="board"><thead><tr><th>Jogador</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button></div>
+<div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><table id="board"><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ESPECTAR</button></div>
 <div id="ovErr" class="ov" hidden><h1>ERRO</h1><p id="errTxt"></p></div>
 
