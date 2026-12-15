@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-hDlQkpdp4E6mRG/5xmdovoo9BZoFR7PvFxoQcZ+x/kM='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-EwHfMyTDi9k9orl1SoL7MW03Ug3v+kqiKFHXLi7ITqU='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -245,9 +245,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
       <div id="modeTiles">
         <button class="mode coop" data-mode="coop"><b>CO-OP</b><span>equipa vs bots e Berts</span></button>
         <button class="mode ffa" data-mode="ffa"><b>DEATHMATCH</b><span>todos contra todos</span></button>
-        <button class="mode air" data-mode="air" disabled><b>DOGFIGHT</b><span>aviões da FAP · em breve</span></button>
+        <button class="mode air" data-mode="air"><b>DOGFIGHT</b><span>aviões da FAP na Sala 1</span></button>
       </div>
-      <label class="sens dur">Duração do deathmatch <select id="durIn"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
+      <label class="sens dur">Duração (deathmatch / dogfight) <select id="durIn"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
       <div class="lbl">SALAS ABERTAS <button id="btnFFA" class="small">⚡ JOGO RÁPIDO</button></div>
       <div id="lobbyList"></div>
     </div>
@@ -276,6 +276,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div><b>PERIGO</b>Avião a cada 30 s: abriga-te atrás de móveis. Berro da Berts a cada 10 s: salta por cima da onda de som, abriga-te ou ergue o escudo</div>
     <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no deathmatch). Dá para aterrar em cima do roupeiro</div>
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
+    <div><b>DOGFIGHT</b>Deathmatch aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
@@ -607,13 +608,13 @@ if (!window.THREE) { fatal('Não foi possível carregar o motor 3D. Verifica a l
 const T = THREE;
 
 // ================= CONFIG (unidades: metros, escala real do quarto) =================
-const W = 4.6, D = 7.0, H = 2.9;            // largura (janela->camas), profundidade (armário->parede sul), pé-direito
+let W = 4.6, D = 7.0, H = 2.9;              // mudam com o mapa (quarto / Sala 1 do dogfight) · largura (janela->camas), profundidade (armário->parede sul), pé-direito
 const CFG = {
   pr: 0.03, ph: 0.10, eye: 0.088,           // jogador: miniatura 1:18 (~10 cm)
   speed: 1.05, jumpV: 2.95, gravity: 12, step: 0.035,
   hp: 100, fireRate: 0.16, heatShots: 30, // sobreaquece ao fim de 30 tiros seguidos
   bot: { hp: 3, range: 2.4, speed: 0.5, dmg: 8, shotSpeed: 4.0, cdMin: 0.9, cdMax: 1.7, spread: 0.035, fov: Math.cos(1.35), hear: 1.5 },
-  resH: 540                                  // resolução vertical interna máxima (ajusta-se sozinha para manter 60 FPS)
+  resH: 720                                  // resolução vertical interna máxima (ajusta-se sozinha para manter 60 FPS; era 540)
 };
 const IS_TOUCH = window.matchMedia ? matchMedia('(pointer: coarse)').matches : ('ontouchstart' in window);
 
@@ -646,6 +647,9 @@ const postMat = new T.ShaderMaterial({
   fragmentShader: `uniform sampler2D tDiff; uniform vec2 px; varying vec2 vUv;
     void main(){
       vec3 c = texture2D(tDiff, vUv).rgb;
+      vec3 n4 = texture2D(tDiff, vUv + vec2(px.x, 0.0)).rgb + texture2D(tDiff, vUv - vec2(px.x, 0.0)).rgb
+              + texture2D(tDiff, vUv + vec2(0.0, px.y)).rgb + texture2D(tDiff, vUv - vec2(0.0, px.y)).rgb;
+      c += (c - n4 * 0.25) * 0.35; // nitidez leve (contornos low-poly mais limpos, mesmas cores)
       vec3 b = vec3(0.0);
       for (int i = 0; i < 8; i++) {
         float a = float(i) * 0.785398;
@@ -682,7 +686,7 @@ function canvasTex(w, h, draw) {
   const g = cv.getContext('2d'); draw(g, w, h);
   const t = new T.CanvasTexture(cv);
   t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true;
-  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); // chão nítido mesmo rente à câmara (escala 1:18)
   t.wrapS = t.wrapT = T.RepeatWrapping;
   return t;
 }
@@ -1106,10 +1110,11 @@ add('plain', 2.95, WH + 0.105, 0.06, 3.1, WH + 0.11, 0.22, 0xe0d0b0, NS);
 const MAT_SH = {}; // móveis projetam sombra; paredes/chão só recebem
 for (const k of ['plain', 'wood', 'cloth', 'ramp']) MAT_SH[MAT[k].uuid] = true;
 for (const k of ['wall', 'floor']) MAT_SH[MAT[k].uuid] = false;
+const ROOMG = new T.Group(); scene.add(ROOMG); // o quarto inteiro: escondido no dogfight
 for (const k in G) {
   const mesh = new T.Mesh(G[k].build(), MAT[k]);
   mesh.matrixAutoUpdate = false;
-  scene.add(mesh);
+  ROOMG.add(mesh);
 }
 
 {
@@ -1121,7 +1126,7 @@ for (const k in G) {
   const put = (geo, mat, list) => {
     const im = new T.InstancedMesh(geo.build(), mat, list.length), m = new T.Matrix4();
     list.forEach(([x, z, ry, y = 0], i) => { m.makeRotationY(ry); m.setPosition(x, y, z); im.setMatrixAt(i, m); });
-    im.castShadow = im.receiveShadow = true; scene.add(im);
+    im.castShadow = im.receiveShadow = true; ROOMG.add(im);
   };
   put(crate, MAT.wood, [[0.3, 6.86, 0.2], [0.3, 6.86, 0.9, 0.046], [0.37, 6.82, -0.3], [2.6, 6.85, 0.1], [0.4, 0.14, 0.5], [1.25, 0.13, -0.2], [0.12, 5.6, 0.3]]);
   put(barrel, std(new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.4, roughness: 0.5 })), [[3.2, 6.86, 0], [3.25, 6.8, 0], [2.4, 0.12, 0], [0.12, 6.0, 0], [0.13, 5.95, 0]]);
@@ -1776,11 +1781,12 @@ function resetPlayer() {
   P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; P.crouch = false; P.cr = 0;
   if (isFFA()) { FFA.sf0 += shotsFired; FFA.sh0 += shotsHit; }
   P.inv = isFFA() ? 1.5 : 0; FFA.dmgBy.clear(); // proteção de spawn
-  if (!isFFA() || P.inPlane || CHIP.state === 'flying') resetChip(); // deathmatch: renascer não esconde o avião dos outros
+  if (!isFFA() || P.inPlane || CHIP.state === 'flying' || isAir()) resetChip(); // deathmatch: renascer não esconde o avião dos outros
   else { P.chute = false; chute.visible = false; chuteTxt.hidden = true; }
   meBody.visible = false; killTag.visible = false; killEl.hidden = true; $('hud').classList.remove('nobody');
   shotsFired = shotsHit = 0;
   input.fire = false; input.jump = false; input.mx = input.mz = 0;
+  if (isAir()) airBoard(); // dogfight: nasces já dentro de um avião numa mesa
   updateHUD();
 }
 function resetGame() { resetWorld(); resetPlayer(); P.kills = 0; dropAWP(); }
@@ -2679,15 +2685,19 @@ chute.add(new T.Mesh(new T.SphereGeometry(0.106, 8, 1, 0, Math.PI * 2, Math.PI /
 chute.children[2].position.y = 0.2;
 chute.visible = false; scene.add(chute);
 
-const GEAR = 0.09;                           // altura do eixo da fuselagem acima das rodas
+let GEAR = 0.09;                             // altura do eixo da fuselagem acima das rodas (muda com o avião no dogfight)
 const CHIP_SPOT = [0.47, 0.76 + GEAR, 3.45]; // em cima da secretária, virado para o portátil (+z)
 const CHIP = { state: 'hidden', next: 20, hp: 100, maxHp: 100, yaw: 0, pitch: 0, roll: 0, spd: 0, thr: 0, sink: 0,
-  ground: true, fireCd: 0, gunSide: 1, flash: 0, bump: 0, vel: new T.Vector3(), spin: 0, hearT: 0, firstTime: true, by: 0, req: 0 };
-const CH_PROBES = [[0, 0, 0.19], [0.285, -0.022, 0.02], [-0.285, -0.022, 0.02], [0, 0.07, -0.25], [0, 0.058, 0.0], [0.09, 0.0, -0.23], [-0.09, 0.0, -0.23]];
+  ground: true, fireCd: 0, gunSide: 1, flash: 0, bump: 0, vel: new T.Vector3(), spin: 0, hearT: 0, firstTime: true, by: 0, req: 0, lastSrc: null, lastSrcT: -9,
+  spec: null };
+// Chipmunk do quarto: velocidade máx., viragem, perda, dano por bala, câmara, boca das metralhadoras
+const SPEC_Q = { i: -1, name: 'CHIPMUNK', vmax: 1.6, turn: 1.9, stall: 0.5, dmg: 0.5, cam: 1, muz: [0.15, -0.039, 0.115], heli: false, hp: 100 };
+CHIP.spec = SPEC_Q;
+let CH_PROBES = [[0, 0, 0.19], [0.285, -0.022, 0.02], [-0.285, -0.022, 0.02], [0, 0.07, -0.25], [0, 0.058, 0.0], [0.09, 0.0, -0.23], [-0.09, 0.0, -0.23]];
 const _cq = new T.Quaternion(), _cqi = new T.Quaternion(), _cv = new T.Vector3(), _cf = new T.Vector3(), _cprev = new T.Vector3();
 const chipHud = $('chipHud'), chipBar = $('chipBar'), chipTxt = $('chipTxt'), promptEl = $('prompt'), chuteTxt = $('chuteTxt'), btnPlane = $('btnPlane');
 function resetChip() {
-  if (NET.on && CHIP.state === 'flying') netRaw({ t: 'chip', o: 2 }); // largas o avião
+  if (NET.on && CHIP.state === 'flying' && !isAir()) netRaw({ t: 'chip', o: 2 }); // largas o avião
   P.inPlane = false;
   CHIP.state = NET.on && CHIP.by && CHIP.by !== NET.id && NET.peers.has(CHIP.by) ? 'taken' : 'hidden'; CHIP.next = 20; CHIP.req = 0; CHIP.hp = CHIP.maxHp; CHIP.firstTime = true;
   chip.visible = false; chipTag.visible = false; chute.visible = false; P.chute = false;
@@ -2716,7 +2726,7 @@ function enterChip() {
   CHIP.state = 'flying'; CHIP.thr = 0; CHIP.spd = 0; CHIP.ground = true; CHIP.sink = 0; CHIP.bump = 0;
   P.yaw = P.cy = CHIP.yaw + Math.PI; P.pitch = P.cp = 0; P.vel.set(0, 0, 0); input.fire = false;
   chipTag.visible = false; promptEl.hidden = true; chipHud.hidden = false;
-  addFeed(IS_TOUCH_ACTIVE ? 'a pilotar! joystick acelera · direita aponta' : 'a pilotar! W acelera · rato aponta · F sai');
+  addFeed(IS_TOUCH_ACTIVE ? 'a pilotar! joystick acelera · direita aponta' : 'a pilotar! W acelera · rato aponta' + (isAir() ? '' : ' · F sai'));
   SFX.ready();
 }
 function exitChip() { // no chão: trava e sai a pé; no ar: salta de paraquedas (o avião cai)
@@ -2730,9 +2740,11 @@ function exitChip() { // no chão: trava e sai a pé; no ar: salta de paraquedas
     if (NET.on) netRaw({ t: 'chip', o: 0, p: [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw].map(r3) });
   } else chipDestroy(true);
 }
-function chipDamage(d) {
+function chipDamage(d, src) {
   if (CHIP.state !== 'flying') return;
-  CHIP.hp -= d; CHIP.flash = 0.12; P.shake = Math.max(P.shake, 0.18); P.hurt = Math.max(P.hurt, 0.35);
+  if (!src && isAir() && CHIP.grace > 0) return; // descolagem da mesa: toques no tampo não contam
+  CHIP.hp -= d; if (src && src.pid) { CHIP.lastSrc = src; CHIP.lastSrcT = elapsed; } // quem te atingiu leva o abate se caíres logo a seguir
+  if (isAir()) { P.hp = Math.max(0, 100 * CHIP.hp / CHIP.maxHp); updateHUD(); } CHIP.flash = 0.12; P.shake = Math.max(P.shake, 0.18); P.hurt = Math.max(P.hurt, 0.35);
   SFX.clunk();
   if (CHIP.hp <= 0) chipDestroy(false);
 }
@@ -2743,6 +2755,7 @@ function chipBoom(p, big) {
   SFX.boom(sfxVol(p));
 }
 function chipDestroy(ejected) {
+  if (isAir()) return airDown(); // dogfight: abatido = morto (sem paraquedas)
   P.inPlane = false;
   if (NET.on) netRaw({ t: 'chip', o: 2 });
   CHIP.state = 'wreck'; CHIP.next = 30; chipHud.hidden = true;
@@ -2843,7 +2856,7 @@ function chipBounce(c) {
     if (impact > 0.35) {
       C.bump = 0.3; SFX.thud(1);
       chipDamage(5 + 24 * (impact - 0.35)); if (C.state !== 'flying') return false;
-      addFeed('o CHIPMUNK bateu!');
+      addFeed('o ' + CHIP.spec.name + ' bateu!');
     } else if (impact > 0.04 || C.spd > 0.2) { C.bump = 0.15; SFX.kick(0.5); }
   }
   return true;
@@ -2863,7 +2876,7 @@ function chipFire() {
   aimRay(); const tw0 = rayWorld(O, Dv, 8), r0 = rayBots(tw0, false);
   if (NET.on) { const p0 = rayPeers(r0.t); if (p0.p) r0.t = p0.t; } // deathmatch: as balas convergem no jogador na mira (antes passavam ao lado)
   _hit.copy(_d).multiplyScalar(r0.t).add(_o);
-  _muz.set(CHIP.gunSide * 0.15, -0.039, 0.115).applyQuaternion(_cq).add(chip.position);
+  const M = CHIP.spec.muz; _muz.set(CHIP.gunSide * M[0], M[1], M[2]).applyQuaternion(_cq).add(chip.position);
   chipForward(_cf);
   _d.copy(_hit).sub(_muz).normalize();
   if (_d.dot(_cf) < 0.94) _d.copy(_cf);
@@ -2879,7 +2892,7 @@ function chipFire() {
     const fall = r.t <= 1 ? 1 : Math.max(0.5, 1 - 0.5 * (r.t - 1) / 2);
     sparks(_hit, 0xffe080, 6, 0.7); hitm.className = ''; hitmT = 0.12; hitm.style.opacity = '1';
     damageBot(r.bot, 0.5 * fall, 'O CHIPMUNK');
-  } else if (pr && pr.p) pvpHit(pr.p, r.t, 0.5);
+  } else if (pr && pr.p) pvpHit(pr.p, r.t, CHIP.spec.dmg);
   else if (r.t < 8) sparks(_hit, 0xffd080, 3, 0.4);
 }
 function chipFly(dt) {
@@ -2896,13 +2909,13 @@ function chipFly(dt) {
   // o avião persegue a direção da câmara com viragem limitada
   const wantYaw = P.yaw + Math.PI;
   let dy = Math.atan2(Math.sin(wantYaw - C.yaw), Math.cos(wantYaw - C.yaw));
-  const yr = Math.max(-1.9, Math.min(1.9, dy * 3)) * (C.ground ? 0.7 : 1);
+  const S = C.spec, yr = Math.max(-S.turn, Math.min(S.turn, dy * 3)) * (C.ground ? 0.7 : 1);
   C.yaw += yr * dt;
-  const tgt = C.thr * 1.6;
+  const tgt = C.thr * S.vmax;
   C.spd += (tgt - C.spd) * Math.min(1, dt * (tgt > C.spd ? 0.9 : C.ground ? 1.6 : 0.45));
-  if (!C.ground) C.spd -= Math.sin(C.pitch) * dt * 1.1; // subir custa velocidade, picar ganha
-  C.spd = Math.max(0, Math.min(2.3, C.spd));
-  const flyable = C.spd > 0.5;
+  if (!C.ground && !S.heli) C.spd -= Math.sin(C.pitch) * dt * 1.1; // subir custa velocidade, picar ganha
+  C.spd = Math.max(0, Math.min(S.vmax * 1.45, C.spd));
+  const flyable = C.spd > S.stall || (S.heli && C.thr > 0.15); // helicóptero: paira
   let wantP = P.pitch;
   if (!flyable) wantP = C.ground ? 0 : Math.min(P.pitch, -0.45); // perda de sustentação: o nariz cai
   if (C.ground) wantP = flyable ? Math.max(0, wantP) : 0;
@@ -2910,7 +2923,7 @@ function chipFly(dt) {
   C.roll += (Math.max(-0.9, Math.min(0.9, -yr * 0.42)) * (C.ground ? 0.1 : 1) - C.roll) * Math.min(1, dt * 5);
   C.sink = !flyable && !C.ground ? Math.min(1.6, C.sink + dt * 2.2) : Math.max(0, C.sink - dt * 3);
   chipForward(_cf);
-  const vy = _cf.y * C.spd - C.sink;
+  const vy = S.heli ? Math.sin(C.pitch) * 1.1 - C.sink : _cf.y * C.spd - C.sink; // helicóptero sobe/desce sem precisar de velocidade
   // movimento em sub-passos com colisão por pontos (nariz, pontas das asas, cauda, canopy)
   const steps = Math.max(1, Math.ceil(C.spd * dt / 0.02));
   C.bump -= dt;
@@ -2954,7 +2967,7 @@ function chipFly(dt) {
   const kS = 1 - Math.exp(-dt * 30);
   P.cy += Math.atan2(Math.sin(P.yaw - P.cy), Math.cos(P.yaw - P.cy)) * kS; P.cp += (P.pitch - P.cp) * kS;
   const cpp = Math.cos(P.cp);
-  _cv.set(Math.sin(P.cy) * cpp * 0.62, -Math.sin(P.cp) * 0.62 + 0.14, Math.cos(P.cy) * cpp * 0.62); // atrás = -frente da câmara
+  const cd = 0.62 * S.cam; _cv.set(Math.sin(P.cy) * cpp * cd, -Math.sin(P.cp) * cd + 0.14 * S.cam, Math.cos(P.cy) * cpp * cd); // atrás = -frente da câmara
   O[0] = chip.position.x; O[1] = chip.position.y + 0.06; O[2] = chip.position.z;
   const cl = _cv.length(); Dv[0] = _cv.x / cl; Dv[1] = (_cv.y - 0.06) / cl; Dv[2] = _cv.z / cl;
   const dl = Math.hypot(Dv[0], Dv[1], Dv[2]); Dv[0] /= dl; Dv[1] /= dl; Dv[2] /= dl;
@@ -2970,10 +2983,11 @@ function chipFly(dt) {
   const hf = Math.max(0, C.hp) / C.maxHp;
   chipBar.style.width = (hf * 100).toFixed(0) + '%';
   chipBar.style.background = hf > 0.5 ? '#7fd8ff' : hf > 0.25 ? '#ffd23a' : '#ff4a3a';
-  chipTxt.textContent = 'CHIPMUNK ' + Math.ceil(Math.max(0, C.hp)) + '% · MOTOR ' + Math.round(C.thr * 100) + '% · ' + (C.ground ? 'NO CHÃO' : C.spd < 0.6 ? 'PERDA!' : C.spd.toFixed(1) + ' m/s');
+  chipTxt.textContent = C.spec.name + ' ' + Math.ceil(Math.max(0, C.hp) * 100 / C.maxHp) + '% · MOTOR ' + Math.round(C.thr * 100) + '% · ' + (C.ground ? 'NO CHÃO' : C.spd < 0.6 ? 'PERDA!' : C.spd.toFixed(1) + ' m/s');
 }
 function updateChip(dt) {
   const C = CHIP;
+  if (isAir()) { airPads(dt); promptEl.hidden = true; btnPlane.style.display = 'none'; $('btnShield').style.display = 'none'; return; }
   if (C.state === 'hidden' || C.state === 'gone') { if ((C.next -= dt) <= 0) parkChip(); }
   else if (C.state === 'parked') {
     chipTag.visible = true; chipTag.position.set(chip.position.x, chip.position.y + 0.13 + Math.sin(elapsed * 4) * 0.01, chip.position.z);
@@ -3024,7 +3038,7 @@ function chipNet(m) { // alguém (ou tu) pegou / largou / perdeu o Chipmunk
   } else { CHIP.state = 'gone'; CHIP.next = 30; } // abatido: novo avião daqui a 30 s
 }
 function chipToggle() {
-  if (state !== 'play') return;
+  if (state !== 'play' || isAir()) return; // dogfight: não se sai do avião
   if (CHIP.state === 'flying') exitChip();
   else if (canBoard()) { if (!NET.on) enterChip(); else if (performance.now() - CHIP.req > 1500) { CHIP.req = performance.now(); netRaw({ t: 'chip', o: 1 }); } }
 }
@@ -3034,7 +3048,7 @@ btnPlane.addEventListener('click', chipToggle);
 // dano no jogador passa por aqui: se estiver a pilotar, quem leva é o avião
 function hurt(dmg, shake, src) {
   if (state !== 'play' || P.inv > 0) return; // proteção de spawn
-  if (CHIP.state === 'flying') { chipDamage(dmg); return; }
+  if (CHIP.state === 'flying') { chipDamage(dmg, src); return; }
   if (src) P.lastHit = src;
   P.hp -= dmg; P.hurt = 1; if (shake) P.shake = Math.max(P.shake, shake); SFX.hurt(); updateHUD();
   if (P.hp <= 0) startDeathCam(P.lastHit);
@@ -3229,7 +3243,7 @@ const HEALS = [[1.75, 0, 1.35], [2.35, 0, 4.55], [3.55, 0.46, 5.95], [3.3, WH, 0
   for (const [w, d] of [[0.07, 0.022], [0.022, 0.07]]) { const c = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), crm); c.position.y = 0.0068; g.add(c); }
   const beam = new T.Mesh(new T.CylinderGeometry(0.06, 0.07, 0.16, 20, 1, true), new T.MeshBasicMaterial({ color: 0x40ff70, transparent: true, opacity: 0.12, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
   beam.position.y = 0.08; g.add(beam);
-  return { x, y, z, ring, beam };
+  return { x, y, z, ring, beam, g };
 });
 const healEl = $('healTxt'); let healSnd = 0;
 function updateHeals(dt) {
@@ -3246,11 +3260,248 @@ function updateHeals(dt) {
   healEl.hidden = !on; if (on) healEl.textContent = P.hp < CFG.hp ? '✚ A CURAR +10/s' : '✚ VIDA CHEIA';
 }
 
+// ================= DOGFIGHT AÉREO: Sala 1 (sala de aula) + frota da FAP =================
+// Mapa: sala de aula das fotos (~10,2 × 14,4 × 3 m), 7 filas de mesas em 2 blocos + secretária do professor.
+// Cada bancada tem um avião estacionado; nasces (e renasces) já dentro de um deles. Não há ejeção.
+const MAPQ = { W: 4.6, D: 7.0, H: 2.9, solids: SOLIDS.slice(), ramps: RAMPS.slice() };
+const MAPS = { W: 10.2, D: 14.4, H: 3.0, solids: [], ramps: [] };
+const SALAG = new T.Group(); SALAG.visible = false; scene.add(SALAG);
+// texturas da sala (geradas uma vez, pequenas)
+const texVinyl = canvasTex(128, 128, (g, s) => { // vinil cinzento salpicado e polido
+  const r = rng(91), n1 = pnoise(4, 92), im = g.createImageData(s, s), d = im.data;
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const k = 0.95 + 0.07 * n1(x / s, y / s) + (r() - 0.5) * 0.05, i = (y * s + x) * 4; d[i] = d[i + 1] = 236 * k; d[i + 2] = 240 * k; d[i + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  for (let i = 0; i < 900; i++) { g.fillStyle = r() < 0.55 ? 'rgba(80,84,90,.55)' : 'rgba(255,255,255,.7)'; g.fillRect(r() * s, r() * s, 0.8 + r() * 1.2, 0.6 + r()); }
+});
+const texCeil = canvasTex(128, 128, (g, s) => { // placas de teto 60×60 com microfuros (2×2 placas por repetição)
+  const r = rng(93); g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 1400; i++) { g.fillStyle = 'rgba(150,150,140,.35)'; g.fillRect(r() * s, r() * s, 1, 1); }
+  g.fillStyle = '#c9c7bf'; g.fillRect(0, 0, s, 2); g.fillRect(0, s / 2, s, 2); g.fillRect(0, 0, 2, s); g.fillRect(s / 2, 0, 2, s);
+});
+const texBlind = canvasTex(32, 64, (g, w, h) => { // estore de lâminas
+  for (let y = 0; y < h; y += 4) { g.fillStyle = '#f1ead6'; g.fillRect(0, y, w, 3); g.fillStyle = '#b9b19a'; g.fillRect(0, y + 3, w, 1); }
+});
+const texCork = canvasTex(64, 64, (g, s) => {
+  const r = rng(95); g.fillStyle = '#d2a668'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 700; i++) { g.fillStyle = r() < 0.5 ? 'rgba(150,100,50,.5)' : 'rgba(240,205,150,.5)'; g.fillRect(r() * s, r() * s, 1 + r() * 2, 1 + r()); }
+});
+const MAT_S = {
+  vinyl: std(new T.MeshStandardMaterial({ vertexColors: true, map: texVinyl, roughness: 0.45, metalness: 0 })),
+  ceil: std(new T.MeshLambertMaterial({ vertexColors: true, map: texCeil })),
+  blind: std(new T.MeshLambertMaterial({ vertexColors: true, map: texBlind, emissive: 0x3a362c })),
+  cork: std(new T.MeshLambertMaterial({ vertexColors: true, map: texCork })),
+  wall: MAT.wall, plain: MAT.plain, wood: MAT.wood, glow: MAT.glow, view: MAT.view, cloth: MAT.cloth,
+};
+const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT }
+{
+  const GS = {}; for (const k in MAT_S) GS[k] = new Geo(k === 'plain' || k === 'wood' || k === 'cloth');
+  const SW = MAPS.W, SD = MAPS.D, SH = MAPS.H, S = MAPS.solids, NS = { solid: false };
+  const sa = (m, x0, y0, z0, x1, y1, z1, c, o = {}) => { GS[m].box(x0, y0, z0, x1, y1, z1, c, o.ts || 0.5, 0, o.tsv || 0); if (o.solid !== false) S.push({ a: [x0, y0, z0], b: [x1, y1, z1] }); };
+  const YEL = 0xd8b440, ORA = 0xe8781e, BLU = 0x2050a8, WH = 0xf2f0ea, BEI = 0xeee2c4, BLK = 0x1c1c1e, LEG = 0xe8e8e6, BEECH = 0xf4d6a0;
+  // envolvente
+  sa('vinyl', -0.1, -0.1, -0.1, SW + 0.1, 0, SD + 0.1, 0xd6d9dc, { ts: 0.9 });
+  sa('ceil', -0.1, SH, -0.1, SW + 0.1, SH + 0.1, SD + 0.1, 0xffffff, { ts: 1.2 });
+  sa('wall', -0.2, 0, -0.1, 0, SH, SD + 0.1, BEI, { ts: 1 });                       // parede de painéis (esquerda)
+  sa('wall', SW, 0, -0.1, SW + 0.2, 0.85, SD + 0.1, YEL, { ts: 1 });                // parede das janelas: peitoril
+  sa('wall', SW, 2.55, -0.1, SW + 0.2, SH, SD + 0.1, WH, { ts: 1 }); S.push({ a: [SW, 0.85, -0.1], b: [SW + 0.2, 2.55, SD + 0.1] });
+  sa('wall', 0, 0, -0.2, SW, SH, 0, WH, { ts: 1 });                                  // frente (quadros)
+  sa('wall', 0, 0, SD, SW, SH, SD + 0.2, WH, { ts: 1 });                             // fundo (cortiça)
+  sa('plain', 0, 0, 0.002, SW, 0.9, 0.01, YEL, NS); sa('plain', 0, 0, SD - 0.01, SW, 0.9, SD - 0.002, YEL, NS); // lambrim amarelo
+  sa('plain', 0, 0.9, 0.002, SW, 0.96, 0.02, ORA, NS); sa('plain', 0, 0.9, SD - 0.02, SW, 0.96, SD - 0.002, ORA, NS); // calha laranja
+  // painéis bege com caixilho preto (esquerda)
+  for (let z = 0; z <= SD; z += 1.2) sa('plain', 0, 0, z - 0.02, 0.012, SH, z + 0.02, BLK, NS);
+  for (const y of [1.05, 2.25]) sa('plain', 0, y - 0.02, 0, 0.012, y + 0.02, SD, BLK, NS);
+  // janelas com estores (direita): vista lá fora + lâminas meio descidas + montantes pretos
+  for (let z = 0.3; z < SD - 0.5; z += 1.7) {
+    sa('view', SW - 0.01, 0.85, z, SW, 2.55, z + 1.6, 0xffffff, { solid: false, ts: 1.6, tsv: 1.7 });
+    sa('blind', SW - 0.08, 1.25 + ((z * 7) % 0.5), z + 0.03, SW - 0.07, 2.5, z + 1.57, 0xffffff, { solid: false, ts: 0.3, tsv: 0.25 });
+    sa('plain', SW - 0.06, 0.85, z - 0.05, SW, 2.55, z + 0.01, 0x202224, NS);
+  }
+  sa('plain', SW - 0.06, 0.82, 0, SW, 0.86, SD, 0x202224, NS); sa('plain', SW - 0.06, 2.52, 0, SW, 2.56, SD, 0x202224, NS);
+  // frente: colunas azuis, quadros brancos, ecrã do projetor, secretária do professor
+  for (const x of [1.55, 7.6]) { sa('plain', x, 0, 0, x + 0.16, SH, 0.14, BLU); sa('plain', x - 0.08, 0.9, 0, x - 0.02, SH, 0.03, ORA, NS); }
+  sa('plain', 2.2, 0.95, 0.002, 4.5, 2.05, 0.03, 0xf6f8f8, NS); sa('plain', 2.15, 0.92, 0.002, 4.55, 0.95, 0.06, 0x9a9a9a, NS);   // quadro 1
+  sa('plain', 4.7, 0.95, 0.002, 7.3, 2.05, 0.03, 0xf8f8f6, NS); sa('plain', 4.65, 0.92, 0.002, 7.35, 0.95, 0.06, 0x9a9a9a, NS);   // quadro 2
+  sa('plain', 4.9, 2.1, 0.01, 7.1, 2.7, 0.04, 0xfcfcfc, NS); sa('plain', 4.85, 2.7, 0.0, 7.15, 2.76, 0.08, 0x2a2a2a, NS);        // ecrã
+  sa('plain', 5.9, 2.55, 3.6, 6.3, 2.68, 3.95, 0xe6e6e6); sa('plain', 6.07, 2.68, 3.75, 6.13, SH, 3.8, 0x9a9ea2, NS);           // projetor
+  sa('wood', 1.0, 0.72, 0.9, 2.7, 0.76, 1.6, BEECH, { ts: 0.6 }); sa('plain', 1.02, 0.15, 0.92, 2.68, 0.72, 0.96, 0xe9eaea);     // secretária + painel furado
+  sa('wood', 2.75, 0.72, 0.9, 3.95, 0.76, 1.5, BEECH, { ts: 0.6 });
+  sa('plain', 1.5, 0.76, 1.0, 1.95, 1.08, 1.03, BLK); sa('plain', 1.68, 0.76, 1.03, 1.78, 0.79, 1.15, BLK, NS);                 // monitor
+  sa('plain', 0.05, 0, 0.5, 0.7, 1.4, 1.0, 0xf0f0ee);                                                                          // estante
+  // fundo: cortiça com moldura laranja, porta branca
+  sa('cork', 1.4, 0.95, SD - 0.03, 7.6, 2.15, SD - 0.002, 0xffffff, { solid: false, ts: 0.6 });
+  for (const [x0, y0, x1, y1] of [[1.35, 0.9, 7.65, 0.96], [1.35, 2.14, 7.65, 2.2], [1.35, 0.9, 1.41, 2.2], [7.59, 0.9, 7.65, 2.2]]) sa('plain', x0, y0, SD - 0.04, x1, y1, SD - 0.002, ORA, NS);
+  sa('plain', 8.3, 0, SD - 0.03, 9.3, 2.1, SD - 0.002, 0xf7f7f5, NS); sa('plain', 8.42, 1.0, SD - 0.06, 8.5, 1.06, SD - 0.03, 0xc0c0c0, NS);
+  sa('plain', 0.3, 0.97, SD - 0.012, 0.9, 1.6, SD - 0.004, 0xa8d070, NS);                                                        // cartaz
+  // luminárias LED (brilham)
+  for (const x of [1.7, 5.1, 8.5]) for (let z = 1.6; z < SD; z += 2.4) sa('glow', x - 0.3, SH - 0.012, z - 0.6, x + 0.3, SH - 0.002, z + 0.6, 0xfffdf4, NS);
+  // mesas (1,2 × 0,6 m, tampo de faia, pés brancos) e cadeiras pretas; uma bancada = 3 mesas juntas
+  const table = (x0, z0, n) => {
+    sa('wood', x0, 0.73, z0, x0 + 1.2 * n, 0.76, z0 + 0.6, BEECH, { ts: 0.6 });
+    for (let k = 0; k < n; k++) {
+      const x = x0 + k * 1.2;
+      for (const [lx, lz] of [[0.03, 0.03], [1.13, 0.03], [0.03, 0.53], [1.13, 0.53]]) sa('plain', x + lx, 0, z0 + lz, x + lx + 0.04, 0.73, z0 + lz + 0.04, LEG, NS);
+      for (const cx of [x + 0.3, x + 0.9]) { // cadeira
+        const cz = z0 + 0.72;
+        sa('cloth', cx - 0.21, 0.42, cz, cx + 0.21, 0.47, cz + 0.42, BLK, NS);
+        sa('cloth', cx - 0.2, 0.5, cz + 0.4, cx + 0.2, 0.86, cz + 0.45, BLK, NS);
+        for (const [lx, lz] of [[-0.19, 0.02], [0.17, 0.02], [-0.19, 0.4], [0.17, 0.4]]) sa('plain', cx + lx, 0, cz + lz, cx + lx + 0.02, 0.42, cz + lz + 0.02, 0x2a2a2c, NS);
+      }
+    }
+    S.push({ a: [x0, 0.42, z0 + 0.72], b: [x0 + 1.2 * n, 0.47, z0 + 1.14] }, { a: [x0, 0.5, z0 + 1.12], b: [x0 + 1.2 * n, 0.86, z0 + 1.17] }); // cadeiras: 2 caixas por bancada
+  };
+  for (let r = 0; r < 7; r++) {
+    const z0 = 3.0 + r * 1.45;
+    table(0.9, z0, 3); table(5.8, z0, 3);
+    PADS.push({ x: 1.35, z: z0 + 0.3, yaw: Math.PI / 2 }, { x: 8.75, z: z0 + 0.3, yaw: -Math.PI / 2 });
+  }
+  PADS.push({ x: 1.45, z: 1.25, yaw: Math.PI / 2 }); // secretária do professor
+  for (const k in GS) { const m = new T.Mesh(GS[k].build(), MAT_S[k]); m.matrixAutoUpdate = false; SALAG.add(m); }
+}
+// ---------------- frota da FAP (low-poly procedural, nariz em +z) ----------------
+// Envergadura normalizada para a sala: real 7,9 m (TB-30) → 0,55 m ... real 40,4 m (C-130H) → 0,95 m.
+const spanFor = (real) => 0.55 + 0.4 * (real - 7.9) / (40.4 - 7.9);
+// modelo genérico de avião em unidades de envergadura (x ∈ [-0,5; 0,5])
+function acGeo(a) {
+  const g = new Geo(), C = a.col, C2 = a.col2 || a.col, K = 0x26282a, GL = 0x1d2a38, L = a.len, r = a.fr, zt = -L / 2, zn = L / 2;
+  const wy = a.wing === 'high' ? r * 0.8 : a.wing === 'low' ? -r * 0.75 : 0, wz = a.wz, c = a.chord;
+  g.cyl('z', 0, 0, (zt + L * 0.25 + zn - L * 0.12) / 2, r, L * 0.63, C, 8)                       // fuselagem
+   .cyl('z', 0, r * 0.15, zt + L * 0.125, r * 0.6, L * 0.25, C, 8)                                  // cone de cauda
+   .cyl('z', 0, -r * 0.08, zn - L * 0.06, r * 0.78, L * 0.12, a.nose || C, 8);                      // nariz
+  if (a.bubble) g.box(-r * 0.55, r * 0.6, zn - L * 0.34, r * 0.55, r * 1.35, zn - L * 0.12, GL);     // canopy em bolha
+  else g.box(-r * 0.7, r * 0.35, zn - L * 0.14, r * 0.7, r * 0.75, zn - L * 0.07, GL);             // vidros do cockpit
+  // asa (centro + 2 painéis afilados com flecha) e pontas na cor de destaque
+  g.box(-0.2, wy - 0.012, wz - c / 2, 0.2, wy + 0.012, wz + c / 2, C);
+  for (const k of [-1, 1]) {
+    const x = (v) => k * v, lo = (p, q) => Math.min(x(p), x(q)), hi = (p, q) => Math.max(x(p), x(q)), sw = a.sweep || 0;
+    g.box(lo(0.2, 0.42), wy - 0.01, wz - c * 0.4 - sw * 0.5, hi(0.2, 0.42), wy + 0.01, wz + c * 0.4 - sw * 0.5, C)
+     .box(lo(0.42, 0.5), wy - 0.008, wz - c * 0.3 - sw, hi(0.42, 0.5), wy + 0.008, wz + c * 0.3 - sw, C2);
+    cruzDeCristo(g, k * 0.33, wy + 0.0105, wz - sw * 0.5, 0.07, false);
+    // estabilizador
+    const ty = a.ttail ? r + a.fin * 0.95 : r * 0.2, tz = zt + 0.07;
+    g.box(lo(0, a.tail / 2), ty - 0.007, tz - 0.05, hi(0, a.tail / 2), ty + 0.007, tz + 0.05, C);
+  }
+  g.box(-0.01, r * 0.3, zt, 0.01, r + a.fin, zt + 0.16, C).box(-0.011, r + a.fin * 0.7, zt - 0.005, 0.011, r + a.fin, zt + 0.12, C2); // deriva
+  cruzDeCristo(g, r * 0.62, 0, zt + L * 0.2, 0.05, true); cruzDeCristo(g, -r * 0.62, 0, zt + L * 0.2, 0.05, true);
+  for (const ex of a.eng || []) { // motores: turbo-hélice (com disco da hélice) ou reator sob a asa
+    const ey = a.jets ? wy - 0.045 : wy - 0.005;
+    g.cyl('z', ex, ey, wz + c * 0.25, a.jets ? 0.032 : 0.026, a.jets ? 0.2 : 0.19, a.jets ? 0x9aa2a6 : C, 8);
+    if (!a.jets) g.cyl('z', ex, ey, wz + c * 0.25 + 0.1, 0.06, 0.003, 0x6a6e72, 10);
+  }
+  if (a.prop) g.cyl('z', 0, -r * 0.08, zn + 0.004, 0.09, 0.003, 0x6a6e72, 10);                        // hélice no nariz
+  if (a.jet) g.cyl('z', 0, r * 0.1, zt - 0.01, r * 0.55, 0.06, K, 8);                                // tubeira do F-16
+  if (a.intake) g.box(-r * 0.6, -r * 1.35, zn - L * 0.42, r * 0.6, -r * 0.6, zn - L * 0.25, K);     // entrada de ar
+  if (a.tips) for (const k of [-1, 1]) g.cyl('z', k * 0.5, wy, wz - 0.02, 0.012, 0.22, 0xe8e8e8, 6); // mísseis nas pontas
+  if (a.mad) g.cyl('z', 0, r * 0.4, zt - 0.06, 0.012, 0.14, C, 6);                                    // cauda MAD (P-3)
+  for (const k of [-1, 1]) g.box(k * r * 0.6 - 0.008, -r - 0.06, zn - L * 0.3, k * r * 0.6 + 0.008, -r * 0.6, zn - L * 0.3 + 0.03, K); // trem
+  g.box(-0.008, -r - 0.06, zn - 0.05, 0.008, -r * 0.6, zn - 0.02, K);
+  return g;
+}
+function heliGeo(a) { // helicóptero: cabine, cauda fina, rotor (estático, com disco) e esquis ou rodas
+  const g = new Geo(), C = a.col, C2 = a.col2, K = 0x26282a, GL = 0x1d2a38, L = a.len, r = a.fr;
+  g.box(-r, -r * 0.8, -L * 0.15, r, r * 0.9, L * 0.32, C)
+   .box(-r * 0.85, -r * 0.7, L * 0.32, r * 0.85, r * 0.55, L * 0.42, GL)
+   .box(-r * 0.3, -r * 0.1, -L * 0.62, r * 0.3, r * 0.4, -L * 0.15, C)
+   .box(-0.008, r * 0.1, -L * 0.66, 0.008, r * 1.5, -L * 0.56, C2)
+   .box(-0.1, r * 0.25, -L * 0.6, 0.1, r * 0.33, -L * 0.55, C)
+   .box(-r * 0.55, r * 0.9, -0.05, r * 0.55, r * 1.25, 0.12, C)                                       // motores
+   .box(-0.012, r * 1.25, -0.012, 0.012, r * 1.5, 0.012, K);                                        // mastro
+  for (let k = 0; k < a.blades; k++) { const t = k / a.blades * 6.2832, cx = 0.25 * Math.cos(t), cz = 0.25 * Math.sin(t); g.box(cx - 0.25, r * 1.5, cz - 0.014, cx + 0.25, r * 1.5 + 0.005, cz + 0.014, 0x333538, 0.5, -t); } // pás do rotor
+  g.box(0.012, r * 0.6, -L * 0.64 - 0.05, 0.016, r * 0.64, -L * 0.64 + 0.05, 0x333538);  // rotor de cauda
+  if (a.skids) for (const k of [-1, 1]) g.box(k * r * 0.9 - 0.01, -r - 0.07, -L * 0.15, k * r * 0.9 + 0.01, -r - 0.05, L * 0.38, K).box(k * r * 0.7 - 0.006, -r - 0.06, 0, k * r * 0.7 + 0.006, -r * 0.8, 0.02, K);
+  else for (const z of [L * 0.3, -L * 0.05]) g.box(-r * 1.1, -r - 0.06, z - 0.02, r * 1.1, -r * 0.7, z + 0.02, K);
+  g.box(-r - 0.002, -r * 0.2, 0, -r, r * 0.3, L * 0.25, C2).box(r, -r * 0.2, 0, r + 0.002, r * 0.3, L * 0.25, C2);              // faixa
+  cruzDeCristo(g, r + 0.003, 0.0, L * 0.1, 0.05, true); cruzDeCristo(g, -r - 0.003, 0.0, L * 0.1, 0.05, true);
+  return g;
+}
+// dados reais (envergadura/rotor, m) → escala; o resto é afinação de jogo:
+// vmax m/s, viragem rad/s, perda m/s, vida, dano por bala (× o do Chipmunk = 0,5)
+const FLEET = [
+  { id: 'f16', name: 'F-16M', real: 9.96, vmax: 2.5, turn: 2.0, stall: 0.7, hp: 70, dmg: 0.6,
+    model: () => acGeo({ col: 0x8b959c, col2: 0x6f7a82, len: 1.5, fr: 0.05, wing: 'mid', wz: -0.12, chord: 0.36, sweep: 0.12, tail: 0.5, fin: 0.17, bubble: true, jet: true, intake: true, tips: true, nose: 0x5f686e }) },
+  { id: 'chip', name: 'CHIPMUNK Mk20', real: 10.45, vmax: 1.9, turn: 2.2, stall: 0.5, hp: 85, dmg: 0.5, model: null },
+  { id: 'tb30', name: 'EPSILON TB-30', real: 7.92, vmax: 2.1, turn: 2.15, stall: 0.55, hp: 80, dmg: 0.5,
+    model: () => acGeo({ col: 0xf0f0ec, col2: CK_O, len: 0.95, fr: 0.045, wing: 'low', wz: 0.04, chord: 0.2, sweep: 0.02, tail: 0.36, fin: 0.12, bubble: true, prop: true, nose: CK_O }) },
+  { id: 'koala', name: 'AW119 KOALA', real: 10.83, vmax: 1.6, turn: 2.4, stall: 0, hp: 85, dmg: 0.45, heli: true,
+    model: () => heliGeo({ col: 0xe9ecee, col2: 0xd8401c, len: 0.95, fr: 0.06, blades: 4, skids: true }) },
+  { id: 'merlin', name: 'EH-101 MERLIN', real: 18.59, vmax: 1.5, turn: 1.9, stall: 0, hp: 125, dmg: 0.5, heli: true,
+    model: () => heliGeo({ col: 0x6d7a6a, col2: 0x4e5a4c, len: 1.05, fr: 0.075, blades: 5, skids: false }) },
+  { id: 'c295', name: 'C-295M', real: 25.81, vmax: 1.8, turn: 1.6, stall: 0.55, hp: 130, dmg: 0.5,
+    model: () => acGeo({ col: 0x9aa3a6, col2: 0x7d878b, len: 0.95, fr: 0.05, wing: 'high', wz: 0.08, chord: 0.11, tail: 0.32, fin: 0.14, eng: [-0.15, 0.15], nose: 0x7d878b }) },
+  { id: 'p3', name: 'P-3C ORION', real: 30.37, vmax: 1.9, turn: 1.5, stall: 0.6, hp: 140, dmg: 0.5,
+    model: () => acGeo({ col: 0xd8dadb, col2: 0x8a9296, len: 1.17, fr: 0.05, wing: 'low', wz: 0.1, chord: 0.12, tail: 0.38, fin: 0.14, eng: [-0.3, -0.15, 0.15, 0.3], mad: true, nose: 0x5a6266 }) },
+  { id: 'kc390', name: 'KC-390', real: 35.05, vmax: 2.2, turn: 1.4, stall: 0.65, hp: 145, dmg: 0.5,
+    model: () => acGeo({ col: 0xa4abb0, col2: 0x7d868c, len: 1.0, fr: 0.055, wing: 'high', wz: 0.05, chord: 0.12, sweep: 0.06, tail: 0.36, fin: 0.16, ttail: true, eng: [-0.18, 0.18], jets: true, nose: 0x5e666b }) },
+  { id: 'c130', name: 'C-130H', real: 40.41, vmax: 1.7, turn: 1.4, stall: 0.55, hp: 155, dmg: 0.5, model: null },
+];
+FLEET.forEach((f, i) => {
+  f.i = i; f.span = spanFor(f.real); f.ty = f.id;
+  let geo, s;
+  if (f.id === 'chip') { s = f.span / 0.58; geo = chipGeo.clone().scale(s, s, s); }
+  else if (f.id === 'c130') { s = f.span / 0.6; geo = c130Geo.clone().scale(s, s, s); }
+  else { s = f.span; geo = f.model().build().scale(s, s, s); }
+  f.geo = geo; geo.computeBoundingBox(); const bb = geo.boundingBox;
+  f.gear = Math.max(0.03, -bb.min.y);                         // do eixo ao fundo (rodas/esquis)
+  f.hb = 0.3 * f.span; f.hv = Math.max(0.05, 0.45 * (bb.max.y - bb.min.y)); // hitbox: equilibra aviões grandes (mais vida) e pequenos
+  const ny = (bb.max.y + bb.min.y) / 2;
+  f.probes = [[0, ny * 0.5, bb.max.z * 0.95], [bb.max.x * 0.95, ny, 0], [bb.min.x * 0.95, ny, 0], [0, bb.max.y * 0.9, bb.min.z * 0.9],
+    [0, bb.max.y * 0.7, bb.max.z * 0.4], [bb.max.x * 0.35, ny, bb.min.z * 0.9], [bb.min.x * 0.35, ny, bb.min.z * 0.9]];
+  f.cam = Math.max(1, f.span / 0.58 * 0.95);
+  f.muz = [0.25 * f.span, bb.min.y * 0.35, bb.max.z * 0.6];
+});
+// um avião estacionado em cada bancada (tipos variados, sempre os mesmos lugares)
+const padMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
+PADS.forEach((p, i) => {
+  p.type = FLEET[(i * 4) % FLEET.length]; p.y = 0.76; p.hideT = 0;
+  p.mesh = new T.Mesh(p.type.geo, padMat); p.mesh.rotation.set(0, p.yaw, 0); p.mesh.position.set(p.x, p.y + p.type.gear, p.z); SALAG.add(p.mesh);
+});
+const SUN_Q = sun.position.clone(), PROBES_Q = CH_PROBES, GEAR_Q = GEAR;
+let MAP = 'quarto';
+function setMap(id) {
+  if (id === MAP) return; MAP = id;
+  const m = id === 'sala' ? MAPS : MAPQ, sala = id === 'sala';
+  W = m.W; D = m.D; H = m.H;
+  SOLIDS.length = 0; for (const s of m.solids) SOLIDS.push(s);
+  RAMPS.length = 0; for (const r of m.ramps) RAMPS.push(r);
+  ROOMG.visible = !sala; SALAG.visible = sala; for (const h of HEALS) h.g.visible = !sala;
+  radarFurn = furnOf(); RAD_M = sala ? 4.5 : 2.8;
+  scene.fog.near = sala ? 9 : 3.5; scene.fog.far = sala ? 26 : 12; camera.far = sala ? 26 : 12; camera.updateProjectionMatrix();
+  sun.target.position.set(W / 2, 0, D / 2); sun.target.updateMatrixWorld();
+  if (sala) sun.position.set(W / 2 + 7.2, 4.1, D / 2 + 3.4); else sun.position.copy(SUN_Q); // a luz entra pelas janelas
+  if (!sala) { CHIP.spec = SPEC_Q; CH_PROBES = PROBES_Q; GEAR = GEAR_Q; chip.geometry = chipGeo; chipProp.visible = true; CHIP.maxHp = 100; }
+}
+function airPads(dt) { if (CHIP.grace > 0) CHIP.grace -= dt; for (const p of PADS) { if (p.hideT > 0) p.hideT -= dt; p.mesh.visible = p.hideT <= 0; } }
+function airBoard() { // nasce dentro do avião de uma bancada longe dos outros
+  let best = PADS[0], bd = -1;
+  for (const p of PADS) {
+    let d = 30; for (const q of NET.peers.values()) if (q.st === 'play') { const f = q.fly; d = Math.min(d, Math.hypot((f ? f[0] : q.pos.x) - p.x, (f ? f[2] : q.pos.z) - p.z)); }
+    d += Math.random() * 2.5; if (d > bd) { bd = d; best = p; }
+  }
+  const f = best.type;
+  CHIP.spec = f; CH_PROBES = f.probes; GEAR = f.gear; CHIP.maxHp = f.hp; CHIP.hp = f.hp;
+  chip.geometry = f.geo; chipProp.visible = false; chipMat.emissive.setRGB(0, 0, 0);
+  CHIP.yaw = best.yaw; CHIP.pitch = CHIP.roll = 0; chip.position.set(best.x, best.y + f.gear + 0.002, best.z); chipPose(); chip.visible = true;
+  for (const p of PADS) p.hideT = 0; best.hideT = 4; // o avião estacionado "é" o teu: volta a aparecer depois de descolares
+  CHIP.state = 'parked'; enterChip();
+  CHIP.thr = 0.85; CHIP.spd = f.heli ? 0.4 : 1.0; CHIP.lastSrc = null; CHIP.grace = 1.5; // descola logo
+  P.pitch = P.cp = 0.22; // nariz ligeiramente para cima: sai da mesa já a subir
+  P.hp = 100; chipHud.hidden = false; updateHUD();
+  addFeed('✈ ' + f.name + ' · sem ejeção: abate ou sê abatido');
+}
+function airDown() { // abatido no dogfight: explode e morres (o último a acertar-te fica com o abate)
+  P.inPlane = false; CHIP.state = 'gone'; chipHud.hidden = true; SFX.chipEngine(0, 0);
+  chipBoom(chip.position, true); chip.visible = false;
+  const src = CHIP.lastSrc && elapsed - CHIP.lastSrcT < 5 ? CHIP.lastSrc : { name: 'a queda', bi: -1 };
+  P.pos.copy(chip.position); P.vel.set(0, 0, 0);
+  startDeathCam(src); meBody.visible = false;
+}
+
 // ================= RADAR (estilo GTA: roda contigo) =================
 const radarCv = $('radar'), rg = radarCv.getContext('2d');
-const RAD_PX = 88, RAD_M = 2.8; // raio em px (lógico) e em metros
-const radarFurn = SOLIDS.filter((s) => s.a[1] >= -0.01 && s.b[1] < 2.5 && s.b[1] > 0.03 &&
+const RAD_PX = 88; let RAD_M = 2.8; // raio em px (lógico) e em metros
+const furnOf = () => SOLIDS.filter((s) => s.a[1] >= -0.01 && s.b[1] < 2.5 && s.b[1] > 0.03 &&
   s.a[0] >= -0.01 && s.b[0] <= W + 0.01 && s.a[2] >= -0.01 && s.b[2] <= D + 0.01 && (s.b[0] - s.a[0]) * (s.b[2] - s.a[2]) > 0.004);
+let radarFurn = furnOf();
 function radarDraw() {
   const dpr = Math.min(2, devicePixelRatio || 1), S = RAD_PX * 2;
   if (radarCv.width !== S * dpr) { radarCv.width = radarCv.height = S * dpr; }
@@ -3447,7 +3698,7 @@ function peerState(m) {
   p.npos.set(v[0], v[1], v[2]); p.nyaw = v[3]; p.hp = Math.max(0, Math.min(100, +m.hp || 0));
   if (!p.seen || (st === 'play' && p.st !== 'play')) { p.pos.copy(p.npos); p.yaw = p.nyaw; p.seen = true; }
   if (st !== p.st) { if (st === 'dead') p.fall = 0; p.st = st; renderLobby(); }
-  p.chute = !!m.ch; p.fly = nums(m.f, 6); p.inv = !!m.iv; p.mu = !!m.mu; p.cr = !!m.cr; p.sd = !!m.sd; p.aw = !!m.aw;
+  p.chute = !!m.ch; p.fly = nums(m.f, 6); p.ft = p.fly && m.f.length > 6 && FLEET[m.f[6] | 0] ? m.f[6] | 0 : -1; p.inv = !!m.iv; p.mu = !!m.mu; p.cr = !!m.cr; p.sd = !!m.sd; p.aw = !!m.aw;
 }
 function updatePeers(dt) {
   const k = 1 - Math.exp(-dt * 14);
@@ -3458,6 +3709,8 @@ function updatePeers(dt) {
     p.mesh.visible = show && !flying && !(p.inv && p.st === 'play' && Math.sin(elapsed * 30) < 0); // a piscar = proteção de spawn
     if (flying) { // a pilotar o Chipmunk dele
       if (!p.plane) { p.plane = new T.Mesh(chipGeo, chipMat); p.plane.rotation.order = 'YXZ'; p.plane.prop = chipProp.clone(); p.plane.add(p.plane.prop); scene.add(p.plane); }
+      const ft = FLEET[p.ft], geo = ft ? ft.geo : chipGeo; // dogfight: o modelo do avião dele
+      if (p.plane.geometry !== geo) { p.plane.geometry = geo; p.plane.prop.visible = !ft; }
       if (!p.plane.visible) p.plane.position.set(p.fly[0], p.fly[1], p.fly[2]); else p.plane.position.lerp(_tmp.set(p.fly[0], p.fly[1], p.fly[2]), k);
       p.plane.visible = true; p.plane.rotation.set(-p.fly[4], p.fly[3], p.fly[5]);
       p.plane.prop.rotation.z += dt * 60;
@@ -3532,7 +3785,7 @@ function netTick(dt) {
     NET.stT = 0.05; // o teu boneco, 20x por segundo
     const s = { t: 'st', x: r3(P.pos.x), y: r3(P.pos.y), z: r3(P.pos.z), yaw: r3(P.yaw), hp: Math.ceil(Math.max(0, P.hp)), s: STATE_CODE[state] || 0, ch: P.chute ? 1 : 0 };
     if (state === 'dead' || state === 'lose') { s.x = r3(DC.body.x); s.y = r3(DC.body.y); s.z = r3(DC.body.z); s.yaw = r3(DC.yaw0); }
-    if (CHIP.state === 'flying' && state === 'play') s.f = [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw, CHIP.pitch, CHIP.roll].map(r3);
+    if (CHIP.state === 'flying' && state === 'play') { s.f = [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw, CHIP.pitch, CHIP.roll].map(r3); if (isAir()) s.f.push(CHIP.spec.i); }
     if (P.inv > 0 && state === 'play') s.iv = 1;
     if (P.crouch && state === 'play') s.cr = 1;
     if (P.shield && P.swap > 0.5 && state === 'play') s.sd = 1;
@@ -3599,7 +3852,7 @@ function rayPeers(maxT) {
   let best = maxT, hit = null;
   if (NET.on) for (const p of NET.peers.values()) {
     if (p.st !== 'play' || p.hp <= 0) continue;
-    if (p.fly) { BA[0] = p.fly[0] - 0.12; BA[1] = p.fly[1] - 0.06; BA[2] = p.fly[2] - 0.12; BB[0] = p.fly[0] + 0.12; BB[1] = p.fly[1] + 0.07; BB[2] = p.fly[2] + 0.12; }
+    if (p.fly) { const f = FLEET[p.ft], hb = f ? f.hb : 0.12, hv = f ? f.hv : 0.065; BA[0] = p.fly[0] - hb; BA[1] = p.fly[1] - hv; BA[2] = p.fly[2] - hb; BB[0] = p.fly[0] + hb; BB[1] = p.fly[1] + hv * 1.1; BB[2] = p.fly[2] + hb; }
     else { BA[0] = p.pos.x - 0.03; BA[1] = p.pos.y; BA[2] = p.pos.z - 0.03; BB[0] = p.pos.x + 0.03; BB[1] = p.pos.y + 0.105; BB[2] = p.pos.z + 0.03; }
     const t = rayBox(O, Dv, BA, BB, best);
     if (t < best) { best = t; hit = p; }
@@ -3640,7 +3893,7 @@ function roundWon(wid, wn) {
 }
 function leaveRoomLocal() {
   CHAMP.ids = new Set(); CHAMP.wins.clear(); CHAMP.me = false;
-  NET.on = false; NET.room = null; NET.mode = 'coop'; P.played = false; P.out = false; ffaClock(); micHUD();
+  NET.on = false; NET.room = null; NET.mode = 'coop'; setMap('quarto'); P.played = false; P.out = false; ffaClock(); micHUD();
   for (const p of NET.peers.values()) dropPeer(p);
   NET.peers.clear();
   if (state !== 'menu') {
@@ -3652,7 +3905,8 @@ function leaveRoomLocal() {
 }
 // ---- DEATHMATCH (FFA): só jogadores, 5:00, renascer em 2 s, quadro final ----
 const FFA = { over: false, endAt: 0, join: false, sf0: 0, sh0: 0, deaths: 0, dmgBy: new Map() };
-function isFFA() { return NET.on && NET.mode === 'ffa'; }
+function isFFA() { return NET.on && (NET.mode === 'ffa' || NET.mode === 'air'); } // deathmatch e dogfight
+function isAir() { return NET.on && NET.mode === 'air'; }
 const invEl = $('invTxt'), staEl = $('sta'), staBar = $('staBar'), ffaEl = $('ffaTimer');
 // deathmatch: spawns próprios dos jogadores (chão, camas, secretária), não os dos bots do co-op
 const FFA_SPAWNS = [SPAWN, [2.0, 0, 1.1], [2.0, 0, 3.6], [3.0, 0, 6.5], [1.3, 0, 4.8], [2.6, 0, 4.9], [1.0, 0, 1.9],
@@ -3673,7 +3927,7 @@ function ffaStart(left) {
   shotsFired = shotsHit = 0; FFA.sf0 = FFA.sh0 = 0;
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
   if (go) { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); }
-  addFeed('DEATHMATCH · ' + Math.round(left / 60000) + ':00 · boa sorte'); updateHUD(); ffaClock();
+  addFeed((isAir() ? 'DOGFIGHT · ' : 'DEATHMATCH · ') + Math.round(left / 60000) + ':00 · boa sorte'); updateHUD(); ffaClock();
 }
 function ffaClock() {
   ffaEl.hidden = !isFFA(); if (!isFFA()) return;
@@ -3891,7 +4145,7 @@ function netOn(m) {
     case 'rooms': NET.rooms = Array.isArray(m.list) ? m.list.filter((r) => r && typeof r === 'object').slice(0, 50) : []; renderLobby(); break;
     case 'welcome': { // entraste numa sala
       NET.on = true; NET.hostId = m.host | 0; NET.room = { id: m.room | 0, name: cleanTxt(m.roomName, 16) };
-      CHIP.by = m.chip | 0; NET.mode = m.mode === 'ffa' ? 'ffa' : 'coop'; FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
+      CHIP.by = m.chip | 0; NET.mode = m.mode === 'ffa' || m.mode === 'air' ? m.mode : 'coop'; setMap(NET.mode === 'air' ? 'sala' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
       for (const p of NET.peers.values()) dropPeer(p);
       NET.peers.clear();
       if (Array.isArray(m.players)) for (const d of m.players) if (d && typeof d === 'object') addPeer(d);
@@ -4304,7 +4558,7 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   staBar.style.width = (P.sta * 100).toFixed(0) + '%'; staEl.className = P.staLock ? 'lock' : P.sta >= 1 ? 'full' : '';
   lockHint.hidden = locked || IS_TOUCH_ACTIVE || elapsed - P.t0 > 8;
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : P.inPlane
-    ? 'W/S motor · A/D leme\nRato ou Espaço/C: subir/descer\nClique metralhadora\nF sair (no ar: paraquedas)\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
+    ? 'W/S motor · A/D leme\nRato ou Espaço/C: subir/descer\nClique metralhadora\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
     : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nClique disparar · Btn dir./R escudo\n' + (P.awp ? 'Roda do rato (clique): mira AWP\n' : '') + 'F avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
@@ -4317,7 +4571,7 @@ function worldUpdate(dt) {
   updateThrows(dt);
   updateShots(dt);
   if (!isFFA()) updateRaid(dt);
-  updateCargo(dt); updateHeals(dt); updateAWP();
+  if (!isAir()) { updateCargo(dt); updateHeals(dt); } updateAWP();
   tickFeed(dt);
   updateShock(dt);
   if (!bots[bots.length - 1].alive) screamEl.hidden = true;
@@ -4422,7 +4676,7 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
   fpsEl.style.color = fps >= 55 ? '#7f7' : fps >= 40 ? '#ff7' : '#f77';
   if (state === 'play') { // resolução adaptativa
     if (fps < 55) { lowT += win; highT = 0; } else if (fps >= 59) { highT += win; lowT = 0; } else { lowT = highT = 0; }
-    if (lowT >= 1.5 && resScale > 0.5) { resScale = Math.max(0.5, resScale - 0.1); resize(); lowT = 0; }
+    if (lowT >= 1.5 && resScale > 0.4) { resScale = Math.max(0.4, resScale - 0.1); resize(); lowT = 0; }
     if (highT >= 6 && resScale < 1) { resScale = Math.min(1, resScale + 0.1); resize(); highT = 0; }
   }
 }
