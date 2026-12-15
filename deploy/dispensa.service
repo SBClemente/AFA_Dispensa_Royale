@@ -1,0 +1,18 @@
+# Serviço de utilizador (não precisa de sudo):
+#   mkdir -p ~/.config/systemd/user && cp deploy/dispensa.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now dispensa
+#   (para arrancar sem sessão aberta: sudo loginctl enable-linger $USER)
+# Assume a pasta em ~/dispensa-online e o Node em ~/.local/node (ou muda o ExecStart para /usr/bin/node).
+[Unit]
+Description=Dispensa Royale (servidor do jogo)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/dispensa-online
+ExecStart=%h/.local/node/bin/node %h/dispensa-online/server/server.js
+Environment=PORT=8080
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

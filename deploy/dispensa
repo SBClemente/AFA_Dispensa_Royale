@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Atalho: dispensa monitor | logs | restart | start | stop | estado
+DIR="$HOME/dispensa-online"
+case "${1:-monitor}" in
+  monitor)  exec "$DIR/deploy/monitor" "${@:2}" ;;
+  logs)     exec tail -f "$DIR/logs/server.log" ;;
+  restart|start|stop) systemctl --user "$1" dispensa && systemctl --user is-active dispensa ;;
+  estado|status) systemctl --user status dispensa --no-pager ;;
+  *) echo "uso: dispensa [monitor|logs|restart|start|stop|estado]"; exit 1 ;;
+esac

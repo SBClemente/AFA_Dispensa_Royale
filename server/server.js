@@ -1,0 +1,307 @@
+#!/usr/bin/env node
+// Dispensa Royale — servidor multijogador com salas (Node.js >= 14, sem dependências)
+//   node server/server.js            -> porta 8080
+//   PORT=9000 node server/server.js  -> outra porta
+// Serve o jogo (client/index.html), liga os jogadores por WebSocket em /ws, mostra salas + carga do PC em /status e /status.json.
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
+
+const PORT = +process.env.PORT || 8080;
+const GAME = path.join(__dirname, '..', 'client', 'index.html');
+const L = require('./log'), TM = require('./telemetry');
+const MAX_CLIENTS = 64, ROOM_MAX = 14, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
+const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
+const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
+// eventos do mundo que só o anfitrião da sala pode mandar
+const HOST_EVENTS = new Set(['shot', 'throw', 'scream', 'raid', 'feed', 'win', 'reset']);
+
+const clients = new Map(); // todos os ligados (id -> cliente)
+const rooms = new Map();   // id -> { id, name, clients: Map, hostId, round }
+let nextId = 1, nextRoom = 1, colorI = 0;
+const started = Date.now();
+
+const rc = (r) => (r.mode === 'ffa' ? 'FFA' : 'COOP'); // categoria do log de uma sala
+const clean = (s, n = 12, def = 'Soldado') => String(s || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, n) || def;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const por = (n) => String(n).slice(0, 40).replace(/^a /, 'pela ').replace(/^o /, 'pelo ').replace(/^(?!pel)/, 'por ');
+function uniqueName(name, self) { // dois jogadores não ficam com o mesmo nome
+  const taken = (n) => [...clients.values()].some((c) => c !== self && c.ready && c.name.toLowerCase() === n.toLowerCase());
+  if (!taken(name)) return name;
+  for (let i = 2; ; i++) { const n = name.slice(0, 10) + i; if (!taken(n)) return n; }
+}
+const mins = (t) => { const s = Math.floor((Date.now() - t) / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min'; };
+const info = (c) => ({ id: c.id, name: c.name, color: c.color, s: c.s, hp: c.hp, kills: c.kills, deaths: c.deaths });
+const roomList = () => [...rooms.values()].map((r) => ({ id: r.id, name: r.name, mode: r.mode, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, max: ROOM_MAX }));
+
+function statusJson() { // tudo o que o monitor e o /status precisam
+  const ffa = (r) => r.mode === 'ffa';
+  return { uptime: Math.floor((Date.now() - started) / 1000), port: PORT, sys: TM.stats, online: clients.size,
+    lobby: [...clients.values()].filter((c) => c.ready && !c.room).map((c) => c.name),
+    rooms: [...rooms.values()].map((r) => ({ id: r.id, name: r.name, mode: r.mode, round: r.round, host: r.hostId, pilot: r.chipBy || 0,
+      left: ffa(r) && !r.over ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0, over: !!r.over,
+      players: [...r.clients.values()].map((c) => ({ id: c.id, name: c.name, color: c.color, state: STATE[c.s] || '?', hp: c.s === 1 ? c.hp : 0,
+        k: ffa(r) ? c.fk : c.kills, d: ffa(r) ? c.fd : c.deaths, a: ffa(r) ? c.fa : 0, dmg: ffa(r) ? Math.round(c.fdmg) : 0,
+        acc: c.sf ? Math.round(100 * c.sh / c.sf) : 0, host: c.id === r.hostId, pilot: c.id === r.chipBy })) })) };
+}
+const sysHtml = () => { const s = TM.stats, b = (v, t) => `<b style="color:${v > 85 ? '#f55' : v > 60 ? '#fd3' : '#7f7'}">${t}</b>`;
+  return `<p class="sys">CPU jogo ${b(s.cpu.proc, s.cpu.proc + '%')} · CPU PC ${b(s.cpu.total, s.cpu.total + '%')} · load ${s.cpu.load.join(' / ')}
+ · RAM jogo ${s.mem.rss} MB (heap ${s.mem.heap}) · RAM PC ${b(100 * s.mem.used / (s.mem.total || 1), s.mem.used + ' / ' + s.mem.total + ' MB')}
+ · temp ${s.temp == null ? 'N/A' : b(s.temp, s.temp + ' °C')}<br>rede: ${s.net.clients} ligados · ${s.net.msgInS}/${s.net.msgOutS} msg/s (in/out) · ${s.net.kbInS}/${s.net.kbOutS} KB/s · lag ${b(s.lag.max * 2, s.lag.mean + ' ms (máx ' + s.lag.max + ')')}</p>`; };
+
+// ---------------- HTTP ----------------
+const server = http.createServer((req, res) => {
+  const url = (req.url || '/').split('?')[0];
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  if (url === '/' || url === '/index.html') {
+    return fs.readFile(GAME, (err, data) => {
+      if (err) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Falta client/index.html'); }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+      res.end(data);
+    });
+  }
+  if (url === '/status.json') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(statusJson()));
+  }
+  if (url === '/status') {
+    const tables = [...rooms.values()].map((r) => `<h2>sala "${esc(r.name)}" · ${r.mode === 'ffa' ? 'deathmatch' + (r.over ? ' (acabou)' : ' · faltam ' + Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) + ' s') : 'co-op'} · ronda ${r.round}</h2><table><tr><th>jogador</th><th>estado</th><th>vida</th><th>abates</th><th>mortes</th><th>IP</th><th>ligado há</th></tr>` +
+      [...r.clients.values()].map((c) => `<tr><td><span style="background:${esc(c.color)}"></span>${esc(c.name)}${c.id === r.hostId ? ' ⚑' : ''}</td>` +
+        `<td>${esc(STATE[c.s] || '?')}</td><td>${c.s === 1 ? c.hp : '-'}</td><td>${c.kills}</td><td>${c.deaths}</td><td>${esc(c.ip)}</td><td>${mins(c.joined)}</td></tr>`).join('') + '</table>').join('');
+    const lobby = [...clients.values()].filter((c) => c.ready && !c.room).map((c) => esc(c.name)).join(', ');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(`<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta http-equiv="refresh" content="2"><title>Dispensa Royale · salas</title>
+<style>body{background:#111;color:#eee;font:15px "Courier New",monospace;padding:20px}h1{color:#ffd23a}h2{color:#9fd27a;font-size:16px;margin-top:22px}table{border-collapse:collapse}td,th{padding:6px 14px;border-bottom:1px solid #333;text-align:left}
+.sys{background:#1c1c1c;padding:8px 12px;border-left:3px solid #ffd23a}span{display:inline-block;width:12px;height:12px;margin-right:8px}</style></head><body>
+<h1>DISPENSA ROYALE</h1>${sysHtml()}<p>${clients.size} ligado(s) · ${rooms.size} sala(s) · servidor ligado há ${mins(started)} · ⚑ = anfitrião da sala</p>
+<p>no menu (sem sala): ${lobby || '-'}</p>${tables || '<p>ainda não há salas</p>'}</body></html>`);
+  }
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('404');
+});
+
+// ---------------- WebSocket (RFC 6455, só o necessário) ----------------
+server.on('upgrade', (req, sock) => {
+  if ((req.url || '').split('?')[0] !== '/ws' || String(req.headers.upgrade).toLowerCase() !== 'websocket' || !req.headers['sec-websocket-key']) return sock.destroy();
+  if (clients.size >= MAX_CLIENTS) { sock.end('HTTP/1.1 503 Service Unavailable\r\n\r\n'); return; }
+  const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
+  sock.setNoDelay(true);
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().replace(/^::ffff:/, '');
+  const c = { id: nextId++, sock, name: 'Soldado', color: COLORS[colorI++ % COLORS.length], ip, room: null,
+    joined: Date.now(), ready: false, vis: true, s: 0, hp: 100, kills: 0, deaths: 0, buf: Buffer.alloc(0), frag: [], fragLen: 0, last: Date.now(), dead: false };
+  clients.set(c.id, c);
+  sock.on('data', (d) => { try { onData(c, d); } catch (e) { L.warn('NET', `erro na mensagem de ${c.name}: ${e.message}`); drop(c); } });
+  sock.on('close', () => drop(c));
+  sock.on('error', () => drop(c));
+});
+function frame(payload, op = 1) {
+  const n = payload.length;
+  const head = n < 126 ? Buffer.from([0x80 | op, n]) : n < 65536 ? Buffer.from([0x80 | op, 126, n >> 8, n & 255]) : Buffer.alloc(10);
+  if (n >= 65536) { head[0] = 0x80 | op; head[1] = 127; head.writeUInt32BE(0, 2); head.writeUInt32BE(n, 6); }
+  return Buffer.concat([head, payload]);
+}
+function write(c, buf) {
+  if (c.dead || !c.sock.writable) return;
+  if (c.sock.writableLength > 2 * 1024 * 1024) { L.warn('NET', `${c.name}: ligação demasiado lenta, a desligar`); return drop(c); }
+  TM.net.msgOut++; TM.net.bytesOut += buf.length;
+  c.sock.write(buf);
+}
+const send = (c, obj) => write(c, frame(Buffer.from(JSON.stringify(obj))));
+function toRoom(room, obj, except) {
+  const f = frame(Buffer.from(JSON.stringify(obj)));
+  for (const c of room.clients.values()) if (c !== except) write(c, f);
+}
+function pushRooms() { // a lista de salas vai para quem está no menu
+  const f = frame(Buffer.from(JSON.stringify({ t: 'rooms', list: roomList() })));
+  for (const c of clients.values()) if (c.ready && !c.room) write(c, f);
+}
+function onData(c, d) {
+  c.last = Date.now(); TM.net.bytesIn += d.length;
+  c.buf = c.buf.length ? Buffer.concat([c.buf, d]) : d;
+  while (c.buf.length >= 2) {
+    const b0 = c.buf[0], b1 = c.buf[1], fin = b0 & 0x80, op = b0 & 0x0f;
+    let len = b1 & 0x7f, off = 2;
+    if (!(b1 & 0x80)) return drop(c); // o cliente tem de mascarar
+    if (len === 126) { if (c.buf.length < 4) return; len = c.buf.readUInt16BE(2); off = 4; }
+    else if (len === 127) { if (c.buf.length < 10) return; if (c.buf.readUInt32BE(2)) return drop(c); len = c.buf.readUInt32BE(6); off = 10; }
+    if (len > MAX_MSG) return drop(c);
+    if (c.buf.length < off + 4 + len) return;
+    const mask = c.buf.subarray(off, off + 4), data = Buffer.from(c.buf.subarray(off + 4, off + 4 + len));
+    for (let i = 0; i < len; i++) data[i] ^= mask[i & 3];
+    c.buf = c.buf.subarray(off + 4 + len);
+    if (op === 8) return drop(c);
+    if (op === 9) { write(c, frame(data, 10)); continue; }
+    if (op === 10) continue;
+    if (op === 0 || op === 1 || op === 2) {
+      c.frag.push(data); c.fragLen += len;
+      if (c.fragLen > MAX_MSG) return drop(c);
+      if (fin) { const txt = Buffer.concat(c.frag).toString('utf8'); c.frag = []; c.fragLen = 0; onMsg(c, txt); }
+    }
+  }
+}
+
+// ---------------- salas ----------------
+function pickHost(r) { // anfitrião = quem já é (com a janela visível) ou o mais antigo com a janela visível
+  const list = [...r.clients.values()], cur = r.clients.get(r.hostId);
+  const h = cur && cur.vis ? cur : list.find((c) => c.vis) || cur || list[0];
+  const id = h ? h.id : 0;
+  if (id !== r.hostId) { r.hostId = id; if (h) { toRoom(r, { t: 'host', id }); L.info(rc(r), `⚑ [${r.name}] anfitrião: ${h.name}`); } }
+}
+// ---- deathmatch (FFA): 5 min, estatísticas por jogador ----
+const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para testes
+function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = 0; }
+function startFfa(r) {
+  r.endAt = Date.now() + r.dur; r.over = false; r.round++;
+  for (const c of r.clients.values()) zeroStats(c);
+  toRoom(r, { t: 'ffaStart', left: r.dur });
+  L.info('FFA', `⚔ [${r.name}] deathmatch: ronda ${r.round} (${Math.round(r.dur / 60000)} min)`);
+}
+function board(r) { // ordena por abates, depois menos mortes, depois assistências
+  return [...r.clients.values()].sort((a, b) => b.fk - a.fk || a.fd - b.fd || b.fa - a.fa)
+    .map((c) => [c.name, c.color, c.fk, c.fd, c.fa, Math.round(c.fdmg), c.sf ? Math.round(100 * c.sh / c.sf) : 0, c.id]);
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const r of rooms.values()) if (r.mode === 'ffa' && !r.over && now >= r.endAt) {
+    r.over = true; const b = board(r); toRoom(r, { t: 'ffaEnd', board: b });
+    L.info('FFA', `★★ [${r.name}] fim do deathmatch: ${b.length ? 'ganhou ' + b[0][0] + ' (' + b[0][2] + ' abates)' : 'sala vazia'}`);
+  }
+}, 250).unref();
+function joinRoom(c, r) {
+  if (c.room) leaveRoom(c, true);
+  if (r.clients.size >= ROOM_MAX) return;
+  r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; zeroStats(c);
+  pickHost(r);
+  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: r.mode === 'ffa' ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
+  toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color }, c);
+  L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
+  pushRooms();
+}
+function leaveRoom(c, quiet) {
+  const r = c.room; if (!r) return;
+  r.clients.delete(c.id); c.room = null; c.s = 0;
+  if (r.chipBy === c.id) { r.chipBy = 0; toRoom(r, { t: 'chip', from: c.id, o: 2 }); } // o avião cai com quem sai
+  toRoom(r, { t: 'leave', id: c.id });
+  if (!quiet) L.info(rc(r), `◀ ${c.name} saiu da sala "${r.name}" · ${r.clients.size} na sala`);
+  if (!r.clients.size) { rooms.delete(r.id); L.info(rc(r), `✕ sala "${r.name}" fechada`); }
+  else if (r.hostId === c.id) { r.hostId = 0; pickHost(r); }
+  if (!c.dead) send(c, { t: 'left' });
+  pushRooms();
+}
+function onMsg(c, txt) {
+  TM.net.msgIn++;
+  let m; try { m = JSON.parse(txt); } catch (e) { return; }
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+  if (!c.ready) {
+    if (m.t !== 'hello') return;
+    c.ready = true; c.name = uniqueName(clean(m.name), c); c.vis = m.vis !== false;
+    send(c, { t: 'hi', id: c.id, name: c.name, color: c.color });
+    send(c, { t: 'rooms', list: roomList() });
+    L.info('NET', `+ ${c.name} ligou-se (${c.ip}) · ${clients.size} online`);
+    return;
+  }
+  if (m.t === 'name') {
+    const old = c.name; c.name = uniqueName(clean(m.name), c);
+    if (old !== c.name) { L.info('NET', `✎ ${old} agora chama-se ${c.name}`); send(c, { t: 'name', id: c.id, name: c.name }); if (c.room) toRoom(c.room, { t: 'name', id: c.id, name: c.name }, c); }
+    return;
+  }
+  if (m.t === 'create') {
+    if (rooms.size >= MAX_ROOMS) return;
+    const r = { id: nextRoom++, name: clean(m.name, 16, c.name + ' sala'), clients: new Map(), hostId: 0, round: 1, mode: m.mode === 'ffa' ? 'ffa' : 'coop', endAt: 0, over: false };
+    r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (m.mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
+    rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${r.mode === 'ffa' ? 'deathmatch' : 'co-op'})`);
+    if (r.mode === 'ffa') { r.round = 0; startFfa(r); }
+    return joinRoom(c, r);
+  }
+  if (m.t === 'join') { const r = rooms.get(m.room | 0); if (r && r !== c.room) joinRoom(c, r); return; }
+  if (m.t === 'leave') return leaveRoom(c);
+  const r = c.room; if (!r) return; // o resto só dentro de uma sala
+  m.from = c.id;
+  switch (m.t) {
+    case 'vis': c.vis = !!m.v; pickHost(r); break;
+    case 'st': {
+      const s = m.s | 0;
+      if (s !== c.s) L.info(rc(r), `· [${r.name}] ${c.name}: ${STATE[s] || '?'}`);
+      c.s = s; c.hp = Math.max(0, Math.min(100, m.hp | 0));
+      if (m.f && r.chipBy !== c.id) delete m.f; // só o piloto (pilotId) manda a posição do Chipmunk
+      if (m.sf != null) { if (r.mode !== 'ffa' || !r.over) { c.sf = Math.max(0, m.sf | 0); c.sh = Math.min(c.sf, Math.max(0, m.sh | 0)); } delete m.sf; delete m.sh; }
+      toRoom(r, m, c); break;
+    }
+    case 'snap': if (c.id === r.hostId) toRoom(r, m, c); break;
+    case 'ev': {
+      if (HOST_EVENTS.has(m.e) && c.id !== r.hostId) return;
+      if (m.e === 'died') {
+        c.deaths++;
+        const k = r.clients.get(m.kp | 0); if (k && k !== c) k.kills++;
+        if (r.mode === 'ffa' && !r.over) {
+          c.fd++; if (k && k !== c) k.fk++;
+          if (Array.isArray(m.as)) for (const id of new Set(m.as.slice(0, 8))) { const a = r.clients.get(id | 0); if (a && a !== c && a !== k) a.fa++; }
+        }
+        L.info(rc(r), `✝ [${r.name}] ${c.name} foi abatido ${por(m.by)}`);
+      }
+      if (m.e === 'feed' && typeof m.txt === 'string' && m.txt.includes(' eliminou ')) {
+        const k = [...r.clients.values()].find((o) => m.txt.startsWith(o.name + ' ')); if (k) k.kills++;
+      }
+      if (m.e === 'win') { const w = r.clients.get(m.w | 0); L.info('COOP', `★★ [${r.name}] ronda ${r.round}: ${w ? 'ganhou ' + w.name : 'ganharam os bots'}`); }
+      if (m.e === 'reset') { r.round++; L.info('COOP', `↻ [${r.name}] ronda ${r.round} começou`); }
+      toRoom(r, m, c); break;
+    }
+    case 'hit': case 'reset': { const h = r.clients.get(r.hostId); if (h && h !== c) send(h, m); break; } // só para o anfitrião
+    case 'took': { // o atingido confirma o dano que levou (estatísticas)
+      const a = r.clients.get(m.by | 0), d = +m.d;
+      if (r.mode === 'ffa' && !r.over && a && a !== c && d > 0 && d <= 25) a.fdmg += d;
+      break;
+    }
+    case 'board': // TAB: quadro ao vivo (co-op: abates/mortes/precisão)
+      send(c, { t: 'board', board: r.mode === 'ffa' ? board(r) : [...r.clients.values()].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths)
+        .map((o) => [o.name, o.color, o.kills, o.deaths, 0, 0, o.sf ? Math.round(100 * o.sh / o.sf) : 0, o.id]) }); break;
+    case 'chip': { // Chipmunk: um piloto de cada vez por sala; o servidor decide
+      if (r.mode === 'ffa') break;
+      const o = m.o | 0;
+      if (o === 1) { if (r.chipBy && r.chipBy !== c.id && r.clients.has(r.chipBy)) break; r.chipBy = c.id; }
+      else if (r.chipBy === c.id) r.chipBy = 0; else break;
+      const p = Array.isArray(m.p) ? m.p.slice(0, 4).map((v) => +v || 0) : undefined;
+      toRoom(r, { t: 'chip', from: c.id, o: o === 1 ? 1 : o === 0 && p ? 0 : 2, p }); break;
+    }
+    case 'ffaNew': if (r.mode === 'ffa' && r.over) startFfa(r); break;
+    case 'rtc': { // signaling de voz (offer/answer/ice) só para um jogador da mesma sala; o áudio vai direto P2P
+      const t = r.clients.get(m.to | 0);
+      if (t && t !== c && m.d && typeof m.d === 'object') { send(t, { t: 'rtc', from: c.id, d: m.d }); if (m.d.type === 'offer') L.info('VOICE', `[${r.name}] ${c.name} → ${t.name}: chamada de voz P2P`); }
+      break;
+    }
+    case 'vo': { // reserva de voz quando o P2P falha (NAT): só para jogadores da mesma sala
+      if (typeof m.d !== 'string' || m.d.length > 4000 || !Array.isArray(m.to)) break;
+      if (!c.voLog) { c.voLog = true; L.warn('VOICE', `[${r.name}] ${c.name}: P2P falhou, voz pelo servidor`); }
+      const f = frame(Buffer.from(JSON.stringify({ t: 'vo', from: c.id, d: m.d })));
+      for (const id of m.to.slice(0, 16)) { const t = r.clients.get(id | 0); if (t && t !== c) write(t, f); }
+      break;
+    }
+    case 'pvp': { // tiro num jogador: só para esse jogador
+      const t = r.clients.get(m.to | 0), d = +m.d;
+      if (r.mode === 'ffa' && t && t !== c && d > 0 && d <= 25) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0 });
+      break;
+    }
+  }
+}
+function drop(c) {
+  if (c.dead) return;
+  c.dead = true; c.sock.destroy();
+  clients.delete(c.id);
+  if (c.room) leaveRoom(c);
+  if (c.ready) L.info('NET', `- ${c.name} desligou-se · ${clients.size} online`);
+}
+// ping a cada 15 s; quem não responde em 45 s sai
+setInterval(() => {
+  const now = Date.now(), ping = frame(Buffer.alloc(0), 9);
+  for (const c of clients.values()) { if (now - c.last > 45000) drop(c); else write(c, ping); }
+}, 15000).unref();
+
+server.listen(PORT, '0.0.0.0', () => {
+  L.info('SYS', `Dispensa Royale a correr na porta ${PORT}. Abre num browser:`);
+  for (const list of Object.values(os.networkInterfaces())) for (const a of list || [])
+    if (a.family === 'IPv4' || a.family === 4) L.info('SYS', `     http://${a.address}:${PORT}/${a.internal ? '   (só neste PC)' : ''}`);
+  L.info('SYS', `   salas + carga: http://<ip>:${PORT}/status (JSON: /status.json) · monitor: deploy/monitor · Ctrl+C para parar`);
+  TM.start(() => clients.size);
+});
+server.on('error', (e) => { L.err('SYS', e.code === 'EADDRINUSE' ? `A porta ${PORT} já está ocupada. Usa: PORT=8081 node server.js` : e.message); process.exit(1); });
+process.on('SIGINT', () => { L.info('SYS', 'a desligar…'); for (const c of clients.values()) c.sock.destroy(); process.exit(0); });
+process.on('SIGTERM', () => process.exit(0));

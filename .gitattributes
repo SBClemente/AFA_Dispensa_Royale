@@ -1,0 +1,2 @@
+# LF em todos os PCs: com CRLF o build gera uma CSP errada (o jogo não abre) e os scripts falham no Linux
+* text=auto eol=lf

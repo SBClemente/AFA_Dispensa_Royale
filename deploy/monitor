@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# Dispensa Royale · monitor de terminal (só ANSI, zero dependências).
+#   deploy/monitor            -> lê http://127.0.0.1:8080/status.json e logs/server.log, atualiza a cada 1 s
+#   PORT=9000 deploy/monitor  -> outra porta      ·   Ctrl+C sai
+import json, os, sys, time, shutil, socket, urllib.request
+
+PORT = int(os.environ.get('PORT') or (sys.argv[1] if len(sys.argv) > 1 else 8080))
+URL = 'http://127.0.0.1:%d/status.json' % PORT
+LOG = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'server.log'))
+R, G, Y, RED, DIM, B, CY = '\x1b[0m', '\x1b[32m', '\x1b[33m', '\x1b[31m', '\x1b[2m', '\x1b[1m', '\x1b[36m'
+
+def col(p): return G if p < 60 else Y if p <= 85 else RED
+def bar(label, pct, text, w):
+    p = max(0.0, min(100.0, pct)); n = int(round(p / 100 * w))
+    return '%s%-11s%s %s%s%s%s %s' % (B, label, R, col(p), '█' * n, DIM + '░' * (w - n), R, text)
+def fmt_up(s):
+    d, s = divmod(int(s), 86400); h, s = divmod(s, 3600); m, s = divmod(s, 60)
+    return ('%dd ' % d if d else '') + '%02d:%02d:%02d' % (h, m, s)
+def local_ip():
+    try:
+        k = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); k.connect(('10.255.255.255', 1)); ip = k.getsockname()[0]; k.close(); return ip
+    except Exception: return '127.0.0.1'
+def tail(path, n):
+    try:
+        with open(path, 'rb') as f:
+            f.seek(0, 2); size = f.tell(); f.seek(max(0, size - 32768))
+            return f.read().decode('utf-8', 'replace').splitlines()[-n:]
+    except Exception: return ['(sem %s ainda)' % path]
+def fetch():
+    try:
+        with urllib.request.urlopen(URL, timeout=0.8) as r: return json.loads(r.read().decode())
+    except Exception: return None
+def cut(s, w): return s if len(s) <= w else s[:max(0, w - 1)] + '…'
+
+def draw(ip):
+    cols, rows = shutil.get_terminal_size((100, 32)); w = max(10, min(40, cols - 40)); out = []
+    st = fetch()
+    out.append('%s DISPENSA ROYALE · MONITOR %s %s%s · %s:%d%s' % ('\x1b[30;43m', R, DIM, time.strftime('%H:%M:%S'), ip, PORT, R))
+    if not st:
+        out.append(RED + B + '  SERVIDOR EM BAIXO ou noutra porta (%s)' % URL + R)
+    else:
+        s = st['sys']; c, m, n, lag = s['cpu'], s['mem'], s['net'], s['lag']
+        out.append(bar('CPU jogo', c['proc'], '%5.1f %%  (de %d núcleos)' % (c['proc'], c['cores']), w))
+        out.append(bar('CPU PC', c['total'], '%5.1f %%  load %s' % (c['total'], ' / '.join('%.2f' % x for x in c['load'])), w))
+        rp = 100.0 * m['used'] / (m['total'] or 1)
+        out.append(bar('RAM PC', rp, '%d / %d MB  · jogo %.0f MB (heap %.0f)' % (m['used'], m['total'], m['rss'], m['heap']), w))
+        t = s.get('temp')
+        out.append(bar('Temp CPU', t or 0, 'N/A' if t is None else '%.0f °C' % t, w))
+        out.append(bar('Rede', 100.0 * (n['kbInS'] + n['kbOutS']) / 1024, '%.1f in / %.1f out KB/s · %d / %d msg/s · %d ligados' % (n['kbInS'], n['kbOutS'], n['msgInS'], n['msgOutS'], n['clients']), w))
+        out.append(bar('Lag', lag['max'], '%.1f ms média · máx %.1f ms' % (lag['mean'], lag['max']), w))
+        out.append('')
+        coop = sum(1 for r in st['rooms'] if r['mode'] != 'ffa'); ffa = len(st['rooms']) - coop
+        out.append('%sUptime%s %s · %s%d online%s · salas: %d Co-op · %d FFA · no menu: %s' % (B, R, fmt_up(st['uptime']), CY, st['online'], R, coop, ffa, ', '.join(st['lobby']) or '-'))
+        for r in st['rooms']:
+            extra = ('FFA · %d:%02d' % divmod(r['left'], 60)) if r['mode'] == 'ffa' and not r['over'] else ('FFA · acabou' if r['mode'] == 'ffa' else 'CO-OP · ronda %d' % r['round'])
+            out.append(cut('%s▸ %s%s  [%s]' % (Y, r['name'], R, extra), cols + 20))
+            out.append(DIM + '   %-14s %-9s %4s %4s %4s %4s %6s %5s' % ('jogador', 'estado', 'HP', 'K', 'D', 'A', 'dano', 'prec') + R)
+            for p in r['players']:
+                tag = (' ⚑' if p['host'] else '') + (' ✈' if p['pilot'] else '')
+                out.append('   %-14s %-9s %4s %4d %4d %4d %6d %4d%%' % (cut(p['name'] + tag, 14), p['state'][:9], p['hp'] or '-', p['k'], p['d'], p['a'], p['dmg'], p['acc']))
+    out.append('')
+    out.append('%s── logs/server.log %s%s' % (DIM, '─' * max(0, cols - 20), R))
+    left = max(3, rows - len(out) - 1)
+    for line in tail(LOG, left):
+        c = RED if ' ERR ' in line else Y if ' WARN ' in line else ''
+        out.append(c + cut(line, cols) + (R if c else ''))
+    sys.stdout.write('\x1b[H' + '\n'.join(l + '\x1b[K' for l in out[:rows - 1]) + '\x1b[J'); sys.stdout.flush()
+
+def main():
+    ip = local_ip(); sys.stdout.write('\x1b[?1049h\x1b[?25l')
+    try:
+        while True: draw(ip); time.sleep(1)
+    except KeyboardInterrupt: pass
+    finally: sys.stdout.write('\x1b[?25h\x1b[?1049l'); sys.stdout.flush()
+
+if __name__ == '__main__': main()

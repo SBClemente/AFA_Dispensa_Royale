@@ -1,0 +1,24 @@
+# Logs
+logs/
+*.log
+*.log.*
+
+# Dependências e ambientes
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Segredos
+.env
+.env.*
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.tmp
+*~

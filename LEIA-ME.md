@@ -1,0 +1,94 @@
+# Dispensa Royale — online no Lenovo (Linux)
+
+Pastas:
+- `server/` — servidor (`server.js` = entrada, salas, voz/signaling, `/status`; `log.js` logs; `telemetry.js` carga do PC). Não precisa de `npm install`.
+- `src/` — código-fonte do jogo. Depois de mexer aqui: `node src/build.js` (ou `npm run build`).
+- `client/index.html` — o jogo, gerado a partir de `src/` (não editar à mão). Também funciona sozinho com duplo clique (modo solo).
+- `logs/` — `server.log` (roda aos 2 MB para `server.log.1`). Formato: `HH:MM:SS NÍVEL [NET|COOP|FFA|VOICE|SYS] mensagem`.
+- `deploy/` — `dispensa.service` (arranque automático), `monitor` (painel no terminal) e `update.sh` (atualizar a partir do GitHub).
+- `package.json` — atalhos `npm start`, `npm run build` e `npm run monitor`.
+
+## 1. Instalar o Node.js (uma vez)
+```bash
+sudo apt update && sudo apt install -y nodejs     # Ubuntu/Debian/Mint (precisa de Node 14 ou mais recente)
+node -v
+```
+
+## 2. Arrancar
+Copia a pasta para o Lenovo (por exemplo para `~/dispensa-online`) e:
+```bash
+cd ~/dispensa-online
+node server/server.js        # ou: npm start
+```
+Aparece algo como `http://192.168.1.50:8080/`. É esse o endereço que os outros abrem no browser
+(PC ou telemóvel, ligados à mesma rede Wi-Fi/cabo). Outra porta: `PORT=9000 node server/server.js`.
+
+Se tiveres firewall ligada:
+```bash
+sudo ufw allow 8080/tcp
+```
+
+## 3. Ver quem entra e quem está a jogar
+- No terminal do servidor aparece tudo: quem entra/sai, quem morreu e porquê, quem abateu a Berts, rondas ganhas.
+- `http://<ip>:8080/status` — carga do PC (CPU, RAM, temperatura, rede, lag) + salas e jogadores (atualiza sozinha).
+- `http://<ip>:8080/status.json` — o mesmo em JSON (CPU/RAM/temp/rede/lag, salas, K/D/A, anfitrião ⚑, piloto ✈, timer FFA, uptime).
+- **Monitor no terminal** (no Lenovo, com o servidor manual ou via systemd):
+  ```bash
+  dispensa monitor                # atalho (também: dispensa logs · restart · estado) · ou deploy/monitor
+  ```
+  Barras de CPU/RAM/temperatura/rede/lag (verde <60 %, amarelo 60–85 %, vermelho >85 %), salas e jogadores ao vivo e as últimas linhas de `logs/server.log`. Ctrl+C sai.
+- No próprio Lenovo, abre `http://localhost:8080/` e carrega em **ESPECTAR**: a câmara segue os jogadores
+  em 3ª pessoa (clique/espaço troca de jogador, ESC sai). Dá para pôr na TV.
+
+## Controlos
+- WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)
+- Shift correr (stamina) · C ou Ctrl agachar (só a câmara desce; mais lento e mais preciso, sem sprint) · F entrar/sair do Chipmunk
+- H mostra/esconde o bloco de controlos (canto inferior direito; muda sozinho a pé / no avião)
+- Tab (manter) quadro ao vivo · M micro on/off · ESC pausa: volume de efeitos, volume do Game Chat, sensibilidade (desde 0,05) e SAIR PARA O MENU
+
+## Modos (salas separadas)
+- **CO-OP**: todos contra os bots e a Berts. Zero fogo amigo (cliente e servidor). Ataques aéreos de 20 em 20 s.
+  Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
+- **DEATHMATCH (FFA)**: só jogadores, sem bots nem aviões. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
+  Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
+
+## Voz (Proximity Chat)
+- Voz por proximidade entre jogadores da mesma sala (direto P2P; se não ligar, passa pelo servidor).
+- Death comms: quem te mata ouve-te a volume total durante 2,5 s.
+
+## Como funciona o online
+- Um dos browsers é o "anfitrião do mundo" (marcado com ⚑): é ele que simula bots, aliados, Berts e avião.
+  Se fechar ou esconder a janela, outro jogador passa a anfitrião automaticamente.
+  Dica: uma janela ESPECTAR aberta no Lenovo é um bom anfitrião estável.
+- Na pausa (ESC) online o jogo não pára: ficas parado e vulnerável.
+- Morrer: RENASCER volta ao jogo; quando a sala limpa o quarto, NOVA RONDA recomeça para todos.
+
+## Arrancar sozinho no arranque (opcional)
+Serviço de utilizador (sem sudo):
+```bash
+mkdir -p ~/.config/systemd/user && cp deploy/dispensa.service ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now dispensa
+systemctl --user restart dispensa    # depois de atualizar ficheiros
+tail -f logs/server.log              # ou: journalctl --user -u dispensa -f
+```
+
+## Colaborar
+Vê o [CONTRIBUTING.md](CONTRIBUTING.md): como correr o jogo no teu PC e enviar alterações por Pull Request.
+
+## Atualizar o servidor no Lenovo
+Depois de aceitares um Pull Request (se houver novidades, reinicia o jogo e desliga quem estiver a jogar):
+```bash
+cd ~/dispensa-online && ./deploy/update.sh
+```
+Só da primeira vez, ligar a pasta do Lenovo ao GitHub. Substitui os ficheiros do jogo pelos do repositório; os `logs/` ficam:
+```bash
+cd ~/dispensa-online
+git init -b main
+git remote add origin ENDERECO_DO_REPO
+git fetch origin
+git reset --hard origin/main
+```
+
+## Jogar fora de casa
+O servidor está pensado para a rede local. Para amigos noutras casas, a forma mais simples e segura
+é instalarem todos o Tailscale (rede privada) e usarem o IP Tailscale do Lenovo, em vez de abrir portas no router.

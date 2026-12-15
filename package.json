@@ -1,0 +1,12 @@
+{
+  "name": "dispensa-royale",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dispensa Royale: servidor multijogador (sem dependências)",
+  "scripts": {
+    "start": "node server/server.js",
+    "build": "node src/build.js",
+    "monitor": "python3 deploy/monitor"
+  },
+  "engines": { "node": ">=14" }
+}
