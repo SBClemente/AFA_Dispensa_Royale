@@ -84,6 +84,13 @@ sudo ufw allow 8080/tcp
 - Nos outros jogadores vê-se o que têm na mão: a arma ou o escudo erguido.
 - Cada inimigo abatido mostra uma caveira vermelha por cima durante 4 s, que depois desvanece.
 
+## Postos (ranks da Força Aérea)
+
+- Todos começam a **Soldado**. Há 23 postos, como na FAP: Praças (Soldado → Cabo-Adjunto), Sargentos (2º Furriel → Sargento-Mor), Capitães e Subalternos (Aspirante → Capitão), Oficiais Superiores (Major → Coronel) e Oficiais Generais (Brigadeiro-General → Marechal). Botão **🎖 POSTOS** no menu mostra todos, com as divisas e os pontos de cada um.
+- Sobe-se a jogar **DEATHMATCH (FFA)** com conta. No fim de cada ronda o servidor compara cada jogador com cada adversário pela classificação final (Elo): ganhar a quem tem posto mais alto dá muitos pontos (até ~48), ganhar a quem está muito abaixo quase nada; perder para quem está muito abaixo custa muito. Para contar é preciso pelo menos 2 jogadores e 1 abate. Convidados contam como adversários de 0 pontos, mas não ganham posto.
+- Limiares: 2º Cabo 100 · 1º Cabo 220 · Cabo-Adjunto 360 · 2º Furriel 520 · Furriel 700 · 2º Sargento 900 · 1º Sargento 1120 · Sargento-Ajudante 1360 · Sargento-Chefe 1620 · Sargento-Mor 1900 · Aspirante 2200 · Alferes 2520 · Tenente 2860 · Capitão 3220 · Major 3600 · Tenente-Coronel 4000 · Coronel 4450 · Brigadeiro-General 4950 · Major-General 5500 · Tenente-General 6100 · General 6800 · Marechal 7600. Afinar em `client/ranks.js` (`LIST` e `ELO`).
+- O posto aparece na conta (com barra até ao próximo), nas salas do lobby, na lista de jogadores da sala, por cima da cabeça dos jogadores e nos quadros (TAB e fim da partida, com os pontos ganhos/perdidos). Fica guardado na conta (`rp` em `data/profiles.json`).
+
 ## Recordes co-op (leaderboard)
 
 - Botão **Recordes** no menu: a melhor ronda de cada **conta**, ordenada pelo tempo até o quarto ficar limpo (menos é melhor; empate → mais precisão). Mostra também a precisão nessa ronda, quantos jogadores tinha a equipa e quantas rondas ganhas contaram.

@@ -8,7 +8,7 @@ const http = require('http'), https = require('https'), fs = require('fs'), path
 
 const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
-const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles');
+const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
@@ -34,10 +34,11 @@ function uniqueName(name, self) { // dois jogadores não ficam com o mesmo nome
   for (let i = 2; ; i++) { const n = name.slice(0, 10) + i; if (!taken(n)) return n; }
 }
 const mins = (t) => { const s = Math.floor((Date.now() - t) / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min'; };
-const info = (c) => ({ id: c.id, name: c.name, color: c.color, o: c.outfit, s: c.s, hp: c.hp, kills: c.kills, deaths: c.deaths });
+const rpOf = (c) => (c.acct && c.rp != null ? c.rp : -1); // -1 = convidado (sem posto)
+const info = (c) => ({ id: c.id, name: c.name, color: c.color, o: c.outfit, s: c.s, hp: c.hp, kills: c.kills, deaths: c.deaths, rp: rpOf(c) });
 const roomList = () => [...rooms.values()].map((r) => { const cl = [...r.clients.values()]; // lobby: modo, lotação, quem está a jogar e tempo que falta
   return { id: r.id, name: r.name, mode: r.mode, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, max: ROOM_MAX, round: r.round,
-    play: cl.filter((c) => c.s === 1).length, cols: cl.map((c) => c.color), over: !!r.over, left: pvp(r) && !r.over ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0 }; });
+    play: cl.filter((c) => c.s === 1).length, cols: cl.map((c) => c.color), rk: cl.map(rpOf), over: !!r.over, left: pvp(r) && !r.over ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0 }; });
 
 function statusJson() { // tudo o que o monitor e o /status precisam
   const ffa = pvp;
@@ -166,7 +167,7 @@ function pickHost(r) { // anfitrião = quem já é (com a janela visível) ou o 
 }
 // ---- deathmatch (FFA): 5 min, estatísticas por jogador ----
 const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para testes
-function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = 0; c.played = false; }
+function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = 0; c.played = false; c.rd = null; }
 // ---- contas: login, uniforme e carreira ----
 const career = (c, d) => { if (c && c.acct) PF.add(c.acct, d); };
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
@@ -192,7 +193,7 @@ function coopRecords(r) { // fim de uma ronda co-op ganha: tempo da ronda + prec
   return out;
 }
 function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume): só agora entra no menu
-  const v = PF.view(a.key); c.acct = a.key; c.outfit = v.outfit; c.name = uniqueName(v.name, c); c.ready = true; PF.touch(a.key);
+  const v = PF.view(a.key); c.acct = a.key; c.outfit = v.outfit; c.rp = v.rp; c.name = uniqueName(v.name, c); c.ready = true; PF.touch(a.key);
   send(c, { t: 'hi', id: c.id, name: c.name, color: c.color });
   send(c, { t: 'rooms', list: roomList() }); send(c, userList());
   send(c, { t: 'acct', ...v, token: a.token, created: a.created });
@@ -265,7 +266,7 @@ function startFfa(r) {
 }
 function board(r) { // ordena por abates, depois menos mortes, depois assistências
   return [...r.clients.values()].sort((a, b) => b.fk - a.fk || a.fd - b.fd || b.fa - a.fa)
-    .map((c) => [c.name, c.color, c.fk, c.fd, c.fa, Math.round(c.fdmg), c.sf ? Math.round(100 * c.sh / c.sf) : 0, c.id, c.wins || 0]);
+    .map((c) => [c.name, c.color, c.fk, c.fd, c.fa, Math.round(c.fdmg), c.sf ? Math.round(100 * c.sh / c.sf) : 0, c.id, c.wins || 0, rpOf(c), c.rd]);
 }
 // vitórias nesta sala: campeão(ões) = quem tem mais (pelo menos 1); empate -> todos os empatados
 function champIds(r) {
@@ -283,10 +284,26 @@ setInterval(() => {
   for (const r of rooms.values()) if (pvp(r) && !r.over && now >= r.endAt) {
     r.over = true;
     const top = board(r)[0], wc = top && top[2] > 0 ? r.clients.get(top[7]) : null; if (wc) wc.wins++; // vitória para quem acabou em 1.º (com abates)
+    if (r.mode === 'ffa') rankMatch(r); // postos: só o deathmatch a pé
     roundDone(r, wc); pushWins(r); roomsDirty = true; const b = board(r); toRoom(r, { t: 'ffaEnd', board: b }); // coroa antes do quadro final
     L.info(rc(r), `★★ [${r.name}] fim do ${MODE_NAME[r.mode]}: ${b.length ? 'ganhou ' + b[0][0] + ' (' + b[0][2] + ' abates)' : 'sala vazia'}`);
   }
 }, 250).unref();
+// fim de um deathmatch: pontos de posto (Elo) para quem jogou a ronda. Convidados contam como adversários com 0 pontos.
+function rankMatch(r) {
+  const who = board(r).map((row) => r.clients.get(row[7])).filter((c) => c && c.played);
+  if (who.length < 2 || !who.some((c) => c.fk > 0)) return; // precisa de 2 jogadores e de pelo menos 1 abate
+  let place = 0;
+  const ps = who.map((c, i) => { const p = who[i - 1]; if (i && !(p.fk === c.fk && p.fd === c.fd && p.fa === c.fa)) place = i; return { pts: c.acct ? c.rp || 0 : 0, place }; });
+  RK.elo(ps).forEach((d, i) => {
+    const c = who[i]; if (!c.acct) return;
+    const old = c.rp || 0, rp = PF.rank(c.acct, d); if (rp == null) return;
+    c.rp = rp; c.rd = rp - old;
+    toRoom(r, { t: 'rank', id: c.id, rp, d: c.rd });
+    const a = RK.of(old), b = RK.of(rp);
+    L.info('FFA', `🎖 [${r.name}] ${c.name}: ${c.rd >= 0 ? '+' : ''}${c.rd} → ${rp} pts (${RK.LIST[b].name}${b > a ? ', PROMOVIDO' : b < a ? ', despromovido' : ''})`);
+  });
+}
 function joinRoom(c, r) {
   if (!c.ready || !PF.view(c.acct)) return; // sem conta válida ninguém entra numa sala
   if (r.clients.size >= ROOM_MAX) return toast(c, 'A sala está cheia.', 1);
@@ -294,7 +311,7 @@ function joinRoom(c, r) {
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
   send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: pvp(r) ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
-  toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit }, c);
+  toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c) }, c);
   pushWins(r);
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
   pushRooms();
@@ -330,7 +347,7 @@ function onMsg(c, txt) {
   if (m.t === 'logout') {
     if (c.room) leaveRoom(c);
     L.info('NET', `- ${c.name} saiu da conta`);
-    PF.touch(c.acct); PF.logout(c.acct, m.token); c.acct = null; c.ready = false; usersDirty = true;
+    PF.touch(c.acct); PF.logout(c.acct, m.token); c.acct = null; c.rp = null; c.ready = false; usersDirty = true;
     return send(c, { t: 'auth', msg: '' });
   }
   if (m.t === 'invite') return invite(c, clean(m.name, 12, ''));
@@ -404,7 +421,7 @@ function onMsg(c, txt) {
     }
     case 'board': // TAB: quadro ao vivo (co-op: abates/mortes/precisão)
       send(c, { t: 'board', board: pvp(r) ? board(r) : [...r.clients.values()].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths)
-        .map((o) => [o.name, o.color, o.kills, o.deaths, 0, 0, o.sf ? Math.round(100 * o.sh / o.sf) : 0, o.id, o.wins || 0]) }); break;
+        .map((o) => [o.name, o.color, o.kills, o.deaths, 0, 0, o.sf ? Math.round(100 * o.sh / o.sf) : 0, o.id, o.wins || 0, rpOf(o)]) }); break;
     case 'cargoTake': // tocou na caixa do C-130
       if (r.cargo && !r.cargo.taken && (m.id | 0) === r.cargo.id) {
         r.cargo.taken = true; toRoom(r, { t: 'cargoTaken', id: r.cargo.id, by: c.id });

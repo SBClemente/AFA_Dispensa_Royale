@@ -1189,7 +1189,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { resetWorld(); resetPlayer(); P.kills = 0; dropAWP(); }
-function hideOverlays() { for (const id of ['ovStart', 'ovWard', 'ovSet', 'ovLb', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
+function hideOverlays() { for (const id of ['ovStart', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -3061,10 +3061,11 @@ function updateSkulls(dt) {
   }
 }
 function skullBot(b) { spawnSkull(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z); }
-function nameTag(text, css) {
+function nameTag(text, css, rp) {
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 20;
   const g = cv.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 128, 20);
-  g.font = 'bold 14px monospace'; g.fillStyle = css; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 11);
+  const ri = rkIdx(rp); if (ri >= 0) g.drawImage(RANKS.draw(ri), 2, 1, 13, 18); // divisa do posto à esquerda
+  g.font = 'bold 14px monospace'; g.fillStyle = css; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, ri >= 0 ? 71 : 64, 11);
   const t = new T.CanvasTexture(cv); t.magFilter = t.minFilter = T.LinearFilter; t.generateMipmaps = false;
   const s = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false, depthTest: false }));
   s.scale.set(0.09, 0.014, 1); s.renderOrder = 5; scene.add(s); return s;
@@ -3078,14 +3079,15 @@ function addPeer(d) {
   let p = NET.peers.get(id); if (p) return p;
   const color = safeColor(d.color), name = cleanName(d.name);
   const mesh = new T.Mesh(); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
-  p = { id, name, color, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color), plane: null,
+  const rp = typeof d.rp === 'number' ? d.rp : -1;
+  p = { id, name, color, rp, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color, rp), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
     hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false };
   p.tag.visible = false; p.tag.material.depthTest = true; // o nome não se vê através das paredes
   NET.peers.set(id, p); return p;
 }
 function peerLabel(id, name) { return (CHAMP.ids.has(id) ? '👑 ' : '') + name; }
-function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), p.color); p.tag.visible = false; p.tag.material.depthTest = true; }
+function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), p.color, p.rp); p.tag.visible = false; p.tag.material.depthTest = true; }
 function dropPeer(p) {
   voiceDrop(p.id);
   scene.remove(p.mesh); dropTag(p.tag);
@@ -3323,6 +3325,7 @@ function ffaSpawnPoint() { // o ponto mais afastado dos outros jogadores
 }
 function ffaPlay() { if (FFA.over) { FFA.join = true; netRaw({ t: 'ffaNew' }); return; } resetPlayer(); startPlay(); }
 function ffaStart(left) {
+  $('rankUp').hidden = true;
   FFA.over = false; FFA.endAt = performance.now() + left; FFA.deaths = 0; P.kills = 0;
   shotsFired = shotsHit = 0; FFA.sf0 = FFA.sh0 = 0;
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
@@ -3351,6 +3354,10 @@ function fillBoard(tb, list) {
     td0.append(i, cleanName(r[0]));
     if (CHAMP.ids.has(r[7] | 0)) { const c = document.createElement('span'); c.className = 'crown'; c.textContent = '👑'; c.title = 'mais vitórias nesta sala'; td0.appendChild(c); }
     tr.appendChild(td0);
+    const tk = document.createElement('td'); tk.className = 'rk'; const ri = rkIdx(r[9]);
+    if (ri >= 0) { tk.append(RANKS.canvas(ri, 11), RANKS.LIST[ri].short); if (typeof r[10] === 'number') tk.append(' ', el('b', r[10] >= 0 ? 'up' : 'dn', (r[10] >= 0 ? '+' : '') + r[10])); }
+    else tk.textContent = '—';
+    tr.appendChild(tk);
     const tw = document.createElement('td'); tw.className = 'w'; tw.textContent = r[8] | 0; tr.appendChild(tw);
     for (const v of [r[2] | 0, r[3] | 0, r[4] | 0, Math.round(+r[5] || 0), (r[6] | 0) + '%']) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
     tb.appendChild(tr);
@@ -3587,6 +3594,7 @@ function netOn(m) {
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
     case 'lb': if (Array.isArray(m.list)) fillLb(m.list); break;
     case 'coopRec': coopRec(m); break;
+    case 'rank': onRank(m); break;
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
     case 'ffaEnd': FFA.over = true; ffaClock(); showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'pvp': { // levaste um tiro de outro jogador
@@ -3637,7 +3645,7 @@ function renderLobby() {
   $('netStatus').hidden = !NET.want;
   if (!NET.want) { $('lbHome').hidden = true; return; }
   const peers = [...NET.peers.values()];
-  const sig = JSON.stringify([NET.conn, !!ACC.me, ACC.ready, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, CHIP.by, [...CHAMP.ids], peers.map((p) => [p.id, p.name, p.st])]);
+  const sig = JSON.stringify([NET.conn, !!ACC.me, ACC.ready, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, CHIP.by, [...CHAMP.ids], myRp(), peers.map((p) => [p.id, p.name, p.st, p.rp])]);
   if (sig === lobbySig) return;
   lobbySig = sig;
   const ns = $('netStatus');
@@ -3651,13 +3659,15 @@ function renderLobby() {
     $('lbRoom').style.setProperty('--m', mc); $('roomBadge').style.setProperty('--m', mc); $('roomBadge').textContent = MODE_TXT[m] || m;
     $('roomName').textContent = NET.room ? NET.room.name : ''; roomClock();
     const R = $('roomPlayers'); R.textContent = '';
-    const add = (id, name, color, st, me) => {
-      const d = el('div', 'pl' + (me ? ' me' : '')), i = el('i'); i.style.background = color;
+    const add = (id, name, color, st, me, rp) => {
+      const d = el('div', 'pl' + (me ? ' me' : '')), i = el('i'); i.style.background = color; d.appendChild(i);
+      const ri = rkIdx(rp); if (ri >= 0) d.appendChild(RANKS.canvas(ri, 12)); // posto
       const tags = (id === NET.hostId ? ' ⚑' : '') + (CHIP.by && id === CHIP.by ? ' ✈' : '') + (CHAMP.ids.has(id) ? ' 👑' : '');
-      d.append(i, el('span', '', name + (me ? ' (tu)' : '') + tags), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
+      const sp = el('span', '', (ri >= 0 ? RANKS.LIST[ri].short + ' ' : '') + name + (me ? ' (tu)' : '') + tags); if (ri >= 0) sp.title = RANKS.LIST[ri].name;
+      d.append(sp, el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
     };
-    add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true);
-    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false);
+    add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true, myRp());
+    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false, p.rp);
     return;
   }
   if (!home) return;
@@ -3674,7 +3684,11 @@ function renderLobby() {
     const info = n + '/' + max + ' jogadores' + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
       (m !== 'coop' ? (r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
     t.append(b, el('small', '', info));
-    for (const c of (Array.isArray(r.cols) ? r.cols : []).slice(0, 14)) { const i = el('i'); i.style.background = safeColor(c); dots.appendChild(i); }
+    const rks = Array.isArray(r.rk) ? r.rk : [];
+    (Array.isArray(r.cols) ? r.cols : []).slice(0, 14).forEach((c, k) => {
+      const ri = rkIdx(rks[k]); if (ri >= 0) { const cv = RANKS.canvas(ri, 9); cv.style.borderBottomColor = safeColor(c); dots.appendChild(cv); return; }
+      const i = el('i'); i.style.background = safeColor(c); dots.appendChild(i);
+    });
     const go = el('button', '', full ? 'Cheia' : 'Entrar'); go.disabled = full;
     const join = () => { if (!full) { NET.auto = true; netRaw({ t: 'join', room: r.id | 0 }); } };
     go.addEventListener('click', join); d.append(t, dots, go); L.appendChild(d);
@@ -3711,7 +3725,7 @@ function setOutfit(id) {
 function acctIn(m) { // conta validada pelo servidor: abre o menu
   $('pinIn').value = '';
   if (!m.name) return;
-  ACC.me = { name: cleanName(m.name), stats: m.stats || {}, coop: m.coop || null }; $('ntfyIn').value = cleanTxt(m.ntfy, 64);
+  ACC.me = { name: cleanName(m.name), stats: m.stats || {}, coop: m.coop && typeof m.coop === 'object' ? m.coop : null, rp: Math.max(0, +m.rp || 0), rpPeak: +m.rpPeak || 0, rpGames: +m.rpGames || 0 }; $('ntfyIn').value = cleanTxt(m.ntfy, 64);
   if (typeof m.token === 'string') acctStore({ name: ACC.me.name, token: m.token });
   setOutfit(m.outfit);
   const p = m.prefs || {}; ACC.quiet = true; // aplica as preferências guardadas pelos próprios sliders
@@ -3731,6 +3745,38 @@ function renderAcct() {
   $('meName').textContent = me.name;
   $('acctWho').textContent = `K/D ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2)} (${n('totalKills')}/${n('totalDeaths')}) · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}` +
     (me.coop && +me.coop.t > 0 ? ` · recorde co-op ${fmtT(me.coop.t)}` : '');
+  const mr = $('meRank'); mr.textContent = ''; mr.appendChild(rankBox(myRp()));
+}
+// ---------------- POSTOS (Força Aérea; pontos ganhos no deathmatch, guardados na conta) ----------------
+function rkIdx(rp) { return typeof rp === 'number' && rp >= 0 ? RANKS.of(rp) : -1; }
+function myRp() { return ACC.me ? Math.max(0, ACC.me.rp | 0) : -1; }
+function rankBox(rp) {
+  const i = RANKS.of(rp), cur = RANKS.LIST[i], nx = RANKS.LIST[i + 1], box = el('div', 'rkbox'), t = el('div', 't'), bar = el('div', 'rkbar'), f = el('i');
+  f.style.width = (nx ? Math.round(100 * (rp - cur.min) / (nx.min - cur.min)) : 100) + '%'; bar.appendChild(f);
+  t.append(el('b', '', cur.name), el('span', '', rp + ' pts' + (nx ? ' · ' + nx.name + ' aos ' + nx.min : ' · posto máximo')), bar);
+  box.append(RANKS.canvas(i, 30), t); box.title = 'ver todos os postos'; box.addEventListener('click', openRanks); return box;
+}
+function openRanks() {
+  const G = $('rkGrid'); G.textContent = ''; const mine = ACC.me ? RANKS.of(myRp()) : -1;
+  let grp = null, row = null;
+  RANKS.LIST.forEach((r, i) => {
+    if (r.g !== grp) { grp = r.g; G.appendChild(el('h3', '', grp.toUpperCase())); row = el('div', 'grp'); G.appendChild(row); }
+    const d = el('div', i === mine ? 'on' : i < mine ? 'got' : ''); d.append(RANKS.canvas(i, 34), el('b', '', r.name), el('small', '', r.min + ' pts')); row.appendChild(d);
+  });
+  const me = ACC.me, nx = me && RANKS.LIST[mine + 1];
+  $('rkMine').textContent = !me ? 'Entra numa conta (Nome + PIN) para teres posto: sem conta jogas como convidado.'
+    : `És ${RANKS.LIST[mine].name} com ${myRp()} pontos (máximo ${Math.max(me.rpPeak | 0, myRp())}, ${me.rpGames | 0} deathmatch${(me.rpGames | 0) === 1 ? '' : 'es'})` + (nx ? ` · faltam ${nx.min - myRp()} para ${nx.name}.` : ' · chegaste ao topo.');
+  $('ovRanks').hidden = false;
+}
+function onRank(m) { // fim de um deathmatch: pontos novos de um jogador
+  const id = m.id | 0, rp = Math.max(0, +m.rp || 0), d = +m.d || 0;
+  if (id !== NET.id) { const p = NET.peers.get(id); if (p) { p.rp = rp; retag(p); renderLobby(); } return; }
+  if (!ACC.me) return;
+  const a = RANKS.of(ACC.me.rp | 0), b = RANKS.of(rp); ACC.me.rp = rp; ACC.me.rpPeak = Math.max(ACC.me.rpPeak | 0, rp); ACC.me.rpGames = (ACC.me.rpGames | 0) + 1;
+  const txt = (d >= 0 ? '+' : '') + d + ' pontos de posto (' + rp + ')' + (b > a ? ' · PROMOVIDO A ' + RANKS.LIST[b].name.toUpperCase() + '!' : b < a ? ' · despromovido a ' + RANKS.LIST[b].name : '');
+  addFeed('🎖 ' + txt); if (b > a) SFX.gold(); 
+  const u = $('rankUp'); u.textContent = ''; u.className = d < 0 ? 'dn' : ''; u.append(RANKS.canvas(b, b > a ? 34 : 24), el('span', '', txt)); u.hidden = false;
+  renderAcct(); renderLobby();
 }
 // ---------------- ecrã de entrada: sem conta não há menu ----------------
 function gateMode(create) {
@@ -3740,7 +3786,7 @@ function gateMode(create) {
 }
 function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da conta
   ACC.me = null; ACC.ready = true; acctStore(null); USERS.list = []; NET.conn = true;
-  $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = true;
+  $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = $('ovRanks').hidden = true;
   acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
 }
 // ---------------- jogadores registados, convites e avisos ----------------
@@ -3872,6 +3918,8 @@ function acctInit() {
   $('btnLogin').addEventListener('click', go); $('tabLogin').addEventListener('click', () => gateMode(false)); $('tabNew').addEventListener('click', () => gateMode(true));
   $('btnLogout').addEventListener('click', () => netRaw({ t: 'logout', token: ACC.saved ? ACC.saved.token : '' }));
   $('btnLb').addEventListener('click', openLb); $('btnWard').addEventListener('click', openWard);
+  $('btnRanks').addEventListener('click', openRanks); $('btnRanksClose').addEventListener('click', () => { $('ovRanks').hidden = true; });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovRanks').hidden = true; });
   $('btnSet').addEventListener('click', () => { $('ovSet').hidden = false; $('ntfyBox').hidden = !ACC.me; });
   for (const [b, o] of [['btnLbClose', 'ovLb'], ['btnWardClose', 'ovWard'], ['btnSetClose', 'ovSet']]) $(b).addEventListener('click', () => { $(o).hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = $('ovWard').hidden = $('ovSet').hidden = true; });

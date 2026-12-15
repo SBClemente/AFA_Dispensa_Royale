@@ -102,7 +102,8 @@ function resume(name, token) { // auto-login
 }
 function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((t) => t !== h); save(); } }
 function view(key) { // o que o próprio jogador pode ver (sem PIN nem tokens)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.coop || null };
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.coop || null,
+    rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0 };
 }
 function add(key, delta) { // estatísticas de carreira
   const p = profiles.get(key); if (!p) return;
@@ -144,5 +145,12 @@ function coopRun(key, run) { // run = { t (s), acc (%), n (jogadores na ronda) }
   return { best, rank, prev: best ? null : p.coop };
 }
 
+// ---------------- postos (pontos de posto do deathmatch, ver client/ranks.js) ----------------
+function rank(key, d) { // soma a variação de um deathmatch; devolve os pontos novos
+  const p = profiles.get(key); if (!p) return null;
+  p.rp = Math.max(0, Math.round((p.rp || 0) + d)); p.rpPeak = Math.max(p.rpPeak || 0, p.rp); p.rpGames = (p.rpGames || 0) + 1; save();
+  return p.rp;
+}
+
 load();
-module.exports = { coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };

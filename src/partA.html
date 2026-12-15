@@ -194,6 +194,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 .toast.bad{border-left-color:#ff6a5a}.toast.inv{border-left-color:#ffd23a}
 .toast input{width:100%;margin-top:7px;font:12px monospace;background:#0c0f16;color:#e8ebf2;border:1px solid #2c3444;border-radius:6px;padding:6px;user-select:text;-webkit-user-select:text}
 .toast .row{display:flex;gap:8px;margin-top:9px}.toast button{font:600 13px system-ui,"Segoe UI",sans-serif;border:1px solid #2c3444;border-radius:8px;padding:8px 11px;background:#1a202c;color:#e8ebf2;cursor:pointer}.toast button.pri{background:#ffd23a;border-color:#ffd23a;color:#17130a;flex:1}
+canvas.rk{display:inline-block;vertical-align:middle;flex:none}
+#board td.rk,#tabB td.rk{text-align:left;white-space:nowrap;font-size:12px}#board td.rk canvas,#tabB td.rk canvas{margin-right:5px}
+#board td.rk b.up{color:#6fe07a}#board td.rk b.dn{color:#ff6a5a}
+#rankUp{margin:2px auto 4px;display:flex;align-items:center;gap:12px;justify-content:center;font-size:17px;color:#ffd23a;font-weight:bold;text-shadow:0 0 8px rgba(255,190,0,.5)}
+#rankUp.dn{color:#ff8a7a;text-shadow:none}
+.rkbox{display:flex;align-items:center;gap:8px;margin-top:4px;cursor:pointer;min-width:0;max-width:100%}.rkbox .t{min-width:0}#meRank .rkbar{width:120px}#meRank .rkbox .t b{color:#ffd23a}.rkbox .t{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.rkbox .t b{font-size:14px}.rkbar{width:180px;height:6px;background:#333;border:1px solid #555}.rkbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#ffd23a)}
+.dots canvas.rk{border-bottom:2px solid #000}
+#ovRanks{justify-content:flex-start;background:rgba(8,10,20,.95);z-index:20;overflow:auto}
+#ovRanks h1{font-size:clamp(20px,4.5vw,34px)}#rkNote,#rkMine{max-width:760px;text-align:center;color:#cdd;font-size:13px}
+#rkGrid{display:flex;flex-direction:column;gap:8px;width:100%;max-width:900px;margin:6px 0 10px}
+#rkGrid h3{margin:4px 0 2px;font-size:13px;color:#9fd27a;letter-spacing:1px}#rkGrid .grp{display:flex;flex-wrap:wrap;gap:8px}
+#rkGrid .grp div{width:96px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;background:#1c2230;border:2px solid #333;font-size:11px;text-align:center;color:#cdd}
+#rkGrid .grp div.on{border-color:#ffd23a;background:#2f2f22}#rkGrid .grp div.got{border-color:#4a6a40}#rkGrid small{color:#9aa}
 #ovLb{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20;overflow:auto}
 #ovLb h1{font-size:clamp(22px,5vw,38px)}
 #lbTab{border-collapse:collapse;margin:6px auto 10px;font-size:15px}
@@ -272,6 +286,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div id="netStatus" class="pill" role="status">a ligar ao servidor…</div>
     <nav id="topNav" hidden>
       <button id="btnLb" class="ghost">Recordes</button>
+      <button id="btnRanks" class="ghost">Postos</button>
       <button id="btnHelp" class="ghost">Como jogar</button>
       <button id="btnSet" class="ghost">Definições</button>
       <button id="btnLogout" class="ghost">Sair da conta</button>
@@ -309,7 +324,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
       </div>
     </main>
     <div id="side">
-      <section class="panel"><h2>VESTIÁRIO</h2><div id="meCard"><canvas id="myThumb" width="144" height="216"></canvas><div><b id="meName"></b><span id="acctWho"></span><button id="btnWard">Mudar skin</button></div></div></section>
+      <section class="panel"><h2>VESTIÁRIO</h2><div id="meCard"><canvas id="myThumb" width="144" height="216"></canvas><div><b id="meName"></b><span id="acctWho"></span><div id="meRank"></div><button id="btnWard">Mudar skin</button></div></div></section>
       <section class="panel"><h2>JOGADORES <span class="r" id="usersN"></span></h2><div id="userList"></div><button id="btnNotif" class="ghost" hidden>Avisar-me quando me convidarem</button></section>
     </div>
   </div>
@@ -323,10 +338,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no deathmatch). Dá para aterrar em cima do roupeiro</div>
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
     <div><b>DOGFIGHT</b>Deathmatch aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
+    <div><b>POSTOS</b>Com conta, o DEATHMATCH dá pontos de posto (tipo Elo): ganhar a postos mais altos vale muito. De Soldado a Marechal, como na Força Aérea</div>
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
 </div>
+<div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no DEATHMATCH (FFA) com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
 <div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
@@ -337,8 +354,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 <div id="toasts" aria-live="polite"></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Game Chat <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button></div>
-<div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><table id="board"><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button></div>
+<div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ESPECTAR</button></div>
 <div id="ovErr" class="ov" hidden><h1>ERRO</h1><p id="errTxt"></p></div>
 
