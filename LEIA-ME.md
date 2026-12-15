@@ -51,20 +51,35 @@ sudo ufw allow 8080/tcp
 ## Controlos
 - WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)
 - Shift correr (stamina) · C ou Ctrl agachar (só a câmara desce; mais lento e mais preciso, sem sprint) · F entrar/sair do Chipmunk
+- No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora
+- Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
 - H mostra/esconde o bloco de controlos (canto inferior direito; muda sozinho a pé / no avião)
 - Tab (manter) quadro ao vivo · M micro on/off · ESC pausa: volume de efeitos, volume do Game Chat, sensibilidade (desde 0,05) e SAIR PARA O MENU
 
 ## Modos (salas separadas)
 - **CO-OP**: todos contra os bots e a Berts. Zero fogo amigo (cliente e servidor). Ataques aéreos de 20 em 20 s.
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
-- **DEATHMATCH (FFA)**: só jogadores, sem bots nem aviões. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
+- **DEATHMATCH (FFA)**: só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
+
+## Carga do C-130, AWP e estações de cura (os dois modos)
+- Aos 45 s (e 60 s depois de cada caixa ser apanhada) passa um **C-130 da FAP** que larga uma caixa de paraquedas na cama 1, na cama 2 ou na secretária (aparece no radar a amarelo).
+- Quem lhe tocar primeiro fica com a **AWP**: substitui a arma principal até morreres. Um tiro mata (a Berts aguenta 3). Sem mira é muito imprecisa; com mira e parado é certeira. Depois de cada tiro puxa o ferrolho (1,45 s) e volta à mira sozinha. Um tiro de AWP num escudo erguido dá GUARD BREAK.
+- **Estações de cura** (✚ verdes, também no radar): no chão junto ao roupeiro, no chão a meio do quarto, em cima da cama 2 e em cima do roupeiro. Em cima delas recuperas 10 de vida por segundo.
+- **Cimo do roupeiro**: só lá se chega de Chipmunk. Tem pista marcada (aterra no sentido do comprimento), uma mala e uma caixa como cobertura e uma estação de cura.
 
 ## Vitórias e campeão da sala
 - O quadro (Tab e fim da partida) tem a coluna **V**: vitórias de cada jogador nesta sala (CO-OP: ganhar a ronda; DEATHMATCH: acabar em 1.º com pelo menos 1 abate). Sair da sala põe a contagem a zero.
 - Quem tem mais vitórias é o **campeão** 👑 (coroa no quadro e no nome; em empate, todos os empatados): aura dourada, **G3 dourada** com disparo cintilante e **escudo medieval dourado**.
 - Nos outros jogadores vê-se o que têm na mão: a arma ou o escudo erguido.
 - Cada inimigo abatido mostra uma caveira vermelha por cima durante 4 s, que depois desvanece.
+
+## Recordes co-op (leaderboard)
+
+- Botão **🏆 RECORDES CO-OP** no menu: a melhor ronda de cada **conta**, ordenada pelo tempo até o quarto ficar limpo (menos é melhor; empate → mais precisão). Mostra também a precisão nessa ronda, quantos jogadores tinha a equipa e quantas rondas ganhas contaram.
+- O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo na ronda e pára quando a ronda é ganha (todos os bots abatidos). Conta para todos os que jogaram essa ronda, cada um com a sua precisão.
+- No fim da ronda aparece o teu tempo e se foi **novo recorde pessoal** (com a posição na tabela). Sem conta, o tempo aparece mas não fica guardado.
+- Fica em `data/profiles.json` (campo `coop` de cada conta). Também em `http://<ip>:8080/leaderboard.json`.
 
 ## Voz (Proximity Chat)
 - Voz por proximidade entre jogadores da mesma sala (direto P2P; se não ligar, passa pelo servidor).

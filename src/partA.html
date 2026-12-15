@@ -41,7 +41,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #board i,#tabB i{display:inline-block;width:10px;height:10px;margin-right:6px}
 #board .crown,#tabB .crown{margin-left:6px;color:#ffd23a;text-shadow:0 0 6px #ffb000}
 #board td.w,#tabB td.w{color:#ffd23a;font-weight:bold}
-#modeIn{font:bold 13px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px}
+#nameIn,#roomIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:150px}
+#roomIn{font-size:12px;width:150px}
 #boss{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(46vw,300px);text-align:center;font-size:12px;text-shadow:1px 1px 0 #000;color:#ff9be6}
 #bossWrap{height:8px;border:1px solid #fff;background:#301028;margin-top:2px}
 #bossBar{height:100%;width:100%;background:linear-gradient(#ff6ad5,#a0157a)}
@@ -102,8 +103,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #btnShield{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:30px;width:62px;height:62px;background:rgba(60,200,140,.5);font-size:11px}
 #btnPlane{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:102px;width:62px;height:62px;background:rgba(40,160,220,.6);display:none}
 #shieldTxt{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#6fe8b0;text-shadow:1px 1px 0 #000;white-space:nowrap}
+#btnScope{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(230,190,40,.55);font-size:12px;display:none}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 33vmin,rgba(0,0,0,.55) 33.3vmin,#000 34.2vmin)}
+#scope:before,#scope:after{content:"";position:absolute;background:rgba(0,0,0,.85)}
+#scope:before{left:0;right:0;top:50%;height:1px}
+#scope:after{top:0;bottom:0;left:50%;width:1px}
+#awpTxt{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);font-size:12px;font-weight:bold;color:#ffe08a;text-shadow:1px 1px 0 #000;white-space:nowrap}
+#healTxt{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#6dff8e;text-shadow:0 0 8px #2f9a48,1px 1px 0 #000}
 #hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;opacity:.6}
 #players{position:absolute;right:14px;top:242px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
+#hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt{display:none}
 #hud.nobody #hpWrap,#hud.nobody #hpTxt,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
 #hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
@@ -112,18 +121,56 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #kcHint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font-size:13px;color:#ddd;animation:pulse 1s steps(2) infinite}
 #kcVig{position:fixed;inset:0;background:radial-gradient(transparent 45%,rgba(90,0,0,.55));pointer-events:none}
 #specTxt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;font-weight:bold;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #9fd27a;color:#dfe;pointer-events:none;white-space:nowrap}
-#lobby{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);padding:8px 12px;min-width:min(90vw,380px);font-size:13px;text-align:left}
-#netStatus{color:#9fd27a;margin-bottom:6px;font-weight:bold}
-#lobbyList div{padding:1px 0}
-#lobbyList i{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid #000}
-#nameIn,#roomIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:150px}
-.ov #lobbyList button{font-size:12px;padding:3px 10px;margin-left:10px;border-width:2px;box-shadow:2px 2px 0 #000;background:#2b3a26}
-.ov #lobbyList button:disabled{opacity:.4}
-#acct{margin-bottom:8px}
-#acctMsg{font-size:12px;min-height:15px;margin-top:4px;color:#9fd27a;white-space:normal;max-width:min(84vw,460px)}
+#lobby{width:min(94vw,560px);display:flex;flex-direction:column;gap:8px;font-size:13px;text-align:left}
+.pill{align-self:center;font-weight:bold;font-size:12px;padding:3px 12px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid #9fd27a;color:#9fd27a}
+.pill.off{border-color:#888;color:#bbb}.pill.room{border-color:#ffd23a;color:#ffd23a}
+.lbl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;letter-spacing:3px;color:#ffd23a;font-weight:bold}
+.lbl .small,.lbl input{margin-left:auto;letter-spacing:1px}
+#modeTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#modeTiles b{white-space:nowrap}
+.ov #modeTiles button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:10px 12px;font-size:18px;letter-spacing:1px;border-width:2px;box-shadow:3px 3px 0 #000}
+#modeTiles span{font-size:11px;font-weight:normal;letter-spacing:0;color:#eee;opacity:.9}
+.ov #modeTiles button:disabled{opacity:.45;cursor:default}
+.mode.coop,.rm.coop{--m:#3f8a3a}.mode.ffa,.rm.ffa{--m:#c0281e}.mode.air,.rm.air{--m:#2a74b8}
+.ov #modeTiles .mode{background:var(--m)}
+.dur{font-size:12px;color:#ccc}
+#durIn{font:bold 12px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:1px 3px}
+#lobbyList{display:flex;flex-direction:column;gap:5px;max-height:34vh;overflow-y:auto}
+.rm{display:flex;align-items:center;gap:10px;padding:6px 8px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-left:6px solid var(--m);cursor:pointer}
+.rm:hover{background:rgba(255,255,255,.1)}
+.rm .t{flex:1;min-width:0}.rm .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm .t small{color:#bbb;font-size:11px}
+.badge{font-style:normal;font-size:10px;font-weight:bold;letter-spacing:1px;padding:1px 5px;background:var(--m,#555);color:#fff;margin-right:6px}
+.dots{display:flex;gap:2px;flex-wrap:wrap;max-width:70px}.dots i{width:7px;height:7px;border:1px solid #000}
+.ov .rm button{font-size:12px;padding:4px 10px;border-width:2px;box-shadow:2px 2px 0 #000;background:var(--m)}
+.ov .rm button:disabled{opacity:.4}
+.empty{color:#999;font-size:12px;padding:6px 2px}
+#lbRoom{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);border-top:6px solid var(--m);padding:8px 10px}
+#roomHead{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;margin-bottom:6px}#roomHead b{font-size:16px}
+#roomInfo{margin-left:auto;color:#ccc;font-size:12px}
+#roomPlayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
+.pl{display:flex;align-items:center;gap:6px;padding:3px 6px;background:rgba(255,255,255,.06)}
+.pl i{width:10px;height:10px;border:1px solid #000;flex:none}.pl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl em{font-style:normal;font-size:10px;font-weight:bold;padding:1px 4px;background:#555}
+.pl em.s1{background:#2f8a3a}.pl em.s2{background:#a0201a}.pl em.s3{background:#2a74b8}
+.pl.me{outline:1px solid #ffd23a}
+#mainRow .small{align-self:center}
+@media (max-height:520px){#ovStart h1{font-size:30px}#ovStart .sub{margin-top:-6px}.ov #modeTiles button{padding:6px 10px;font-size:15px}#lobbyList{max-height:none}}
+@media (max-width:520px){.ov #modeTiles button{font-size:13px;letter-spacing:0;padding:8px 6px}#modeTiles span{font-size:10px}}
+#acct .row{justify-content:flex-start}#acctGuest{color:#ccc}
+#acctMsg:empty{display:none}#acctMsg{font-size:12px;margin-top:4px;color:#9fd27a;white-space:normal;max-width:min(84vw,460px)}
 #acctMsg.err{color:#ff6a5a;font-weight:bold}
 #acctWho{line-height:1.5}#acctWho b{color:#ffd23a;font-size:15px}
 #pinIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:64px;letter-spacing:3px}
+#ovLb{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20;overflow:auto}
+#ovLb h1{font-size:clamp(22px,5vw,38px)}
+#lbTab{border-collapse:collapse;margin:6px auto 10px;font-size:15px}
+#lbTab td,#lbTab th{padding:4px 12px;border-bottom:1px solid #555;text-align:right}
+#lbTab td:nth-child(2),#lbTab th:nth-child(2){text-align:left}
+#lbTab tr.me{background:rgba(255,210,58,.22)}
+#lbTab tr:nth-child(1) td:first-child{color:#ffd23a}#lbTab tr:nth-child(2) td:first-child{color:#d8d8e8}#lbTab tr:nth-child(3) td:first-child{color:#e0955a}
+#winStats .rec{display:block;margin-top:8px;color:#ffd23a;font-weight:bold}
+#lbNote,#lbMine{max-width:640px;text-align:center;color:#cdd}
 #ovWard{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20}
 #ovWard h1{font-size:clamp(22px,5vw,38px)}
 #wardGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;width:100%;max-width:900px}
@@ -139,6 +186,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 <canvas id="c"></canvas>
 
 <div id="hud" hidden>
+  <div id="scope" hidden></div>
   <div id="hpWrap"><div id="hpBar"></div></div>
   <div id="hpTxt">VIDA 100</div>
   <div id="count">BOTS 0</div>
@@ -154,6 +202,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   <div id="heat"><div id="heatBar"></div></div>
   <div id="heatTxt" hidden>SOBREAQUECIDO!</div>
   <div id="shieldTxt" hidden>ESCUDO ERGUIDO</div>
+  <div id="awpTxt" hidden>AWP</div>
+  <div id="healTxt" hidden>✚ A CURAR +10/s</div>
   <div id="sta" class="full"><div id="staBar"></div></div>
   <div id="invTxt" hidden>PROTEGIDO</div>
   <div id="allies"></div>
@@ -174,6 +224,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   <div id="btnJump" class="tbtn">SALTO</div>
   <div id="btnFire" class="tbtn">FOGO</div>
   <div id="btnShield" class="tbtn">ESCUDO</div>
+  <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
@@ -181,22 +232,38 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 <div id="ovStart" class="ov">
   <h1>QUARTO 1:18</h1>
   <div class="sub">OPERAÇÃO DISPENSA ROYALE</div>
-  <button id="btnStart">JOGAR</button>
   <div id="lobby" hidden>
-    <div id="netStatus">a ligar ao servidor…</div>
-    <button id="btnFFA" hidden style="margin:6px 0">DEATHMATCH (FFA)</button>
+    <div id="netStatus" class="pill">a ligar ao servidor…</div>
     <div id="acct">
-      <div class="row" id="acctForm" style="justify-content:flex-start"><label class="sens">Nome <input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false"></label><label class="sens">PIN <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="btnLogin" class="small">ENTRAR / CRIAR CONTA</button></div>
-      <div class="row" id="acctIn" hidden style="justify-content:flex-start"><div id="acctWho"></div><button id="btnLogout" class="small">TROCAR CONTA</button></div>
+      <div class="row" id="acctGuest" hidden><span>👤 <b id="guestName"></b> · convidado</span><button id="btnAcctOpen" class="small">ENTRAR NA CONTA</button></div>
+      <div class="row" id="acctForm" hidden><label class="sens">Nome <input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false"></label><label class="sens">PIN <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="btnLogin" class="small">ENTRAR / CRIAR</button></div>
+      <div class="row" id="acctIn" hidden><div id="acctWho"></div><button id="btnLogout" class="small">TROCAR</button></div>
       <div id="acctMsg" role="status"></div>
     </div>
-    <button id="btnSpec" class="small" style="margin-bottom:6px">ESPECTAR</button>
-    <div id="lobbyList"></div>
-    <div class="row" id="roomCreate" hidden style="justify-content:flex-start;margin-top:8px"><input id="roomIn" maxlength="16" placeholder="nome da sala" autocomplete="off" spellcheck="false"><select id="modeIn"><option value="coop">CO-OP</option><option value="ffa">DEATHMATCH (FFA)</option></select><select id="durIn" title="Duração do Deathmatch"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select><button id="btnCreate" class="small">CRIAR SALA</button></div>
-    <button id="btnLeave" class="small" hidden style="margin-top:8px">SAIR DA SALA</button>
+    <div id="lbHome" hidden>
+      <div class="lbl">CRIAR SALA <input id="roomIn" maxlength="16" placeholder="nome (opcional)" autocomplete="off" spellcheck="false"></div>
+      <div id="modeTiles">
+        <button class="mode coop" data-mode="coop"><b>CO-OP</b><span>equipa vs bots e Berts</span></button>
+        <button class="mode ffa" data-mode="ffa"><b>DEATHMATCH</b><span>todos contra todos</span></button>
+        <button class="mode air" data-mode="air" disabled><b>DOGFIGHT</b><span>aviões da FAP · em breve</span></button>
+      </div>
+      <label class="sens dur">Duração do deathmatch <select id="durIn"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
+      <div class="lbl">SALAS ABERTAS <button id="btnFFA" class="small">⚡ JOGO RÁPIDO</button></div>
+      <div id="lobbyList"></div>
+    </div>
+    <div id="lbRoom" hidden>
+      <div id="roomHead"><i class="badge" id="roomBadge"></i><b id="roomName"></b><span id="roomInfo"></span></div>
+      <div id="roomPlayers"></div>
+    </div>
+  </div>
+  <div class="row" id="mainRow">
+    <button id="btnStart">JOGAR</button>
+    <button id="btnSpec" class="small" hidden>ESPECTAR</button>
+    <button id="btnLeave" class="small" hidden>SAIR DA SALA</button>
   </div>
   <div class="row">
     <button id="btnWard" class="small">UNIFORMES (RUFA)</button>
+    <button id="btnLb" class="small">🏆 RECORDES CO-OP</button>
     <button id="btnHelp" class="small">COMO JOGAR</button>
     <button id="btnMusic" class="small">♪ MÚSICA: ON</button>
     <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
@@ -207,10 +274,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div><b>ARMA</b>Headshot ×2 · perde força à distância · sobreaquece aos 30 tiros</div>
     <div><b>ALIADOS</b>Texas, Clems, Mats e Carms lutam contigo</div>
     <div><b>PERIGO</b>Avião a cada 30 s: abriga-te atrás de móveis. Berro da Berts a cada 10 s: salta por cima da onda de som, abriga-te ou ergue o escudo</div>
-    <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar</div>
+    <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no deathmatch). Dá para aterrar em cima do roupeiro</div>
+    <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
+    <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
 </div>
+<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><h1>UNIFORMES (RUFA)</h1><p id="wardNote"></p><div id="wardGrid"></div><button id="btnWardClose">FECHAR</button></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Game Chat <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button></div>

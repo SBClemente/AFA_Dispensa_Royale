@@ -94,7 +94,7 @@ function resume(name, token) { // auto-login
 }
 function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((t) => t !== h); save(); } }
 function view(key) { // o que o próprio jogador pode ver (sem PIN nem tokens)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId, unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs };
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId, unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.coop || null };
 }
 function add(key, delta) { // estatísticas de carreira
   const p = profiles.get(key); if (!p) return;
@@ -108,5 +108,21 @@ function setPrefs(key, o) {
   save();
 }
 
+// ---------------- recordes co-op (melhor ronda de cada conta: menos tempo, depois mais precisão) ----------------
+const better = (a, b) => !b || a.t < b.t || (a.t === b.t && a.acc > b.acc);
+function coopTop(n = 25) {
+  return [...profiles.entries()].filter(([, p]) => p.coop && p.coop.t > 0)
+    .sort(([, a], [, b]) => a.coop.t - b.coop.t || b.coop.acc - a.coop.acc || String(a.coop.at).localeCompare(String(b.coop.at)))
+    .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, t: p.coop.t, acc: p.coop.acc, n: p.coop.n, runs: p.coopRuns || 1, at: p.coop.at }));
+}
+function coopRun(key, run) { // run = { t (s), acc (%), n (jogadores na ronda) }
+  const p = profiles.get(key); if (!p) return null;
+  const r = { t: Math.round(run.t * 10) / 10, acc: Math.max(0, Math.min(100, run.acc | 0)), n: Math.max(1, run.n | 0), at: new Date().toISOString() };
+  const best = better(r, p.coop); if (best) p.coop = r;
+  p.coopRuns = (p.coopRuns || 0) + 1; save();
+  const rank = coopTop(MAX_PROFILES).findIndex((e) => e.key === key) + 1;
+  return { best, rank, prev: best ? null : p.coop };
+}
+
 load();
-module.exports = { login, resume, logout, view, add, setOutfit, setPrefs, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: (id) => IDS.includes(id) ? id : DEFAULT };
+module.exports = { coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: (id) => IDS.includes(id) ? id : DEFAULT };
