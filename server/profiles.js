@@ -1,0 +1,112 @@
+// Contas dos jogadores (Nome + PIN) em data/profiles.json. Sem dependências; a pasta data/ nunca vai para o GitHub.
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const L = require('./log');
+const { IDS, DEFAULT } = require('../client/uniforms.js');
+
+const DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), FILE = path.join(DIR, 'profiles.json');
+const MAX_PROFILES = 5000, MAX_TOKENS = 5, MAX_NEW_PER_HOUR = 10;
+const STATS = ['totalKills', 'totalDeaths', 'totalAssists', 'totalDamage', 'roundsPlayed', 'wins'];
+const PREFS = { sens: [0.05, 3], sfx: [0, 1], chat: [0, 1.5] };
+
+const profiles = new Map(); // nome em minúsculas -> perfil
+const keyOf = (name) => String(name).normalize('NFC').toLowerCase();
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+
+// ---------------- disco (ficheiro temporário + rename: nunca fica a meio) ----------------
+let readOnly = false, dirty = false, timer = null, writing = false;
+function load() {
+  let txt;
+  try { fs.mkdirSync(DIR, { recursive: true }); txt = fs.readFileSync(FILE, 'utf8'); }
+  catch (e) { if (e.code !== 'ENOENT') { readOnly = true; L.err('SYS', `contas: não consigo ler ${FILE} (${e.code}); nada será gravado`); } return; }
+  try {
+    for (const [k, p] of Object.entries(JSON.parse(txt).profiles)) if (p && p.name && p.pinHash) profiles.set(k, p);
+    L.info('SYS', `contas: ${profiles.size} perfil(s) carregado(s)`);
+  } catch (e) { // ficheiro estragado: guarda-o à parte em vez de o apagar
+    const bad = FILE + '.estragado-' + Date.now();
+    try { fs.renameSync(FILE, bad); L.err('SYS', `contas: profiles.json inválido, guardado em ${bad}`); } catch (er) { readOnly = true; L.err('SYS', 'contas: profiles.json inválido; nada será gravado'); }
+  }
+}
+const dump = () => JSON.stringify({ version: 1, profiles: Object.fromEntries(profiles) }, null, 1);
+function save() { dirty = true; if (!timer && !readOnly) { timer = setTimeout(flush, 1500); timer.unref(); } }
+function flush() {
+  timer = null; if (!dirty || readOnly) return;
+  if (writing) return save();
+  writing = true; dirty = false;
+  const tmp = FILE + '.tmp', done = (e) => { writing = false; if (e) { L.err('SYS', 'contas: falhou a gravação: ' + e.message); save(); } };
+  fs.open(tmp, 'w', 0o600, (e, fd) => {
+    if (e) return done(e);
+    fs.writeFile(fd, dump(), (e1) => fs.fsync(fd, (e2) => fs.close(fd, (e3) => { const er = e1 || e2 || e3; if (er) done(er); else fs.rename(tmp, FILE, done); })));
+  });
+}
+process.on('exit', () => { // ao desligar grava já o que faltar
+  if (readOnly || !(dirty || writing)) return;
+  try { const tmp = FILE + '.fim.tmp'; fs.writeFileSync(tmp, dump(), { mode: 0o600 }); fs.renameSync(tmp, FILE); } catch (e) { /* já não há nada a fazer */ }
+});
+
+// ---------------- limite de tentativas (um PIN só tem 10 000 combinações) ----------------
+const fails = new Map(); // 'c:conta' ou 'i:ip' -> { n, until, t }
+const news = new Map();  // ip -> horas a que criou contas
+const FORGET = 30 * 60000;
+function blocked(k) { const f = fails.get(k); return f && f.until > Date.now() ? f.until - Date.now() : 0; }
+function fail(k, free) { // depois de `free` falhas, espera 1 min, 2, 4… até 15
+  const now = Date.now(), f = fails.get(k) || { n: 0, until: 0, t: 0 };
+  if (now - f.t > FORGET) f.n = 0;
+  f.n++; f.t = now; if (f.n >= free) f.until = now + Math.min(15, 2 ** (f.n - free)) * 60000;
+  fails.set(k, f);
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, f] of fails) if (now - f.t > FORGET) fails.delete(k);
+  for (const [k, a] of news) if (now - a[a.length - 1] > 3600000) news.delete(k);
+}, 600000).unref();
+
+// ---------------- contas ----------------
+const err = (msg) => ({ err: msg });
+function newToken(p) { // o browser guarda o token (não o PIN); aqui fica só o hash
+  const t = crypto.randomBytes(24).toString('hex'); p.tokens = [...(p.tokens || []), sha(t)].slice(-MAX_TOKENS); save(); return t;
+}
+function login(name, pin, ip, outfit) { // entra, ou cria a conta se o nome não existir
+  if (String(name).length < 2) return err('O nome precisa de pelo menos 2 letras.');
+  if (!/^\d{4}$/.test(String(pin))) return err('O PIN tem de ter 4 dígitos.');
+  const key = keyOf(name), wait = Math.max(blocked('c:' + key), blocked('i:' + ip));
+  if (wait) return err(`Demasiadas tentativas. Espera ${Math.ceil(wait / 60000)} min.`);
+  let p = profiles.get(key);
+  if (p) {
+    if (!same(sha(p.salt + ':' + pin), p.pinHash)) { fail('c:' + key, 5); fail('i:' + ip, 15); return err(`PIN errado para "${p.name}". Se a conta não é tua, escolhe outro nome.`); }
+    fails.delete('c:' + key);
+    return { key, token: newToken(p), created: false };
+  }
+  if (readOnly || profiles.size >= MAX_PROFILES) return err('O servidor não consegue criar contas agora.');
+  const recent = (news.get(ip) || []).filter((t) => Date.now() - t < 3600000);
+  if (recent.length >= MAX_NEW_PER_HOUR) return err('Criaste muitas contas. Tenta daqui a uma hora.');
+  news.set(ip, [...recent, Date.now()]);
+  const salt = crypto.randomBytes(8).toString('hex');
+  p = { name: String(name), salt, pinHash: sha(salt + ':' + pin), tokens: [], created: new Date().toISOString(),
+    outfitId: IDS.includes(outfit) ? outfit : DEFAULT, unlockedOutfits: [...IDS], stats: Object.fromEntries(STATS.map((k) => [k, 0])), prefs: {} };
+  profiles.set(key, p);
+  return { key, token: newToken(p), created: true };
+}
+function resume(name, token) { // auto-login
+  const key = keyOf(name), p = profiles.get(key), h = sha(String(token));
+  return p && (p.tokens || []).some((t) => same(t, h)) ? { key } : null;
+}
+function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((t) => t !== h); save(); } }
+function view(key) { // o que o próprio jogador pode ver (sem PIN nem tokens)
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId, unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs };
+}
+function add(key, delta) { // estatísticas de carreira
+  const p = profiles.get(key); if (!p) return;
+  for (const k of STATS) if (delta[k]) p.stats[k] = Math.round(((+p.stats[k] || 0) + delta[k]) * 10) / 10;
+  save();
+}
+function setOutfit(key, id) { const p = profiles.get(key); if (!p || !p.unlockedOutfits.includes(id)) return false; if (p.outfitId !== id) { p.outfitId = id; save(); } return true; }
+function setPrefs(key, o) {
+  const p = profiles.get(key); if (!p) return;
+  for (const [k, [lo, hi]] of Object.entries(PREFS)) if (typeof o[k] === 'number' && Number.isFinite(o[k])) p.prefs[k] = Math.max(lo, Math.min(hi, o[k]));
+  save();
+}
+
+load();
+module.exports = { login, resume, logout, view, add, setOutfit, setPrefs, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: (id) => IDS.includes(id) ? id : DEFAULT };

@@ -127,6 +127,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #nameIn,#roomIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:150px}
 .ov #lobbyList button{font-size:12px;padding:3px 10px;margin-left:10px;border-width:2px;box-shadow:2px 2px 0 #000;background:#2b3a26}
 .ov #lobbyList button:disabled{opacity:.4}
+#acct{margin-bottom:8px}
+#acctMsg{font-size:12px;min-height:15px;margin-top:4px;color:#9fd27a;white-space:normal;max-width:min(84vw,460px)}
+#acctMsg.err{color:#ff6a5a;font-weight:bold}
+#acctWho{line-height:1.5}#acctWho b{color:#ffd23a;font-size:15px}
+#pinIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:64px;letter-spacing:3px}
+#ovWard{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20}
+#ovWard h1{font-size:clamp(22px,5vw,38px)}
+#wardGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;width:100%;max-width:900px}
+.ov #wardGrid button{font:12px/1.3 "Courier New",monospace;letter-spacing:0;padding:8px;background:#1c2230;border:2px solid #4a5268;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:5px;color:#cdd}
+.ov #wardGrid button:hover,.ov #wardGrid button:focus-visible{border-color:#fff;outline:none}
+.ov #wardGrid button.on{border-color:#ffd23a;background:#2f2f22}
+#wardGrid canvas{width:108px;height:162px;background:linear-gradient(#5d6a80,#2c3342)}
+#wardGrid b{font-size:13px;color:#fff}#wardGrid .on b{color:#ffd23a}
+#wardGrid .sw{display:flex;gap:4px}#wardGrid .sw i{width:20px;height:8px;border:1px solid rgba(255,255,255,.5)}
 </style>
 </head>
 <body>
@@ -183,12 +197,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   <div id="lobby" hidden>
     <div id="netStatus">a ligar ao servidor…</div>
     <button id="btnFFA" hidden style="margin:6px 0">DEATHMATCH (FFA)</button>
-    <div class="row" style="justify-content:flex-start;margin-bottom:6px"><label class="sens">Nome <input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false"></label><button id="btnSpec" class="small">ESPECTAR</button></div>
+    <div id="acct">
+      <div class="row" id="acctForm" style="justify-content:flex-start"><label class="sens">Nome <input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false"></label><label class="sens">PIN <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="btnLogin" class="small">ENTRAR / CRIAR CONTA</button></div>
+      <div class="row" id="acctIn" hidden style="justify-content:flex-start"><div id="acctWho"></div><button id="btnLogout" class="small">TROCAR CONTA</button></div>
+      <div id="acctMsg" role="status"></div>
+    </div>
+    <button id="btnSpec" class="small" style="margin-bottom:6px">ESPECTAR</button>
     <div id="lobbyList"></div>
     <div class="row" id="roomCreate" hidden style="justify-content:flex-start;margin-top:8px"><input id="roomIn" maxlength="16" placeholder="nome da sala" autocomplete="off" spellcheck="false"><select id="modeIn"><option value="coop">CO-OP</option><option value="ffa">DEATHMATCH (FFA)</option></select><select id="durIn" title="Duração do Deathmatch"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select><button id="btnCreate" class="small">CRIAR SALA</button></div>
     <button id="btnLeave" class="small" hidden style="margin-top:8px">SAIR DA SALA</button>
   </div>
   <div class="row">
+    <button id="btnWard" class="small">UNIFORMES (RUFA)</button>
     <button id="btnHelp" class="small">COMO JOGAR</button>
     <button id="btnMusic" class="small">♪ MÚSICA: ON</button>
     <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
@@ -205,6 +225,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
 </div>
+<div id="ovWard" class="ov" hidden><h1>UNIFORMES (RUFA)</h1><p id="wardNote"></p><div id="wardGrid"></div><button id="btnWardClose">FECHAR</button></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Game Chat <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button></div>
 <div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
