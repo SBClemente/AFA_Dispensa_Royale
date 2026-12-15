@@ -62,6 +62,7 @@ sudo ufw allow 8080/tcp
 - WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)
 - Shift correr (stamina) · C ou Ctrl agachar (só a câmara desce; mais lento e mais preciso, sem sprint) · F entrar/sair do Chipmunk
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora
+- **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 ou 2 volta à arma) · no telemóvel, botão FACA
 - Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
 
 ### Telemóvel
@@ -96,6 +97,18 @@ sudo ufw allow 8080/tcp
 - Sobe-se a jogar **DEATHMATCH (FFA)** com conta. No fim de cada ronda o servidor compara cada jogador com cada adversário pela classificação final (Elo): ganhar a quem tem posto mais alto dá muitos pontos (até ~48), ganhar a quem está muito abaixo quase nada; perder para quem está muito abaixo custa muito. Para contar é preciso pelo menos 2 jogadores e 1 abate. Convidados contam como adversários de 0 pontos, mas não ganham posto.
 - Limiares: 2º Cabo 100 · 1º Cabo 220 · Cabo-Adjunto 360 · 2º Furriel 520 · Furriel 700 · 2º Sargento 900 · 1º Sargento 1120 · Sargento-Ajudante 1360 · Sargento-Chefe 1620 · Sargento-Mor 1900 · Aspirante 2200 · Alferes 2520 · Tenente 2860 · Capitão 3220 · Major 3600 · Tenente-Coronel 4000 · Coronel 4450 · Brigadeiro-General 4950 · Major-General 5500 · Tenente-General 6100 · General 6800 · Marechal 7600. Afinar em `client/ranks.js` (`LIST` e `ELO`).
 - O posto aparece na conta (com barra até ao próximo), nas salas do lobby, na lista de jogadores da sala, por cima da cabeça dos jogadores e nos quadros (TAB e fim da partida, com os pontos ganhos/perdidos). Fica guardado na conta (`rp` em `data/profiles.json`).
+
+## Arsenal: caixas, skins, facas e trocas
+
+- Botão **Arsenal** no menu (só com conta). Três separadores: **Inventário** (equipar/tirar e vender), **Caixas** (abrir e comprar) e **Trocas**.
+- **Créditos** 🪙: +2 por abate, +10 por ronda jogada, +25 por vitória, +50 por promoção de posto. Contas novas começam com 150 🪙 e uma caixa de cada. A cada **3 rondas** jogadas ganhas uma caixa grátis. Comprar uma caixa custa **120 🪙**.
+- **Duas caixas**: **Caixa Esquadra** (militar a sério: camuflados, digital, carbono, Esquadrilha, Cruz de Cristo, Marechal, Águia Real) e **Caixa Delírio** (troll e fantástica: pastilha elástica, cartão, pizza, banana, néon, galáxia, unicórnio, holograma, **Androide** para a AWP, inspirada na Asiimov, e **Lenda do Dragão** para a AWP, inspirada na Dragon Lore).
+- **Probabilidades** (iguais nas duas caixas; dentro de cada raridade, todas as skins têm a mesma chance): Comum 55% · Invulgar 25% · Rara 13% · Épica 5,5% · Lendária 1,2% · **★ Faca 0,3%** (a mais rara). Lenda do Dragão: 0,6% por caixa; uma faca concreta (modelo + acabamento): 0,015%.
+- **Facas**: Karambit, Borboleta, Baioneta e Faca da Messe (de cozinha). Acabamentos na Esquadra: Têmpera, Teia Carmesim, Matança, Noturna. No Delírio: Fade, Doppler, Fade Mármore, Dente de Tigre, Ultravioleta. Quem não tem faca usa a **Faca de Combate** (aço) de série.
+- Abrir uma caixa mostra a fita a rodar até ao item. **O sorteio é feito no servidor** (`crypto.randomInt`), não no browser. Vender dá: Comum 8 · Invulgar 20 · Rara 50 · Épica 140 · Lendária 400 · Faca 1500 🪙.
+- As skins veem-se na tua mão (arma, AWP, escudo, faca) e nos outros jogadores em 3.ª pessoa. A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
+- **Trocas**: em Trocas › Nova proposta escolhe um jogador, toca nos teus itens e nos dele (até 12 de cada lado), junta créditos e uma mensagem. Quem recebe vê um número vermelho no botão Arsenal e pode **Aceitar** ou **Recusar**; quem propôs pode **Cancelar**. Ao aceitar, o servidor volta a confirmar que os itens e os créditos ainda existem. As propostas duram 24 h e perdem-se se o servidor reiniciar (os itens nunca se perdem).
+- Fica guardado na conta (`arsenal` em `data/profiles.json`). Afinar raridades, preços e skins em `client/skins.js`; créditos e caixa grátis em `server/inventory.js` (`EARN`, `CRATE_EVERY`).
 
 ## Recordes co-op (leaderboard)
 

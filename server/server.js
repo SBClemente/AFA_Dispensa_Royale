@@ -8,7 +8,7 @@ const http = require('http'), https = require('https'), fs = require('fs'), path
 
 const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
-const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js');
+const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SK = require('../client/skins.js');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
@@ -35,7 +35,7 @@ function uniqueName(name, self) { // dois jogadores não ficam com o mesmo nome
 }
 const mins = (t) => { const s = Math.floor((Date.now() - t) / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min'; };
 const rpOf = (c) => (c.acct && c.rp != null ? c.rp : -1); // -1 = convidado (sem posto)
-const info = (c) => ({ id: c.id, name: c.name, color: c.color, o: c.outfit, s: c.s, hp: c.hp, kills: c.kills, deaths: c.deaths, rp: rpOf(c) });
+const info = (c) => ({ id: c.id, name: c.name, color: c.color, o: c.outfit, s: c.s, hp: c.hp, kills: c.kills, deaths: c.deaths, rp: rpOf(c), sk: c.sk });
 const roomList = () => [...rooms.values()].map((r) => { const cl = [...r.clients.values()]; // lobby: modo, lotação, quem está a jogar e tempo que falta
   return { id: r.id, name: r.name, mode: r.mode, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, max: ROOM_MAX, round: r.round,
     play: cl.filter((c) => c.s === 1).length, cols: cl.map((c) => c.color), rk: cl.map(rpOf), over: !!r.over, left: pvp(r) && !r.over ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0 }; });
@@ -176,11 +176,15 @@ function pickHost(r) { // anfitrião = quem já é (com a janela visível) ou o 
 const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para testes
 function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = 0; c.played = false; c.rd = null; }
 // ---- contas: login, uniforme e carreira ----
-const career = (c, d) => { if (c && c.acct) PF.add(c.acct, d); };
+const career = (c, d) => { if (c && c.acct) { PF.add(c.acct, d); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
 function roundDone(r, winner) { // fim de ronda: conta para quem jogou
   for (const c of r.clients.values()) {
-    if (c.played || c === winner) career(c, { roundsPlayed: 1, wins: c === winner ? 1 : 0 });
+    if (c.played || c === winner) {
+      career(c, { roundsPlayed: 1, wins: c === winner ? 1 : 0 });
+      const g = c.acct && INV.round(c.acct, c === winner); // créditos e caixas do arsenal
+      if (g) toast(c, `+${g.coins} créditos` + (g.crate ? ` · ganhaste uma ${SK.CRATES[g.crate].name}!` : ''));
+    }
     c.played = false; sendStats(c);
   }
 }
@@ -204,6 +208,7 @@ function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume)
   send(c, { t: 'hi', id: c.id, name: c.name, color: c.color });
   send(c, { t: 'rooms', list: roomList() }); send(c, userList());
   send(c, { t: 'acct', ...v, token: a.token, created: a.created });
+  c.sk = INV.skinsOf(a.key); send(c, INV.view(a.key)); send(c, INV.tradesOf(a.key)); // arsenal: skins, caixas e trocas
   for (const i of takeInvites(a.key)) send(c, i);
   usersDirty = true;
 }
@@ -217,6 +222,8 @@ function userList() { // [nome, estado (0 offline, 1 menu, 2 co-op, 3 ffa, 4 dog
 }
 const INVITE_MS = 15 * 60000, pending = new Map(); // conta do alvo -> convites à espera que abra o jogo
 const toast = (c, msg, bad) => send(c, { t: 'toast', msg, bad: bad ? 1 : 0 });
+INV.init({ send, toast, L, clientsOf: (key) => [...clients.values()].filter((c) => c.ready && !c.dead && c.acct === key),
+  skins(c, sk) { c.sk = sk; if (c.room) toRoom(c.room, { t: 'sk', id: c.id, sk }, c); } }); // skins equipadas: os outros da sala veem
 const inviteMsg = (from, r, key) => ({ t: 'invite', from, key, room: r.id, name: r.name, mode: r.mode });
 function takeInvites(key) {
   const a = (pending.get(key) || []).filter((i) => i.exp > Date.now() && rooms.has(i.room)); pending.delete(key);
@@ -307,7 +314,7 @@ function rankMatch(r) {
     const old = c.rp || 0, rp = PF.rank(c.acct, d); if (rp == null) return;
     c.rp = rp; c.rd = rp - old;
     toRoom(r, { t: 'rank', id: c.id, rp, d: c.rd });
-    const a = RK.of(old), b = RK.of(rp);
+    const a = RK.of(old), b = RK.of(rp); if (b > a) INV.promo(c.acct);
     L.info('FFA', `🎖 [${r.name}] ${c.name}: ${c.rd >= 0 ? '+' : ''}${c.rd} → ${rp} pts (${RK.LIST[b].name}${b > a ? ', PROMOVIDO' : b < a ? ', despromovido' : ''})`);
   });
 }
@@ -318,7 +325,7 @@ function joinRoom(c, r) {
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
   send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: pvp(r) ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
-  toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c) }, c);
+  toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c), sk: c.sk }, c);
   pushWins(r);
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
   pushRooms();
@@ -361,6 +368,7 @@ function onMsg(c, txt) {
   if (m.t === 'ntfy') return PF.setNtfy(c.acct, m.topic) ? toast(c, PF.ntfyOf(c.acct) ? 'Avisos no telemóvel ligados.' : 'Avisos no telemóvel desligados.') : toast(c, 'Tópico inválido: usa letras, números, - e _ (até 64).', 1);
   if (m.t === 'lb') return send(c, { t: 'lb', list: lbList(25) }); // recordes co-op (também no menu)
   if (m.t === 'prefs') { if (c.acct) PF.setPrefs(c.acct, m); return; }
+  if (INV.handle(c, m)) return; // arsenal: caixas, equipar, vender, trocas
   if (m.t === 'outfit') { // só a string do uniforme, e só quando muda
     const o = PF.validOutfit(m.o); if (o === c.outfit || (c.acct && !PF.setOutfit(c.acct, o))) return;
     c.outfit = o; if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c);
@@ -457,7 +465,7 @@ function onMsg(c, txt) {
     }
     case 'pvp': { // tiro num jogador: só para esse jogador
       const t = r.clients.get(m.to | 0), d = +m.d;
-      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw ? 100 : 25)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0 });
+      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn ? 100 : 25)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, kn: m.kn ? 1 : 0 }); // AWP e facada nas costas: até 100
       break;
     }
   }
