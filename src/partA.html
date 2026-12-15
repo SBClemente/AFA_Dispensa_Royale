@@ -41,7 +41,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #board i,#tabB i{display:inline-block;width:10px;height:10px;margin-right:6px}
 #board .crown,#tabB .crown{margin-left:6px;color:#ffd23a;text-shadow:0 0 6px #ffb000}
 #board td.w,#tabB td.w{color:#ffd23a;font-weight:bold}
-#modeIn{font:bold 13px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px}
+#nameIn,#roomIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:150px}
+#roomIn{font-size:12px;width:150px}
 #boss{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(46vw,300px);text-align:center;font-size:12px;text-shadow:1px 1px 0 #000;color:#ff9be6}
 #bossWrap{height:8px;border:1px solid #fff;background:#301028;margin-top:2px}
 #bossBar{height:100%;width:100%;background:linear-gradient(#ff6ad5,#a0157a)}
@@ -120,15 +121,44 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #kcHint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font-size:13px;color:#ddd;animation:pulse 1s steps(2) infinite}
 #kcVig{position:fixed;inset:0;background:radial-gradient(transparent 45%,rgba(90,0,0,.55));pointer-events:none}
 #specTxt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;font-weight:bold;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #9fd27a;color:#dfe;pointer-events:none;white-space:nowrap}
-#lobby{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);padding:8px 12px;min-width:min(90vw,380px);font-size:13px;text-align:left}
-#netStatus{color:#9fd27a;margin-bottom:6px;font-weight:bold}
-#lobbyList div{padding:1px 0}
-#lobbyList i{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid #000}
-#nameIn,#roomIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:150px}
-.ov #lobbyList button{font-size:12px;padding:3px 10px;margin-left:10px;border-width:2px;box-shadow:2px 2px 0 #000;background:#2b3a26}
-.ov #lobbyList button:disabled{opacity:.4}
-#acct{margin-bottom:8px}
-#acctMsg{font-size:12px;min-height:15px;margin-top:4px;color:#9fd27a;white-space:normal;max-width:min(84vw,460px)}
+#lobby{width:min(94vw,560px);display:flex;flex-direction:column;gap:8px;font-size:13px;text-align:left}
+.pill{align-self:center;font-weight:bold;font-size:12px;padding:3px 12px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid #9fd27a;color:#9fd27a}
+.pill.off{border-color:#888;color:#bbb}.pill.room{border-color:#ffd23a;color:#ffd23a}
+.lbl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;letter-spacing:3px;color:#ffd23a;font-weight:bold}
+.lbl .small,.lbl input{margin-left:auto;letter-spacing:1px}
+#modeTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#modeTiles b{white-space:nowrap}
+.ov #modeTiles button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:10px 12px;font-size:18px;letter-spacing:1px;border-width:2px;box-shadow:3px 3px 0 #000}
+#modeTiles span{font-size:11px;font-weight:normal;letter-spacing:0;color:#eee;opacity:.9}
+.ov #modeTiles button:disabled{opacity:.45;cursor:default}
+.mode.coop,.rm.coop{--m:#3f8a3a}.mode.ffa,.rm.ffa{--m:#c0281e}.mode.air,.rm.air{--m:#2a74b8}
+.ov #modeTiles .mode{background:var(--m)}
+.dur{font-size:12px;color:#ccc}
+#durIn{font:bold 12px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:1px 3px}
+#lobbyList{display:flex;flex-direction:column;gap:5px;max-height:34vh;overflow-y:auto}
+.rm{display:flex;align-items:center;gap:10px;padding:6px 8px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-left:6px solid var(--m);cursor:pointer}
+.rm:hover{background:rgba(255,255,255,.1)}
+.rm .t{flex:1;min-width:0}.rm .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm .t small{color:#bbb;font-size:11px}
+.badge{font-style:normal;font-size:10px;font-weight:bold;letter-spacing:1px;padding:1px 5px;background:var(--m,#555);color:#fff;margin-right:6px}
+.dots{display:flex;gap:2px;flex-wrap:wrap;max-width:70px}.dots i{width:7px;height:7px;border:1px solid #000}
+.ov .rm button{font-size:12px;padding:4px 10px;border-width:2px;box-shadow:2px 2px 0 #000;background:var(--m)}
+.ov .rm button:disabled{opacity:.4}
+.empty{color:#999;font-size:12px;padding:6px 2px}
+#lbRoom{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);border-top:6px solid var(--m);padding:8px 10px}
+#roomHead{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;margin-bottom:6px}#roomHead b{font-size:16px}
+#roomInfo{margin-left:auto;color:#ccc;font-size:12px}
+#roomPlayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
+.pl{display:flex;align-items:center;gap:6px;padding:3px 6px;background:rgba(255,255,255,.06)}
+.pl i{width:10px;height:10px;border:1px solid #000;flex:none}.pl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl em{font-style:normal;font-size:10px;font-weight:bold;padding:1px 4px;background:#555}
+.pl em.s1{background:#2f8a3a}.pl em.s2{background:#a0201a}.pl em.s3{background:#2a74b8}
+.pl.me{outline:1px solid #ffd23a}
+#mainRow .small{align-self:center}
+@media (max-height:520px){#ovStart h1{font-size:30px}#ovStart .sub{margin-top:-6px}.ov #modeTiles button{padding:6px 10px;font-size:15px}#lobbyList{max-height:none}}
+@media (max-width:520px){.ov #modeTiles button{font-size:13px;letter-spacing:0;padding:8px 6px}#modeTiles span{font-size:10px}}
+#acct .row{justify-content:flex-start}#acctGuest{color:#ccc}
+#acctMsg:empty{display:none}#acctMsg{font-size:12px;margin-top:4px;color:#9fd27a;white-space:normal;max-width:min(84vw,460px)}
 #acctMsg.err{color:#ff6a5a;font-weight:bold}
 #acctWho{line-height:1.5}#acctWho b{color:#ffd23a;font-size:15px}
 #pinIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:64px;letter-spacing:3px}
@@ -202,19 +232,34 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 <div id="ovStart" class="ov">
   <h1>QUARTO 1:18</h1>
   <div class="sub">OPERAÇÃO DISPENSA ROYALE</div>
-  <button id="btnStart">JOGAR</button>
   <div id="lobby" hidden>
-    <div id="netStatus">a ligar ao servidor…</div>
-    <button id="btnFFA" hidden style="margin:6px 0">DEATHMATCH (FFA)</button>
+    <div id="netStatus" class="pill">a ligar ao servidor…</div>
     <div id="acct">
-      <div class="row" id="acctForm" style="justify-content:flex-start"><label class="sens">Nome <input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false"></label><label class="sens">PIN <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="btnLogin" class="small">ENTRAR / CRIAR CONTA</button></div>
-      <div class="row" id="acctIn" hidden style="justify-content:flex-start"><div id="acctWho"></div><button id="btnLogout" class="small">TROCAR CONTA</button></div>
+      <div class="row" id="acctGuest" hidden><span>👤 <b id="guestName"></b> · convidado</span><button id="btnAcctOpen" class="small">ENTRAR NA CONTA</button></div>
+      <div class="row" id="acctForm" hidden><label class="sens">Nome <input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false"></label><label class="sens">PIN <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="btnLogin" class="small">ENTRAR / CRIAR</button></div>
+      <div class="row" id="acctIn" hidden><div id="acctWho"></div><button id="btnLogout" class="small">TROCAR</button></div>
       <div id="acctMsg" role="status"></div>
     </div>
-    <button id="btnSpec" class="small" style="margin-bottom:6px">ESPECTAR</button>
-    <div id="lobbyList"></div>
-    <div class="row" id="roomCreate" hidden style="justify-content:flex-start;margin-top:8px"><input id="roomIn" maxlength="16" placeholder="nome da sala" autocomplete="off" spellcheck="false"><select id="modeIn"><option value="coop">CO-OP</option><option value="ffa">DEATHMATCH (FFA)</option></select><select id="durIn" title="Duração do Deathmatch"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select><button id="btnCreate" class="small">CRIAR SALA</button></div>
-    <button id="btnLeave" class="small" hidden style="margin-top:8px">SAIR DA SALA</button>
+    <div id="lbHome" hidden>
+      <div class="lbl">CRIAR SALA <input id="roomIn" maxlength="16" placeholder="nome (opcional)" autocomplete="off" spellcheck="false"></div>
+      <div id="modeTiles">
+        <button class="mode coop" data-mode="coop"><b>CO-OP</b><span>equipa vs bots e Berts</span></button>
+        <button class="mode ffa" data-mode="ffa"><b>DEATHMATCH</b><span>todos contra todos</span></button>
+        <button class="mode air" data-mode="air" disabled><b>DOGFIGHT</b><span>aviões da FAP · em breve</span></button>
+      </div>
+      <label class="sens dur">Duração do deathmatch <select id="durIn"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
+      <div class="lbl">SALAS ABERTAS <button id="btnFFA" class="small">⚡ JOGO RÁPIDO</button></div>
+      <div id="lobbyList"></div>
+    </div>
+    <div id="lbRoom" hidden>
+      <div id="roomHead"><i class="badge" id="roomBadge"></i><b id="roomName"></b><span id="roomInfo"></span></div>
+      <div id="roomPlayers"></div>
+    </div>
+  </div>
+  <div class="row" id="mainRow">
+    <button id="btnStart">JOGAR</button>
+    <button id="btnSpec" class="small" hidden>ESPECTAR</button>
+    <button id="btnLeave" class="small" hidden>SAIR DA SALA</button>
   </div>
   <div class="row">
     <button id="btnWard" class="small">UNIFORMES (RUFA)</button>

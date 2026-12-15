@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-N7QK/Uwx4cG6mG9kLe6F0SeXrr3U3FX87JNsIROPvD8='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-qIT/9kJfWOIGRouBj3GHTQ2Mp0K21q1g9j2VBhRBajQ='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -41,7 +41,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #board i,#tabB i{display:inline-block;width:10px;height:10px;margin-right:6px}
 #board .crown,#tabB .crown{margin-left:6px;color:#ffd23a;text-shadow:0 0 6px #ffb000}
 #board td.w,#tabB td.w{color:#ffd23a;font-weight:bold}
-#modeIn{font:bold 13px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px}
+#nameIn,#roomIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:150px}
+#roomIn{font-size:12px;width:150px}
 #boss{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(46vw,300px);text-align:center;font-size:12px;text-shadow:1px 1px 0 #000;color:#ff9be6}
 #bossWrap{height:8px;border:1px solid #fff;background:#301028;margin-top:2px}
 #bossBar{height:100%;width:100%;background:linear-gradient(#ff6ad5,#a0157a)}
@@ -120,15 +121,44 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #kcHint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font-size:13px;color:#ddd;animation:pulse 1s steps(2) infinite}
 #kcVig{position:fixed;inset:0;background:radial-gradient(transparent 45%,rgba(90,0,0,.55));pointer-events:none}
 #specTxt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;font-weight:bold;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #9fd27a;color:#dfe;pointer-events:none;white-space:nowrap}
-#lobby{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);padding:8px 12px;min-width:min(90vw,380px);font-size:13px;text-align:left}
-#netStatus{color:#9fd27a;margin-bottom:6px;font-weight:bold}
-#lobbyList div{padding:1px 0}
-#lobbyList i{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid #000}
-#nameIn,#roomIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:150px}
-.ov #lobbyList button{font-size:12px;padding:3px 10px;margin-left:10px;border-width:2px;box-shadow:2px 2px 0 #000;background:#2b3a26}
-.ov #lobbyList button:disabled{opacity:.4}
-#acct{margin-bottom:8px}
-#acctMsg{font-size:12px;min-height:15px;margin-top:4px;color:#9fd27a;white-space:normal;max-width:min(84vw,460px)}
+#lobby{width:min(94vw,560px);display:flex;flex-direction:column;gap:8px;font-size:13px;text-align:left}
+.pill{align-self:center;font-weight:bold;font-size:12px;padding:3px 12px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid #9fd27a;color:#9fd27a}
+.pill.off{border-color:#888;color:#bbb}.pill.room{border-color:#ffd23a;color:#ffd23a}
+.lbl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;letter-spacing:3px;color:#ffd23a;font-weight:bold}
+.lbl .small,.lbl input{margin-left:auto;letter-spacing:1px}
+#modeTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#modeTiles b{white-space:nowrap}
+.ov #modeTiles button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:10px 12px;font-size:18px;letter-spacing:1px;border-width:2px;box-shadow:3px 3px 0 #000}
+#modeTiles span{font-size:11px;font-weight:normal;letter-spacing:0;color:#eee;opacity:.9}
+.ov #modeTiles button:disabled{opacity:.45;cursor:default}
+.mode.coop,.rm.coop{--m:#3f8a3a}.mode.ffa,.rm.ffa{--m:#c0281e}.mode.air,.rm.air{--m:#2a74b8}
+.ov #modeTiles .mode{background:var(--m)}
+.dur{font-size:12px;color:#ccc}
+#durIn{font:bold 12px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:1px 3px}
+#lobbyList{display:flex;flex-direction:column;gap:5px;max-height:34vh;overflow-y:auto}
+.rm{display:flex;align-items:center;gap:10px;padding:6px 8px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-left:6px solid var(--m);cursor:pointer}
+.rm:hover{background:rgba(255,255,255,.1)}
+.rm .t{flex:1;min-width:0}.rm .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm .t small{color:#bbb;font-size:11px}
+.badge{font-style:normal;font-size:10px;font-weight:bold;letter-spacing:1px;padding:1px 5px;background:var(--m,#555);color:#fff;margin-right:6px}
+.dots{display:flex;gap:2px;flex-wrap:wrap;max-width:70px}.dots i{width:7px;height:7px;border:1px solid #000}
+.ov .rm button{font-size:12px;padding:4px 10px;border-width:2px;box-shadow:2px 2px 0 #000;background:var(--m)}
+.ov .rm button:disabled{opacity:.4}
+.empty{color:#999;font-size:12px;padding:6px 2px}
+#lbRoom{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);border-top:6px solid var(--m);padding:8px 10px}
+#roomHead{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;margin-bottom:6px}#roomHead b{font-size:16px}
+#roomInfo{margin-left:auto;color:#ccc;font-size:12px}
+#roomPlayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
+.pl{display:flex;align-items:center;gap:6px;padding:3px 6px;background:rgba(255,255,255,.06)}
+.pl i{width:10px;height:10px;border:1px solid #000;flex:none}.pl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl em{font-style:normal;font-size:10px;font-weight:bold;padding:1px 4px;background:#555}
+.pl em.s1{background:#2f8a3a}.pl em.s2{background:#a0201a}.pl em.s3{background:#2a74b8}
+.pl.me{outline:1px solid #ffd23a}
+#mainRow .small{align-self:center}
+@media (max-height:520px){#ovStart h1{font-size:30px}#ovStart .sub{margin-top:-6px}.ov #modeTiles button{padding:6px 10px;font-size:15px}#lobbyList{max-height:none}}
+@media (max-width:520px){.ov #modeTiles button{font-size:13px;letter-spacing:0;padding:8px 6px}#modeTiles span{font-size:10px}}
+#acct .row{justify-content:flex-start}#acctGuest{color:#ccc}
+#acctMsg:empty{display:none}#acctMsg{font-size:12px;margin-top:4px;color:#9fd27a;white-space:normal;max-width:min(84vw,460px)}
 #acctMsg.err{color:#ff6a5a;font-weight:bold}
 #acctWho{line-height:1.5}#acctWho b{color:#ffd23a;font-size:15px}
 #pinIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:64px;letter-spacing:3px}
@@ -202,19 +232,34 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 <div id="ovStart" class="ov">
   <h1>QUARTO 1:18</h1>
   <div class="sub">OPERAÇÃO DISPENSA ROYALE</div>
-  <button id="btnStart">JOGAR</button>
   <div id="lobby" hidden>
-    <div id="netStatus">a ligar ao servidor…</div>
-    <button id="btnFFA" hidden style="margin:6px 0">DEATHMATCH (FFA)</button>
+    <div id="netStatus" class="pill">a ligar ao servidor…</div>
     <div id="acct">
-      <div class="row" id="acctForm" style="justify-content:flex-start"><label class="sens">Nome <input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false"></label><label class="sens">PIN <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="btnLogin" class="small">ENTRAR / CRIAR CONTA</button></div>
-      <div class="row" id="acctIn" hidden style="justify-content:flex-start"><div id="acctWho"></div><button id="btnLogout" class="small">TROCAR CONTA</button></div>
+      <div class="row" id="acctGuest" hidden><span>👤 <b id="guestName"></b> · convidado</span><button id="btnAcctOpen" class="small">ENTRAR NA CONTA</button></div>
+      <div class="row" id="acctForm" hidden><label class="sens">Nome <input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false"></label><label class="sens">PIN <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="btnLogin" class="small">ENTRAR / CRIAR</button></div>
+      <div class="row" id="acctIn" hidden><div id="acctWho"></div><button id="btnLogout" class="small">TROCAR</button></div>
       <div id="acctMsg" role="status"></div>
     </div>
-    <button id="btnSpec" class="small" style="margin-bottom:6px">ESPECTAR</button>
-    <div id="lobbyList"></div>
-    <div class="row" id="roomCreate" hidden style="justify-content:flex-start;margin-top:8px"><input id="roomIn" maxlength="16" placeholder="nome da sala" autocomplete="off" spellcheck="false"><select id="modeIn"><option value="coop">CO-OP</option><option value="ffa">DEATHMATCH (FFA)</option></select><select id="durIn" title="Duração do Deathmatch"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select><button id="btnCreate" class="small">CRIAR SALA</button></div>
-    <button id="btnLeave" class="small" hidden style="margin-top:8px">SAIR DA SALA</button>
+    <div id="lbHome" hidden>
+      <div class="lbl">CRIAR SALA <input id="roomIn" maxlength="16" placeholder="nome (opcional)" autocomplete="off" spellcheck="false"></div>
+      <div id="modeTiles">
+        <button class="mode coop" data-mode="coop"><b>CO-OP</b><span>equipa vs bots e Berts</span></button>
+        <button class="mode ffa" data-mode="ffa"><b>DEATHMATCH</b><span>todos contra todos</span></button>
+        <button class="mode air" data-mode="air" disabled><b>DOGFIGHT</b><span>aviões da FAP · em breve</span></button>
+      </div>
+      <label class="sens dur">Duração do deathmatch <select id="durIn"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
+      <div class="lbl">SALAS ABERTAS <button id="btnFFA" class="small">⚡ JOGO RÁPIDO</button></div>
+      <div id="lobbyList"></div>
+    </div>
+    <div id="lbRoom" hidden>
+      <div id="roomHead"><i class="badge" id="roomBadge"></i><b id="roomName"></b><span id="roomInfo"></span></div>
+      <div id="roomPlayers"></div>
+    </div>
+  </div>
+  <div class="row" id="mainRow">
+    <button id="btnStart">JOGAR</button>
+    <button id="btnSpec" class="small" hidden>ESPECTAR</button>
+    <button id="btnLeave" class="small" hidden>SAIR DA SALA</button>
   </div>
   <div class="row">
     <button id="btnWard" class="small">UNIFORMES (RUFA)</button>
@@ -1750,14 +1795,15 @@ function endGame(win) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); netSend({ t: 'vis', v: !document.hidden }); });
 addEventListener('blur', () => { if (state === 'play' && !IS_TOUCH_ACTIVE && !locked) { input.fire = false; for (const k in keys) keys[k] = false; } });
-$('btnStart').addEventListener('click', () => {
+$('btnStart').addEventListener('click', () => playNow());
+function playNow() {
   IS_TOUCH_ACTIVE = IS_TOUCH_ACTIVE || IS_TOUCH;
   if (!NET.on) { resetGame(); startPlay(); return; }
   if (isFFA()) return ffaPlay();
   if (P.out && !RND.over) { addFeed('foste abatido: espera pela próxima ronda'); startSpec(); return; }
   resetPlayer(); P.kills = 0; startPlay();
   if (aliveCount() === 0 || RND.over) requestRound(); // a ronda anterior já acabou: pede uma nova
-});
+}
 $('btnResume').addEventListener('click', startPlay);
 $('btnWin').addEventListener('click', () => { if (NET.on) requestRound(); else { resetGame(); startPlay(); } });
 $('btnLose').addEventListener('click', () => { if (NET.on) resetPlayer(); else resetGame(); startPlay(); });
@@ -3826,6 +3872,8 @@ function netOn(m) {
       voiceCtx(); micHUD(); voiceMic().then(() => { for (const id of NET.peers.keys()) voiceCall(id); });
       renderLobby();
       if (FFA.join && isFFA()) { FFA.join = false; ffaPlay(); }
+      else if (NET.auto) { NET.auto = false; playNow(); }
+      NET.auto = false;
       break;
     }
     case 'left': leaveRoomLocal(); break;
@@ -3895,35 +3943,62 @@ function netConnect() {
   };
 }
 let lobbySig = '';
+const MODE_TXT = { coop: 'CO-OP', ffa: 'DEATHMATCH', air: 'DOGFIGHT' };
+const ST_TXT = ['NO MENU', 'A JOGAR', 'ABATIDO', 'A VER'];
+const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function renderLobby() {
-  const lob = $('lobby'); lob.hidden = !NET.want; if (!NET.want) return;
+  const lob = $('lobby'), start = $('btnStart');
+  lob.hidden = !NET.want;
+  const home = NET.want && NET.conn && !NET.on; // online, fora de sala
+  start.textContent = home ? 'JOGAR SOZINHO' : NET.on ? '▶ JOGAR' : 'JOGAR';
+  start.className = home ? 'small' : '';
+  if (!NET.want) return;
   const peers = [...NET.peers.values()];
-  const sig = JSON.stringify([NET.conn, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, peers.map((p) => [p.id, p.name, p.st])]);
+  const sig = JSON.stringify([NET.conn, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, CHIP.by, [...CHAMP.ids], peers.map((p) => [p.id, p.name, p.st])]);
   if (sig === lobbySig) return;
   lobbySig = sig;
-  $('netStatus').textContent = !NET.conn ? (NET.ws ? 'a ligar ao servidor…' : 'servidor indisponível · a jogar sozinho')
-    : NET.on ? `SALA "${NET.room.name}"${isFFA() ? ' · DEATHMATCH' : ''} · ${peers.length + 1} jogador(es)` + (isAuth() ? ' · és o anfitrião' : '')
-    : 'ONLINE · entra numa sala ou cria a tua (JOGAR sem sala = sozinho)';
-  $('btnSpec').hidden = $('btnLeave').hidden = !NET.on; renderAcct();
-  $('roomCreate').hidden = $('btnFFA').hidden = !NET.conn || NET.on;
+  const ns = $('netStatus');
+  ns.textContent = !NET.conn ? (NET.ws ? 'a ligar ao servidor…' : 'servidor indisponível · modo sozinho') : NET.on ? '● NA SALA' : '● ONLINE · escolhe um modo ou entra numa sala';
+  ns.className = 'pill' + (!NET.conn ? ' off' : NET.on ? ' room' : '');
+  $('btnSpec').hidden = $('btnLeave').hidden = !NET.on; $('lbHome').hidden = !home; $('lbRoom').hidden = !NET.on; renderAcct();
+  if (NET.on) { // dentro da sala: quem está, em que estado, quem é anfitrião / piloto / campeão
+    const m = NET.mode || 'coop';
+    const mc = m === 'ffa' ? '#c0281e' : m === 'air' ? '#2a74b8' : '#3f8a3a';
+    $('lbRoom').style.setProperty('--m', mc); $('roomBadge').style.setProperty('--m', mc); $('roomBadge').textContent = MODE_TXT[m] || m;
+    $('roomName').textContent = NET.room ? NET.room.name : ''; roomClock();
+    const R = $('roomPlayers'); R.textContent = '';
+    const add = (id, name, color, st, me) => {
+      const d = el('div', 'pl' + (me ? ' me' : '')), i = el('i'); i.style.background = color;
+      const tags = (id === NET.hostId ? ' ⚑' : '') + (CHIP.by && id === CHIP.by ? ' ✈' : '') + (CHAMP.ids.has(id) ? ' 👑' : '');
+      d.append(i, el('span', '', name + (me ? ' (tu)' : '') + tags), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
+    };
+    add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true);
+    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false);
+    return;
+  }
+  if (!home) return;
   const L = $('lobbyList'); L.textContent = '';
-  const row = (color, txt) => {
-    const d = document.createElement('div');
-    if (color) { const i = document.createElement('i'); i.style.background = color; d.appendChild(i); }
-    d.appendChild(document.createTextNode(txt)); L.appendChild(d); return d;
-  };
-  if (NET.on) {
-    row(NET.color, NET.name + ' (tu) · ' + STATE_NAME[STATE_CODE[state] || 0] + (NET.id === NET.hostId ? ' · ⚑' : ''));
-    for (const p of peers) row(p.color, p.name + ' · ' + STATE_NAME[STATE_CODE[p.st] || 0] + (p.id === NET.hostId ? ' · ⚑' : ''));
-  } else if (NET.conn) {
-    if (!NET.rooms.length) row('', 'ainda não há salas · cria uma!');
-    for (const r of NET.rooms) {
-      const n = r.n | 0, max = r.max | 0, d = row('', (r.mode === 'ffa' ? '[FFA ' + ((r.mins | 0) || 5) + ' min] ' : '[CO-OP] ') + cleanTxt(r.name, 16) + ' · ' + n + '/' + max + ' jogadores');
-      const b = document.createElement('button'); b.textContent = 'ENTRAR'; b.disabled = n >= max;
-      b.addEventListener('click', () => netRaw({ t: 'join', room: r.id | 0 })); d.appendChild(b);
-    }
+  if (!NET.rooms.length) { L.appendChild(el('div', 'empty', 'ainda não há salas · escolhe um modo acima para criar a primeira')); return; }
+  for (const r of NET.rooms) {
+    const n = r.n | 0, max = r.max | 0, m = MODE_TXT[r.mode] ? r.mode : 'coop', full = n >= max;
+    const d = el('div', 'rm ' + m), t = el('div', 't'), b = el('b'), dots = el('div', 'dots');
+    b.append(el('i', 'badge', MODE_TXT[m]), document.createTextNode(cleanTxt(r.name, 16)));
+    const info = n + '/' + max + ' jogadores' + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
+      (m !== 'coop' ? (r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
+    t.append(b, el('small', '', info));
+    for (const c of (Array.isArray(r.cols) ? r.cols : []).slice(0, 14)) { const i = el('i'); i.style.background = safeColor(c); dots.appendChild(i); }
+    const go = el('button', '', full ? 'CHEIA' : 'ENTRAR'); go.disabled = full;
+    const join = () => { if (!full) { NET.auto = true; netRaw({ t: 'join', room: r.id | 0 }); } };
+    d.addEventListener('click', join); d.append(t, dots, go); L.appendChild(d);
   }
 }
+function roomClock() { // relógio do deathmatch / dogfight no cabeçalho da sala
+  const info = $('roomInfo'); if (!NET.on) return;
+  const n = NET.peers.size + 1, who = n + (n === 1 ? ' jogador' : ' jogadores') + (NET.id === NET.hostId ? ' · és o anfitrião' : '');
+  info.textContent = isFFA() ? (FFA.over ? 'acabou · JOGAR = nova ronda · ' : 'faltam ' + mmss(Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000))) + ' · ') + who : who;
+}
+setInterval(() => { if (!$('ovStart').hidden && NET.on) roomClock(); }, 1000);
 function updatePlayersHUD() {
   const el = $('players'); el.textContent = '';
   if (!NET.on) return;
@@ -3932,7 +4007,7 @@ function updatePlayersHUD() {
   for (const p of NET.peers.values()) line(p.name, p.color, p.st === 'play' ? '♥' + Math.ceil(p.hp) : STATE_NAME[STATE_CODE[p.st] || 0]);
 }
 // ================= CONTA (Nome + PIN) E VESTIÁRIO =================
-const ACC = { me: null, saved: null, outfit: RUFA.DEFAULT, quiet: false, prefT: 0 }; // me = perfil vindo do servidor; saved = { name, token }
+const ACC = { me: null, saved: null, outfit: RUFA.DEFAULT, quiet: false, prefT: 0, form: false }; // me = perfil vindo do servidor; saved = { name, token }
 try {
   ACC.outfit = RUFA.valid(localStorage.getItem('dr_outfit')); const s = JSON.parse(localStorage.getItem('dr_acct') || 'null');
   if (s && typeof s.name === 'string' && typeof s.token === 'string') ACC.saved = s;
@@ -3961,7 +4036,9 @@ function prefsChanged() { // junta as alterações dos sliders e manda uma vez
   clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat }); }, 500);
 }
 function renderAcct() {
-  const me = ACC.me; $('acctForm').hidden = !!me || NET.on || !NET.conn; $('acctIn').hidden = !me; $('btnLogout').hidden = NET.on;
+  const me = ACC.me, show = NET.conn && !NET.on; // dentro da sala a conta não muda: esconde
+  $('acctForm').hidden = !!me || !show || !ACC.form; $('acctGuest').hidden = !!me || !show || ACC.form; $('acctIn').hidden = !me || !show;
+  $('guestName').textContent = NET.name; if (!show) $('acctMsg').textContent = '';
   if (!me) return;
   const s = me.stats, n = (k) => Math.round(+s[k] || 0), w = $('acctWho'); w.textContent = '';
   const b = document.createElement('b'); b.textContent = me.name; w.appendChild(b);
@@ -4033,7 +4110,7 @@ function acctInit() {
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = true; });
   $('btnWard').addEventListener('click', openWard); $('btnWardClose').addEventListener('click', () => { $('ovWard').hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovWard').hidden = true; });
-  acctMsg('Nome novo + PIN de 4 dígitos cria a conta. Sem conta, jogas como convidado e nada fica guardado.');
+  $('btnAcctOpen').addEventListener('click', () => { ACC.form = true; renderAcct(); acctMsg('Nome novo + PIN de 4 dígitos cria a conta. Sem conta, nada fica guardado.'); $('nameIn').focus(); });
 }
 function netInit() {
   acctInit();
@@ -4047,12 +4124,14 @@ function netInit() {
     netRaw({ t: 'name', name: NET.name }); renderLobby();
   });
   ni.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') ni.blur(); });
-  const ri = $('roomIn'), create = () => netRaw({ t: 'create', mode: $('modeIn').value, mins: +$('durIn').value, name: ri.value.trim() || NET.name + ' sala' });
-  ri.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') create(); });
-  $('btnCreate').addEventListener('click', create);
-  $('btnFFA').addEventListener('click', () => { // entra numa sala FFA com lugar, ou cria uma
-    const r = NET.rooms.find((x) => x.mode === 'ffa' && (x.n | 0) < (x.max | 0));
-    FFA.join = true; netRaw(r ? { t: 'join', room: r.id | 0 } : { t: 'create', mode: 'ffa', mins: +$('durIn').value, name: NET.name + ' FFA' });
+  const ri = $('roomIn'); // criar sala = escolher o modo; o nome é opcional
+  ri.addEventListener('keydown', (e) => e.stopPropagation());
+  for (const b of document.querySelectorAll('#modeTiles .mode')) b.addEventListener('click', () => {
+    const mode = b.dataset.mode; netRaw({ t: 'create', mode, mins: +$('durIn').value, name: ri.value.trim() || NET.name });
+  });
+  $('btnFFA').addEventListener('click', () => { // JOGO RÁPIDO: a sala de deathmatch com mais gente e lugar livre, ou cria uma
+    const r = NET.rooms.filter((x) => x.mode === 'ffa' && (x.n | 0) < (x.max | 0)).sort((a, b) => (b.n | 0) - (a.n | 0))[0];
+    FFA.join = true; netRaw(r ? { t: 'join', room: r.id | 0 } : { t: 'create', mode: 'ffa', mins: +$('durIn').value, name: NET.name });
   });
   $('btnBoardNew').addEventListener('click', ffaPlay);
   $('btnBoardMenu').addEventListener('click', () => netRaw({ t: 'leave' }));

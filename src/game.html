@@ -1195,14 +1195,15 @@ function endGame(win) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); netSend({ t: 'vis', v: !document.hidden }); });
 addEventListener('blur', () => { if (state === 'play' && !IS_TOUCH_ACTIVE && !locked) { input.fire = false; for (const k in keys) keys[k] = false; } });
-$('btnStart').addEventListener('click', () => {
+$('btnStart').addEventListener('click', () => playNow());
+function playNow() {
   IS_TOUCH_ACTIVE = IS_TOUCH_ACTIVE || IS_TOUCH;
   if (!NET.on) { resetGame(); startPlay(); return; }
   if (isFFA()) return ffaPlay();
   if (P.out && !RND.over) { addFeed('foste abatido: espera pela próxima ronda'); startSpec(); return; }
   resetPlayer(); P.kills = 0; startPlay();
   if (aliveCount() === 0 || RND.over) requestRound(); // a ronda anterior já acabou: pede uma nova
-});
+}
 $('btnResume').addEventListener('click', startPlay);
 $('btnWin').addEventListener('click', () => { if (NET.on) requestRound(); else { resetGame(); startPlay(); } });
 $('btnLose').addEventListener('click', () => { if (NET.on) resetPlayer(); else resetGame(); startPlay(); });
@@ -3271,6 +3272,8 @@ function netOn(m) {
       voiceCtx(); micHUD(); voiceMic().then(() => { for (const id of NET.peers.keys()) voiceCall(id); });
       renderLobby();
       if (FFA.join && isFFA()) { FFA.join = false; ffaPlay(); }
+      else if (NET.auto) { NET.auto = false; playNow(); }
+      NET.auto = false;
       break;
     }
     case 'left': leaveRoomLocal(); break;
@@ -3340,35 +3343,62 @@ function netConnect() {
   };
 }
 let lobbySig = '';
+const MODE_TXT = { coop: 'CO-OP', ffa: 'DEATHMATCH', air: 'DOGFIGHT' };
+const ST_TXT = ['NO MENU', 'A JOGAR', 'ABATIDO', 'A VER'];
+const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function renderLobby() {
-  const lob = $('lobby'); lob.hidden = !NET.want; if (!NET.want) return;
+  const lob = $('lobby'), start = $('btnStart');
+  lob.hidden = !NET.want;
+  const home = NET.want && NET.conn && !NET.on; // online, fora de sala
+  start.textContent = home ? 'JOGAR SOZINHO' : NET.on ? '▶ JOGAR' : 'JOGAR';
+  start.className = home ? 'small' : '';
+  if (!NET.want) return;
   const peers = [...NET.peers.values()];
-  const sig = JSON.stringify([NET.conn, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, peers.map((p) => [p.id, p.name, p.st])]);
+  const sig = JSON.stringify([NET.conn, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, CHIP.by, [...CHAMP.ids], peers.map((p) => [p.id, p.name, p.st])]);
   if (sig === lobbySig) return;
   lobbySig = sig;
-  $('netStatus').textContent = !NET.conn ? (NET.ws ? 'a ligar ao servidor…' : 'servidor indisponível · a jogar sozinho')
-    : NET.on ? `SALA "${NET.room.name}"${isFFA() ? ' · DEATHMATCH' : ''} · ${peers.length + 1} jogador(es)` + (isAuth() ? ' · és o anfitrião' : '')
-    : 'ONLINE · entra numa sala ou cria a tua (JOGAR sem sala = sozinho)';
-  $('btnSpec').hidden = $('btnLeave').hidden = !NET.on; renderAcct();
-  $('roomCreate').hidden = $('btnFFA').hidden = !NET.conn || NET.on;
+  const ns = $('netStatus');
+  ns.textContent = !NET.conn ? (NET.ws ? 'a ligar ao servidor…' : 'servidor indisponível · modo sozinho') : NET.on ? '● NA SALA' : '● ONLINE · escolhe um modo ou entra numa sala';
+  ns.className = 'pill' + (!NET.conn ? ' off' : NET.on ? ' room' : '');
+  $('btnSpec').hidden = $('btnLeave').hidden = !NET.on; $('lbHome').hidden = !home; $('lbRoom').hidden = !NET.on; renderAcct();
+  if (NET.on) { // dentro da sala: quem está, em que estado, quem é anfitrião / piloto / campeão
+    const m = NET.mode || 'coop';
+    const mc = m === 'ffa' ? '#c0281e' : m === 'air' ? '#2a74b8' : '#3f8a3a';
+    $('lbRoom').style.setProperty('--m', mc); $('roomBadge').style.setProperty('--m', mc); $('roomBadge').textContent = MODE_TXT[m] || m;
+    $('roomName').textContent = NET.room ? NET.room.name : ''; roomClock();
+    const R = $('roomPlayers'); R.textContent = '';
+    const add = (id, name, color, st, me) => {
+      const d = el('div', 'pl' + (me ? ' me' : '')), i = el('i'); i.style.background = color;
+      const tags = (id === NET.hostId ? ' ⚑' : '') + (CHIP.by && id === CHIP.by ? ' ✈' : '') + (CHAMP.ids.has(id) ? ' 👑' : '');
+      d.append(i, el('span', '', name + (me ? ' (tu)' : '') + tags), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
+    };
+    add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true);
+    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false);
+    return;
+  }
+  if (!home) return;
   const L = $('lobbyList'); L.textContent = '';
-  const row = (color, txt) => {
-    const d = document.createElement('div');
-    if (color) { const i = document.createElement('i'); i.style.background = color; d.appendChild(i); }
-    d.appendChild(document.createTextNode(txt)); L.appendChild(d); return d;
-  };
-  if (NET.on) {
-    row(NET.color, NET.name + ' (tu) · ' + STATE_NAME[STATE_CODE[state] || 0] + (NET.id === NET.hostId ? ' · ⚑' : ''));
-    for (const p of peers) row(p.color, p.name + ' · ' + STATE_NAME[STATE_CODE[p.st] || 0] + (p.id === NET.hostId ? ' · ⚑' : ''));
-  } else if (NET.conn) {
-    if (!NET.rooms.length) row('', 'ainda não há salas · cria uma!');
-    for (const r of NET.rooms) {
-      const n = r.n | 0, max = r.max | 0, d = row('', (r.mode === 'ffa' ? '[FFA ' + ((r.mins | 0) || 5) + ' min] ' : '[CO-OP] ') + cleanTxt(r.name, 16) + ' · ' + n + '/' + max + ' jogadores');
-      const b = document.createElement('button'); b.textContent = 'ENTRAR'; b.disabled = n >= max;
-      b.addEventListener('click', () => netRaw({ t: 'join', room: r.id | 0 })); d.appendChild(b);
-    }
+  if (!NET.rooms.length) { L.appendChild(el('div', 'empty', 'ainda não há salas · escolhe um modo acima para criar a primeira')); return; }
+  for (const r of NET.rooms) {
+    const n = r.n | 0, max = r.max | 0, m = MODE_TXT[r.mode] ? r.mode : 'coop', full = n >= max;
+    const d = el('div', 'rm ' + m), t = el('div', 't'), b = el('b'), dots = el('div', 'dots');
+    b.append(el('i', 'badge', MODE_TXT[m]), document.createTextNode(cleanTxt(r.name, 16)));
+    const info = n + '/' + max + ' jogadores' + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
+      (m !== 'coop' ? (r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
+    t.append(b, el('small', '', info));
+    for (const c of (Array.isArray(r.cols) ? r.cols : []).slice(0, 14)) { const i = el('i'); i.style.background = safeColor(c); dots.appendChild(i); }
+    const go = el('button', '', full ? 'CHEIA' : 'ENTRAR'); go.disabled = full;
+    const join = () => { if (!full) { NET.auto = true; netRaw({ t: 'join', room: r.id | 0 }); } };
+    d.addEventListener('click', join); d.append(t, dots, go); L.appendChild(d);
   }
 }
+function roomClock() { // relógio do deathmatch / dogfight no cabeçalho da sala
+  const info = $('roomInfo'); if (!NET.on) return;
+  const n = NET.peers.size + 1, who = n + (n === 1 ? ' jogador' : ' jogadores') + (NET.id === NET.hostId ? ' · és o anfitrião' : '');
+  info.textContent = isFFA() ? (FFA.over ? 'acabou · JOGAR = nova ronda · ' : 'faltam ' + mmss(Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000))) + ' · ') + who : who;
+}
+setInterval(() => { if (!$('ovStart').hidden && NET.on) roomClock(); }, 1000);
 function updatePlayersHUD() {
   const el = $('players'); el.textContent = '';
   if (!NET.on) return;
@@ -3377,7 +3407,7 @@ function updatePlayersHUD() {
   for (const p of NET.peers.values()) line(p.name, p.color, p.st === 'play' ? '♥' + Math.ceil(p.hp) : STATE_NAME[STATE_CODE[p.st] || 0]);
 }
 // ================= CONTA (Nome + PIN) E VESTIÁRIO =================
-const ACC = { me: null, saved: null, outfit: RUFA.DEFAULT, quiet: false, prefT: 0 }; // me = perfil vindo do servidor; saved = { name, token }
+const ACC = { me: null, saved: null, outfit: RUFA.DEFAULT, quiet: false, prefT: 0, form: false }; // me = perfil vindo do servidor; saved = { name, token }
 try {
   ACC.outfit = RUFA.valid(localStorage.getItem('dr_outfit')); const s = JSON.parse(localStorage.getItem('dr_acct') || 'null');
   if (s && typeof s.name === 'string' && typeof s.token === 'string') ACC.saved = s;
@@ -3406,7 +3436,9 @@ function prefsChanged() { // junta as alterações dos sliders e manda uma vez
   clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat }); }, 500);
 }
 function renderAcct() {
-  const me = ACC.me; $('acctForm').hidden = !!me || NET.on || !NET.conn; $('acctIn').hidden = !me; $('btnLogout').hidden = NET.on;
+  const me = ACC.me, show = NET.conn && !NET.on; // dentro da sala a conta não muda: esconde
+  $('acctForm').hidden = !!me || !show || !ACC.form; $('acctGuest').hidden = !!me || !show || ACC.form; $('acctIn').hidden = !me || !show;
+  $('guestName').textContent = NET.name; if (!show) $('acctMsg').textContent = '';
   if (!me) return;
   const s = me.stats, n = (k) => Math.round(+s[k] || 0), w = $('acctWho'); w.textContent = '';
   const b = document.createElement('b'); b.textContent = me.name; w.appendChild(b);
@@ -3478,7 +3510,7 @@ function acctInit() {
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = true; });
   $('btnWard').addEventListener('click', openWard); $('btnWardClose').addEventListener('click', () => { $('ovWard').hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovWard').hidden = true; });
-  acctMsg('Nome novo + PIN de 4 dígitos cria a conta. Sem conta, jogas como convidado e nada fica guardado.');
+  $('btnAcctOpen').addEventListener('click', () => { ACC.form = true; renderAcct(); acctMsg('Nome novo + PIN de 4 dígitos cria a conta. Sem conta, nada fica guardado.'); $('nameIn').focus(); });
 }
 function netInit() {
   acctInit();
@@ -3492,12 +3524,14 @@ function netInit() {
     netRaw({ t: 'name', name: NET.name }); renderLobby();
   });
   ni.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') ni.blur(); });
-  const ri = $('roomIn'), create = () => netRaw({ t: 'create', mode: $('modeIn').value, mins: +$('durIn').value, name: ri.value.trim() || NET.name + ' sala' });
-  ri.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') create(); });
-  $('btnCreate').addEventListener('click', create);
-  $('btnFFA').addEventListener('click', () => { // entra numa sala FFA com lugar, ou cria uma
-    const r = NET.rooms.find((x) => x.mode === 'ffa' && (x.n | 0) < (x.max | 0));
-    FFA.join = true; netRaw(r ? { t: 'join', room: r.id | 0 } : { t: 'create', mode: 'ffa', mins: +$('durIn').value, name: NET.name + ' FFA' });
+  const ri = $('roomIn'); // criar sala = escolher o modo; o nome é opcional
+  ri.addEventListener('keydown', (e) => e.stopPropagation());
+  for (const b of document.querySelectorAll('#modeTiles .mode')) b.addEventListener('click', () => {
+    const mode = b.dataset.mode; netRaw({ t: 'create', mode, mins: +$('durIn').value, name: ri.value.trim() || NET.name });
+  });
+  $('btnFFA').addEventListener('click', () => { // JOGO RÁPIDO: a sala de deathmatch com mais gente e lugar livre, ou cria uma
+    const r = NET.rooms.filter((x) => x.mode === 'ffa' && (x.n | 0) < (x.max | 0)).sort((a, b) => (b.n | 0) - (a.n | 0))[0];
+    FFA.join = true; netRaw(r ? { t: 'join', room: r.id | 0 } : { t: 'create', mode: 'ffa', mins: +$('durIn').value, name: NET.name });
   });
   $('btnBoardNew').addEventListener('click', ffaPlay);
   $('btnBoardMenu').addEventListener('click', () => netRaw({ t: 'leave' }));
