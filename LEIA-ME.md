@@ -3,7 +3,7 @@
 Pastas:
 - `server/` — servidor (`server.js` = entrada, salas, voz/signaling, `/status`; `log.js` logs; `telemetry.js` carga do PC). Não precisa de `npm install`.
 - `src/` — código-fonte do jogo. Depois de mexer aqui: `node src/build.js` (ou `npm run build`).
-- `client/uniforms.js` — os 10 uniformes do RUFA (texturas e modelos procedurais); o build mete-o dentro do `index.html`.
+- `client/uniforms.js` — os 10 uniformes do RUFA e as skins extra (texturas e modelos procedurais); o build mete-o dentro do `index.html`.
 - `data/` — contas dos jogadores (`profiles.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
 - `client/index.html` — o jogo, gerado a partir de `src/` (não editar à mão). Também funciona sozinho com duplo clique (modo solo).
 - `logs/` — `server.log` (roda aos 2 MB para `server.log.1`). Formato: `HH:MM:SS NÍVEL [NET|COOP|FFA|VOICE|SYS] mensagem`.
@@ -42,11 +42,21 @@ sudo ufw allow 8080/tcp
 - No próprio Lenovo, abre `http://localhost:8080/` e carrega em **ESPECTAR**: a câmara segue os jogadores
   em 3ª pessoa (clique/espaço troca de jogador, ESC sai). Dá para pôr na TV.
 
-## Contas e uniformes
-- **Conta**: no menu, escreve Nome + PIN de 4 dígitos. Nome novo cria a conta; nome existente pede o PIN. O browser entra sozinho da próxima vez (**TROCAR CONTA** sai). Sem conta jogas como convidado.
-- Fica guardado: uniforme, sensibilidade e volumes, e a carreira (abates, mortes, assistências, dano, rondas e vitórias). Assistências e dano só contam no Deathmatch.
+## Contas e skins
+- **Conta obrigatória**: o primeiro ecrã é **Entrar** ou **Criar conta** (nome único + PIN de 4 a 6 dígitos). Sem conta não há menu nem salas. O browser entra sozinho da próxima vez; **Sair da conta** está no topo do menu.
+- O nome não distingue maiúsculas e o servidor guarda só o hash do PIN. Cada conta tem `createdAt` e `lastSeen` em `data/profiles.json`.
+- Fica guardado: skin, sensibilidade e volumes, e a carreira (abates, mortes, assistências, dano, rondas e vitórias). Assistências e dano só contam no Deathmatch.
 - Cinco PIN errados bloqueiam a conta por 1 min (depois 2, 4… até 15). PIN esquecido: pára o servidor e apaga essa conta em `data/profiles.json`.
-- **UNIFORMES (RUFA)**: Desporto, Serviço Interno, Instrução, Campanha (FND), Tripulante (Voo), Tripulante (Cabedal), N.º 2, Grande Uniforme, Banda de Música e Gala. Todos os jogadores veem o teu.
+- **Vestiário**: 10 uniformes do RUFA (Desporto, Serviço Interno, Instrução, Campanha, Tripulante Voo e Cabedal, N.º 2, Grande Uniforme, Banda e Gala) e **Nu com Bomboca**, em versão Homem (M) ou Mulher (F). A hitbox é igual em todas.
+- Aberto com duplo clique (sem servidor), o jogo continua a dar para jogar sozinho sem conta.
+
+## Jogadores e convites
+- O painel **JOGADORES** mostra todas as contas: online primeiro, depois o último acesso. Estado: No Menu, Em Co-op, Em FFA, Em Dogfight ou Offline (há X).
+- **Convidar** alguém online: aparece-lhe um aviso com som e o botão **ACEITAR E ENTRAR** (tecla J a meio do jogo). Se não estiveres numa sala, abre-se uma co-op.
+- **Convidar** alguém offline: o convite espera 15 min no servidor e o link é copiado para colares numa mensagem (`/?join=<sala>&from=<nome>`).
+- Links diretos: `/?join=coop`, `/?join=ffa` ou `/?join=air` entram logo numa sala desse modo.
+- **Avisos no telemóvel (opcional)**: instala a app [ntfy](https://ntfy.sh), subscreve um tópico difícil de adivinhar e escreve-o em **Definições**. Os convites feitos quando estás offline chegam lá (no máximo 1 por minuto). Quem souber o tópico consegue ler os avisos.
+- `PUBLIC_URL` (variável de ambiente opcional) fixa o endereço usado nos links do ntfy.
 
 ## Controlos
 - WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)
@@ -76,9 +86,9 @@ sudo ufw allow 8080/tcp
 
 ## Recordes co-op (leaderboard)
 
-- Botão **🏆 RECORDES CO-OP** no menu: a melhor ronda de cada **conta**, ordenada pelo tempo até o quarto ficar limpo (menos é melhor; empate → mais precisão). Mostra também a precisão nessa ronda, quantos jogadores tinha a equipa e quantas rondas ganhas contaram.
+- Botão **Recordes** no menu: a melhor ronda de cada **conta**, ordenada pelo tempo até o quarto ficar limpo (menos é melhor; empate → mais precisão). Mostra também a precisão nessa ronda, quantos jogadores tinha a equipa e quantas rondas ganhas contaram.
 - O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo na ronda e pára quando a ronda é ganha (todos os bots abatidos). Conta para todos os que jogaram essa ronda, cada um com a sua precisão.
-- No fim da ronda aparece o teu tempo e se foi **novo recorde pessoal** (com a posição na tabela). Sem conta, o tempo aparece mas não fica guardado.
+- No fim da ronda aparece o teu tempo e se foi **novo recorde pessoal** (com a posição na tabela).
 - Fica em `data/profiles.json` (campo `coop` de cada conta). Também em `http://<ip>:8080/leaderboard.json`.
 
 ## Voz (Proximity Chat)
