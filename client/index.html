@@ -1,4 +1,12 @@
 <!DOCTYPE html>
+<!--
+  QUARTO 1:18 — OPERAÇÃO DISPENSA ROYALE
+  Jogo original criado por João Teixeira. © 2026 João Teixeira.
+  Versão online desenvolvida em conjunto com os colegas (ver o histórico do repositório).
+  Licença: Creative Commons Atribuição-NãoComercial 4.0 Internacional (CC BY-NC 4.0), ver LICENSE.
+  https://creativecommons.org/licenses/by-nc/4.0/
+  Three.js (MIT) © 2010-2023 three.js authors, usado conforme a sua licença.
+-->
 <html lang="pt">
 <head>
 <meta charset="utf-8">
@@ -6,6 +14,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-gowsKsaOG/IL2ZCt5iR78Mnk6t1z8i8YOx03hxGSNhk=' 'sha256-LFJoGZw/ThFaC2hixQ/If0Errg51Z/ydoiBBVHQlCGQ='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
+<meta name="author" content="João Teixeira">
+<meta name="copyright" content="© 2026 João Teixeira · CC BY-NC 4.0">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -73,6 +83,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   background:rgba(8,10,20,.78);text-align:center;padding:20px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 @media (max-height:520px){.ov{gap:8px;padding:10px}.ov h1{font-size:clamp(22px,9vh,40px)}.ov p{font-size:11px;line-height:1.3}.ov button{padding:8px 26px;font-size:17px}#help{font-size:11px}}
 .ov .sub{font-size:clamp(11px,2vw,14px);letter-spacing:4px;color:#9fd27a;margin-top:-8px}
+.ov .cred{font-size:12px;letter-spacing:2px;color:#d6d8e4;text-shadow:1px 1px 0 #000}
 .ov .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 .ov button.small{font-size:13px;padding:6px 14px;background:#2b3a26;border-width:2px;box-shadow:3px 3px 0 #000}
 #help{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;max-width:640px;width:100%;font-size:12px;line-height:1.35;text-align:left}
@@ -210,13 +221,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
+  <div class="cred">CRIADO POR JOÃO TEIXEIRA · © 2026 · CC BY-NC 4.0</div>
 </div>
 <div id="ovWard" class="ov" hidden><h1>UNIFORMES (RUFA)</h1><p id="wardNote"></p><div id="wardGrid"></div><button id="btnWardClose">FECHAR</button></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Game Chat <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit">SAIR PARA O MENU</button></div>
-<div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button></div>
+<div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button><div class="cred">UM JOGO DE JOÃO TEIXEIRA · © 2026</div></div>
 <div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><table id="board"><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button></div>
-<div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ESPECTAR</button></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><table id="board"><thead><tr><th>Jogador</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button><div class="cred">UM JOGO DE JOÃO TEIXEIRA · © 2026</div></div>
+<div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ESPECTAR</button><div class="cred">UM JOGO DE JOÃO TEIXEIRA · © 2026</div></div>
 <div id="ovErr" class="ov" hidden><h1>ERRO</h1><p id="errTxt"></p></div>
 
 <!-- Three.js r149 (MIT, (c) 2010-2023 Three.js Authors) embutido: verificado contra o SRI sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R -->

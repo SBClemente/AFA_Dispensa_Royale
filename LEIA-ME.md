@@ -86,6 +86,12 @@ systemctl --user restart dispensa    # depois de atualizar ficheiros
 tail -f logs/server.log              # ou: journalctl --user -u dispensa -f
 ```
 
+## Créditos e licença
+- Jogo original (**Quarto 1:18 — Operação Dispensa Royale**) criado por **João Teixeira**. © 2026 João Teixeira.
+- Versão online desenvolvida em conjunto com os colegas: o histórico do GitHub mostra quem fez cada alteração.
+- Licença [CC BY-NC 4.0](LICENSE): podes partilhar e adaptar, mantendo o crédito "Criado por João Teixeira", indicando as alterações e sem fins comerciais.
+- Three.js (MIT) © 2010-2023 three.js authors.
+
 ## Colaborar
 Vê o [CONTRIBUTING.md](CONTRIBUTING.md): como correr o jogo no teu PC e enviar alterações por Pull Request.
 
