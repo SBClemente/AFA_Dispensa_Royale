@@ -3,6 +3,8 @@
 Pastas:
 - `server/` — servidor (`server.js` = entrada, salas, voz/signaling, `/status`; `log.js` logs; `telemetry.js` carga do PC). Não precisa de `npm install`.
 - `src/` — código-fonte do jogo. Depois de mexer aqui: `node src/build.js` (ou `npm run build`).
+- `client/uniforms.js` — os 10 uniformes do RUFA (texturas e modelos procedurais); o build mete-o dentro do `index.html`.
+- `data/` — contas dos jogadores (`profiles.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
 - `client/index.html` — o jogo, gerado a partir de `src/` (não editar à mão). Também funciona sozinho com duplo clique (modo solo).
 - `logs/` — `server.log` (roda aos 2 MB para `server.log.1`). Formato: `HH:MM:SS NÍVEL [NET|COOP|FFA|VOICE|SYS] mensagem`.
 - `deploy/` — `dispensa.service` (arranque automático), `monitor` (painel no terminal) e `update.sh` (atualizar a partir do GitHub).
@@ -39,6 +41,12 @@ sudo ufw allow 8080/tcp
   Barras de CPU/RAM/temperatura/rede/lag (verde <60 %, amarelo 60–85 %, vermelho >85 %), salas e jogadores ao vivo e as últimas linhas de `logs/server.log`. Ctrl+C sai.
 - No próprio Lenovo, abre `http://localhost:8080/` e carrega em **ESPECTAR**: a câmara segue os jogadores
   em 3ª pessoa (clique/espaço troca de jogador, ESC sai). Dá para pôr na TV.
+
+## Contas e uniformes
+- **Conta**: no menu, escreve Nome + PIN de 4 dígitos. Nome novo cria a conta; nome existente pede o PIN. O browser entra sozinho da próxima vez (**TROCAR CONTA** sai). Sem conta jogas como convidado.
+- Fica guardado: uniforme, sensibilidade e volumes, e a carreira (abates, mortes, assistências, dano, rondas e vitórias). Assistências e dano só contam no Deathmatch.
+- Cinco PIN errados bloqueiam a conta por 1 min (depois 2, 4… até 15). PIN esquecido: pára o servidor e apaga essa conta em `data/profiles.json`.
+- **UNIFORMES (RUFA)**: Desporto, Serviço Interno, Instrução, Campanha (FND), Tripulante (Voo), Tripulante (Cabedal), N.º 2, Grande Uniforme, Banda de Música e Gala. Todos os jogadores veem o teu.
 
 ## Controlos
 - WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)

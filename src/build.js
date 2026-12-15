@@ -2,7 +2,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const A = fs.readFileSync(path.join(__dirname, 'partA.html'), 'utf8');
 const B = fs.readFileSync(path.join(__dirname, 'game.html'), 'utf8');
-let html = A + B;
+const U = fs.readFileSync(path.join(__dirname, '..', 'client', 'uniforms.js'), 'utf8'); // uniformes RUFA
+let html = A + '<script>\n' + U + '</script>\n' + B;
 const hashes = [];
 html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
   hashes.push("'sha256-" + crypto.createHash('sha256').update(code, 'utf8').digest('base64') + "'");

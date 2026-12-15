@@ -1135,7 +1135,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { resetWorld(); resetPlayer(); P.kills = 0; }
-function hideOverlays() { for (const id of ['ovStart', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
+function hideOverlays() { for (const id of ['ovStart', 'ovWard', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -1188,13 +1188,14 @@ $('btnWin').addEventListener('click', () => { if (NET.on) requestRound(); else {
 $('btnLose').addEventListener('click', () => { if (NET.on) resetPlayer(); else resetGame(); startPlay(); });
 for (const id of ['btnSpec', 'btnWinSpec', 'btnLoseSpec']) $(id).addEventListener('click', () => startSpec());
 for (const el of document.querySelectorAll('.sensIn')) el.addEventListener('input', () => {
-  sens = parseFloat(el.value) || 1; for (const o of document.querySelectorAll('.sensIn')) o.value = String(sens);
+  sens = parseFloat(el.value) || 1; for (const o of document.querySelectorAll('.sensIn')) o.value = String(sens); prefsChanged();
 });
 for (const [id, k] of [['volSfx', 'sfx'], ['volChat', 'chat']]) {
   const el = $(id); el.value = String(VOL[k]);
   el.addEventListener('input', () => {
     VOL[k] = parseFloat(el.value) || 0; if (k === 'sfx' && SFX.out) SFX.out.gain.value = 0.4 * VOL.sfx;
     try { localStorage.setItem('dr_vol', JSON.stringify(VOL)); } catch (e) { /* ignora */ }
+    prefsChanged();
   });
 }
 $('btnQuit').addEventListener('click', () => { // sai da sala (e da voz) e volta ao menu sem refresh
@@ -2474,12 +2475,8 @@ function roundRestart() { if (state === 'menu' || (state === 'spec' && !P.played
 }
 
 // --- bonecos dos jogadores ---
-function playerGeo(col) {
-  return humanGeo(col, 0x3a4a2a, 0x2a1a10, (g) => g
-    .box(-0.0105, 0.112, -0.0105, 0.0105, 0.126, 0.0105, 0x3f5a1f)   // capacete
-    .box(-0.0095, 0.106, 0.009, 0.0095, 0.111, 0.0115, 0x101418)       // viseira
-    .box(-0.014, 0.06, 0.0095, 0.014, 0.09, 0.012, 0x2c3320).box(-0.014, 0.06, -0.012, 0.014, 0.09, -0.0095, 0x2c3320) // colete
-    .box(0.015, 0.092, -0.008, 0.026, 0.099, 0.008, 0x2c3320).box(-0.026, 0.092, -0.008, -0.015, 0.099, 0.008, 0x2c3320)); // ombreiras
+function wear(mesh, id) { // veste um uniforme RUFA (client/uniforms.js); malha e textura são partilhadas entre jogadores
+  const o = RUFA.build(T, id); mesh.geometry = o.geo; mesh.material = o.mat;
 }
 // peças na mão dos bonecos (filhos da malha): arma laser, G3 dourada, escudo antimotim, escudo medieval + aura do campeão
 const kitGunGeo = new Geo()
@@ -2554,14 +2551,14 @@ function nameTag(text, css) {
   s.scale.set(0.09, 0.014, 1); s.renderOrder = 5; scene.add(s); return s;
 }
 function dropTag(s) { scene.remove(s); s.material.map.dispose(); s.material.dispose(); }
-const meBody = new T.Mesh(playerGeo(NET.color), allyMat); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody); addKit(meBody);
+const meBody = new T.Mesh(); wear(meBody, RUFA.DEFAULT); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody); addKit(meBody);
 const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
 
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
   let p = NET.peers.get(id); if (p) return p;
   const color = safeColor(d.color), name = cleanName(d.name);
-  const mesh = new T.Mesh(playerGeo(color), allyMat); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
+  const mesh = new T.Mesh(); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
   p = { id, name, color, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
     hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false };
@@ -2572,7 +2569,7 @@ function peerLabel(id, name) { return (CHAMP.ids.has(id) ? '👑 ' : '') + name;
 function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), p.color); p.tag.visible = false; p.tag.material.depthTest = true; }
 function dropPeer(p) {
   voiceDrop(p.id);
-  scene.remove(p.mesh); p.mesh.geometry.dispose(); dropTag(p.tag);
+  scene.remove(p.mesh); dropTag(p.tag);
   if (p.plane) scene.remove(p.plane);
 }
 function peerState(m) {
@@ -3017,7 +3014,6 @@ function netOn(m) {
   switch (m.t) {
     case 'hi':
       NET.conn = true; NET.id = m.id | 0; NET.color = safeColor(m.color); NET.name = cleanName(m.name); $('nameIn').value = NET.name;
-      meBody.geometry.dispose(); meBody.geometry = playerGeo(NET.color);
       renderLobby(); break;
     case 'rooms': NET.rooms = Array.isArray(m.list) ? m.list.filter((r) => r && typeof r === 'object').slice(0, 50) : []; renderLobby(); break;
     case 'welcome': { // entraste numa sala
@@ -3045,6 +3041,10 @@ function netOn(m) {
       else { const p = NET.peers.get(m.id | 0); if (p) { p.name = cleanName(m.name); retag(p); } }
       renderLobby(); break;
     }
+    case 'outfit': { const p = NET.peers.get(m.id | 0); if (p) wear(p.mesh, m.o); break; }
+    case 'acct': acctIn(m); break;
+    case 'acctErr': if (m.expired) acctStore(null); acctMsg(cleanTxt(m.msg, 120), true); break;
+    case 'stats': if (ACC.me && m.stats && typeof m.stats === 'object') { ACC.me.stats = m.stats; renderAcct(); } break;
     case 'host': setHost(m.id | 0); break;
     case 'st': peerState(m); break;
     case 'snap': if (!isAuth()) applySnap(m); break;
@@ -3084,10 +3084,10 @@ function netConnect() {
   let ws;
   try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch (e) { return; }
   NET.ws = ws; renderLobby();
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', name: NET.name, vis: !document.hidden }));
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', name: NET.name, vis: !document.hidden, o: ACC.outfit, ...(ACC.saved ? { acct: ACC.saved.name, token: ACC.saved.token } : {}) }));
   ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && typeof m === 'object') netOn(m); };
   ws.onclose = () => {
-    const was = NET.on; NET.conn = false; NET.ws = null; NET.rooms = [];
+    const was = NET.on; NET.conn = false; NET.ws = null; NET.rooms = []; ACC.me = null; renderAcct();
     if (was) { leaveRoomLocal(); addFeed('ligação perdida · a jogar sozinho'); } else renderLobby();
     setTimeout(netConnect, 3000);
   };
@@ -3102,7 +3102,7 @@ function renderLobby() {
   $('netStatus').textContent = !NET.conn ? (NET.ws ? 'a ligar ao servidor…' : 'servidor indisponível · a jogar sozinho')
     : NET.on ? `SALA "${NET.room.name}"${isFFA() ? ' · DEATHMATCH' : ''} · ${peers.length + 1} jogador(es)` + (isAuth() ? ' · és o anfitrião' : '')
     : 'ONLINE · entra numa sala ou cria a tua (JOGAR sem sala = sozinho)';
-  $('btnSpec').hidden = $('btnLeave').hidden = !NET.on;
+  $('btnSpec').hidden = $('btnLeave').hidden = !NET.on; renderAcct();
   $('roomCreate').hidden = $('btnFFA').hidden = !NET.conn || NET.on;
   const L = $('lobbyList'); L.textContent = '';
   const row = (color, txt) => {
@@ -3129,7 +3129,82 @@ function updatePlayersHUD() {
   line('TU', NET.color, state === 'play' ? '♥' + Math.ceil(Math.max(0, P.hp)) : STATE_NAME[STATE_CODE[state] || 0]);
   for (const p of NET.peers.values()) line(p.name, p.color, p.st === 'play' ? '♥' + Math.ceil(p.hp) : STATE_NAME[STATE_CODE[p.st] || 0]);
 }
+// ================= CONTA (Nome + PIN) E VESTIÁRIO =================
+const ACC = { me: null, saved: null, outfit: RUFA.DEFAULT, quiet: false, prefT: 0 }; // me = perfil vindo do servidor; saved = { name, token }
+try {
+  ACC.outfit = RUFA.valid(localStorage.getItem('dr_outfit')); const s = JSON.parse(localStorage.getItem('dr_acct') || 'null');
+  if (s && typeof s.name === 'string' && typeof s.token === 'string') ACC.saved = s;
+} catch (e) { /* sem armazenamento */ }
+wear(meBody, ACC.outfit);
+function acctStore(s) { ACC.saved = s; try { if (s) localStorage.setItem('dr_acct', JSON.stringify(s)); else localStorage.removeItem('dr_acct'); } catch (e) { /* ignora */ } }
+function acctMsg(txt, bad) { const el = $('acctMsg'); el.textContent = txt; el.className = bad ? 'err' : ''; }
+function setOutfit(id) {
+  ACC.outfit = RUFA.valid(id); wear(meBody, ACC.outfit);
+  try { localStorage.setItem('dr_outfit', ACC.outfit); } catch (e) { /* ignora */ }
+  for (const b of $('wardGrid').children) { const on = b.dataset.id === ACC.outfit; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); }
+}
+function acctIn(m) { // login feito, ou saída da conta (sem nome)
+  $('pinIn').value = '';
+  if (!m.name) { ACC.me = null; acctStore(null); acctMsg(''); renderAcct(); return; }
+  ACC.me = { name: cleanName(m.name), stats: m.stats || {} };
+  if (typeof m.token === 'string') acctStore({ name: ACC.me.name, token: m.token });
+  setOutfit(m.outfit);
+  const p = m.prefs || {}; ACC.quiet = true; // aplica as preferências guardadas pelos próprios sliders
+  for (const [el, v] of [[document.querySelector('.sensIn'), p.sens], [$('volSfx'), p.sfx], [$('volChat'), p.chat]]) if (typeof v === 'number') { el.value = String(v); el.dispatchEvent(new Event('input')); }
+  ACC.quiet = false; if (m.created) prefsChanged();
+  acctMsg(m.created ? 'Conta criada. Guarda bem o teu PIN.' : ''); renderAcct();
+}
+function prefsChanged() { // junta as alterações dos sliders e manda uma vez
+  if (ACC.quiet || !ACC.me) return;
+  clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat }); }, 500);
+}
+function renderAcct() {
+  const me = ACC.me; $('acctForm').hidden = !!me || NET.on || !NET.conn; $('acctIn').hidden = !me; $('btnLogout').hidden = NET.on;
+  if (!me) return;
+  const s = me.stats, n = (k) => Math.round(+s[k] || 0), w = $('acctWho'); w.textContent = '';
+  const b = document.createElement('b'); b.textContent = me.name; w.appendChild(b);
+  w.appendChild(document.createTextNode(` · K/D ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2)} (${n('totalKills')}/${n('totalDeaths')}) · ${n('totalAssists')} assist. · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}`));
+}
+function thumb(id, cv) { // fotografa o boneco 3D com o uniforme para um canvas 2D
+  const w = cv.width, h = cv.height, t = new T.WebGLRenderTarget(w, h), sc = new T.Scene(), m = new T.Mesh(), cam = new T.PerspectiveCamera(24, w / h, 0.01, 2);
+  wear(m, id); m.rotation.y = -0.42; sc.add(m, new T.HemisphereLight(0xffffff, 0x6a7080, 0.85)); const l = new T.DirectionalLight(0xfff4e0, 0.55); l.position.set(0.5, 1, 1.4); sc.add(l);
+  cam.position.set(0, 0.085, 0.325); cam.lookAt(0, 0.0645, 0);
+  const px = new Uint8Array(w * h * 4), im = new ImageData(w, h), a = renderer.getClearAlpha();
+  renderer.setClearAlpha(0); renderer.setRenderTarget(t); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(t, 0, 0, w, h, px);
+  renderer.setRenderTarget(null); renderer.setClearAlpha(a); t.dispose();
+  for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+  cv.getContext('2d').putImageData(im, 0, 0);
+}
+function openWard() {
+  const g = $('wardGrid');
+  if (!g.children.length) for (const o of RUFA.LIST) {
+    const b = document.createElement('button'), cv = document.createElement('canvas'), n = document.createElement('b'), sw = document.createElement('span'), d = document.createElement('span');
+    cv.width = 216; cv.height = 324; n.textContent = o.name; d.textContent = o.desc; sw.className = 'sw'; b.dataset.id = o.id;
+    for (const c of o.sw) { const i = document.createElement('i'); i.style.background = c; sw.appendChild(i); }
+    b.append(cv, n, sw, d); g.appendChild(b); thumb(o.id, cv);
+    b.addEventListener('click', () => { setOutfit(o.id); netRaw({ t: 'outfit', o: o.id }); });
+  }
+  setOutfit(ACC.outfit);
+  $('wardNote').textContent = ACC.me ? 'Fica guardado na conta ' + ACC.me.name + '.' : 'Sem conta, a escolha fica só neste browser.';
+  $('ovWard').hidden = false;
+}
+function acctInit() {
+  const pin = $('pinIn'), go = () => {
+    const name = cleanTxt($('nameIn').value, 12).trim();
+    if (name.length < 2) return acctMsg('Escreve um nome com pelo menos 2 letras.', true);
+    if (!/^\d{4}$/.test(pin.value)) { pin.focus(); return acctMsg('O PIN tem de ter 4 dígitos.', true); }
+    acctMsg('a entrar…'); netRaw({ t: 'login', name, pin: pin.value });
+  };
+  pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, ''); });
+  pin.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') go(); });
+  $('btnLogin').addEventListener('click', go);
+  $('btnLogout').addEventListener('click', () => netRaw({ t: 'logout', token: ACC.saved ? ACC.saved.token : '' }));
+  $('btnWard').addEventListener('click', openWard); $('btnWardClose').addEventListener('click', () => { $('ovWard').hidden = true; });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovWard').hidden = true; });
+  acctMsg('Nome novo + PIN de 4 dígitos cria a conta. Sem conta, jogas como convidado e nada fica guardado.');
+}
 function netInit() {
+  acctInit();
   const ni = $('nameIn');
   let saved = ''; try { saved = localStorage.getItem('dr_name') || ''; } catch (e) { /* sem armazenamento */ }
   NET.name = cleanName(saved || 'Soldado' + (10 + Math.floor(Math.random() * 90)));

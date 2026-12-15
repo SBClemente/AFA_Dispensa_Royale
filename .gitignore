@@ -3,6 +3,9 @@ logs/
 *.log
 *.log.*
 
+# Contas dos jogadores (só no servidor)
+data/
+
 # Dependências e ambientes
 node_modules/
 __pycache__/
