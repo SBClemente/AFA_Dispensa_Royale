@@ -2,7 +2,13 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dispensa">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-+8v78j7eCe46N5MmTu6c7dK5hYRl3cTV7CFON5ciySY='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
@@ -12,7 +18,7 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   font-family:"Courier New",Courier,monospace;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{position:fixed;inset:0;width:100%;height:100%;height:100dvh;height:var(--vh,100dvh);display:block;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #hud{position:fixed;inset:0;pointer-events:none}
 #hpWrap{position:absolute;left:14px;top:12px;width:min(40vw,260px);height:20px;border:2px solid #fff;background:#300}
 #hpBar{height:100%;width:100%;background:linear-gradient(#5f5,#1a1)}
@@ -244,6 +250,51 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #wardGrid .sw{display:flex;gap:4px}#wardGrid .sw i{width:18px;height:8px;border-radius:3px}
 #ovSet .panel{width:min(94vw,460px);display:flex;flex-direction:column;gap:14px;font-size:14px}
 #ovSet p{font-size:13px;color:var(--mut)}#ovSet .row{justify-content:flex-start}#ntfyIn{flex:1;min-width:150px}
+/* ---- telemóvel (client/mobile.js): área visível, margens da notch, ecrãs baixos e botões táteis ---- */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+html,body{overscroll-behavior:none}
+#hud,#touch,.ov{bottom:auto;height:100%;height:100dvh;height:var(--vh,100dvh)}
+.ov{max-height:100dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#ovStart,.ov{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
+#hpWrap,#hpTxt,#feed,#allies,#micTxt{margin-left:var(--sl)}
+#radar,#fps,#keysHud,#count,#players{margin-right:var(--sr)}
+#hpWrap,#hpTxt,#feed,#allies,#radar,#count,#players,#ffaTimer,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
+#fps,#keysHud,#micTxt,#lockHint,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
+.touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
+.tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
+#stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
+#btnFire{right:20px;bottom:44px;width:90px;height:90px}
+#btnJump,#btnDown{right:122px;bottom:20px;width:64px;height:64px}
+#btnShield,#btnUp{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
+#btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
+#btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
+#btnScope{right:36px;bottom:146px;width:58px;height:58px}
+#btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
+.tbtn.on{border-color:#ffd23a;color:#ffd23a}
+#touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch{display:none}
+#touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
+#mTop{position:absolute;right:calc(150px + var(--sr));top:calc(8px + var(--st));display:flex;gap:5px;pointer-events:auto}
+#mTop button,#btnSpecOut{font:bold 16px/1 system-ui,sans-serif;width:34px;height:36px;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.4);color:#fff;touch-action:manipulation}
+#mTop button.on{border-color:#7dff7d;color:#7dff7d}#btnMMic.off{opacity:.55;text-decoration:line-through}
+#btnSpecOut{position:fixed;left:calc(12px + var(--sl));top:calc(10px + var(--st));width:auto;padding:0 14px;font-size:14px;z-index:5}
+#rotMsg{display:none;position:absolute;left:50%;top:36%;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.65);font:600 14px system-ui,sans-serif;white-space:nowrap}
+@media (orientation:portrait){#rotMsg{display:block}#mTop{right:calc(12px + var(--sr));top:calc(176px + var(--st))}#hint{display:none}#stickBase{top:calc(100% - 250px - var(--sb))}.touch #ffaTimer#ffaTimer{top:34px}}
+@media (pointer:coarse){#toasts .toast:not(.inv):not(:has(input)){pointer-events:none}#toasts#toasts{left:50%;right:auto;transform:translateX(-50%);top:calc(10px + var(--st))}}
+@media (max-height:500px),(max-width:900px){
+  .ov table,#tabB#tabB table{font-size:12px;margin:4px auto 8px}#board td,#board th,#tabB td,#tabB th,#lbTab td,#lbTab th{padding:3px 7px}
+  .touch #radar{width:104px;height:104px;top:54px}.touch #players{top:162px;font-size:11px}.touch #count{font-size:15px}
+  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpWrap{width:30vw}.touch #ffaTimer{font-size:18px;letter-spacing:1px}
+  .touch #chipHud{width:min(34vw,240px);font-size:11px;top:78px}
+}
+@media (max-height:500px){
+  #ovStart,.ov{gap:8px;padding-top:calc(8px + var(--st));justify-content:safe center}#ovStart,#ovWard,#ovSet,#ovLb,#ovRanks{justify-content:flex-start}
+  #ovStart button,#ovWard button,#ovSet button{padding:7px 11px;font-size:13px}
+  #topBar h1{font-size:17px}#topBar{gap:8px}.panel{padding:10px;border-radius:10px}.panel h2{margin-bottom:6px}
+  .mode{padding:10px;gap:5px}.mode b{font-size:17px}.mode p{font-size:12px}#ovStart .mode .go{padding:8px;font-size:14px}#modeTiles{gap:8px}
+  #home{gap:8px;grid-template-columns:minmax(0,1fr) 240px}#side{gap:8px}#userList{max-height:none}#myThumb{width:48px;height:72px}
+  #gateForm{gap:7px}#gate{gap:7px}#ovSet .panel{gap:8px}#tabB{top:52px}
+}
+@media (max-height:500px) and (max-width:600px){#home{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -283,7 +334,7 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
   <div id="dmg"></div>
 </div>
 <div id="killcam" hidden><div id="kcVig"></div><div id="kcBig"></div><div id="kcSub"></div><div id="kcHint" hidden>clica ou toca para continuar</div></div>
-<div id="specTxt" hidden></div>
+<div id="specTxt" hidden></div><button id="btnSpecOut" hidden>Sair</button>
 
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
@@ -292,6 +343,11 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
   <div id="btnShield" class="tbtn">ESCUDO</div>
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
+  <div id="btnCrouch" class="tbtn">AGACHAR</div>
+  <div id="btnUp" class="tbtn">SOBE</div>
+  <div id="btnDown" class="tbtn">DESCE</div>
+  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button></div>
+  <div id="rotMsg">↻ Roda o telemóvel para horizontal</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
 

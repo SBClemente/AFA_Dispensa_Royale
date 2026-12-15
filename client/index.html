@@ -2,8 +2,14 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-wtS5cdoCKU++vFcmjDl0SgAmksZZix8dpLDadwgTAwM='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dispensa">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-9zjnPF7BBUlhpX/usuNvPx1ufSlK08PXyRQNc8cWdsU=' 'sha256-sqOMDhBKjWS5gX2diPmeP2zI5oUyjxKYTl/O3CGs9l8='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -12,7 +18,7 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   font-family:"Courier New",Courier,monospace;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{position:fixed;inset:0;width:100%;height:100%;height:100dvh;height:var(--vh,100dvh);display:block;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #hud{position:fixed;inset:0;pointer-events:none}
 #hpWrap{position:absolute;left:14px;top:12px;width:min(40vw,260px);height:20px;border:2px solid #fff;background:#300}
 #hpBar{height:100%;width:100%;background:linear-gradient(#5f5,#1a1)}
@@ -244,6 +250,51 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #wardGrid .sw{display:flex;gap:4px}#wardGrid .sw i{width:18px;height:8px;border-radius:3px}
 #ovSet .panel{width:min(94vw,460px);display:flex;flex-direction:column;gap:14px;font-size:14px}
 #ovSet p{font-size:13px;color:var(--mut)}#ovSet .row{justify-content:flex-start}#ntfyIn{flex:1;min-width:150px}
+/* ---- telemóvel (client/mobile.js): área visível, margens da notch, ecrãs baixos e botões táteis ---- */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+html,body{overscroll-behavior:none}
+#hud,#touch,.ov{bottom:auto;height:100%;height:100dvh;height:var(--vh,100dvh)}
+.ov{max-height:100dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#ovStart,.ov{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
+#hpWrap,#hpTxt,#feed,#allies,#micTxt{margin-left:var(--sl)}
+#radar,#fps,#keysHud,#count,#players{margin-right:var(--sr)}
+#hpWrap,#hpTxt,#feed,#allies,#radar,#count,#players,#ffaTimer,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
+#fps,#keysHud,#micTxt,#lockHint,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
+.touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
+.tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
+#stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
+#btnFire{right:20px;bottom:44px;width:90px;height:90px}
+#btnJump,#btnDown{right:122px;bottom:20px;width:64px;height:64px}
+#btnShield,#btnUp{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
+#btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
+#btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
+#btnScope{right:36px;bottom:146px;width:58px;height:58px}
+#btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
+.tbtn.on{border-color:#ffd23a;color:#ffd23a}
+#touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch{display:none}
+#touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
+#mTop{position:absolute;right:calc(150px + var(--sr));top:calc(8px + var(--st));display:flex;gap:5px;pointer-events:auto}
+#mTop button,#btnSpecOut{font:bold 16px/1 system-ui,sans-serif;width:34px;height:36px;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.4);color:#fff;touch-action:manipulation}
+#mTop button.on{border-color:#7dff7d;color:#7dff7d}#btnMMic.off{opacity:.55;text-decoration:line-through}
+#btnSpecOut{position:fixed;left:calc(12px + var(--sl));top:calc(10px + var(--st));width:auto;padding:0 14px;font-size:14px;z-index:5}
+#rotMsg{display:none;position:absolute;left:50%;top:36%;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.65);font:600 14px system-ui,sans-serif;white-space:nowrap}
+@media (orientation:portrait){#rotMsg{display:block}#mTop{right:calc(12px + var(--sr));top:calc(176px + var(--st))}#hint{display:none}#stickBase{top:calc(100% - 250px - var(--sb))}.touch #ffaTimer#ffaTimer{top:34px}}
+@media (pointer:coarse){#toasts .toast:not(.inv):not(:has(input)){pointer-events:none}#toasts#toasts{left:50%;right:auto;transform:translateX(-50%);top:calc(10px + var(--st))}}
+@media (max-height:500px),(max-width:900px){
+  .ov table,#tabB#tabB table{font-size:12px;margin:4px auto 8px}#board td,#board th,#tabB td,#tabB th,#lbTab td,#lbTab th{padding:3px 7px}
+  .touch #radar{width:104px;height:104px;top:54px}.touch #players{top:162px;font-size:11px}.touch #count{font-size:15px}
+  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpWrap{width:30vw}.touch #ffaTimer{font-size:18px;letter-spacing:1px}
+  .touch #chipHud{width:min(34vw,240px);font-size:11px;top:78px}
+}
+@media (max-height:500px){
+  #ovStart,.ov{gap:8px;padding-top:calc(8px + var(--st));justify-content:safe center}#ovStart,#ovWard,#ovSet,#ovLb,#ovRanks{justify-content:flex-start}
+  #ovStart button,#ovWard button,#ovSet button{padding:7px 11px;font-size:13px}
+  #topBar h1{font-size:17px}#topBar{gap:8px}.panel{padding:10px;border-radius:10px}.panel h2{margin-bottom:6px}
+  .mode{padding:10px;gap:5px}.mode b{font-size:17px}.mode p{font-size:12px}#ovStart .mode .go{padding:8px;font-size:14px}#modeTiles{gap:8px}
+  #home{gap:8px;grid-template-columns:minmax(0,1fr) 240px}#side{gap:8px}#userList{max-height:none}#myThumb{width:48px;height:72px}
+  #gateForm{gap:7px}#gate{gap:7px}#ovSet .panel{gap:8px}#tabB{top:52px}
+}
+@media (max-height:500px) and (max-width:600px){#home{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -283,7 +334,7 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
   <div id="dmg"></div>
 </div>
 <div id="killcam" hidden><div id="kcVig"></div><div id="kcBig"></div><div id="kcSub"></div><div id="kcHint" hidden>clica ou toca para continuar</div></div>
-<div id="specTxt" hidden></div>
+<div id="specTxt" hidden></div><button id="btnSpecOut" hidden>Sair</button>
 
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
@@ -292,6 +343,11 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
   <div id="btnShield" class="tbtn">ESCUDO</div>
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
+  <div id="btnCrouch" class="tbtn">AGACHAR</div>
+  <div id="btnUp" class="tbtn">SOBE</div>
+  <div id="btnDown" class="tbtn">DESCE</div>
+  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button></div>
+  <div id="rotMsg">↻ Roda o telemóvel para horizontal</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
 
@@ -829,6 +885,140 @@ root.RANKS = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
+// Telemóvel: deteção, medidas do ecrã, fullscreen e controlos táteis.
+// É embutido no index.html por src/build.js. No PC só conta a deteção: nada disto mexe no rato nem no teclado.
+window.MOBILE = (() => {
+  'use strict';
+  const mm = (q) => !!(window.matchMedia && matchMedia(q).matches), root = document.documentElement;
+  // portátil com ecrã tátil e rato/touchpad conta como PC (só passa a tátil se tocarem mesmo no ecrã)
+  const isTouch = mm('(pointer: coarse)') || ('ontouchstart' in window && !mm('(any-pointer: fine)'));
+  const RATIO = 1.5, MIN_RES = 0.6; // densidade máxima e resolução adaptativa mínima
+
+  function size() { // área realmente visível (sem barra de endereços nem teclado)
+    const v = window.visualViewport, ok = isTouch && v && v.width > 0 && Math.abs(v.scale - 1) < 0.02;
+    const w = ok ? Math.round(v.width) : innerWidth, h = ok ? Math.round(v.height) : innerHeight;
+    if (isTouch) root.style.setProperty('--vh', h + 'px');
+    return [w, h];
+  }
+  function watchSize(fn) {
+    const later = () => { fn(); setTimeout(fn, 120); setTimeout(fn, 450); }; // o iOS só dá as medidas certas depois de rodar
+    addEventListener('resize', fn); addEventListener('orientationchange', later); document.addEventListener('fullscreenchange', later);
+    if (window.visualViewport) visualViewport.addEventListener('resize', fn);
+  }
+
+  // ---- fullscreen + horizontal (no iPhone não há API: usar "Adicionar ao Ecrã Principal") ----
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsReq = root.requestFullscreen || root.webkitRequestFullscreen;
+  const standalone = mm('(display-mode: fullscreen)') || mm('(display-mode: standalone)') || navigator.standalone === true;
+  function landscape() { try { const r = screen.orientation.lock('landscape'); if (r && r.catch) r.catch(() => {}); } catch (e) { /* sem bloqueio */ } }
+  function enterFs() {
+    if (!fsReq || fsEl() || standalone) return landscape();
+    try { const r = fsReq.call(root, { navigationUI: 'hide' }); if (r && r.then) r.then(landscape).catch(() => {}); else landscape(); } catch (e) { /* recusado */ }
+  }
+  function toggleFs() {
+    if (!fsEl()) return enterFs();
+    try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignora */ }
+  }
+
+  // ---- controlos táteis. G = ligação ao jogo (ver game.html) ----
+  function init(G) {
+    const $ = (id) => document.getElementById(id), { P, input, canvas } = G;
+    const layer = $('touch'), base = $('stickBase'), knob = $('stickKnob'), R = 50;
+    const stick = { id: null, x: 0, y: 0 }, looks = new Map(), held = new Map(); // dedo -> posição / dedo -> botão
+    const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
+    if (isTouch) set(true);
+    addEventListener('touchstart', () => { if (!G.on) set(true); }, { passive: true });
+    addEventListener('pointerdown', (e) => { if (!isTouch && e.pointerType === 'mouse' && G.on) { set(false); layer.hidden = true; } });
+
+    // manter premido: [ao carregar, ao largar]; arrastar a partir do botão também aponta
+    const HOLD = {
+      btnFire: [() => { input.fire = true; }, () => { input.fire = false; }],
+      btnShield: [() => { if (!P.shield) G.toggleShield(); }, () => { if (P.shield) G.toggleShield(); }],
+      btnJump: [() => { input.jump = true; }, () => {}],
+      btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
+      btnDown: [() => { input.climb = -1; }, () => { input.climb = 0; }]
+    };
+    function stickOff() {
+      stick.id = null; input.mx = input.mz = 0; input.sprint = false;
+      base.classList.remove('run'); base.style.left = base.style.top = ''; knob.style.transform = '';
+    }
+    function release(id) {
+      const b = held.get(id); if (!b) return; held.delete(id);
+      for (const o of held.values()) if (o === b) return; // outro dedo ainda o segura
+      HOLD[b.id][1](); b.classList.remove('down');
+    }
+    function reset() {
+      stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
+      input.fire = input.jump = input.crouch = false; input.climb = 0; P.shield = false; G.tabBoard(false);
+    }
+    function start(e) {
+      if (G.state !== 'play') return;
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        const b = t.target;
+        if (b.id === 'btnCrouch') { input.crouch = !input.crouch; continue; }
+        if (HOLD[b.id]) { held.set(t.identifier, b); b.classList.add('down'); HOLD[b.id][0](); looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
+        if (t.clientX < innerWidth / 2) {
+          if (stick.id !== null) continue;
+          stick.id = t.identifier; stick.x = t.clientX; stick.y = t.clientY;
+          base.style.left = t.clientX + 'px'; base.style.top = t.clientY + 'px';
+        } else looks.set(t.identifier, [t.clientX, t.clientY]);
+      }
+    }
+    function move(e) {
+      if (e.cancelable) e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === stick.id) {
+          let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
+          if (m > R) { dx *= R / m; dy *= R / m; }
+          const live = m > R * 0.12; input.mx = live ? dx / R : 0; input.mz = live ? dy / R : 0;
+          input.sprint = m >= R && dy < -R * 0.5; // até à borda, para a frente; stamina e escudo são regras do jogo
+          base.classList.toggle('run', input.sprint); knob.style.transform = `translate(${dx}px,${dy}px)`;
+          continue;
+        }
+        const l = looks.get(t.identifier); if (!l) continue;
+        const k = 0.009 * G.sens * (P.scope ? G.zoom : 1);
+        P.yaw -= (t.clientX - l[0]) * k; P.pitch -= (t.clientY - l[1]) * k;
+        l[0] = t.clientX; l[1] = t.clientY;
+      }
+    }
+    function end(e) {
+      for (const t of e.changedTouches) {
+        if (t.identifier === stick.id) stickOff();
+        looks.delete(t.identifier); release(t.identifier);
+      }
+    }
+    for (const el of [canvas, layer]) {
+      el.addEventListener('touchstart', start, { passive: false }); el.addEventListener('touchmove', move, { passive: false });
+      el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    }
+    // botões de toque simples: usam click (o fullscreen só é aceite num gesto completo)
+    const tap = (id, fn) => { const b = $(id); b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); b.addEventListener('click', fn); };
+    tap('btnMPause', G.pause); tap('btnMBoard', () => G.tabBoard(!G.board)); tap('btnMMic', G.toggleMic); tap('btnMFs', toggleFs);
+    tap('btnSpecOut', G.stopSpec);
+    $('btnMFs').hidden = !fsReq || standalone;
+
+    let last = '', shown = false, menu = true;
+    return { // uma vez por frame
+      tick() {
+        const st = G.state;
+        if (st === 'menu') menu = true; else if (st === 'play' && menu) { menu = false; if (G.on && isTouch) enterFs(); }
+        $('btnSpecOut').hidden = !(G.on && st === 'spec');
+        const show = G.on && st === 'play' && !P.afk;
+        if (show !== shown) { shown = show; layer.hidden = !show; if (!show) reset(); }
+        if (!show) return;
+        const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
+        const mic = G.mic, key = [fly, input.crouch, G.board, mic].join();
+        if (key === last) return; last = key;
+        layer.classList.toggle('fly', fly); $('btnCrouch').classList.toggle('on', input.crouch); $('btnMBoard').classList.toggle('on', G.board);
+        const mb = $('btnMMic'); mb.hidden = !mic; mb.classList.toggle('off', mic === 'off'); mb.classList.toggle('on', mic === 'talk');
+      }
+    };
+  }
+  return { isTouch, RATIO, MIN_RES, size, watchSize, init };
+})();
+</script>
+<script>
 'use strict';
 (() => {
 const $ = (id) => document.getElementById(id);
@@ -845,7 +1035,7 @@ const CFG = {
   bot: { hp: 3, range: 2.4, speed: 0.5, dmg: 8, shotSpeed: 4.0, cdMin: 0.9, cdMax: 1.7, spread: 0.035, fov: Math.cos(1.35), hear: 1.5 },
   resH: 720                                  // resolução vertical interna máxima (ajusta-se sozinha para manter 60 FPS; era 540)
 };
-const IS_TOUCH = window.matchMedia ? matchMedia('(pointer: coarse)').matches : ('ontouchstart' in window);
+const IS_TOUCH = MOBILE.isTouch;
 
 // ================= RENDERER =================
 const canvas = $('c');
@@ -899,14 +1089,16 @@ const postScene = new T.Scene(), postCam = new T.OrthographicCamera(-1, 1, 1, -1
 postScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), postMat));
 let resScale = 1; // reduzido automaticamente se o FPS cair
 function resize() {
-  const w = innerWidth, h = innerHeight;
-  const s = Math.min(1, CFG.resH * resScale / h) * Math.min(1.5, devicePixelRatio || 1);
-  const rw = Math.max(1, Math.round(w * Math.min(1, s))), rh = Math.max(1, Math.round(h * Math.min(1, s)));
+  const [w, h] = MOBILE.size();
+  // telemóvel: até 1.5 píxeis por ponto (mais do que isso só gasta GPU); PC: como antes
+  let s = Math.min(1, CFG.resH * resScale / h) * Math.min(1.5, devicePixelRatio || 1);
+  if (IS_TOUCH) s = Math.min(Math.min(MOBILE.RATIO, devicePixelRatio || 1) * resScale, CFG.resH / h); else s = Math.min(1, s);
+  const rw = Math.max(1, Math.round(w * s)), rh = Math.max(1, Math.round(h * s));
   renderer.setSize(rw, rh, false); rt.setSize(rw, rh); postMat.uniforms.px.value.set(1 / rw, 1 / rh);
   camera.aspect = gunCam.aspect = w / h;
   camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+MOBILE.watchSize(resize); resize();
 
 // ================= TEXTURAS PROCEDURAIS =================
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -1793,7 +1985,6 @@ function toggleShield() {
   if (state !== 'play' || P.chute) return;
   if (!P.shield && P.gb > 0) return; // guard break: escudo bloqueado
   P.shield = !P.shield; input.fire = false; SFX.swap();
-  if (IS_TOUCH_ACTIVE) $('btnShield').textContent = P.shield ? 'ARMA' : 'ESCUDO';
 }
 addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat) toggleShield(); });
 // o escudo só protege o que vem da frente (cone de ~150°) e depois de erguido
@@ -1809,7 +2000,6 @@ function blockFX(p, cost) {
   if (P.sta <= 0) { // GUARD BREAK: o escudo cai e fica bloqueado 1,2 s
     P.sta = 0; P.staLock = true; P.shield = false; P.gb = 1.2; P.shake = 0.35;
     SFX.overheat(); addFeed('GUARD BREAK!');
-    if (IS_TOUCH_ACTIVE) $('btnShield').textContent = 'ESCUDO';
   }
 }
 
@@ -2028,7 +2218,7 @@ function moveBody(b, dt) {
 // ================= INPUT =================
 const keys = {};
 const KH = { off: false, txt: '' }; try { KH.off = localStorage.getItem('dr_keys') === '0'; } catch (e) { /* ignora */ }
-const input = { mx: 0, mz: 0, fire: false, jump: false };
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -2079,52 +2269,9 @@ document.addEventListener('pointerlockchange', () => {
   if (!locked && state === 'play' && !IS_TOUCH_ACTIVE) pause();
 });
 
-// Touch: joystick à esquerda, olhar à direita, botões
+// Touch: joystick, mira e botões vivem em client/mobile.js
 let IS_TOUCH_ACTIVE = false;
-const stick = { id: null, ox: 0, oy: 0 }, look = { id: null, x: 0, y: 0 };
-const stickBase = $('stickBase'), stickKnob = $('stickKnob');
-function onTouchStart(e) {
-  if (state !== 'play') return;
-  e.preventDefault();
-  for (const t of e.changedTouches) {
-    if (t.target.id === 'btnFire') { input.fire = true; input.fireId = t.identifier; t.target.classList.add('down'); continue; }
-    if (t.target.id === 'btnShield') { toggleShield(); continue; }
-    if (t.target.id === 'btnJump') { input.jump = true; t.target.classList.add('down'); setTimeout(() => t.target.classList.remove('down'), 120); continue; }
-    if (t.clientX < innerWidth * 0.45 && stick.id === null) {
-      stick.id = t.identifier; stick.ox = t.clientX; stick.oy = t.clientY;
-      stickBase.style.display = 'block'; stickBase.style.left = t.clientX + 'px'; stickBase.style.top = t.clientY + 'px';
-      stickKnob.style.transform = 'translate(0,0)';
-    } else if (look.id === null) { look.id = t.identifier; look.x = t.clientX; look.y = t.clientY; }
-  }
-}
-function onTouchMove(e) {
-  e.preventDefault();
-  for (const t of e.changedTouches) {
-    if (t.identifier === stick.id) {
-      let dx = t.clientX - stick.ox, dy = t.clientY - stick.oy; const m = Math.hypot(dx, dy), R = 50;
-      if (m > R) { dx *= R / m; dy *= R / m; }
-      input.mx = dx / R; input.mz = dy / R;
-      stickKnob.style.transform = `translate(${dx}px,${dy}px)`;
-    } else if (t.identifier === look.id) {
-      P.yaw -= (t.clientX - look.x) * 0.009 * sens; P.pitch -= (t.clientY - look.y) * 0.009 * sens;
-      look.x = t.clientX; look.y = t.clientY;
-    }
-  }
-}
-function onTouchEnd(e) {
-  for (const t of e.changedTouches) {
-    if (t.identifier === stick.id) { stick.id = null; input.mx = input.mz = 0; stickBase.style.display = 'none'; }
-    if (t.identifier === look.id) look.id = null;
-    if (t.identifier === input.fireId) { input.fire = false; input.fireId = null; $('btnFire').classList.remove('down'); }
-  }
-}
 const touchLayer = $('touch');
-for (const el of [canvas, touchLayer]) {
-  el.addEventListener('touchstart', onTouchStart, { passive: false });
-  el.addEventListener('touchmove', onTouchMove, { passive: false });
-  el.addEventListener('touchend', onTouchEnd); el.addEventListener('touchcancel', onTouchEnd);
-}
-addEventListener('touchstart', () => { if (!IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = true; if (state === 'play') touchLayer.hidden = false; } }, { passive: true });
 
 // ================= ESTADO DO JOGO (apenas em memória) =================
 let state = 'menu', elapsed = 0, shotsFired = 0, shotsHit = 0, aimBot = null;
@@ -2215,7 +2362,7 @@ function endGame(win) {
   const wasDead = state === 'dead' || state === 'lose';
   state = win ? 'win' : 'lose'; input.fire = false; P.afk = false;
   killEl.hidden = true; killTag.visible = false; $('hud').classList.remove('nobody');
-  touchLayer.hidden = true; stickBase.style.display = 'none'; stick.id = look.id = null;
+  touchLayer.hidden = true;
   if (document.exitPointerLock && locked) document.exitPointerLock();
   hideOverlays();
   const acc = shotsFired ? Math.round(100 * shotsHit / shotsFired) : 0;
@@ -2263,7 +2410,7 @@ $('btnQuit').addEventListener('click', () => { // sai da sala (e da voz) e volta
   if (NET.on) netRaw({ t: 'leave' });
   leaveRoomLocal(); musicStart();
 });
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move · direito aponta · botões FOGO, SALTO e ESCUDO · telemóvel deitado';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: sprint) · direito aponta · FOGO e ESCUDO: manter premido, arrastar também aponta · AGACHAR liga/desliga · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'ON' : 'OFF');
@@ -3646,7 +3793,7 @@ function heliFly(dt, dy) {
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), rx = -fz, rz = fx; // frente e direita do piloto
   const tf = fw * (fw > 0 ? S.vmax : S.vmax * 0.45), ts = sd * S.vmax * 0.6, a = Math.min(1, dt * S.acc * (C.ground ? 0.5 : 1));
   C.hv.x += (fx * tf + rx * ts - C.hv.x) * a; C.hv.z += (fz * tf + rz * ts - C.hv.z) * a;
-  let cl = (keys.Space || keys.ArrowUp ? 1 : 0) - (keys.KeyC || keys.ControlLeft || keys.ControlRight || keys.ArrowDown ? 1 : 0);
+  let cl = Math.max(-1, Math.min(1, (keys.Space || keys.ArrowUp ? 1 : 0) - (keys.KeyC || keys.ControlLeft || keys.ControlRight || keys.ArrowDown ? 1 : 0) + input.climb));
   if (!cl && Math.abs(P.pitch) > 0.3) cl = Math.max(-1, Math.min(1, (P.pitch - Math.sign(P.pitch) * 0.3) * 2.2));
   C.vy += (cl * S.climb - C.vy) * Math.min(1, dt * 2.5);
   C.thr = Math.min(1, 0.45 + 0.3 * Math.abs(fw) + 0.15 * Math.abs(sd) + 0.25 * Math.max(0, cl));
@@ -3681,6 +3828,7 @@ function chipFly(dt) {
   if (!heli) {
     if (keys.ArrowUp || keys.Space) P.pitch += dt * 1.2 * sens; // subir: rato, seta ou Espaço
     if (keys.ArrowDown || keys.KeyC || keys.ControlLeft || keys.ControlRight) P.pitch -= dt * 1.2 * sens; // descer: rato, seta, C ou Ctrl
+    P.pitch += input.climb * dt * 1.2 * sens; // telemóvel: SOBE/DESCE
     P.yaw -= input.mx * dt * 1.6;
   }
   edgeLook(dt);
@@ -3904,9 +4052,10 @@ function chipSecondary() {
   if (Wp.kind === 'msl') addFeed(tg ? '🚀 FOX-2! míssil guiado' : '🚀 míssil sem alvo trancado');
 }
 function secBtn() { // telemóvel: no avião, o botão do escudo dispara mísseis/rockets
-  const b = $('btnShield'), C = CHIP, fl = C.state === 'flying';
-  b.style.display = fl ? (C.spec.sec ? '' : 'none') : isAir() ? 'none' : '';
-  if (fl && C.spec.sec) b.textContent = (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'ROCKET ') + C.ammo;
+  const b = $('btnShield'), C = CHIP, on = C.state === 'flying' && !!C.spec.sec;
+  touchLayer.classList.toggle('sec', on);
+  const t = on ? (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'ROCKET ') + C.ammo : 'ESCUDO';
+  if (b.textContent !== t) b.textContent = t;
 }
 function updateChip(dt) {
   const C = CHIP;
@@ -4894,8 +5043,9 @@ function micHUD() {
 }
 addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || e.repeat || (e.target && e.target.tagName === 'INPUT')) return;
-  VOICE.muted = !VOICE.muted; if (VOICE.mic) VOICE.mic.enabled = !VOICE.muted; micHUD();
+  toggleMic();
 });
+function toggleMic() { VOICE.muted = !VOICE.muted; if (VOICE.mic) VOICE.mic.enabled = !VOICE.muted; micHUD(); }
 function voicePeer(id) {
   let v = VOICE.pcs.get(id); if (v) return v;
   const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
@@ -5460,7 +5610,7 @@ function startDeathCam(src) {
   DC.src = src || { name: 'fogo inimigo', bi: -1 }; P.lastHit = DC.src;
   state = 'dead'; DC.t = 0; P.hp = 0; dropAWP(); updateHUD();
   input.fire = false; P.shield = false; P.afk = false;
-  touchLayer.hidden = true; stickBase.style.display = 'none'; stick.id = look.id = null;
+  touchLayer.hidden = true;
   if (document.exitPointerLock && locked && !isFFA()) document.exitPointerLock();
   DC.body.copy(P.pos); DC.yaw0 = P.cy;
   DC.cam.copy(camera.position); camera.getWorldDirection(_sv3); DC.look.copy(camera.position).addScaledVector(_sv3, 0.3);
@@ -5547,11 +5697,11 @@ function updateSpec(dt) {
       cam.set(p.pos.x + bx * 0.32, p.pos.y + 0.17, p.pos.z + bz * 0.32);
       camClamp(_sv3.set(p.pos.x, p.pos.y + 0.08, p.pos.z), cam);
     }
-    specEl.textContent = `A VER: ${p.name} · ${p.st === 'dead' ? 'ABATIDO' : '♥' + Math.ceil(p.hp)} · clica/espaço: próximo (${n + 1}/${L.length}) · ESC: sair`;
+    specEl.textContent = `A VER: ${p.name} · ${p.st === 'dead' ? 'ABATIDO' : '♥' + Math.ceil(p.hp)} · ${IS_TOUCH_ACTIVE ? 'toca' : 'clica/espaço'}: próximo (${n + 1}/${L.length})` + (IS_TOUCH_ACTIVE ? '' : ' · ESC: sair');
   } else {
     const a = elapsed * 0.15;
     cam.set(W / 2 + Math.sin(a) * 1.6, 1.5, D / 2 + Math.cos(a) * 2.6); lk.set(W / 2, 0.3, D / 2);
-    specEl.textContent = 'MODO ESPECTADOR · à espera de jogadores… · ESC: sair';
+    specEl.textContent = 'MODO ESPECTADOR · à espera de jogadores…' + (IS_TOUCH_ACTIVE ? '' : ' · ESC: sair');
   }
   const k = 1 - Math.exp(-dt * 6);
   SPEC.cam.lerp(cam, k); SPEC.look.lerp(lk, k);
@@ -5609,9 +5759,9 @@ function walk(dt) {
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
   // sprint (Shift) com stamina: nunca com o escudo erguido
-  P.crouch = !!(keys.ControlLeft || keys.ControlRight || keys.KeyC) && !P.afk && !P.chute; // agachar: mais lento e mais preciso
+  P.crouch = !!(keys.ControlLeft || keys.ControlRight || keys.KeyC || input.crouch) && !P.afk && !P.chute; // agachar: mais lento e mais preciso
   P.cr += ((P.crouch ? 1 : 0) - P.cr) * (1 - Math.exp(-dt * 30));
-  const wantSp = (keys.ShiftLeft || keys.ShiftRight) && iz < -0.1 && !P.afk && !P.chute && !P.crouch;
+  const wantSp = (keys.ShiftLeft || keys.ShiftRight || input.sprint) && iz < -0.1 && !P.afk && !P.chute && !P.crouch;
   P.sprint = wantSp && !P.shield && !P.staLock && P.sta > 0;
   if (P.sprint) { P.sta -= dt * 0.25; P.staT = 0; if (P.sta <= 0) { P.sta = 0; P.staLock = true; } }
   else if ((P.staT += dt) >= 0.8) P.sta = Math.min(1, P.sta + dt * (P.shield ? 0.12 : 0.3));
@@ -5682,6 +5832,7 @@ function updateFX(dt) {
   shieldTxt.style.color = P.gb > 0 && !P.shield ? '#f53' : P.swap < 1 ? '#ffd23a' : '';
   crossEl.style.visibility = P.swap > 0.5 || P.scope ? 'hidden' : '';
 }
+const RES_MIN = IS_TOUCH ? MOBILE.MIN_RES : 0.4;
 const fpsEl = $('fps'), fpsT = []; let fpsUi = 0, lowT = 0, highT = 0;
 function trackFPS(raw) { // frames desenhados no último segundo, atualizado a cada 250 ms
   const now = performance.now(); fpsT.push(now);
@@ -5693,12 +5844,16 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
   fpsEl.style.color = fps >= 55 ? '#7f7' : fps >= 40 ? '#ff7' : '#f77';
   if (state === 'play') { // resolução adaptativa
     if (fps < 55) { lowT += win; highT = 0; } else if (fps >= 59) { highT += win; lowT = 0; } else { lowT = highT = 0; }
-    if (lowT >= 1.5 && resScale > 0.4) { resScale = Math.max(0.4, resScale - 0.1); resize(); lowT = 0; }
+    if (lowT >= 1.5 && resScale > RES_MIN) { resScale = Math.max(RES_MIN, resScale - 0.1); resize(); lowT = 0; }
     if (highT >= 6 && resScale < 1) { resScale = Math.min(1, resScale + 0.1); resize(); highT = 0; }
   }
 }
+const touchUI = MOBILE.init({ P, input, canvas, toggleShield, tabBoard, toggleMic, pause, stopSpec,
+  get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
+  get on() { return IS_TOUCH_ACTIVE; }, set on(v) { IS_TOUCH_ACTIVE = v; },
+  get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });
 function frame() {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); touchUI.tick();
   const raw = clock.getDelta(), dt = Math.min(0.05, raw);
   trackFPS(raw);
   if (state === 'play') localUpdate(dt);

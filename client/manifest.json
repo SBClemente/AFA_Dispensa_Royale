@@ -1,0 +1,12 @@
+{
+  "name": "Dispensa Royale — Quarto 1:18",
+  "short_name": "Dispensa",
+  "lang": "pt",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+}
