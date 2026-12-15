@@ -132,6 +132,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #acctMsg.err{color:#ff6a5a;font-weight:bold}
 #acctWho{line-height:1.5}#acctWho b{color:#ffd23a;font-size:15px}
 #pinIn{font:bold 14px "Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;padding:3px 6px;width:64px;letter-spacing:3px}
+#ovLb{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20;overflow:auto}
+#ovLb h1{font-size:clamp(22px,5vw,38px)}
+#lbTab{border-collapse:collapse;margin:6px auto 10px;font-size:15px}
+#lbTab td,#lbTab th{padding:4px 12px;border-bottom:1px solid #555;text-align:right}
+#lbTab td:nth-child(2),#lbTab th:nth-child(2){text-align:left}
+#lbTab tr.me{background:rgba(255,210,58,.22)}
+#lbTab tr:nth-child(1) td:first-child{color:#ffd23a}#lbTab tr:nth-child(2) td:first-child{color:#d8d8e8}#lbTab tr:nth-child(3) td:first-child{color:#e0955a}
+#winStats .rec{display:block;margin-top:8px;color:#ffd23a;font-weight:bold}
+#lbNote,#lbMine{max-width:640px;text-align:center;color:#cdd}
 #ovWard{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20}
 #ovWard h1{font-size:clamp(22px,5vw,38px)}
 #wardGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;width:100%;max-width:900px}
@@ -209,6 +218,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   </div>
   <div class="row">
     <button id="btnWard" class="small">UNIFORMES (RUFA)</button>
+    <button id="btnLb" class="small">🏆 RECORDES CO-OP</button>
     <button id="btnHelp" class="small">COMO JOGAR</button>
     <button id="btnMusic" class="small">♪ MÚSICA: ON</button>
     <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
@@ -225,6 +235,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
 </div>
+<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><h1>UNIFORMES (RUFA)</h1><p id="wardNote"></p><div id="wardGrid"></div><button id="btnWardClose">FECHAR</button></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Game Chat <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button></div>

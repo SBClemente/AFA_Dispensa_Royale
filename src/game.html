@@ -1155,7 +1155,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { resetWorld(); resetPlayer(); P.kills = 0; dropAWP(); }
-function hideOverlays() { for (const id of ['ovStart', 'ovWard', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
+function hideOverlays() { for (const id of ['ovStart', 'ovWard', 'ovLb', 'ovPause', 'ovWin', 'ovLose', 'ovBoard']) $(id).hidden = true; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -3300,6 +3300,8 @@ function netOn(m) {
     case 'chip': chipNet(m); break;
     case 'wins': setWins(m); break;
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
+    case 'lb': if (Array.isArray(m.list)) fillLb(m.list); break;
+    case 'coopRec': coopRec(m); break;
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
     case 'ffaEnd': FFA.over = true; ffaClock(); showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'pvp': { // levaste um tiro de outro jogador
@@ -3407,7 +3409,35 @@ function renderAcct() {
   if (!me) return;
   const s = me.stats, n = (k) => Math.round(+s[k] || 0), w = $('acctWho'); w.textContent = '';
   const b = document.createElement('b'); b.textContent = me.name; w.appendChild(b);
-  w.appendChild(document.createTextNode(` · K/D ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2)} (${n('totalKills')}/${n('totalDeaths')}) · ${n('totalAssists')} assist. · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}`));
+  w.appendChild(document.createTextNode(` · K/D ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2)} (${n('totalKills')}/${n('totalDeaths')}) · ${n('totalAssists')} assist. · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}` +
+    (me.coop && +me.coop.t > 0 ? ` · 🏆 recorde co-op ${fmtT(me.coop.t)} (${me.coop.acc | 0}%)` : '')));
+}
+// ---------------- recordes co-op (tabela vem do servidor, por conta) ----------------
+function fmtT(t) { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m ? m + ':' + (s < 10 ? '0' : '') + s.toFixed(1) : s.toFixed(1) + ' s'; }
+function openLb() {
+  $('lbBody').textContent = ''; $('lbMine').textContent = NET.conn ? 'a carregar…' : 'Sem ligação ao servidor: os recordes só existem online.';
+  netRaw({ t: 'lb' }); $('ovLb').hidden = false;
+}
+function fillLb(list) {
+  const tb = $('lbBody'), me = ACC.me ? ACC.me.name.toLowerCase() : ''; tb.textContent = ''; let mine = 0;
+  list.slice(0, 25).forEach((r, i) => {
+    if (!Array.isArray(r)) return;
+    const tr = document.createElement('tr'), name = cleanName(r[0]); if (me && name.toLowerCase() === me) { tr.className = 'me'; mine = i + 1; }
+    for (const v of [i + 1, name, fmtT(r[1]), (r[2] | 0) + '%', (r[3] | 0) === 1 ? 'solo' : (r[3] | 0), r[4] | 0, cleanTxt(r[5], 10)]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+    tb.appendChild(tr);
+  });
+  $('lbMine').textContent = !list.length ? 'Ainda não há recordes: limpa o quarto numa sala co-op (com conta) para seres o primeiro.'
+    : !ACC.me ? 'Entra numa conta (Nome + PIN) para os teus tempos contarem.'
+    : mine ? 'Estás em #' + mine + '.' : ACC.me.coop ? 'O teu recorde: ' + fmtT(ACC.me.coop.t) + ' · ' + (ACC.me.coop.acc | 0) + '% (fora do top 25).' : 'Ainda não tens recorde: ganha uma ronda co-op.';
+}
+function coopRec(m) { // o servidor contou a ronda ganha
+  const t = fmtT(m.time), acc = (m.acc | 0) + '%';
+  let txt = m.guest ? `⏱ ${t} · ${acc} · entra numa conta para ficar nos recordes`
+    : m.best ? `🏆 NOVO RECORDE PESSOAL: ${t} · ${acc} · #${m.rank | 0} na tabela`
+    : `⏱ ${t} · ${acc}` + (Array.isArray(m.prev) ? ` · o teu recorde: ${fmtT(m.prev[0])} (${m.prev[1] | 0}%) · #${m.rank | 0}` : '');
+  addFeed(txt); if (m.best) SFX.ready();
+  if (state === 'win') { const p = document.createElement('span'); p.className = 'rec'; p.textContent = txt; $('winStats').appendChild(p); }
+  if (ACC.me && m.best) { ACC.me.coop = { t: +m.time, acc: m.acc | 0, n: m.n | 0 }; renderAcct(); }
 }
 function thumb(id, cv) { // fotografa o boneco 3D com o uniforme para um canvas 2D
   const w = cv.width, h = cv.height, t = new T.WebGLRenderTarget(w, h), sc = new T.Scene(), m = new T.Mesh(), cam = new T.PerspectiveCamera(24, w / h, 0.01, 2);
@@ -3443,6 +3473,8 @@ function acctInit() {
   pin.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') go(); });
   $('btnLogin').addEventListener('click', go);
   $('btnLogout').addEventListener('click', () => netRaw({ t: 'logout', token: ACC.saved ? ACC.saved.token : '' }));
+  $('btnLb').addEventListener('click', openLb); $('btnLbClose').addEventListener('click', () => { $('ovLb').hidden = true; });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = true; });
   $('btnWard').addEventListener('click', openWard); $('btnWardClose').addEventListener('click', () => { $('ovWard').hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovWard').hidden = true; });
   acctMsg('Nome novo + PIN de 4 dígitos cria a conta. Sem conta, jogas como convidado e nada fica guardado.');

@@ -64,6 +64,10 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(statusJson()));
   }
+  if (url === '/leaderboard.json') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ coop: lbList(100).map(([name, t, acc, n, runs, at]) => ({ name, t, acc, n, runs, at })) }));
+  }
   if (url === '/status') {
     const tables = [...rooms.values()].map((r) => `<h2>sala "${esc(r.name)}" · ${r.mode === 'ffa' ? 'deathmatch' + (r.over ? ' (acabou)' : ' · faltam ' + Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) + ' s') : 'co-op'} · ronda ${r.round}</h2><table><tr><th>jogador</th><th>estado</th><th>vida</th><th>abates</th><th>mortes</th><th>IP</th><th>ligado há</th></tr>` +
       [...r.clients.values()].map((c) => `<tr><td><span style="background:${esc(c.color)}"></span>${esc(c.name)}${c.id === r.hostId ? ' ⚑' : ''}</td>` +
@@ -158,6 +162,21 @@ function roundDone(r, winner) { // fim de ronda: conta para quem jogou
     if (c.played || c === winner) career(c, { roundsPlayed: 1, wins: c === winner ? 1 : 0 });
     c.played = false; sendStats(c);
   }
+}
+const lbList = (n) => PF.coopTop(n).map((e) => [e.name, e.t, e.acc, e.n, e.runs, String(e.at).slice(0, 10)]);
+function coopRecords(r) { // fim de uma ronda co-op ganha: tempo da ronda + precisão de cada um que jogou
+  const t = r.t0 ? (Date.now() - r.t0) / 1000 : 0, who = [...r.clients.values()].filter((c) => c.played), out = [];
+  if (t < 3 || !who.length) return out;
+  for (const c of who) {
+    const acc = c.sf ? Math.round(100 * c.sh / c.sf) : 0, msg = { t: 'coopRec', time: Math.round(t * 10) / 10, acc, n: who.length };
+    if (c.acct) {
+      const res = PF.coopRun(c.acct, { t, acc, n: who.length });
+      if (res) { msg.best = res.best; msg.rank = res.rank; if (res.prev) msg.prev = [res.prev.t, res.prev.acc]; }
+      if (res && res.best) L.info('COOP', `🏆 [${r.name}] ${c.name}: novo recorde pessoal ${msg.time} s · ${acc}% (#${res.rank})`);
+    } else msg.guest = 1;
+    out.push([c, msg]);
+  }
+  return out;
 }
 function rename(c, name) {
   const old = c.name; c.name = uniqueName(name, c); if (old === c.name) return;
@@ -254,6 +273,7 @@ function onMsg(c, txt) {
     PF.logout(c.acct, m.token); c.acct = null; rename(c, 'Soldado' + (10 + Math.floor(Math.random() * 90)));
     return send(c, { t: 'acct' });
   }
+  if (m.t === 'lb') return send(c, { t: 'lb', list: lbList(25) }); // recordes co-op (também no menu)
   if (m.t === 'prefs') { if (c.acct) PF.setPrefs(c.acct, m); return; }
   if (m.t === 'outfit') { // só a string do uniforme, e só quando muda
     const o = PF.validOutfit(m.o); if (o === c.outfit || (c.acct && !PF.setOutfit(c.acct, o))) return;
@@ -262,7 +282,7 @@ function onMsg(c, txt) {
   }
   if (m.t === 'create') {
     if (rooms.size >= MAX_ROOMS) return;
-    const r = { id: nextRoom++, name: clean(m.name, 16, c.name + ' sala'), clients: new Map(), hostId: 0, round: 1, mode: m.mode === 'ffa' ? 'ffa' : 'coop', endAt: 0, over: false };
+    const r = { id: nextRoom++, name: clean(m.name, 16, c.name + ' sala'), clients: new Map(), hostId: 0, round: 1, t0: 0, mode: m.mode === 'ffa' ? 'ffa' : 'coop', endAt: 0, over: false };
     r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (m.mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
     rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${r.mode === 'ffa' ? 'deathmatch' : 'co-op'})`);
     if (r.mode === 'ffa') { r.round = 0; startFfa(r); }
@@ -277,7 +297,7 @@ function onMsg(c, txt) {
     case 'st': {
       const s = m.s | 0;
       if (s !== c.s) L.info(rc(r), `· [${r.name}] ${c.name}: ${STATE[s] || '?'}`);
-      if (s === 1 && !r.over && !r.wonRound) c.played = true; // conta para rondas jogadas
+      if (s === 1 && !r.over && !r.wonRound) { c.played = true; if (r.mode !== 'ffa' && !r.t0) r.t0 = Date.now(); } // conta para rondas jogadas; o relógio do recorde co-op começa com o 1.º a jogar
       c.s = s; c.hp = Math.max(0, Math.min(100, m.hp | 0));
       if (m.f && r.chipBy !== c.id) delete m.f; // só o piloto (pilotId) manda a posição do Chipmunk
       if (m.sf != null) { if (r.mode !== 'ffa' || !r.over) { c.sf = Math.max(0, m.sf | 0); c.sh = Math.min(c.sf, Math.max(0, m.sh | 0)); } delete m.sf; delete m.sh; }
@@ -301,11 +321,14 @@ function onMsg(c, txt) {
       if (m.e === 'win' && !r.wonRound) { // uma vitória por ronda
         r.wonRound = true; const w = r.clients.get(m.w | 0); if (w) w.wins++;
         L.info('COOP', `★★ [${r.name}] ronda ${r.round}: ${w ? 'ganhou ' + w.name + ' (' + w.wins + ' vitória' + (w.wins === 1 ? '' : 's') + ')' : 'ganharam os bots'}`);
-        roundDone(r, w); toRoom(r, m, c); pushWins(r); break;
+        const recs = w ? coopRecords(r) : []; // quarto limpo (há um vencedor): conta para os recordes
+        roundDone(r, w); toRoom(r, m, c); pushWins(r);
+        for (const [o, msg] of recs) if (!o.dead) send(o, msg);
+        break;
       }
       if (m.e === 'win') return;
       if (m.e === 'cargo') r.cargo = { id: m.id | 0, s: m.s | 0, taken: false }; // caixa do C-130: o primeiro a chegar fica com a AWP
-      if (m.e === 'reset') { r.round++; r.wonRound = false; r.cargo = null; for (const o of r.clients.values()) o.played = false; L.info('COOP', `↻ [${r.name}] ronda ${r.round} começou`); }
+      if (m.e === 'reset') { r.round++; r.wonRound = false; r.cargo = null; r.t0 = 0; for (const o of r.clients.values()) o.played = false; L.info('COOP', `↻ [${r.name}] ronda ${r.round} começou`); }
       toRoom(r, m, c); break;
     }
     case 'hit': case 'reset': { const h = r.clients.get(r.hostId); if (h && h !== c) send(h, m); break; } // só para o anfitrião
