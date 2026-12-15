@@ -102,8 +102,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #btnShield{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:30px;width:62px;height:62px;background:rgba(60,200,140,.5);font-size:11px}
 #btnPlane{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:102px;width:62px;height:62px;background:rgba(40,160,220,.6);display:none}
 #shieldTxt{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#6fe8b0;text-shadow:1px 1px 0 #000;white-space:nowrap}
+#btnScope{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(230,190,40,.55);font-size:12px;display:none}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 33vmin,rgba(0,0,0,.55) 33.3vmin,#000 34.2vmin)}
+#scope:before,#scope:after{content:"";position:absolute;background:rgba(0,0,0,.85)}
+#scope:before{left:0;right:0;top:50%;height:1px}
+#scope:after{top:0;bottom:0;left:50%;width:1px}
+#awpTxt{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);font-size:12px;font-weight:bold;color:#ffe08a;text-shadow:1px 1px 0 #000;white-space:nowrap}
+#healTxt{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#6dff8e;text-shadow:0 0 8px #2f9a48,1px 1px 0 #000}
 #hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;opacity:.6}
 #players{position:absolute;right:14px;top:242px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
+#hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt{display:none}
 #hud.nobody #hpWrap,#hud.nobody #hpTxt,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
 #hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
@@ -125,6 +133,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 <canvas id="c"></canvas>
 
 <div id="hud" hidden>
+  <div id="scope" hidden></div>
   <div id="hpWrap"><div id="hpBar"></div></div>
   <div id="hpTxt">VIDA 100</div>
   <div id="count">BOTS 0</div>
@@ -140,6 +149,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   <div id="heat"><div id="heatBar"></div></div>
   <div id="heatTxt" hidden>SOBREAQUECIDO!</div>
   <div id="shieldTxt" hidden>ESCUDO ERGUIDO</div>
+  <div id="awpTxt" hidden>AWP</div>
+  <div id="healTxt" hidden>✚ A CURAR +10/s</div>
   <div id="sta" class="full"><div id="staBar"></div></div>
   <div id="invTxt" hidden>PROTEGIDO</div>
   <div id="allies"></div>
@@ -160,6 +171,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
   <div id="btnJump" class="tbtn">SALTO</div>
   <div id="btnFire" class="tbtn">FOGO</div>
   <div id="btnShield" class="tbtn">ESCUDO</div>
+  <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
@@ -187,7 +199,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
     <div><b>ARMA</b>Headshot ×2 · perde força à distância · sobreaquece aos 30 tiros</div>
     <div><b>ALIADOS</b>Texas, Clems, Mats e Carms lutam contigo</div>
     <div><b>PERIGO</b>Avião a cada 30 s: abriga-te atrás de móveis. Berro da Berts a cada 10 s: salta por cima da onda de som, abriga-te ou ergue o escudo</div>
-    <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar</div>
+    <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no deathmatch). Dá para aterrar em cima do roupeiro</div>
+    <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
+    <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
 </div>

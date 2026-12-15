@@ -13,7 +13,7 @@ const MAX_CLIENTS = 64, ROOM_MAX = 14, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
 // eventos do mundo que só o anfitrião da sala pode mandar
-const HOST_EVENTS = new Set(['shot', 'throw', 'scream', 'raid', 'feed', 'win', 'reset']);
+const HOST_EVENTS = new Set(['shot', 'throw', 'scream', 'raid', 'feed', 'win', 'reset', 'cargo']);
 
 const clients = new Map(); // todos os ligados (id -> cliente)
 const rooms = new Map();   // id -> { id, name, clients: Map, hostId, round }
@@ -184,7 +184,7 @@ function joinRoom(c, r) {
   if (r.clients.size >= ROOM_MAX) return;
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
-  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: r.mode === 'ffa' ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
+  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: r.mode === 'ffa' ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color }, c);
   pushWins(r);
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
@@ -261,20 +261,26 @@ function onMsg(c, txt) {
         toRoom(r, m, c); pushWins(r); break;
       }
       if (m.e === 'win') return;
-      if (m.e === 'reset') { r.round++; r.wonRound = false; L.info('COOP', `↻ [${r.name}] ronda ${r.round} começou`); }
+      if (m.e === 'cargo') r.cargo = { id: m.id | 0, s: m.s | 0, taken: false }; // caixa do C-130: o primeiro a chegar fica com a AWP
+      if (m.e === 'reset') { r.round++; r.wonRound = false; r.cargo = null; L.info('COOP', `↻ [${r.name}] ronda ${r.round} começou`); }
       toRoom(r, m, c); break;
     }
     case 'hit': case 'reset': { const h = r.clients.get(r.hostId); if (h && h !== c) send(h, m); break; } // só para o anfitrião
     case 'took': { // o atingido confirma o dano que levou (estatísticas)
       const a = r.clients.get(m.by | 0), d = +m.d;
-      if (r.mode === 'ffa' && !r.over && a && a !== c && d > 0 && d <= 25) a.fdmg += d;
+      if (r.mode === 'ffa' && !r.over && a && a !== c && d > 0 && d <= 100) a.fdmg += d; // até 100: tiro de AWP
       break;
     }
     case 'board': // TAB: quadro ao vivo (co-op: abates/mortes/precisão)
       send(c, { t: 'board', board: r.mode === 'ffa' ? board(r) : [...r.clients.values()].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths)
         .map((o) => [o.name, o.color, o.kills, o.deaths, 0, 0, o.sf ? Math.round(100 * o.sh / o.sf) : 0, o.id, o.wins || 0]) }); break;
-    case 'chip': { // Chipmunk: um piloto de cada vez por sala; o servidor decide
-      if (r.mode === 'ffa') break;
+    case 'cargoTake': // tocou na caixa do C-130
+      if (r.cargo && !r.cargo.taken && (m.id | 0) === r.cargo.id) {
+        r.cargo.taken = true; toRoom(r, { t: 'cargoTaken', id: r.cargo.id, by: c.id });
+        L.info(rc(r), `🎯 [${r.name}] ${c.name} apanhou a AWP`);
+      }
+      break;
+    case 'chip': { // Chipmunk: um piloto de cada vez por sala (co-op e deathmatch); o servidor decide
       const o = m.o | 0;
       if (o === 1) { if (r.chipBy && r.chipBy !== c.id && r.clients.has(r.chipBy)) break; r.chipBy = c.id; }
       else if (r.chipBy === c.id) r.chipBy = 0; else break;
@@ -296,7 +302,7 @@ function onMsg(c, txt) {
     }
     case 'pvp': { // tiro num jogador: só para esse jogador
       const t = r.clients.get(m.to | 0), d = +m.d;
-      if (r.mode === 'ffa' && t && t !== c && d > 0 && d <= 25) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0 });
+      if (r.mode === 'ffa' && t && t !== c && d > 0 && d <= (m.aw ? 100 : 25)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0 });
       break;
     }
   }
