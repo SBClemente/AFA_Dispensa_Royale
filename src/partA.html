@@ -102,6 +102,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #chipHud{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(46vw,340px);text-align:center;font-size:13px;font-weight:bold;text-shadow:1px 1px 0 #000;color:#bfe8ff}
 #chipWrap{height:10px;border:2px solid #fff;background:#122;margin-bottom:3px}
 #chipBar{height:100%;width:100%;background:#7fd8ff}
+#lockBox{position:fixed;width:38px;height:38px;margin:-19px 0 0 -19px;border:2px dashed #ffd23a;border-radius:50%;pointer-events:none;box-shadow:0 0 6px #000}
+#lockBox.on{border:3px solid #ff3a2a;border-radius:4px;transform:rotate(45deg);animation:pulse .3s steps(2) infinite}
+#mslWarn{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:clamp(16px,3.2vw,26px);font-weight:bold;color:#ff3a2a;text-shadow:2px 2px 0 #000;white-space:nowrap;animation:pulse .35s steps(2) infinite}
+#ovPick{gap:10px}#ovPick h1{font-size:clamp(22px,5vw,40px)}
+#pickGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;width:min(980px,96vw)}
+#ovPick button.pk{font:12px/1.25 system-ui,"Segoe UI",Roboto,sans-serif;text-align:left;padding:8px 10px;border:2px solid #3a4a5c;border-radius:8px;background:#141b25;color:#e8ebf2;box-shadow:none;display:flex;flex-direction:column;gap:3px;letter-spacing:0}
+#ovPick button.pk:hover{border-color:#ffd23a}#ovPick button.pk b{font-size:14px;color:#ffd23a}#ovPick button.pk small{color:#9fd27a}
+#ovPick button.pk em{font-style:normal;color:#bfe8ff;font-size:11px}#ovPick button.pk u{display:none;text-decoration:none;color:#f77;font-size:11px}
+#ovPick button.pk:disabled{opacity:.4;cursor:default}#ovPick button.pk:disabled u{display:block}
+#ovPick .pb{display:flex;align-items:center;gap:6px;font-size:10px;color:#98a2b5}#ovPick .pb span{width:62px}#ovPick .pb i{display:block;height:5px;background:#7fd8ff;border-radius:3px}
+#ovPick button.pk.jet .pb i{background:#ff9a40}#ovPick button.pk.heavy .pb i{background:#c9d36a}#ovPick button.pk.heli .pb i{background:#9fd27a}
+#pickT{font-size:12px;color:#98a2b5}
+@media (max-height:520px){#pickGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}#ovPick button.pk{padding:5px 7px}#ovPick .pb{display:none}}
 #prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:clamp(14px,2.6vw,20px);font-weight:bold;color:#7fd8ff;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #7fd8ff;white-space:nowrap}
 #chuteTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(14px,2.8vw,22px);font-weight:bold;color:#ffb03a;text-shadow:2px 2px 0 #000;white-space:nowrap}
 #btnShield{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:30px;width:62px;height:62px;background:rgba(60,200,140,.5);font-size:11px}
@@ -118,7 +131,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #players{position:absolute;right:14px;top:242px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
 #hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt{display:none}
 #hud.nobody #hpWrap,#hud.nobody #hpTxt,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
-#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
+#hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
 #kcBig{font-size:clamp(20px,4.6vw,40px);font-weight:bold;color:#ff4a3a;letter-spacing:3px}
 #kcSub{font-size:clamp(12px,2.2vw,16px);color:#fff;margin-top:6px}
@@ -259,6 +272,7 @@ html,body{overscroll-behavior:none}
 #btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch{display:none}
+#touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
 #mTop{position:absolute;right:calc(150px + var(--sr));top:calc(8px + var(--st));display:flex;gap:5px;pointer-events:auto}
 #mTop button,#btnSpecOut{font:bold 16px/1 system-ui,sans-serif;width:34px;height:36px;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.4);color:#fff;touch-action:manipulation}
 #mTop button.on{border-color:#7dff7d;color:#7dff7d}#btnMMic.off{opacity:.55;text-decoration:line-through}
@@ -312,6 +326,8 @@ html,body{overscroll-behavior:none}
   <div id="cross"><i></i><i></i><i></i><i></i></div>
   <div id="lockHint" hidden>rato livre: mexe para olhar · encosta à borda do ecrã para rodar 360° · clica para capturar o rato</div>
   <div id="chipHud" hidden><div id="chipWrap"><div id="chipBar"></div></div><span id="chipTxt">CHIPMUNK</span></div>
+  <div id="lockBox" hidden></div>
+  <div id="mslWarn" hidden>⚠ MÍSSIL! FAZ CURVAS APERTADAS</div>
   <div id="prompt" hidden>F · PILOTAR O CHIPMUNK</div>
   <div id="chuteTxt" hidden>PARAQUEDAS · sem armas até aterrares</div>
   <div id="players"></div>
@@ -411,6 +427,7 @@ html,body{overscroll-behavior:none}
 <div id="ovWin" class="ov" hidden><h1>DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button></div>
 <div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
 <div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th>K</th><th>D</th><th>A</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button id="btnBoardMenu" class="small">MENU</button></div>
+<div id="ovPick" class="ov" hidden><h1>ESCOLHE A AERONAVE</h1><div id="pickGrid"></div><p id="pickT"></p></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ESPECTAR</button></div>
 <div id="ovErr" class="ov" hidden><h1>ERRO</h1><p id="errTxt"></p></div>
 

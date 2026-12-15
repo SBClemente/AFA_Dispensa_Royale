@@ -24,6 +24,9 @@ const pvp = (r) => r.mode === 'ffa' || r.mode === 'air'; // deathmatch e dogfigh
 const MODE_NAME = { coop: 'co-op', ffa: 'deathmatch', air: 'dogfight' };
 const isMode = (x) => ['coop', 'ffa', 'air'].includes(x);
 const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : 'COOP'); // categoria do log de uma sala
+// deathmatch: a aeronave da secretária é uma das 9 da frota, sorteada (nunca a mesma 2 vezes seguidas) e trocada de tempos a tempos
+const FLEET_N = 9, CT_MS = 45000;
+function newCt(r) { let k; do k = Math.floor(Math.random() * FLEET_N); while (k === r.ct); r.ct = k; r.ctAt = Date.now() + CT_MS; return k; }
 const clean = (s, n = 12, def = 'Soldado') => String(s || '').normalize('NFC').replace(/[^\p{L}\p{N} _.\-]|[\u115f\u1160\u3164\uffa0]/gu, '').replace(/ +/g, ' ').trim().slice(0, n).trim() || def;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const por = (n) => String(n).slice(0, 40).replace(/^a /, 'pela ').replace(/^o /, 'pelo ').replace(/^(?!pel)/, 'por ');
@@ -262,6 +265,7 @@ function createRoom(c, mode, mins, name) {
   r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
   rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]})`);
   if (pvp(r)) { r.round = 0; startFfa(r); }
+  if (r.mode === 'ffa') { r.ct = -1; newCt(r); }
   joinRoom(c, r);
 }
 const roomOf = (from) => { const o = from && [...clients.values()].find((x) => x.ready && x.room && x.acct === PF.keyOf(from)); return o && o.room; };
@@ -288,6 +292,7 @@ function pushWins(r) {
 }
 setInterval(() => {
   const now = Date.now();
+  for (const r of rooms.values()) if (r.mode === 'ffa' && !r.chipBy && r.ctAt && now >= r.ctAt) toRoom(r, { t: 'chipType', ct: newCt(r) }); // aeronave parada: troca
   for (const r of rooms.values()) if (pvp(r) && !r.over && now >= r.endAt) {
     r.over = true;
     const top = board(r)[0], wc = top && top[2] > 0 ? r.clients.get(top[7]) : null; if (wc) wc.wins++; // vitória para quem acabou em 1.º (com abates)
@@ -317,7 +322,7 @@ function joinRoom(c, r) {
   if (c.room) leaveRoom(c, true);
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
-  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: pvp(r) ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
+  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: pvp(r) ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, ct: r.mode === 'ffa' ? r.ct : undefined, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c) }, c);
   pushWins(r);
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
@@ -326,7 +331,7 @@ function joinRoom(c, r) {
 function leaveRoom(c, quiet) {
   const r = c.room; if (!r) return;
   r.clients.delete(c.id); c.room = null; c.s = 0;
-  if (r.chipBy === c.id) { r.chipBy = 0; toRoom(r, { t: 'chip', from: c.id, o: 2 }); } // o avião cai com quem sai
+  if (r.chipBy === c.id) { r.chipBy = 0; toRoom(r, { t: 'chip', from: c.id, o: 2, ...(r.mode === 'ffa' ? { ct: newCt(r) } : {}) }); } // o avião cai com quem sai
   toRoom(r, { t: 'leave', id: c.id });
   if (!quiet) L.info(rc(r), `◀ ${c.name} saiu da sala "${r.name}" · ${r.clients.size} na sala`);
   if (!r.clients.size) { rooms.delete(r.id); L.info(rc(r), `✕ sala "${r.name}" fechada`); }
@@ -440,7 +445,8 @@ function onMsg(c, txt) {
       if (o === 1) { if (r.chipBy && r.chipBy !== c.id && r.clients.has(r.chipBy)) break; r.chipBy = c.id; }
       else if (r.chipBy === c.id) r.chipBy = 0; else break;
       const p = Array.isArray(m.p) ? m.p.slice(0, 4).map((v) => +v || 0) : undefined;
-      toRoom(r, { t: 'chip', from: c.id, o: o === 1 ? 1 : o === 0 && p ? 0 : 2, p }); break;
+      const lost = o !== 1 && !(o === 0 && p); // abatido: a próxima aeronave é outra
+      toRoom(r, { t: 'chip', from: c.id, o: o === 1 ? 1 : o === 0 && p ? 0 : 2, p, ...(lost && r.mode === 'ffa' ? { ct: newCt(r) } : {}) }); break;
     }
     case 'ffaNew': if (pvp(r) && r.over) startFfa(r); break;
     case 'rtc': { // signaling de voz (offer/answer/ice) só para um jogador da mesma sala; o áudio vai direto P2P
@@ -457,7 +463,7 @@ function onMsg(c, txt) {
     }
     case 'pvp': { // tiro num jogador: só para esse jogador
       const t = r.clients.get(m.to | 0), d = +m.d;
-      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw ? 100 : 25)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0 });
+      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw ? 100 : m.k ? 50 : 25)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0 }); // k: míssil/rocket
       break;
     }
   }
