@@ -74,6 +74,13 @@ sudo ufw allow 8080/tcp
 - Nos outros jogadores vê-se o que têm na mão: a arma ou o escudo erguido.
 - Cada inimigo abatido mostra uma caveira vermelha por cima durante 4 s, que depois desvanece.
 
+## Recordes co-op (leaderboard)
+
+- Botão **🏆 RECORDES CO-OP** no menu: a melhor ronda de cada **conta**, ordenada pelo tempo até o quarto ficar limpo (menos é melhor; empate → mais precisão). Mostra também a precisão nessa ronda, quantos jogadores tinha a equipa e quantas rondas ganhas contaram.
+- O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo na ronda e pára quando a ronda é ganha (todos os bots abatidos). Conta para todos os que jogaram essa ronda, cada um com a sua precisão.
+- No fim da ronda aparece o teu tempo e se foi **novo recorde pessoal** (com a posição na tabela). Sem conta, o tempo aparece mas não fica guardado.
+- Fica em `data/profiles.json` (campo `coop` de cada conta). Também em `http://<ip>:8080/leaderboard.json`.
+
 ## Voz (Proximity Chat)
 - Voz por proximidade entre jogadores da mesma sala (direto P2P; se não ligar, passa pelo servidor).
 - Death comms: quem te mata ouve-te a volume total durante 2,5 s.
