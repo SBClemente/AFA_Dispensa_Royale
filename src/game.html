@@ -15,7 +15,7 @@ const CFG = {
   bot: { hp: 3, range: 2.4, speed: 0.5, dmg: 8, shotSpeed: 4.0, cdMin: 0.9, cdMax: 1.7, spread: 0.035, fov: Math.cos(1.35), hear: 1.5 },
   resH: 720                                  // resolução vertical interna máxima (ajusta-se sozinha para manter 60 FPS; era 540)
 };
-const IS_TOUCH = window.matchMedia ? matchMedia('(pointer: coarse)').matches : ('ontouchstart' in window);
+const IS_TOUCH = MOBILE.isTouch;
 
 // ================= RENDERER =================
 const canvas = $('c');
@@ -69,14 +69,16 @@ const postScene = new T.Scene(), postCam = new T.OrthographicCamera(-1, 1, 1, -1
 postScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), postMat));
 let resScale = 1; // reduzido automaticamente se o FPS cair
 function resize() {
-  const w = innerWidth, h = innerHeight;
-  const s = Math.min(1, CFG.resH * resScale / h) * Math.min(1.5, devicePixelRatio || 1);
-  const rw = Math.max(1, Math.round(w * Math.min(1, s))), rh = Math.max(1, Math.round(h * Math.min(1, s)));
+  const [w, h] = MOBILE.size();
+  // telemóvel: até 1.5 píxeis por ponto (mais do que isso só gasta GPU); PC: como antes
+  let s = Math.min(1, CFG.resH * resScale / h) * Math.min(1.5, devicePixelRatio || 1);
+  if (IS_TOUCH) s = Math.min(Math.min(MOBILE.RATIO, devicePixelRatio || 1) * resScale, CFG.resH / h); else s = Math.min(1, s);
+  const rw = Math.max(1, Math.round(w * s)), rh = Math.max(1, Math.round(h * s));
   renderer.setSize(rw, rh, false); rt.setSize(rw, rh); postMat.uniforms.px.value.set(1 / rw, 1 / rh);
   camera.aspect = gunCam.aspect = w / h;
   camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+MOBILE.watchSize(resize); resize();
 
 // ================= TEXTURAS PROCEDURAIS =================
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -788,7 +790,6 @@ function toggleShield() {
   if (state !== 'play' || P.chute || (typeof CHIP !== 'undefined' && CHIP.state === 'flying')) return;
   if (!P.shield && P.gb > 0) return; // guard break: escudo bloqueado
   P.shield = !P.shield; input.fire = false; SFX.swap();
-  if (IS_TOUCH_ACTIVE) $('btnShield').textContent = P.shield ? 'ARMA' : 'ESCUDO';
 }
 addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat) toggleShield(); });
 // o escudo só protege o que vem da frente (cone de ~150°) e depois de erguido
@@ -804,7 +805,6 @@ function blockFX(p, cost) {
   if (P.sta <= 0) { // GUARD BREAK: o escudo cai e fica bloqueado 1,2 s
     P.sta = 0; P.staLock = true; P.shield = false; P.gb = 1.2; P.shake = 0.35;
     SFX.overheat(); addFeed('GUARD BREAK!');
-    if (IS_TOUCH_ACTIVE) $('btnShield').textContent = 'ESCUDO';
   }
 }
 
@@ -1023,7 +1023,7 @@ function moveBody(b, dt) {
 // ================= INPUT =================
 const keys = {};
 const KH = { off: false, txt: '' }; try { KH.off = localStorage.getItem('dr_keys') === '0'; } catch (e) { /* ignora */ }
-const input = { mx: 0, mz: 0, fire: false, jump: false };
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -1074,52 +1074,9 @@ document.addEventListener('pointerlockchange', () => {
   if (!locked && state === 'play' && !IS_TOUCH_ACTIVE) pause();
 });
 
-// Touch: joystick à esquerda, olhar à direita, botões
+// Touch: joystick, mira e botões vivem em client/mobile.js
 let IS_TOUCH_ACTIVE = false;
-const stick = { id: null, ox: 0, oy: 0 }, look = { id: null, x: 0, y: 0 };
-const stickBase = $('stickBase'), stickKnob = $('stickKnob');
-function onTouchStart(e) {
-  if (state !== 'play') return;
-  e.preventDefault();
-  for (const t of e.changedTouches) {
-    if (t.target.id === 'btnFire') { input.fire = true; input.fireId = t.identifier; t.target.classList.add('down'); continue; }
-    if (t.target.id === 'btnShield') { toggleShield(); continue; }
-    if (t.target.id === 'btnJump') { input.jump = true; t.target.classList.add('down'); setTimeout(() => t.target.classList.remove('down'), 120); continue; }
-    if (t.clientX < innerWidth * 0.45 && stick.id === null) {
-      stick.id = t.identifier; stick.ox = t.clientX; stick.oy = t.clientY;
-      stickBase.style.display = 'block'; stickBase.style.left = t.clientX + 'px'; stickBase.style.top = t.clientY + 'px';
-      stickKnob.style.transform = 'translate(0,0)';
-    } else if (look.id === null) { look.id = t.identifier; look.x = t.clientX; look.y = t.clientY; }
-  }
-}
-function onTouchMove(e) {
-  e.preventDefault();
-  for (const t of e.changedTouches) {
-    if (t.identifier === stick.id) {
-      let dx = t.clientX - stick.ox, dy = t.clientY - stick.oy; const m = Math.hypot(dx, dy), R = 50;
-      if (m > R) { dx *= R / m; dy *= R / m; }
-      input.mx = dx / R; input.mz = dy / R;
-      stickKnob.style.transform = `translate(${dx}px,${dy}px)`;
-    } else if (t.identifier === look.id) {
-      P.yaw -= (t.clientX - look.x) * 0.009 * sens; P.pitch -= (t.clientY - look.y) * 0.009 * sens;
-      look.x = t.clientX; look.y = t.clientY;
-    }
-  }
-}
-function onTouchEnd(e) {
-  for (const t of e.changedTouches) {
-    if (t.identifier === stick.id) { stick.id = null; input.mx = input.mz = 0; stickBase.style.display = 'none'; }
-    if (t.identifier === look.id) look.id = null;
-    if (t.identifier === input.fireId) { input.fire = false; input.fireId = null; $('btnFire').classList.remove('down'); }
-  }
-}
 const touchLayer = $('touch');
-for (const el of [canvas, touchLayer]) {
-  el.addEventListener('touchstart', onTouchStart, { passive: false });
-  el.addEventListener('touchmove', onTouchMove, { passive: false });
-  el.addEventListener('touchend', onTouchEnd); el.addEventListener('touchcancel', onTouchEnd);
-}
-addEventListener('touchstart', () => { if (!IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = true; if (state === 'play') touchLayer.hidden = false; } }, { passive: true });
 
 // ================= ESTADO DO JOGO (apenas em memória) =================
 let state = 'menu', elapsed = 0, shotsFired = 0, shotsHit = 0, aimBot = null;
@@ -1210,7 +1167,7 @@ function endGame(win) {
   const wasDead = state === 'dead' || state === 'lose';
   state = win ? 'win' : 'lose'; input.fire = false; P.afk = false;
   killEl.hidden = true; killTag.visible = false; $('hud').classList.remove('nobody');
-  touchLayer.hidden = true; stickBase.style.display = 'none'; stick.id = look.id = null;
+  touchLayer.hidden = true;
   if (document.exitPointerLock && locked) document.exitPointerLock();
   hideOverlays();
   const acc = shotsFired ? Math.round(100 * shotsHit / shotsFired) : 0;
@@ -1258,7 +1215,7 @@ $('btnQuit').addEventListener('click', () => { // sai da sala (e da voz) e volta
   if (NET.on) netRaw({ t: 'leave' });
   leaveRoomLocal(); musicStart();
 });
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move · direito aponta · botões FOGO, SALTO e ESCUDO · telemóvel deitado';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: sprint) · direito aponta · FOGO e ESCUDO: manter premido, arrastar também aponta · AGACHAR liga/desliga · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'ON' : 'OFF');
@@ -2301,6 +2258,7 @@ function chipFly(dt) {
   if (keys.KeyA || keys.ArrowLeft) P.yaw += dt * 1.6 * sens; if (keys.KeyD || keys.ArrowRight) P.yaw -= dt * 1.6 * sens;
   if (keys.ArrowUp || keys.Space) P.pitch += dt * 1.2 * sens; // subir: rato, seta ou Espaço
   if (keys.ArrowDown || keys.KeyC || keys.ControlLeft || keys.ControlRight) P.pitch -= dt * 1.2 * sens; // descer: rato, seta, C ou Ctrl
+  P.pitch += input.climb * dt * 1.2 * sens;
   P.yaw -= input.mx * dt * 1.6;
   let th = 0; if (keys.KeyW) th += 1; if (keys.KeyS) th -= 1; th -= input.mz;
   C.thr = Math.max(0, Math.min(1, C.thr + th * dt * 0.9));
@@ -2387,7 +2345,7 @@ function chipFly(dt) {
 }
 function updateChip(dt) {
   const C = CHIP;
-  if (isAir()) { airPads(dt); promptEl.hidden = true; btnPlane.style.display = 'none'; $('btnShield').style.display = 'none'; return; }
+  if (isAir()) { airPads(dt); promptEl.hidden = true; btnPlane.style.display = 'none'; return; }
   if (C.state === 'hidden' || C.state === 'gone') { if ((C.next -= dt) <= 0) parkChip(); }
   else if (C.state === 'parked') {
     chipTag.visible = true; chipTag.position.set(chip.position.x, chip.position.y + 0.13 + Math.sin(elapsed * 4) * 0.01, chip.position.z);
@@ -3401,8 +3359,9 @@ function micHUD() {
 }
 addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || e.repeat || (e.target && e.target.tagName === 'INPUT')) return;
-  VOICE.muted = !VOICE.muted; if (VOICE.mic) VOICE.mic.enabled = !VOICE.muted; micHUD();
+  toggleMic();
 });
+function toggleMic() { VOICE.muted = !VOICE.muted; if (VOICE.mic) VOICE.mic.enabled = !VOICE.muted; micHUD(); }
 function voicePeer(id) {
   let v = VOICE.pcs.get(id); if (v) return v;
   const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
@@ -3966,7 +3925,7 @@ function startDeathCam(src) {
   DC.src = src || { name: 'fogo inimigo', bi: -1 }; P.lastHit = DC.src;
   state = 'dead'; DC.t = 0; P.hp = 0; dropAWP(); updateHUD();
   input.fire = false; P.shield = false; P.afk = false;
-  touchLayer.hidden = true; stickBase.style.display = 'none'; stick.id = look.id = null;
+  touchLayer.hidden = true;
   if (document.exitPointerLock && locked && !isFFA()) document.exitPointerLock();
   DC.body.copy(P.pos); DC.yaw0 = P.cy;
   DC.cam.copy(camera.position); camera.getWorldDirection(_sv3); DC.look.copy(camera.position).addScaledVector(_sv3, 0.3);
@@ -4051,11 +4010,11 @@ function updateSpec(dt) {
       cam.set(p.pos.x + bx * 0.32, p.pos.y + 0.17, p.pos.z + bz * 0.32);
       camClamp(_sv3.set(p.pos.x, p.pos.y + 0.08, p.pos.z), cam);
     }
-    specEl.textContent = `A VER: ${p.name} · ${p.st === 'dead' ? 'ABATIDO' : '♥' + Math.ceil(p.hp)} · clica/espaço: próximo (${n + 1}/${L.length}) · ESC: sair`;
+    specEl.textContent = `A VER: ${p.name} · ${p.st === 'dead' ? 'ABATIDO' : '♥' + Math.ceil(p.hp)} · ${IS_TOUCH_ACTIVE ? 'toca' : 'clica/espaço'}: próximo (${n + 1}/${L.length})` + (IS_TOUCH_ACTIVE ? '' : ' · ESC: sair');
   } else {
     const a = elapsed * 0.15;
     cam.set(W / 2 + Math.sin(a) * 1.6, 1.5, D / 2 + Math.cos(a) * 2.6); lk.set(W / 2, 0.3, D / 2);
-    specEl.textContent = 'MODO ESPECTADOR · à espera de jogadores… · ESC: sair';
+    specEl.textContent = 'MODO ESPECTADOR · à espera de jogadores…' + (IS_TOUCH_ACTIVE ? '' : ' · ESC: sair');
   }
   const k = 1 - Math.exp(-dt * 6);
   SPEC.cam.lerp(cam, k); SPEC.look.lerp(lk, k);
@@ -4112,9 +4071,9 @@ function walk(dt) {
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
   // sprint (Shift) com stamina: nunca com o escudo erguido
-  P.crouch = !!(keys.ControlLeft || keys.ControlRight || keys.KeyC) && !P.afk && !P.chute; // agachar: mais lento e mais preciso
+  P.crouch = !!(keys.ControlLeft || keys.ControlRight || keys.KeyC || input.crouch) && !P.afk && !P.chute; // agachar: mais lento e mais preciso
   P.cr += ((P.crouch ? 1 : 0) - P.cr) * (1 - Math.exp(-dt * 30));
-  const wantSp = (keys.ShiftLeft || keys.ShiftRight) && iz < -0.1 && !P.afk && !P.chute && !P.crouch;
+  const wantSp = (keys.ShiftLeft || keys.ShiftRight || input.sprint) && iz < -0.1 && !P.afk && !P.chute && !P.crouch;
   P.sprint = wantSp && !P.shield && !P.staLock && P.sta > 0;
   if (P.sprint) { P.sta -= dt * 0.25; P.staT = 0; if (P.sta <= 0) { P.sta = 0; P.staLock = true; } }
   else if ((P.staT += dt) >= 0.8) P.sta = Math.min(1, P.sta + dt * (P.shield ? 0.12 : 0.3));
@@ -4185,6 +4144,7 @@ function updateFX(dt) {
   shieldTxt.style.color = P.gb > 0 && !P.shield ? '#f53' : P.swap < 1 ? '#ffd23a' : '';
   crossEl.style.visibility = P.swap > 0.5 || P.scope ? 'hidden' : '';
 }
+const RES_MIN = IS_TOUCH ? MOBILE.MIN_RES : 0.4;
 const fpsEl = $('fps'), fpsT = []; let fpsUi = 0, lowT = 0, highT = 0;
 function trackFPS(raw) { // frames desenhados no último segundo, atualizado a cada 250 ms
   const now = performance.now(); fpsT.push(now);
@@ -4196,12 +4156,16 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
   fpsEl.style.color = fps >= 55 ? '#7f7' : fps >= 40 ? '#ff7' : '#f77';
   if (state === 'play') { // resolução adaptativa
     if (fps < 55) { lowT += win; highT = 0; } else if (fps >= 59) { highT += win; lowT = 0; } else { lowT = highT = 0; }
-    if (lowT >= 1.5 && resScale > 0.4) { resScale = Math.max(0.4, resScale - 0.1); resize(); lowT = 0; }
+    if (lowT >= 1.5 && resScale > RES_MIN) { resScale = Math.max(RES_MIN, resScale - 0.1); resize(); lowT = 0; }
     if (highT >= 6 && resScale < 1) { resScale = Math.min(1, resScale + 0.1); resize(); highT = 0; }
   }
 }
+const touchUI = MOBILE.init({ P, input, canvas, toggleShield, tabBoard, toggleMic, pause, stopSpec,
+  get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
+  get on() { return IS_TOUCH_ACTIVE; }, set on(v) { IS_TOUCH_ACTIVE = v; },
+  get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });
 function frame() {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); touchUI.tick();
   const raw = clock.getDelta(), dt = Math.min(0.05, raw);
   trackFPS(raw);
   if (state === 'play') localUpdate(dt);

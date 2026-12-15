@@ -63,6 +63,12 @@ sudo ufw allow 8080/tcp
 - Shift correr (stamina) · C ou Ctrl agachar (só a câmara desce; mais lento e mais preciso, sem sprint) · F entrar/sair do Chipmunk
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora
 - Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
+
+### Telemóvel
+
+- Joga deitado. Polegar esquerdo move (até à borda: sprint), direito aponta. FOGO e ESCUDO são de manter premido (arrastar também aponta); AGACHAR liga/desliga. No avião: joystick acelera e vira, SOBE/DESCE, SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
+- Sem barra de endereços: no menu do browser (iPhone: Partilhar) escolhe **Adicionar ao Ecrã Principal** e abre o jogo pelo ícone. No iPhone é a forma mais segura de ter ecrã inteiro.
+- Código: `client/mobile.js` (embutido no `index.html` por `node src/build.js`).
 - H mostra/esconde o bloco de controlos (canto inferior direito; muda sozinho a pé / no avião)
 - Tab (manter) quadro ao vivo · M micro on/off · ESC pausa: volume de efeitos, volume do Game Chat, sensibilidade (desde 0,05) e SAIR PARA O MENU
 

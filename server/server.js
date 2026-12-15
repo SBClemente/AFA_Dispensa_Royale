@@ -66,6 +66,13 @@ const server = http.createServer((req, res) => {
       res.end(data);
     });
   }
+  if (url === '/manifest.json' || url === '/icon.png') { // "Adicionar ao Ecrã Principal" no telemóvel
+    return fs.readFile(path.join(path.dirname(GAME), url.slice(1)), (err, data) => {
+      if (err) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': url === '/icon.png' ? 'image/png' : 'application/manifest+json; charset=utf-8', 'Cache-Control': 'max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+      res.end(data);
+    });
+  }
   if (url === '/status.json') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(statusJson()));
