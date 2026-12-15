@@ -8,7 +8,7 @@ const http = require('http'), https = require('https'), fs = require('fs'), path
 
 const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
-const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SK = require('../client/skins.js');
+const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SK = require('../client/skins.js'), DY = require('./daily');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
@@ -179,7 +179,7 @@ function pickHost(r) { // anfitrião = quem já é (com a janela visível) ou o 
 const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para testes
 function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = 0; c.played = false; c.rd = null; }
 // ---- contas: login, uniforme e carreira ----
-const career = (c, d) => { if (c && c.acct) { PF.add(c.acct, d); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos
+const career = (c, d) => { if (c && c.acct) { PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
 function roundDone(r, winner) { // fim de ronda: conta para quem jogou
   for (const c of r.clients.values()) {
@@ -372,6 +372,13 @@ function onMsg(c, txt) {
   if (m.t === 'invite') return invite(c, clean(m.name, 12, ''));
   if (m.t === 'ntfy') return PF.setNtfy(c.acct, m.topic) ? toast(c, PF.ntfyOf(c.acct) ? 'Avisos no telemóvel ligados.' : 'Avisos no telemóvel desligados.') : toast(c, 'Tópico inválido: usa letras, números, - e _ (até 64).', 1);
   if (m.t === 'lb') return send(c, { t: 'lb', list: lbList(25) }); // recordes co-op (também no menu)
+  if (m.t === 'feats') return send(c, DY.feats()); // feitos do dia + recordes de sempre
+  if (m.t === 'prof') { // perfil público de um jogador (lista JOGADORES): carreira, hoje e arsenal, sem PIN, tokens nem ntfy
+    const key = PF.keyOf(clean(m.name, 12, '')), v = PF.pub(key); if (!v) return toast(c, 'Esse jogador já não existe.', 1);
+    const sk = v.items.map((id) => SK.get(id)).filter(Boolean).sort((a, b) => b.r - a.r)[0];
+    const on = [...clients.values()].find((o) => o.ready && o.acct === key);
+    return send(c, { t: 'prof', ...v, items: v.items.length, bestSkin: sk ? [sk.name, sk.r] : null, st: on ? (on.room ? MODE_N[on.room.mode] : 1) : 0, ...DY.of(key) });
+  }
   if (m.t === 'prefs') { if (c.acct) PF.setPrefs(c.acct, m); return; }
   if (INV.handle(c, m)) return; // arsenal: caixas, equipar, vender, trocas
   if (m.t === 'outfit') { // só a string do uniforme, e só quando muda

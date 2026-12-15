@@ -228,6 +228,13 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #rkGrid h3{margin:4px 0 2px;font-size:13px;color:#9fd27a;letter-spacing:1px}#rkGrid .grp{display:flex;flex-wrap:wrap;gap:8px}
 #rkGrid .grp div{width:96px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;background:#1c2230;border:2px solid #333;font-size:11px;text-align:center;color:#cdd}
 #rkGrid .grp div.on{border-color:#ffd23a;background:#2f2f22}#rkGrid .grp div.got{border-color:#4a6a40}#rkGrid small{color:#9aa}
+.xov{justify-content:flex-start;background:rgba(8,10,20,.95);z-index:20;overflow:auto}.xov h1{font-size:clamp(20px,4.5vw,34px);margin:0}.xov h2{font-size:15px;color:#9fd27a;letter-spacing:1px;margin:6px 0 0}
+#ftNote{color:#cdd;font-size:13px;margin:0}.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;width:100%;max-width:960px}
+.xgrid>div{background:#1c2230;border:2px solid #333;border-radius:8px;padding:8px 10px;font-size:13px;color:#cdd;line-height:1.35}.xgrid>div b{display:block;color:#ffd23a;font-size:12px;letter-spacing:.5px;margin-bottom:2px}
+.xgrid>div.bad{border-color:#5a2a2a}.xgrid>div.bad b{color:#ff8a7a}.xgrid>div.good{border-color:#4a6a40}.xgrid>div em{font-style:normal;color:#fff;font-weight:700}
+#pfHead{display:flex;gap:14px;align-items:center}#pfThumb{width:72px;height:108px;border-radius:10px;background:linear-gradient(#5d6a80,#2c3342)}#pfSub{color:#cdd;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#devList{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;max-width:760px}#devList article{background:#1c2230;border-left:3px solid #9fd27a;border-radius:6px;padding:6px 12px}#devList h3{margin:4px 0;font-size:14px;color:#ffd23a}#devList ul{margin:0 0 4px;padding-left:18px;font-size:13px;color:#cdd;line-height:1.45}
+.us .nm{cursor:pointer}.us .nm:hover{text-decoration:underline}
 #ovLb{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20;overflow:auto}
 #ovLb h1{font-size:clamp(22px,5vw,38px)}
 #lbTab{border-collapse:collapse;margin:6px auto 10px;font-size:15px}
@@ -400,7 +407,9 @@ html,body{overscroll-behavior:none}
     <div><h1>QUARTO 1:18</h1><div class="sub">OPERAÇÃO DISPENSA ROYALE</div></div>
     <div id="netStatus" class="pill" role="status">a ligar ao servidor…</div>
     <nav id="topNav" hidden>
+      <button id="btnFeats" class="ghost">Feitos do dia</button>
       <button id="btnLb" class="ghost">Recordes</button>
+      <button id="btnDev" class="ghost">Dev notes</button>
       <button id="btnRanks" class="ghost">Postos</button>
       <button id="btnArs" class="ghost">Arsenal<i id="arsBadge" class="ib" hidden></i></button>
       <button id="btnHelp" class="ghost">Como jogar</button>
@@ -465,6 +474,15 @@ html,body{overscroll-behavior:none}
   <div id="arsBody"></div>
   <div id="reel" hidden><div id="reelWin"><div id="reelLine"></div><div id="reelStrip"></div></div><div id="reelOut"></div></div>
 </div>
+<div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
+<div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
+<div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Menu principal · 15/12</h3><ul><li>Novo: <b>Feitos do dia</b> com os melhores e os piores de hoje e os recordes de sempre do servidor.</li><li>Clica num nome em JOGADORES para abrir o perfil completo (carreira, hoje, posto, arsenal).</li><li>Música do menu nova: tema de guerra em Ré menor com cordas, metais e taikos.</li></ul></article>
+  <article><h3>Arsenal · 15/12</h3><ul><li>Caixas Esquadra e Delírio com skins de arma, escudo, AWP e faca (tecla 3).</li><li>Créditos por abate e por ronda, uma caixa a cada 3 rondas e propostas de troca entre jogadores.</li><li>Facada e mísseis também no PvP.</li></ul></article>
+  <article><h3>Frota da FAP · 15/12</h3><ul><li>9 aeronaves com modelos, física e armas por classe; escolhe a tua antes de descolar.</li><li>Áudio 3D com Doppler e controlos táteis no telemóvel.</li></ul></article>
+  <article><h3>Postos e contas · 15/12</h3><ul><li>Postos da Força Aérea no deathmatch, de Soldado a Marechal.</li><li>Conta obrigatória, painel JOGADORES com convites e versões M/F das skins.</li></ul></article>
+  <article><h3>Dogfight · 15/12</h3><ul><li>Modo DOGFIGHT AÉREO na Sala 1, com os aviões estacionados nas bancadas.</li></ul></article>
+</div><button class="xclose">FECHAR</button></div>
 <div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no DEATHMATCH (FFA) com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
 <div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>

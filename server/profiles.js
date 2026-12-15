@@ -158,7 +158,11 @@ function arsenal(key) { // objeto vivo do inventário da conta (criado na 1.ª v
   if (!p.arsenal) p.arsenal = { coins: 150, crates: { mil: 1, fan: 1 }, items: [], eq: {}, nextU: 1, prog: 0 };
   return p.arsenal;
 }
+function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens, ntfy nem preferências)
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.coop || null, coopRuns: p.coopRuns || 0,
+    rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
+}
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load();
-module.exports = { arsenal, nameOf, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };

@@ -850,33 +850,48 @@ const SFX = {
   lose() { [392, 330, 262, 196].forEach((f, i) => this.tone('triangle', f, f * 0.97, 0.3, 0.2, i * 0.22)); }
 };
 
-// ================= MÚSICA DO MENU: marcha militar 8-bit (sintetizada, sem ficheiros) =================
-const MUSIC = { on: true, playing: false, timer: 0, step: 0, next: 0 };
-const BPM = 112, SPB = 60 / BPM / 2; // colcheias
+// ================= MÚSICA DO MENU: tema de guerra (sintetizado, sem ficheiros) =================
+// Ré menor a 88 BPM, 8 compassos em ciclo: cordas graves em ostinato, coro de cordas, taikos; os metais entram no 5.º compasso.
+const MUSIC = { on: true, playing: false, timer: 0, step: 0, next: 0, bus: null };
+const BPM = 88, SPB = 60 / BPM / 4; // semicolcheias
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
-// 4 compassos: toque de clarim + resposta, baixo em quintas, caixa na 2 e 4 e rufo no fim
-const MEL = [67, 0, 72, 72, 72, 0, 76, 0,  79, 0, 76, 0, 72, 0, 67, 0,  69, 0, 69, 72, 77, 0, 76, 74,  72, 0, 67, 0, 72, 0, 0, 0,
-             67, 0, 72, 72, 72, 0, 76, 0,  79, 0, 79, 81, 79, 0, 76, 0,  77, 0, 74, 0, 71, 0, 74, 77,  76, 0, 72, 0, 72, 0, 0, 0];
-const BAS = [48, 0, 43, 0, 48, 0, 43, 0,  48, 0, 43, 0, 48, 0, 43, 0,  41, 0, 48, 0, 41, 0, 48, 0,  43, 0, 50, 0, 43, 0, 0, 0,
-             48, 0, 43, 0, 48, 0, 43, 0,  48, 0, 43, 0, 48, 0, 43, 0,  43, 0, 50, 0, 43, 0, 50, 0,  48, 0, 43, 0, 48, 0, 0, 0];
+const CH = [[50, 3], [46, 4], [43, 3], [45, 4], [50, 3], [46, 4], [48, 4], [45, 4]]; // [fundamental, 3.ª] de cada compasso: Rém Si♭ Sol m Lá | Rém Si♭ Dó Lá
+const OST = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0]; // acentos do ostinato (3+3+2)
+const HORN = new Map([[64, [62, 6]], [70, [65, 2]], [72, [69, 8]], [80, [70, 8]], [88, [69, 4]], [92, [65, 4]], [96, [67, 6]], [102, [69, 2]], [104, [72, 8]], [112, [69, 12]], [124, [73, 4]]]); // passo -> [nota, duração]
+function mVoice(type, f, dur, vol, d, cut, att, det) { // oscilador com filtro e envelope lento (cordas/metais)
+  const c = SFX.ctx, t = c.currentTime + d, o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+  o.type = type; o.frequency.value = f; if (det) o.detune.value = det; fl.type = 'lowpass'; fl.frequency.value = cut;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.setTargetAtTime(0.0001, t + Math.max(att, dur - 0.05), 0.04 + dur * 0.2);
+  o.connect(fl); fl.connect(g); g.connect(MUSIC.bus); o.start(t); o.stop(t + dur * 2 + 0.4);
+}
 function musicNote(i, t) {
-  const c = SFX.ctx, d = Math.max(0, t - c.currentTime);
-  if (MEL[i]) SFX.tone('square', midi(MEL[i]), midi(MEL[i]), SPB * 0.8, 0.05, d);
-  if (BAS[i]) SFX.tone('triangle', midi(BAS[i]), midi(BAS[i]), SPB * 1.7, 0.13, d);
-  if (i % 4 === 0) SFX.tone('sine', 130, 45, 0.12, 0.22, d);                                  // bombo
-  if (i % 4 === 2) { SFX.noise(0.09, 0.16, 5000, d); SFX.tone('triangle', 200, 160, 0.06, 0.08, d); } // caixa
-  if (i % 32 >= 28) for (let k = 0; k < 3; k++) SFX.noise(0.05, 0.08 + k * 0.03, 6000, d + k * SPB / 3); // rufo
+  const c = SFX.ctx, d = Math.max(0, t - c.currentTime), bar = i >> 4, s = i & 15, [r, th] = CH[bar], late = bar >= 4;
+  if (!MUSIC.bus) { MUSIC.bus = c.createGain(); MUSIC.bus.connect(SFX.out); }
+  const dst = SFX.dst; SFX.dst = MUSIC.bus; // taikos e caixa também passam pelo bus da música
+  mVoice('sawtooth', midi(r), SPB * 0.9, OST[s] ? 0.055 : 0.025, d, OST[s] ? 1200 : 700, 0.008); // ostinato
+  if (OST[s]) mVoice('sine', midi(r - 12), SPB * 1.6, 0.11, d, 400, 0.005);                    // sub
+  if (s === 0) for (const [n, det] of [[r + 12, -7], [r + 12 + th, 6], [r + 19, -4], [r + 19, 9]]) mVoice('sawtooth', midi(n), SPB * 16, late ? 0.022 : 0.016, d, 900, 0.5, det); // coro de cordas
+  const h = HORN.get(i);
+  if (h) { mVoice('sawtooth', midi(h[0]), SPB * h[1], 0.045, d, 1500, 0.07, -6); mVoice('sawtooth', midi(h[0]), SPB * h[1], 0.035, d, 1500, 0.07, 7); mVoice('sawtooth', midi(h[0] - 12), SPB * h[1], 0.03, d, 800, 0.09); }
+  if (s === 0 || s === 6 || s === 10 || (late && s === 13) || (bar === 7 && s >= 12)) { SFX.tone('sine', 95, 38, 0.45, s ? 0.2 : 0.28, d); SFX.noise(0.12, 0.05, 900, d); } // taikos
+  if (s === 0 && bar % 2 === 0) SFX.tone('sine', 58, 28, 1.3, 0.26, d);                             // trovão grave
+  if (late && (s === 4 || s === 12)) SFX.noise(0.1, 0.07, 3500, d, 'bandpass', 0.8);                // caixa militar
+  if (bar === 3 && s >= 12) SFX.noise(0.05, 0.04 + (s - 12) * 0.02, 5000, d);                     // rufo antes dos metais
+  SFX.dst = dst;
 }
 function musicTick() {
   const c = SFX.ctx; if (!c) return;
-  while (MUSIC.next < c.currentTime + 0.2) { musicNote(MUSIC.step, MUSIC.next); MUSIC.step = (MUSIC.step + 1) % MEL.length; MUSIC.next += SPB; }
+  while (MUSIC.next < c.currentTime + 0.2) { musicNote(MUSIC.step, MUSIC.next); MUSIC.step = (MUSIC.step + 1) % 128; MUSIC.next += SPB; }
 }
 function musicStart() {
   if (!MUSIC.on || MUSIC.playing || !SFX.ctx || state === 'play') return;
   MUSIC.playing = true; MUSIC.step = 0; MUSIC.next = SFX.ctx.currentTime + 0.08;
   MUSIC.timer = setInterval(musicTick, 50);
 }
-function musicStop() { MUSIC.playing = false; clearInterval(MUSIC.timer); }
+function musicStop() { // corta já as notas longas que ficaram agendadas
+  MUSIC.playing = false; clearInterval(MUSIC.timer);
+  if (MUSIC.bus) { MUSIC.bus.gain.setTargetAtTime(0, SFX.ctx.currentTime, 0.08); MUSIC.bus = null; }
+}
 
 // ================= ARMA (viewmodel) =================
 const gunGeo = new Geo()
@@ -1323,7 +1338,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { resetWorld(); resetPlayer(); P.kills = 0; dropAWP(); }
-function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick']) $(id).hidden = true; AIR.open = false; }
+function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick']) $(id).hidden = true; AIR.open = false; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -4368,6 +4383,8 @@ function netOn(m) {
     case 'wins': setWins(m); break;
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
     case 'lb': if (Array.isArray(m.list)) fillLb(m.list); break;
+    case 'feats': renderFeats(m); break;
+    case 'prof': renderProf(m); break;
     case 'coopRec': coopRec(m); break;
     case 'rank': onRank(m); break;
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
@@ -4768,7 +4785,7 @@ function gateMode(create) {
 }
 function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da conta
   ACC.me = null; ACC.ready = true; acctStore(null); USERS.list = []; NET.conn = true;
-  $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = $('ovRanks').hidden = $('ovArs').hidden = true;
+  $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = $('ovRanks').hidden = $('ovArs').hidden = $('ovFeats').hidden = $('ovProf').hidden = true;
   acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
 }
 // ---------------- jogadores registados, convites e avisos ----------------
@@ -4784,12 +4801,68 @@ function renderUsers() {
   const L = $('userList'), top = L.scrollTop; L.textContent = '';
   for (const [n, s, txt] of rows) {
     const me = n.toLowerCase() === mine, d = el('div', 'us' + (s ? ' on' : '')), t = el('div', '', n + (me ? ' (tu)' : '')); t.appendChild(el('small', '', txt)); d.append(el('i'), t);
+    t.className = 'nm'; t.title = 'Ver perfil de ' + n; t.addEventListener('click', () => netRaw({ t: 'prof', name: n })); // perfil completo
     if (!me) { const b = el('button', '', 'Convidar'); b.setAttribute('aria-label', 'Convidar ' + n); b.addEventListener('click', () => netRaw({ t: 'invite', name: n })); d.appendChild(b); }
     L.appendChild(d);
   }
   L.scrollTop = top;
 }
 setInterval(renderUsers, 5000);
+// ---------------- feitos do dia, perfil de jogador e dev notes ----------------
+const nf = (v) => Math.round(+v || 0).toLocaleString('pt-PT');
+function frase(arr, salt) { let h = 0; for (const ch of salt) h = (h * 31 + ch.charCodeAt(0)) | 0; return arr[Math.abs(h) % arr.length]; } // fixa durante o dia
+function featCard(G, cls, title, txt) { const d = el('div', cls); d.appendChild(el('b', '', title)); d.appendChild(el('span', '', txt)); G.appendChild(d); }
+function renderFeats(m) {
+  const T = m.top || {}, day = cleanTxt(m.day, 10), G = $('ftGrid'), R = $('ftRec'); G.textContent = R.textContent = '';
+  const nm = (a) => cleanName(a[0]), v = (a) => nf(a[1]), rar = (r) => (SKINS.RARITY[r | 0] || SKINS.RARITY[0]).name;
+  const F = [ // [chave, classe, título, frases]: {n} = nome, {v} = valor, {x} = extra
+    ['kills', 'good', '💀 CEIFEIRO DO DIA', ['{n} despachou {v} inimigos hoje. A Dispensa agradece.', '{n} já leva {v} abates. Alguém o trave.', '{v} abates para {n}. O quarto ficou mais vazio.']],
+    ['streak', 'good', '🔥 SÉRIE IMPARÁVEL', ['{n} fez {v} abates seguidos sem morrer. Lenda viva.', '{n} encadeou {v} abates de seguida. Ninguém lhe tocou.']],
+    ['dmg', 'good', '💥 ARTILHARIA PESADA', ['{n} distribuiu {v} de dano. Generoso.', '{n} causou {v} de dano: o Estado-Maior já pediu relatório.']],
+    ['wins', 'good', '🏆 VENCEDOR EM SÉRIE', ['{n} ganhou {v} rondas hoje.', '{v} vitórias para {n}. Que alguém lhe tire a coroa.']],
+    ['assists', 'good', '🤝 MELHOR ALA', ['{n} ajudou em {v} abates. O ala que todos querem.', '{v} assistências de {n}. Trabalho de equipa a sério.']],
+    ['luck', 'good', '🎰 SORTUDO DA CAIXA', ['{n} sacou {x} ({r}) numa caixa. Inveja geral.', '{n} abriu uma caixa e saiu-lhe {x} ({r}). Vai jogar no Euromilhões.']],
+    ['deaths', 'bad', '⚰ MAIS VEZES ABATIDO', ['{n} morreu {v} vezes hoje. O cemitério já tem lugar reservado.', '{n} caiu {v} vezes. Persistência não lhe falta.', '{v} mortes para {n}. A maca já sabe o caminho.']],
+    ['feeder', 'bad', '🎁 FORNECEDOR OFICIAL', ['{n} tem {v} mortes a mais do que abates. Obrigado pelos pontos.', '{n} ofereceu {v} abates de borla ao servidor.']],
+    ['unlucky', 'bad', '🧂 AZAR NA CAIXA', ['{n} abriu {x} caixas e só lhe saíram coisas comuns ({v}). Força.', '{n}: {x} caixas, {v} comuns. A sorte está de licença.']],
+    ['pacifist', 'bad', '🕊 PACIFISTA', ['{n} jogou {v} rondas sem um único abate. Objetor de consciência.', '{n}: {v} rondas, zero abates. Turismo de guerra.']],
+    ['rounds', '', '⏱ NÃO LARGA O JOGO', ['{n} já jogou {v} rondas hoje. Alguém lhe leve um café.', '{v} rondas para {n}. O servidor já o conhece pelo nome.']],
+  ];
+  let any = false;
+  for (const [k, cls, title, arr] of F) {
+    const a = Array.isArray(T[k]) && T[k]; if (!a) continue; any = true;
+    const r = k === 'luck' ? rar(a[1]) : '', x = k === 'luck' ? cleanTxt(a[2], 40) : k === 'unlucky' ? nf(a[2]) : '';
+    featCard(G, cls, title, frase(arr, day + k + nm(a)).replace('{n}', nm(a)).replace('{v}', v(a)).replace('{x}', x).replace('{r}', r));
+  }
+  $('ftNote').textContent = any ? (m.players | 0) + ' jogador' + ((m.players | 0) === 1 ? '' : 'es') + ' em ação hoje (' + day.split('-').reverse().join('/') + '). Recomeça à meia-noite.' : 'Ainda não aconteceu nada hoje. Vai jogar e fica aqui escrito.';
+  const RC = [['streak', '🔥 Maior série de abates', 'abates seguidos'], ['dayKills', '💀 Mais abates num dia', 'abates'], ['dayDmg', '💥 Mais dano num dia', 'de dano'],
+    ['dayWins', '🏆 Mais vitórias num dia', 'vitórias'], ['dayDeaths', '⚰ Mais mortes num dia', 'mortes'], ['crate', '🎰 Melhor saque de sempre', '']];
+  for (const [k, title, unit] of RC) {
+    const a = m.rec && Array.isArray(m.rec[k]) && m.rec[k]; if (!a) continue;
+    const when = cleanTxt(a[2], 10).split('-').reverse().join('/');
+    featCard(R, k === 'dayDeaths' ? 'bad' : '', title, cleanName(a[0]) + ': ' + (k === 'crate' ? cleanTxt(a[3], 40) + ' (' + rar(a[1]) + ')' : nf(a[1]) + ' ' + unit) + ' · ' + when);
+  }
+  if (!R.children.length) featCard(R, '', 'Sem recordes', 'O primeiro a jogar fica com todos.');
+  $('ovFeats').hidden = false;
+}
+function renderProf(m) {
+  const S = m.stats || {}, k = +S.totalKills || 0, d = +S.totalDeaths || 0, rp = Math.max(0, m.rp | 0), rk = RANKS.of(rp), st = Math.max(0, Math.min(4, m.st | 0));
+  $('pfName').textContent = cleanName(m.name); thumb(RUFA.valid(cleanTxt(m.outfit, 24)), $('pfThumb'));
+  const sub = $('pfSub'); sub.textContent = ''; sub.append(RANKS.canvas(rk, 24), el('span', '', RANKS.LIST[rk].name + ' · ' + nf(rp) + ' pts · ' + (st ? USER_ST[st] : 'Offline (' + ago(Math.max(0, (Date.now() - (+m.seen || 0)) / 1000)) + ')') + ' · desde ' + cleanTxt(m.since, 10).split('-').reverse().join('/')));
+  const G = $('pfGrid'); G.textContent = '';
+  const c = (t, txt, cls) => featCard(G, cls || '', t, txt);
+  c('CARREIRA', nf(k) + ' abates · ' + nf(d) + ' mortes · ' + nf(S.totalAssists) + ' assist.');
+  c('K/D', d ? (k / d).toFixed(2) : k ? '∞' : '0.00', k >= d ? 'good' : 'bad');
+  c('DANO TOTAL', nf(S.totalDamage));
+  c('RONDAS', nf(S.roundsPlayed) + ' jogadas · ' + nf(S.wins) + ' vitórias (' + (S.roundsPlayed ? Math.round(100 * S.wins / S.roundsPlayed) : 0) + '%)');
+  c('POSTO', 'Máximo ' + nf(m.rpPeak) + ' pts · ' + nf(m.rpGames) + ' deathmatches');
+  c('MELHOR SÉRIE', nf(m.bestStreak) + ' abates seguidos', 'good');
+  if (m.coop && m.coop.t) c('RECORDE CO-OP', (+m.coop.t).toFixed(1) + ' s · ' + (m.coop.acc | 0) + '% precisão · ' + nf(m.coopRuns) + ' rondas ganhas');
+  const T = m.today; c('HOJE', T ? nf(T.k) + ' abates · ' + nf(T.d) + ' mortes · ' + nf(T.dmg) + ' dano · série ' + nf(T.bs) : 'Ainda não jogou hoje.');
+  const bs = Array.isArray(m.bestSkin) && m.bestSkin;
+  c('ARSENAL', nf(m.items) + ' itens' + (bs ? ' · melhor: ' + cleanTxt(bs[0], 40) + ' (' + (SKINS.RARITY[bs[1] | 0] || SKINS.RARITY[0]).name + ')' : ''));
+  $('ovProf').hidden = false;
+}
 function toast(txt, cls, secs) {
   const d = el('div', 'toast' + (cls ? ' ' + cls : ''), txt), box = $('toasts'); box.appendChild(d);
   while (box.children.length > 4) box.firstChild.remove();
@@ -4900,6 +4973,9 @@ function acctInit() {
   $('btnLogin').addEventListener('click', go); $('tabLogin').addEventListener('click', () => gateMode(false)); $('tabNew').addEventListener('click', () => gateMode(true));
   $('btnLogout').addEventListener('click', () => netRaw({ t: 'logout', token: ACC.saved ? ACC.saved.token : '' }));
   $('btnLb').addEventListener('click', openLb); $('btnWard').addEventListener('click', openWard);
+  $('btnFeats').addEventListener('click', () => netRaw({ t: 'feats' })); $('btnDev').addEventListener('click', () => { $('ovDev').hidden = false; });
+  for (const b of document.querySelectorAll('.xclose')) b.addEventListener('click', () => { b.parentElement.hidden = true; });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovFeats').hidden = $('ovProf').hidden = $('ovDev').hidden = true; });
   $('btnRanks').addEventListener('click', openRanks); $('btnRanksClose').addEventListener('click', () => { $('ovRanks').hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovRanks').hidden = true; });
   $('btnArs').addEventListener('click', () => openArsenal()); $('btnArsClose').addEventListener('click', () => { if (!ARSU.reel) $('ovArs').hidden = true; });
