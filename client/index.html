@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-BBN1nee2nvoplpuHKBexg6Nlu04YkOKgpTkd5ssV0BA='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-spCRzr0TFRrqQnHhf/5+FYDeaHNqiQhWkE+VH4G8Z+g='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -491,6 +491,7 @@ html,body{overscroll-behavior:none}
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
   <article><h3>Frota mais realista · 16/12</h3><ul><li><b>R recolhe o trem</b>: o avião fica mais rápido e acelera melhor. Aterrar de barriga dá dano; há aviso de trem perto do chão. O Chipmunk e o Koala têm trem fixo.</li><li>S no mínimo trava no chão e abre o aerofreio no ar; arma secundária passa para o botão direito ou E.</li><li>Pós-combustão do F-16 limitada (~8 s), armas que aquecem com fogo contínuo e motor mais fraco quando o avião está muito danificado.</li><li>Helicópteros com efeito de solo. Equilíbrio: F-16 80 de vida, Chipmunk 100 e mais ágil, Koala mais rápido.</li></ul></article>
+  <article><h3>Explosões, mísseis e som · 16/12</h3><ul><li>Explosões novas: clarão que ilumina a sala, bola de fogo que arrefece de branco para vermelho, fumo que sobe e fica no ar, onda de choque, poeira, cratera e destroços a arder.</li><li>Aeronaves abatidas rebentam com combustível (fumo negro); danificadas deitam fumo e, quase a cair, chamas. No dogfight vês o fumo de quem está mal.</li><li>Mísseis com rasto de fumo contínuo, chama do motor que apaga ao fim de ~2 s, rotação e faixas da ogiva. A guia e a precisão não mudaram.</li><li>Som: o canhão do F-16 faz o BRRRT contínuo do M61 (sobe de rotação, ao largar ecoa), granadas de 20 mm rebentam onde batem, .50 e metralhadoras com mais corpo e sem tiros iguais.</li><li>Explosões ouvem-se depois do clarão (consoante a distância), com eco; muito perto ficas atordoado com um apito nos ouvidos. Balas que te passam rente estalam e assobiam; a pós-combustão acende com um "whump".</li></ul></article>
   <article><h3>Animações e gráficos · 16/12</h3><ul><li>Os bonecos mexem as pernas e os braços: passada com os pés assentes, braços a balançar, inclinação ao acelerar, respiração, salto e agachar.</li><li>Quedas em ragdoll: quem é abatido tomba para onde o tiro o empurra, bate no chão e fica com os membros soltos; quem leva um tiro recua.</li><li>Movimento com peso: arranque e travagem suaves, pouco controlo no ar, câmara com balanço, passos e mola ao aterrar, arma com inércia.</li><li>Luz do sol pela janela com sombras reais dos móveis e dos bonecos (no PC) e imagem mais cinematográfica.</li></ul></article>
   <article><h3>Menu principal · 15/12</h3><ul><li>Novo: <b>Feitos do dia</b> com os melhores e os piores de hoje e os recordes de sempre do servidor.</li><li>Clica num nome em JOGADORES para abrir o perfil completo (carreira, hoje, posto, arsenal).</li><li>Música do menu nova: tema de guerra em Ré menor com cordas, metais e taikos.</li></ul></article>
   <article><h3>Arsenal · 15/12</h3><ul><li>Caixas Esquadra e Delírio com skins de arma, escudo, AWP e faca (tecla 3).</li><li>Créditos por abate e por ronda, uma caixa a cada 3 rondas e propostas de troca entre jogadores.</li><li>Facada e mísseis também no PvP.</li></ul></article>
@@ -1375,6 +1376,7 @@ const postMat = new T.ShaderMaterial({
       c = mix(vec3(l), c, 0.9);
       c *= mix(vec3(0.95, 0.99, 1.03), vec3(1.05, 1.0, 0.9), smoothstep(0.15, 0.85, l)); // sombras frias, luzes quentes
       c = (c - 0.42) * 1.2 + 0.44; // contraste
+      c = clamp(c, 0.0, 1.0); // sem isto, um clarão muito forte (bloom + nitidez acima de 1) saía da curva em S e ficava azul-ciano
       c = mix(c, c * c * (3.0 - 2.0 * c), 0.25); // curva em S (pretos densos, brancos suaves)
       c *= 1.0 - dot(d, d) * 0.7; // vinheta
       float n = fract(sin(dot(floor(vUv / px) + floor(time * 24.0) * 7.31, vec2(12.9898, 78.233))) * 43758.5453);
@@ -2121,7 +2123,7 @@ try { const v = JSON.parse(localStorage.getItem('dr_vol') || '{}'); if (v.sfx >=
 // Sons no mundo passam por panorâmica (esquerda/direita), filtro de distância e Doppler (motores).
 const _aR = new T.Vector3(), _aF = new T.Vector3(), _aV = new T.Vector3(), _aC = new T.Vector3(), _aCV = new T.Vector3();
 const SFX = {
-  ctx: null, out: null, dst: null, noiseBuf: null, V: new Map(), roomSala: false,
+  ctx: null, out: null, dst: null, noiseBuf: null, V: new Map(), GUNS: new Map(), roomSala: false, pf: 1, abWas: false, lastT: 0,
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -2129,9 +2131,11 @@ const SFX = {
     this.out = c.createGain(); this.out.gain.value = 0.4 * VOL.sfx;
     this.comp = c.createDynamicsCompressor(); // segura os picos (explosões + metralhadoras) sem distorcer
     this.comp.threshold.value = -16; this.comp.knee.value = 12; this.comp.ratio.value = 4; this.comp.attack.value = 0.004; this.comp.release.value = 0.22;
-    this.out.connect(this.comp); this.comp.connect(c.destination);
+    this.muf = c.createBiquadFilter(); this.muf.type = 'lowpass'; this.muf.frequency.value = 20000; this.muf.Q.value = 0.5; // abafador (ouvidos atordoados por uma explosão perto)
+    this.out.connect(this.muf); this.muf.connect(this.comp); this.comp.connect(c.destination);
     this.send = c.createGain(); this.conv = c.createConvolver(); this.wet = c.createGain();
-    this.out.connect(this.send); this.send.connect(this.conv); this.conv.connect(this.wet); this.wet.connect(this.comp);
+    this.out.connect(this.send); this.send.connect(this.conv); this.conv.connect(this.wet); this.wet.connect(this.muf);
+    this.curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; this.curve[i] = Math.tanh(x * 2.6) / Math.tanh(2.6); } // saturação suave (dá corpo aos graves)
     const len = c.sampleRate | 0; this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
     const ch = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
     this.dst = this.out; this.room(this.roomSala);
@@ -2171,32 +2175,84 @@ const SFX = {
   tone(type, f0, f1, dur, vol, delay = 0) {
     const c = this.ctx; if (!c || vol <= 0.001) return;
     const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    o.type = type; o.frequency.setValueAtTime(f0 * this.pf, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1 * this.pf), t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(this.dst); o.start(t); o.stop(t + dur + 0.02);
   },
   noise(dur, vol, freq, delay = 0, type = 'lowpass', q) {
     const c = this.ctx; if (!c || vol <= 0.001) return;
     const t = c.currentTime + delay, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = this.noiseBuf; f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+    s.buffer = this.noiseBuf; f.type = type; f.frequency.value = freq * this.pf; if (q) f.Q.value = q;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     s.connect(f); f.connect(g); g.connect(this.dst); s.start(t, dur < 0.45 ? Math.random() * 0.5 : 0); s.stop(t + dur + 0.02);
   },
-  laser(v = 1) { this.tone('square', 1500, 160, 0.11, 0.18 * v); this.tone('sawtooth', 2600, 500, 0.07, 0.07 * v); this.tone('sine', 220, 70, 0.09, 0.12 * v); },
+  // ruído com filtro que varre de f0 para f1 (rugidos que escurecem, sopros que se afastam); att = subida
+  sweep(dur, vol, f0, f1, delay = 0, type = 'lowpass', q, att = 0.005) {
+    const c = this.ctx; if (!c || vol <= 0.001) return;
+    const t = c.currentTime + delay, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuf; s.loop = true; f.type = type; if (q) f.Q.value = q;
+    f.frequency.setValueAtTime(f0 * this.pf, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1 * this.pf), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.dst); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  },
+  vary(k, fn) { this.pf = 1 + (Math.random() - 0.5) * k; fn(); this.pf = 1; }, // dois tiros nunca soam exatamente iguais
+  echo(fn) { const d = this.dst; this.dst = this.send; fn(); this.dst = d; }, // só para o eco da sala (cauda que fica no ar)
+  laser(v = 1) { this.vary(0.08, () => { this.tone('square', 1500, 160, 0.11, 0.18 * v); this.tone('sawtooth', 2600, 500, 0.07, 0.07 * v); this.tone('sine', 220, 70, 0.09, 0.12 * v); }); },
   gold(v = 1) { // G3 dourada do campeão: estalo seco + cintilar (arpejo agudo e brilho de ruído)
     this.noise(0.07, 0.32 * v, 2200); this.tone('square', 900, 110, 0.09, 0.13 * v); this.tone('sine', 160, 50, 0.12, 0.2 * v);
     [2093, 2637, 3136, 4186, 5274].forEach((f, i) => this.tone('sine', f, f * 1.015, 0.1, 0.055 * v, 0.025 + i * 0.03));
     this.noise(0.22, 0.045 * v, 9500, 0.03);
   },
   awp(v = 1) { // estrondo da AWP (com cauda que ecoa) + ferrolho (clac-clac)
-    this.noise(0.04, 0.6 * v, 5000, 0, 'highpass'); this.noise(0.3, 0.95 * v, 1100); this.tone('sine', 150, 34, 0.5, 0.6 * v); this.noise(0.9, 0.22 * v, 350, 0.04);
+    this.vary(0.06, () => { this.noise(0.04, 0.6 * v, 5000, 0, 'highpass'); this.noise(0.3, 0.95 * v, 1100); this.tone('sine', 150, 34, 0.5, 0.6 * v); this.noise(0.9, 0.22 * v, 350, 0.04); });
+    this.echo(() => this.sweep(1.1, 0.5 * v, 1400, 160, 0.03));
     this.tone('square', 760, 520, 0.035, 0.07 * v, 0.62); this.noise(0.05, 0.12 * v, 5000, 0.62);
     this.tone('square', 600, 820, 0.035, 0.07 * v, 0.9); this.noise(0.05, 0.12 * v, 5000, 0.9);
   },
-  gunFire(k, v = 1) { // armas dos aviões: metralhadora leve, .50 pesada e canhão rotativo (BRRRT)
-    if (k === 'hmg') { this.tone('sine', 125, 36, 0.18, 0.55 * v); this.noise(0.06, 0.45 * v, 1700); this.noise(0.03, 0.25 * v, 4200, 0, 'highpass'); this.noise(0.35, 0.12 * v, 480, 0.02); this.tone('square', 72, 44, 0.07, 0.1 * v); }
-    else if (k === 'cannon') { this.noise(0.03, 0.24 * v, 2600); this.tone('sawtooth', 120, 75, 0.035, 0.13 * v); this.tone('sine', 90, 45, 0.05, 0.16 * v); }
-    else { this.noise(0.035, 0.3 * v, 3600); this.tone('square', 190, 70, 0.05, 0.1 * v); this.noise(0.12, 0.07 * v, 900, 0.01); }
+  gunFire(k, v = 1) { // armas dos aviões: metralhadora leve, .50 pesada e canhão rotativo (o BRRRT contínuo vem de vulcan())
+    this.vary(k === 'cannon' ? 0.1 : 0.14, () => {
+      if (k === 'hmg') { // .50: estalo supersónico, corpo, murro grave, ferrolho e cauda
+        this.noise(0.025, 0.42 * v, 3800, 0, 'highpass'); this.noise(0.09, 0.5 * v, 1300, 0, 'bandpass', 0.9);
+        this.tone('sine', 115, 36, 0.2, 0.6 * v); this.tone('square', 70, 40, 0.08, 0.1 * v);
+        this.sweep(0.42, 0.15 * v, 1100, 220, 0.012); this.tone('square', 2100, 1650, 0.014, 0.035 * v, 0.045);
+      } else if (k === 'cannon') { // cada granada de 20 mm: estalo curto + murro (o rasgão é a voz contínua)
+        this.noise(0.022, 0.2 * v, 3200, 0, 'highpass'); this.tone('sine', 150, 52, 0.06, 0.2 * v); this.noise(0.05, 0.12 * v, 900, 0.004);
+      } else { // metralhadora leve
+        this.noise(0.02, 0.32 * v, 4500, 0, 'highpass'); this.noise(0.06, 0.32 * v, 1900, 0, 'bandpass', 1);
+        this.tone('sine', 165, 60, 0.08, 0.22 * v); this.sweep(0.2, 0.08 * v, 1300, 300, 0.008); this.tone('square', 2600, 2100, 0.01, 0.025 * v, 0.03);
+      }
+    });
+  },
+  // canhão M61 Vulcan do F-16: chama-se a cada tiro; enquanto há tiros o "BRRRT" sobe de rotação, ao largar desce e fica o eco
+  vulcan(key, pos) {
+    if (!this.ctx) return;
+    let g = this.GUNS.get(key); if (!g) { g = { spin: 0, last: 0, on: false, pos: new T.Vector3(), own: !pos, v: 1 }; this.GUNS.set(key, g); }
+    g.last = this.ctx.currentTime; g.on = true; if (pos) g.pos.copy(pos);
+  },
+  gunsTick(dt) {
+    for (const [k, g] of this.GUNS) {
+      const firing = this.ctx.currentTime - g.last < 0.1;
+      g.spin = firing ? Math.min(1, g.spin + dt * 6) : 0;
+      if (firing) this.emit('vu' + k, 'vulcan', g.own ? null : g.pos, null, g.spin, false, (g.own ? 0.42 : 1.2) * (0.35 + 0.65 * g.spin));
+      else if (g.on) { // largou o gatilho: motor elétrico a desacelerar + o rasgão a ecoar pela sala
+        g.on = false; this.kill('vu' + k); this.at(g.own ? null : g.pos); const v = g.own ? 1 : 0.6;
+        this.tone('sawtooth', 620, 140, 0.55, 0.035 * v, 0.01); this.sweep(0.35, 0.12 * v, 1200, 250, 0);
+        this.echo(() => this.sweep(1.3, 0.55 * v, 900, 110, 0.06, 'lowpass', 0.7, 0.02));
+        this.at(null); this.GUNS.delete(k);
+      }
+    }
+  },
+  pop(p) { // granada de 20 mm a rebentar no impacto
+    if (!this.ctx) return; this.at(p); const v = sfxVol(p);
+    this.vary(0.25, () => { this.noise(0.035, 0.22 * v, 2400, 0, 'bandpass', 0.8); this.tone('sine', 260, 80, 0.06, 0.12 * v); }); this.at(null);
+  },
+  whiz(p, d) { // bala que te passa rente: estalo supersónico + assobio que desce
+    if (!this.ctx) return; this.at(p); const v = Math.max(0.2, 1 - d * 5);
+    this.vary(0.3, () => { this.noise(0.012, 0.3 * v, 6500, 0, 'highpass'); this.tone('sine', 3800, 1500, 0.13, 0.04 * v, 0.005); this.sweep(0.16, 0.12 * v, 5000, 1400, 0.005, 'bandpass', 1.5, 0.01); });
+    this.at(null);
+  },
+  abLight(v = 1) { // acender a pós-combustão: "whump" grave e o rugido a abrir
+    this.tone('sine', 78, 30, 0.6, 0.45 * v); this.noise(0.06, 0.25 * v, 1400); this.sweep(0.8, 0.4 * v, 250, 1100, 0, 'lowpass', 0.8, 0.06);
   },
   zoom() { this.tone('square', 2200, 2000, 0.025, 0.05); this.noise(0.03, 0.06, 7000); },
   awpPick() { this.tone('square', 300, 300, 0.06, 0.1); this.tone('square', 600, 600, 0.06, 0.1, 0.08); this.noise(0.08, 0.15, 4000, 0.16); },
@@ -2216,14 +2272,34 @@ const SFX = {
   paper(v) { this.noise(0.14, 0.2 * v, 7000); },
   ko(v) { this.tone('triangle', 900, 180, 0.45, 0.16 * v); this.tone('sine', 1200, 1250, 0.25, 0.06 * v, 0.2); },
   wake(v) { this.tone('triangle', 300, 760, 0.22, 0.1 * v); },
-  boom(v) { // explosão em camadas: estalo, golpe grave, ronco e destroços
-    this.noise(0.06, 0.6 * v, 4500, 0, 'highpass'); this.noise(0.7, 0.9 * v, 380); this.tone('sine', 95, 24, 0.9, 0.75 * v);
-    this.noise(1.3, 0.35 * v, 220, 0.03); this.noise(0.45, 0.25 * v, 2500, 0.06);
+  // EXPLOSÃO num ponto do mundo (R = raio em m): o som chega depois do clarão (à escala, ~19 m/s); ao longe perde o estalo e fica o ronco
+  blast(p, R, v = 1, fuel = 0) {
+    const c = this.ctx; if (!c) return;
+    const d = p.distanceTo(camera.position), sc = MAP === 'sala' ? 9 : 5, far = Math.min(1, d / sc);
+    const k = v * Math.max(0.12, 1 - far) * Math.min(1.3, 0.55 + R * 1.5), D = Math.min(0.45, d / 19), cr = 1 - far * 0.85;
+    this.at(p); const lp = this.dst;
+    this.vary(0.12, () => {
+      this.noise(0.05, 0.7 * k * cr, 5200, D, 'highpass');                       // estalo
+      this.noise(0.14, 0.55 * k * cr, 2200, D, 'bandpass', 0.7);
+      const sh = c.createWaveShaper(); sh.curve = this.curve; sh.connect(lp); this.dst = sh; // murro grave saturado
+      this.tone('sine', 125, 26, 0.7 + R, 1.0 * k, D); this.tone('triangle', 64, 22, 1.1 + R * 1.5, 0.6 * k, D + 0.01);
+      this.dst = lp;
+      this.sweep(1.0 + R * 1.6 + fuel * 0.6, 0.85 * k, 2400, 150, D, 'lowpass', 0.8, 0.01);   // rugido da bola de fogo (escurece)
+      this.sweep(2.2 + R * 2 + fuel, 0.38 * k, 340, 60, D + 0.05, 'lowpass', 0.5, 0.1);        // ronco que fica
+      for (let i = 0, n = 9 + fuel * 9; i < n; i++)                                           // destroços a cair e fogo a crepitar
+        this.noise(0.01 + Math.random() * 0.025, (0.05 + Math.random() * 0.1) * k * cr, 1500 + Math.random() * 4500, D + 0.1 + Math.random() * Math.random() * 1.7, 'bandpass', 2);
+      this.echo(() => this.sweep(1.5 + R, 0.55 * k, 1000, 110, D + 0.03, 'lowpass', 0.6, 0.02)); // eco da sala
+    });
+    this.at(null);
+    if (d < R * 2.4) this.deafen((1 - d / (R * 2.4)) * Math.min(1, R * 3), D);
   },
-  explode(p, v = 1) { // explosão num ponto do mundo
-    if (!this.ctx) return;
-    const d = p.distanceTo(camera.position), k = v * Math.max(0.12, 1 - d / (MAP === 'sala' ? 9 : 5));
-    this.at(p); this.boom(k); this.at(null);
+  deafen(a, delay = 0) { // explosão mesmo ao lado: tudo abafado por um momento e um apito nos ouvidos
+    const c = this.ctx; if (!c || a < 0.12) return; a = Math.min(1, a);
+    const t = c.currentTime + delay, f = this.muf.frequency;
+    f.cancelScheduledValues(t); f.setValueAtTime(20000, t); f.exponentialRampToValueAtTime(300 + 2600 * (1 - a), t + 0.03); f.exponentialRampToValueAtTime(20000, t + 0.8 + a * 2.2);
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 3300 + Math.random() * 900;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.014 * a * VOL.sfx, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0002, t + 1.6 + a * 2);
+    o.connect(g); g.connect(this.comp); o.start(t); o.stop(t + 4);
   },
   headshot() { this.tone('square', 1800, 1800, 0.06, 0.12); this.tone('square', 2400, 2400, 0.08, 0.1, 0.05); },
   overheat() { this.noise(0.6, 0.35, 5000); this.tone('sawtooth', 600, 120, 0.5, 0.12); },
@@ -2233,18 +2309,26 @@ const SFX = {
     this.noise(1.2, 0.45 * v, 1800); this.tone('sine', 70, 40, 1.2, 0.5 * v);
   },
   rocket(v) { this.tone('sawtooth', 900, 260, 0.3, 0.08 * v); this.noise(0.3, 0.12 * v, 3000); },
-  launch(big, v = 1) { // disparo de míssil (ignição + rasgão a subir) ou de rocket
-    if (big) { this.tone('sine', 95, 38, 0.25, 0.45 * v); this.noise(0.08, 0.5 * v, 3000); this.noise(0.7, 0.35 * v, 1800, 0.02, 'bandpass', 0.7); this.tone('sawtooth', 160, 820, 0.45, 0.06 * v, 0.02); }
-    else { this.tone('sine', 120, 50, 0.12, 0.3 * v); this.noise(0.35, 0.35 * v, 2600, 0, 'bandpass', 0.8); this.tone('sawtooth', 300, 900, 0.25, 0.05 * v); }
+  launch(big, v = 1) { // disparo: estalo da ignição, "thoomp" e o rugido do motor a afastar-se (com eco)
+    this.vary(0.1, () => {
+      if (big) {
+        this.noise(0.03, 0.5 * v, 4200, 0, 'highpass'); this.tone('sine', 110, 32, 0.45, 0.6 * v); this.sweep(0.3, 0.55 * v, 3200, 900, 0, 'bandpass', 0.6);
+        this.sweep(1.5, 0.42 * v, 2600, 450, 0.03, 'bandpass', 0.8, 0.04); this.tone('sawtooth', 190, 60, 0.6, 0.05 * v, 0.02);
+        this.echo(() => this.sweep(1.3, 0.45 * v, 1600, 200, 0.05));
+      } else {
+        this.noise(0.025, 0.35 * v, 4000, 0, 'highpass'); this.tone('sine', 140, 48, 0.16, 0.35 * v);
+        this.sweep(0.7, 0.42 * v, 3400, 800, 0, 'bandpass', 0.9, 0.01); this.echo(() => this.sweep(0.8, 0.3 * v, 1800, 250, 0.03));
+      }
+    });
   },
   ricochet(v) { this.tone('sine', 2600, 900, 0.18, 0.06 * v); this.noise(0.05, 0.06 * v, 6000, 0, 'highpass'); },
-  rwr() { this.tone('square', 1250, 1250, 0.06, 0.075); },                                  // aviso de míssil
+  rwr() { this.tone('square', 1050, 1050, 0.05, 0.07); this.tone('square', 1480, 1480, 0.05, 0.07, 0.055); }, // aviso de míssil (trinado)
   warn() { this.tone('square', 880, 880, 0.08, 0.06); this.tone('square', 660, 660, 0.08, 0.06, 0.11); }, // dano crítico
   reload() { this.tone('square', 520, 300, 0.05, 0.08); this.noise(0.04, 0.1, 5000, 0.04, 'highpass'); },
   swap() { this.tone('square', 300, 520, 0.06, 0.08); this.noise(0.05, 0.12, 3000, 0.03); },
   block() { this.tone('square', 1500, 900, 0.09, 0.12); this.tone('triangle', 700, 400, 0.12, 0.12); this.noise(0.06, 0.2, 6000); },
   mg() { this.gunFire('mg', 1); },
-  clunk() { this.noise(0.08, 0.3, 3200); this.tone('square', 340, 170, 0.09, 0.12); this.tone('triangle', 950, 700, 0.14, 0.05); }, // bala no avião (chapa)
+  clunk() { this.vary(0.3, () => { this.noise(0.08, 0.3, 3200); this.tone('square', 340, 170, 0.09, 0.12); this.tone('triangle', 950, 700, 0.14, 0.05); this.tone('triangle', 2300, 2200, 0.16, 0.025, 0.005); }); }, // bala no avião (chapa a vibrar)
   chute() { this.noise(0.3, 0.35, 1400); this.tone('triangle', 180, 420, 0.25, 0.14); },
   bugle() { [392, 523, 659, 784].forEach((f, i) => this.tone('square', f, f, 0.12, 0.09, i * 0.11)); },
   // ---------- vozes contínuas (motores, rotor, assobio dos mísseis) ----------
@@ -2283,9 +2367,21 @@ const SFX = {
     } else if (kind === 'wind') { // vento na fuselagem (só o teu avião)
       const nz = Nz(), f = F('bandpass', 900, 0.5); nz.connect(f); f.connect(master);
       v.set = (th) => { f.frequency.setTargetAtTime(500 + th * 1500, c.currentTime, 0.2); };
-    } else if (kind === 'motor') { // motor de foguete (míssil/rocket): chiado rouco
-      const nz = Nz(), f = F('bandpass', 1900, 0.9), g = G(1), o = O('sawtooth', 95), og = G(0.12); nz.connect(f); f.connect(g); g.connect(master); o.connect(og); og.connect(master);
-      v.set = (th, ab, dop) => { f.frequency.setTargetAtTime(1900 * dop, c.currentTime, 0.05); o.frequency.setTargetAtTime(95 * dop, c.currentTime, 0.05); };
+    } else if (kind === 'motor') { // motor de foguete: rugido rouco a crepitar + chiado + ronco; apagado (th = 0) só sopra o ar
+      const nz = Nz(), f = F('bandpass', 1900, 0.8), g = G(1), cr = O('square', 31), crg = G(0.45), hs = F('highpass', 5200), hg = G(0.22), o = O('sawtooth', 95), og = G(0.1), lo = F('lowpass', 260), lg = G(0.55);
+      nz.connect(f); f.connect(g); g.connect(master); cr.connect(crg); crg.connect(g.gain);
+      nz.connect(hs); hs.connect(hg); hg.connect(master); o.connect(og); og.connect(master); nz.connect(lo); lo.connect(lg); lg.connect(master);
+      v.set = (th, ab, dop) => { const T0 = c.currentTime;
+        f.frequency.setTargetAtTime((th ? 1900 : 1100) * dop, T0, 0.05); o.frequency.setTargetAtTime(95 * dop, T0, 0.05); cr.frequency.setTargetAtTime(19 + Math.random() * 34, T0, 0.01);
+        crg.gain.setTargetAtTime(th ? 0.45 : 0, T0, 0.1); og.gain.setTargetAtTime(th ? 0.1 : 0, T0, 0.1); lg.gain.setTargetAtTime(th ? 0.55 : 0.04, T0, 0.1); g.gain.setTargetAtTime(th ? 1 : 0.4, T0, 0.1); };
+    } else if (kind === 'vulcan') { // M61 Vulcan: 6000 tiros/min = um rasgão a 100 Hz ("BRRRT"): ruído pulsado + serra + sub + motor elétrico
+      const nz = Nz(), bp = F('bandpass', 1500, 0.6), am = G(0.5), pul = O('square', 100), pg = G(0.5), ng = G(1.1);
+      const saw = O('sawtooth', 100), sf = F('lowpass', 650, 2), sg = G(0.45), sub = O('sine', 50), sbg = G(0.5), mot = O('sawtooth', 400), mf = F('bandpass', 1300, 5), mg = G(0.05);
+      nz.connect(bp); bp.connect(am); am.connect(ng); ng.connect(master); pul.connect(pg); pg.connect(am.gain);
+      saw.connect(sf); sf.connect(sg); sg.connect(master); sub.connect(sbg); sbg.connect(master); mot.connect(mf); mf.connect(mg); mg.connect(master);
+      v.set = (th, ab, dop) => { const T0 = c.currentTime, r = (35 + 65 * th) * dop; // th = rotação do canhão (0..1)
+        pul.frequency.setTargetAtTime(r, T0, 0.02); saw.frequency.setTargetAtTime(r, T0, 0.02); sub.frequency.setTargetAtTime(r * 0.5, T0, 0.02);
+        mot.frequency.setTargetAtTime((220 + 560 * th) * dop, T0, 0.04); bp.frequency.setTargetAtTime(900 + 1100 * th, T0, 0.05); sf.frequency.setTargetAtTime(400 + 500 * th, T0, 0.05); };
     } else if (kind === 'seeker') { // tom do míssil: rosnar ao procurar, tom agudo quando tranca
       const o = O('square', 900), tr = O('sine', 16), tg = G(0.5), g = G(0.5), f = F('lowpass', 2200);
       o.connect(f); f.connect(g); g.connect(master); tr.connect(tg); tg.connect(g.gain);
@@ -2315,20 +2411,25 @@ const SFX = {
     v.set(thr, ab, dop);
   },
   kill(key) { const v = this.V.get(key); if (v) { v.stop(); this.V.delete(key); } },
-  tick() { const c = this.ctx; if (!c) return; for (const [k, v] of this.V) if (c.currentTime - v.seen > 0.3) { v.stop(); this.V.delete(k); } },
+  tick() {
+    const c = this.ctx; if (!c) return; const dt = Math.min(0.1, c.currentTime - this.lastT); this.lastT = c.currentTime;
+    this.gunsTick(dt);
+    for (const [k, v] of this.V) if (c.currentTime - v.seen > 0.3) { v.stop(); this.V.delete(k); }
+  },
   engine(v) { if (v <= 0) this.kill('raid'); },
   // o teu avião: motor do tipo certo + vento; v <= 0 desliga
   chipEngine(v, thr, S, ab, spd) {
-    if (v <= 0 || !S) { this.kill('me'); this.kill('wind'); return; }
+    if (v <= 0 || !S) { this.kill('me'); this.kill('wind'); this.abWas = false; return; }
     const kind = S.heli ? 'heli' : S.cls === 'jet' || S.id === 'kc390' ? 'jet' : S.cls === 'heavy' ? 'turboprop' : 'piston';
     this.emit('me', kind, null, null, thr, ab, (S.heli ? 0.32 : 0.24) + thr * 0.14 + (ab ? 0.12 : 0), { bp: S.id === 'merlin' ? 15 : 21 });
+    if (ab && !this.abWas) this.abLight(1); this.abWas = !!ab;
     this.emit('wind', 'wind', null, null, Math.min(1, spd || 0), false, Math.min(0.14, (spd || 0) * 0.1));
   },
   seeker(st) { if (!st) return this.kill('seek'); this.emit('seek', 'seeker', null, null, st, false, st > 1.5 ? 0.06 : 0.045); },
   projVoice(kind, p) { // devolve { at(p), stop() } para o assobio de um projétil
     if (!this.ctx) return null;
     const key = 'pj' + Math.random(), self = this;
-    return { at(q) { self.emit(key, 'motor', q, null, 1, false, kind === 'msl' ? 0.35 : 0.22); }, stop() { self.kill(key); } };
+    return { at(q, vel, burn = true) { self.emit(key, 'motor', q, vel, burn ? 1 : 0, false, (kind === 'msl' ? 0.45 : 0.28) * (burn ? 1 : 0.5)); }, stop() { self.kill(key); } }; // com Doppler: passa por ti e o tom cai
   },
   win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone('square', f, f, 0.16, 0.14, i * 0.13)); },
   lose() { [392, 330, 262, 196].forEach((f, i) => this.tone('triangle', f, f * 0.97, 0.3, 0.2, i * 0.22)); }
@@ -2499,7 +2600,7 @@ function spawnBeam(from, to, color, w) {
   m.lookAt(to); m.scale.set(w, w, Math.max(0.001, from.distanceTo(to)));
   m.visible = true; m.life = 0.07; m.material.opacity = 1;
 }
-const NP = 220;
+const NP = 420;
 const pPos = new Float32Array(NP * 3), pCol = new Float32Array(NP * 3), pVel = new Float32Array(NP * 3), pLife = new Float32Array(NP);
 const pGeo = new T.BufferGeometry();
 pGeo.setAttribute('position', new T.BufferAttribute(pPos, 3));
@@ -2523,6 +2624,214 @@ function updateSparks(dt) {
     pPos[i * 3] += pVel[i * 3] * dt; pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt; pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt;
   }
   pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+}
+
+// ================= FOGO, FUMO, ONDA DE CHOQUE E DESTROÇOS =================
+// Partículas suaves em quads virados para a câmara (1 desenho por tipo): fogo (aditivo, brilha no bloom) e fumo (opaco, demora a desfazer).
+// O ruído do fragment shader dá a cada baforada uma forma irregular, sem texturas.
+const FXQ = IS_TOUCH ? 0.6 : 1; // telemóvel: menos partículas
+function fxPool(n, fire) {
+  const g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 1);
+  g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
+  const ofs = new Float32Array(n * 3), rgba = new Float32Array(n * 4), srs = new Float32Array(n * 3);
+  g.setAttribute('ofs', new T.InstancedBufferAttribute(ofs, 3).setUsage(T.DynamicDrawUsage));
+  g.setAttribute('rgba', new T.InstancedBufferAttribute(rgba, 4).setUsage(T.DynamicDrawUsage));
+  g.setAttribute('srs', new T.InstancedBufferAttribute(srs, 3).setUsage(T.DynamicDrawUsage));
+  g.instanceCount = n;
+  const mat = new T.ShaderMaterial({
+    vertexShader: `attribute vec3 ofs; attribute vec4 rgba; attribute vec3 srs; varying vec4 vC; varying vec2 vUv; varying float vS;
+      void main(){ vec4 mv = modelViewMatrix * vec4(ofs, 1.0); float c = cos(srs.y), s = sin(srs.y);
+        mv.xy += mat2(c, s, -s, c) * position.xy * srs.x; vUv = uv; vC = rgba; vS = srs.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec4 vC; varying vec2 vUv; varying float vS;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+      void main(){ vec2 d = vUv - 0.5; float r = length(d) * 2.0;
+        float n = n2(d * 4.0 + vS * 17.0) * 0.6 + n2(d * 9.0 - vS * 23.0) * 0.4;
+        float a = smoothstep(1.0, ${fire ? '0.1' : '0.3'}, r + (n - 0.5) * ${fire ? '0.7' : '0.6'});
+        if (a * vC.a < 0.004) discard;
+        ${fire ? 'vec3 c = vC.rgb * (0.55 + 1.1 * (1.0 - r) * (0.6 + 0.6 * n));' : 'vec3 c = vC.rgb * (0.72 + 0.45 * n);'}
+        gl_FragColor = vec4(c, vC.a * a); }`,
+    transparent: true, depthWrite: false, blending: fire ? T.AdditiveBlending : T.NormalBlending
+  });
+  const m = new T.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = fire ? 3 : 2; scene.add(m);
+  return { n, g, ofs, rgba, srs, fire, i: 0, alive: 0, vel: new Float32Array(n * 3), life: new Float32Array(n), max: new Float32Array(n),
+    s0: new Float32Array(n), s1: new Float32Array(n), drag: new Float32Array(n), buoy: new Float32Array(n), spin: new Float32Array(n),
+    a0: new Float32Array(n), col: new Float32Array(n * 3), heat: new Float32Array(n) };
+}
+const FIRE = fxPool(Math.round(420 * FXQ), true), SMOKE = fxPool(Math.round(1700 * FXQ), false);
+const FXW = new T.Vector3(0.05, 0, 0.02); // brisa da sala: o fumo deriva devagar
+// pool, posição, velocidade, vida, tamanho inicial/final, cor (r,g,b), opacidade, travagem, impulsão (sobe), calor (fumo: começa iluminado pelo fogo)
+function fxAdd(F, x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a, drag, buoy, heat) {
+  const i = F.i; F.i = (F.i + 1) % F.n;
+  F.ofs[i * 3] = x; F.ofs[i * 3 + 1] = y; F.ofs[i * 3 + 2] = z;
+  F.vel[i * 3] = vx; F.vel[i * 3 + 1] = vy; F.vel[i * 3 + 2] = vz;
+  F.life[i] = 0; F.max[i] = life; F.s0[i] = s0; F.s1[i] = s1; F.col[i * 3] = r; F.col[i * 3 + 1] = g; F.col[i * 3 + 2] = b;
+  F.a0[i] = a; F.drag[i] = drag; F.buoy[i] = buoy; F.heat[i] = heat || 0; F.spin[i] = (Math.random() - 0.5) * 1.6;
+  F.srs[i * 3 + 1] = Math.random() * 6.28; F.srs[i * 3 + 2] = Math.random(); F.alive = Math.max(F.alive, 1.0);
+}
+function fxStep(F, dt) {
+  if (F.alive <= 0) return; F.alive -= dt; // depois de tudo apagado deixa de atualizar a GPU
+  const O3 = F.ofs, V = F.vel, C = F.rgba, S = F.srs;
+  for (let i = 0; i < F.n; i++) {
+    const mx = F.max[i]; if (mx <= 0) continue;
+    const l = (F.life[i] += dt); let k = l / mx;
+    if (k >= 1) { F.max[i] = 0; S[i * 3] = 0; C[i * 4 + 3] = 0; continue; }
+    F.alive = Math.max(F.alive, 0.1);
+    const dr = Math.exp(-F.drag[i] * dt), j = i * 3;
+    V[j] = V[j] * dr + FXW.x * dt * (F.fire ? 0 : 1.5); V[j + 1] = V[j + 1] * dr + F.buoy[i] * dt; V[j + 2] = V[j + 2] * dr + FXW.z * dt * (F.fire ? 0 : 1.5);
+    O3[j] += V[j] * dt; O3[j + 1] += V[j + 1] * dt; O3[j + 2] += V[j + 2] * dt;
+    const e = 1 - (1 - k) * (1 - k) * (1 - k); // cresce depressa e depois devagar
+    S[j] = F.s0[i] + (F.s1[i] - F.s0[i]) * e; S[j + 1] += F.spin[i] * dt * (1 - k);
+    const c = i * 4, r = F.col[j], g = F.col[j + 1], b = F.col[j + 2];
+    if (F.fire) { // branco-amarelo → laranja → vermelho escuro; a luz "arrefece" com a idade
+      const w = Math.max(0, 1 - k * 3.2), o = Math.min(1, k * 1.6);
+      C[c] = r * (1.6 - o * 0.9) + w; C[c + 1] = g * (1.3 - o * 1.05) + w * 0.85; C[c + 2] = b * (1 - o) + w * 0.5;
+      C[c + 3] = F.a0[i] * Math.pow(1 - k, 1.4) * Math.min(1, l * 40);
+    } else { // fumo: nasce rápido, fica, e desfaz-se; o fumo junto ao fogo começa laranja
+      const ht = F.heat[i] * Math.max(0, 1 - k * 5);
+      C[c] = r + ht * 1.1; C[c + 1] = g + ht * 0.45; C[c + 2] = b + ht * 0.08;
+      C[c + 3] = F.a0[i] * Math.min(1, k * 9) * Math.pow(1 - k, 1.25);
+    }
+  }
+  F.g.attributes.ofs.needsUpdate = true; F.g.attributes.rgba.needsUpdate = true; F.g.attributes.srs.needsUpdate = true;
+}
+// clarão da explosão: ilumina mesmo as paredes e os móveis à volta (uma luz que passa para a explosão mais recente)
+const boomLight = new T.PointLight(0xffb060, 0, 2.5, 2); scene.add(boomLight);
+const BL = { t: 1, i0: 0, dur: 0.25 };
+// onda de choque: anel que se expande depressa (no chão deitado, no ar virado para ti)
+const shockGeo = new T.RingGeometry(0.82, 1, 40), shocks = [];
+for (let i = 0; i < 4; i++) {
+  const m = new T.Mesh(shockGeo, new T.MeshBasicMaterial({ color: 0xfff1d8, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false }));
+  m.visible = false; m.renderOrder = 4; scene.add(m); shocks.push({ m, t: 0, r: 1, dur: 0.3, ground: false });
+}
+// destroços: pedaços escuros que voam, rodam, ressaltam no chão e deitam fumo
+const DEB_N = 48, debMesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), std(new T.MeshLambertMaterial({ color: 0x2a2622 })), DEB_N);
+debMesh.instanceMatrix.setUsage(T.DynamicDrawUsage); debMesh.frustumCulled = false; debMesh.count = 0; scene.add(debMesh);
+const DEB = [], _dq = new T.Quaternion(), _de = new T.Euler(), _ds = new T.Vector3(), _dp = new T.Vector3();
+for (let i = 0; i < DEB_N; i++) DEB.push({ on: false, p: new T.Vector3(), v: new T.Vector3(), r: new T.Vector3(), w: new T.Vector3(), s: 0.01, t: 0, life: 2, fy: 0, burn: false, sm: 0 });
+let debI = 0;
+function debris(p, n, spd, size, fy, burn) {
+  for (let k = 0; k < n; k++) {
+    const d = DEB[debI]; debI = (debI + 1) % DEB_N;
+    const a = Math.random() * 6.283, el = 0.25 + Math.random() * 0.9, v = spd * (0.4 + Math.random() * 0.8);
+    d.on = true; d.p.copy(p); d.v.set(Math.cos(a) * Math.cos(el) * v, Math.sin(el) * v * 1.2, Math.sin(a) * Math.cos(el) * v);
+    d.r.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); d.w.set((Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24);
+    d.s = size * (0.5 + Math.random()); d.t = 0; d.life = 1.6 + Math.random() * 1.4; d.fy = fy; d.burn = burn && Math.random() < 0.6; d.sm = 0;
+  }
+}
+function updateDebris(dt) {
+  let n = 0;
+  for (const d of DEB) {
+    if (!d.on) continue;
+    d.t += dt; if (d.t > d.life) { d.on = false; continue; }
+    d.v.y -= 9.8 * dt; d.p.addScaledVector(d.v, dt); d.r.addScaledVector(d.w, dt);
+    if (d.p.y < d.fy + d.s * 0.5) { d.p.y = d.fy + d.s * 0.5; if (d.v.y < 0) d.v.y *= -0.3; d.v.x *= 0.6; d.v.z *= 0.6; d.w.multiplyScalar(0.6); }
+    if (d.burn && d.t < d.life * 0.7 && (d.sm -= dt) <= 0) { // rasto de fumo (e uma chama no início)
+      d.sm = 0.03; const k = 1 - d.t / d.life;
+      fxAdd(SMOKE, d.p.x, d.p.y, d.p.z, 0, 0.02, 0, 0.9 + Math.random() * 0.6, d.s * 1.2, d.s * 5, 0.16, 0.15, 0.14, 0.5 * k, 2, 0.05, 0.6);
+      if (d.t < 0.5) fxAdd(FIRE, d.p.x, d.p.y, d.p.z, 0, 0, 0, 0.12, d.s * 2.5, d.s * 1.5, 1, 0.6, 0.25, 0.9, 0, 0);
+    }
+    const sc = d.s * Math.min(1, (d.life - d.t) * 3);
+    _dq.setFromEuler(_de.set(d.r.x, d.r.y, d.r.z)); _ds.set(sc, sc * 0.45, sc * 0.8);
+    _m4.compose(d.p, _dq, _ds); debMesh.setMatrixAt(n++, _m4);
+  }
+  if (n || debMesh.count) { debMesh.count = n; debMesh.instanceMatrix.needsUpdate = true; }
+}
+function floorBelow(p) { // chão por baixo de um ponto (o tampo, o chão ou -1 se não houver)
+  O[0] = p.x; O[1] = p.y + 0.01; O[2] = p.z; Dv[0] = 0; Dv[1] = -1; Dv[2] = 0;
+  const t = rayWorld(O, Dv, 3); return t < 3 ? p.y + 0.01 - t : -1;
+}
+// aeronave danificada: fumo cinzento que escurece com o dano; quase a cair, com chamas. Devolve o intervalo até à próxima baforada.
+function dmgSmoke(p, sev, vx, vy, vz) {
+  const g = 0.42 - sev * 0.3;
+  fxAdd(SMOKE, p.x, p.y, p.z, (vx || 0) * 0.15, 0.03 + (vy || 0) * 0.15, (vz || 0) * 0.15, 1.2 + sev * 1.4, 0.012, 0.05 + sev * 0.05, g, g * 0.97, g * 0.94, 0.35 + sev * 0.35, 1.2, 0.04, sev > 0.7 ? 0.8 : 0);
+  if (sev > 0.7) fxAdd(FIRE, p.x, p.y, p.z, 0, 0, 0, 0.12, 0.03, 0.02, 1, 0.55, 0.2, 0.8, 0, 0);
+  return 0.045 - sev * 0.02;
+}
+// EXPLOSÃO: R = raio (m); o: { air: rebenta no ar (sem cratera nem poeira), dust: cor da poeira do chão, fuel: bola de fogo maior e fumo negro (aeronaves), deb: n.º de destroços, v: volume }
+function blast(p, R, o = {}) {
+  const fy = floorBelow(p), onGround = !o.air && fy >= 0 && p.y - fy < R * 0.4, Q = FXQ, fuel = o.fuel ? 1 : 0;
+  // 1) clarão (luz e núcleo branco)
+  boomLight.position.copy(p); boomLight.distance = R * 7; BL.i0 = 4 + R * 6 + fuel * 4; BL.t = 0; BL.dur = 0.16 + R * 0.25;
+  fxAdd(FIRE, p.x, p.y, p.z, 0, 0, 0, 0.09, R * 0.5, R * 1.6, 1, 0.72, 0.35, 1, 0, 0);
+  // 2) bola de fogo: várias "línguas" que se expandem, travam no ar e sobem
+  const nf = Math.round((12 + fuel * 10) * Q);
+  for (let k = 0; k < nf; k++) {
+    const a = Math.random() * 6.283, u = Math.random() * 2 - 1, sq = Math.sqrt(1 - u * u), s = R * (1.6 + Math.random() * 2.2);
+    let vx = Math.cos(a) * sq * s, vy = u * s, vz = Math.sin(a) * sq * s; if (onGround) vy = Math.abs(vy) * 0.8 + R * 0.6;
+    fxAdd(FIRE, p.x + vx * 0.04, p.y + vy * 0.04, p.z + vz * 0.04, vx, vy, vz, 0.35 + Math.random() * 0.4 + fuel * 0.35, R * 0.28, R * (0.7 + fuel * 0.35) * (0.7 + Math.random() * 0.6), 1, 0.62, 0.24, 0.95, 5.5, R * 1.4);
+  }
+  // 3) estilhaços incandescentes (rápidos, finos)
+  const ns = Math.round(8 * Q);
+  for (let k = 0; k < ns; k++) {
+    const a = Math.random() * 6.283, u = onGround ? Math.random() : Math.random() * 2 - 1, sq = Math.sqrt(1 - u * u), s = R * (5 + Math.random() * 5);
+    fxAdd(FIRE, p.x, p.y, p.z, Math.cos(a) * sq * s, u * s, Math.sin(a) * sq * s, 0.15 + Math.random() * 0.15, R * 0.09, R * 0.04, 1, 0.75, 0.35, 1, 3, -R * 4);
+  }
+  sparks(p, 0xffb040, Math.round(34 * Q), R * 4.5); sparks(p, 0xffe9a0, Math.round(16 * Q), R * 5.5);
+  // 4) fumo: começa iluminado pelo fogo, sobe em cogumelo e fica a pairar
+  const nsm = Math.round((14 + fuel * 10) * Q), sg = fuel ? 0.09 : 0.2;
+  for (let k = 0; k < nsm; k++) {
+    const a = Math.random() * 6.283, u = Math.random() * 2 - 1, sq = Math.sqrt(1 - u * u), s = R * (0.6 + Math.random() * 1.1), g = sg + Math.random() * 0.08;
+    let vy = u * s; if (onGround) vy = Math.abs(vy) * 0.6 + R * 0.5;
+    fxAdd(SMOKE, p.x + Math.cos(a) * sq * R * 0.25, p.y + vy * 0.1, p.z + Math.sin(a) * sq * R * 0.25, Math.cos(a) * sq * s, vy, Math.sin(a) * sq * s,
+      3 + Math.random() * 2.5 + fuel * 1.5, R * 0.35, R * (1.3 + Math.random() * 0.8), g, g * 0.96, g * 0.92, 0.9, 2.6, R * 0.32, 1);
+  }
+  // 5) no chão: poeira levantada em anel, cratera e onda de choque deitada
+  if (onGround) {
+    const dc = o.dust || 0x8a7a66; _c.setHex(dc); const nd = Math.round(10 * Q);
+    for (let k = 0; k < nd; k++) {
+      const a = k / nd * 6.283 + Math.random() * 0.4, s = R * (2.2 + Math.random() * 1.2);
+      fxAdd(SMOKE, p.x, fy + R * 0.06, p.z, Math.cos(a) * s, R * 0.25 * Math.random(), Math.sin(a) * s, 1.5 + Math.random(), R * 0.2, R * (0.8 + Math.random() * 0.4), _c.r, _c.g, _c.b, 0.55, 3.4, R * 0.08, 0);
+    }
+    _m4.makeScale(R * 0.55, 1, R * 0.55); _m4.setPosition(p.x, fy + 0.0025, p.z);
+    scorch.setMatrixAt(scorchI, _m4); scorchI = (scorchI + 1) % 16; scorch.count = Math.max(scorch.count, scorchI || 16); scorch.instanceMatrix.needsUpdate = true;
+  }
+  const sh = shocks.find((x) => !x.m.visible) || shocks[0];
+  sh.m.visible = true; sh.t = 0; sh.r = R * (onGround ? 2.4 : 2.0); sh.dur = 0.22 + R * 0.12; sh.ground = onGround;
+  sh.m.position.set(p.x, onGround ? fy + 0.004 : p.y, p.z);
+  if (onGround) sh.m.rotation.set(-Math.PI / 2, 0, 0); else sh.m.lookAt(camera.position);
+  // 6) destroços
+  const nd = o.deb != null ? o.deb : Math.round(R * 10);
+  if (nd) debris(p, Math.round(nd * Q), R * 4, Math.max(0.004, R * 0.05) * (fuel ? 1.4 : 1), Math.max(0, fy), true);
+  // 7) som (com atraso do som e tremor)
+  SFX.blast(p, R, o.v || 1, fuel);
+}
+function updateBlast(dt) {
+  if (BL.t < BL.dur) { BL.t += dt; const k = Math.min(1, BL.t / BL.dur); boomLight.intensity = BL.i0 * (1 - k) * (1 - k) * (0.8 + Math.random() * 0.4); boomLight.color.setHSL(0.09 - k * 0.05, 1, 0.6); }
+  else if (boomLight.intensity) boomLight.intensity = 0;
+  for (const s of shocks) if (s.m.visible) {
+    s.t += dt; const k = s.t / s.dur; if (k >= 1) { s.m.visible = false; continue; }
+    s.m.scale.setScalar(0.02 + s.r * (1 - (1 - k) * (1 - k))); s.m.material.opacity = (s.ground ? 0.22 : 0.3) * (1 - k);
+    if (!s.ground) s.m.lookAt(camera.position);
+  }
+  peerSmoke(dt); fxStep(FIRE, dt); fxStep(SMOKE, dt); updateDebris(dt);
+}
+// granada de 20 mm do canhão (HEI): rebenta ao bater, com um estouro pequeno e uma baforada de fumo
+function heiPop(p, snd) {
+  fxAdd(FIRE, p.x, p.y, p.z, 0, 0, 0, 0.08, 0.012, 0.04, 1, 0.7, 0.3, 1, 0, 0);
+  fxAdd(SMOKE, p.x, p.y, p.z, (Math.random() - 0.5) * 0.1, 0.06, (Math.random() - 0.5) * 0.1, 0.7 + Math.random() * 0.5, 0.012, 0.05, 0.3, 0.29, 0.27, 0.45, 2.5, 0.03, 0.7);
+  sparks(p, 0xffd080, 3, 0.6);
+  if (snd) SFX.pop(p);
+}
+// fumo da ignição de um míssil/rocket no carril
+function launchPuff(p, d, big) {
+  const n = Math.round((big ? 8 : 5) * FXQ);
+  fxAdd(FIRE, p.x, p.y, p.z, 0, 0, 0, 0.07, big ? 0.05 : 0.035, big ? 0.09 : 0.06, 1, 0.75, 0.4, 1, 0, 0);
+  for (let k = 0; k < n; k++) fxAdd(SMOKE, p.x, p.y, p.z, -d.x * 0.5 + (Math.random() - 0.5) * 0.4, -d.y * 0.5 + (Math.random() - 0.5) * 0.3, -d.z * 0.5 + (Math.random() - 0.5) * 0.4,
+    1.3 + Math.random() * 0.9, 0.02, big ? 0.11 : 0.08, 0.82, 0.82, 0.8, 0.5, 3, 0.03, 0.6);
+}
+function peerSmoke(dt) { // dogfight: as aeronaves dos outros com menos de metade da vida deitam fumo (vês quem está quase a cair)
+  if (!NET.on || !isAir()) return;
+  for (const q of NET.peers.values()) {
+    if (!q.plane || !q.plane.visible || q.st !== 'play' || q.hp >= 50) continue;
+    if ((q.smk = (q.smk || 0) - dt) > 0) continue;
+    const v = q.plane.vel; q.smk = dmgSmoke(q.plane.position, 0.25 + 0.75 * (1 - q.hp / 50), -v.x, -v.y, -v.z);
+  }
+}
+function fxClear() {
+  for (const F of [FIRE, SMOKE]) { F.max.fill(0); F.srs.fill(0); F.rgba.fill(0); F.alive = 0.1; }
+  for (const d of DEB) d.on = false; for (const s of shocks) s.m.visible = false; BL.t = BL.dur; boomLight.intensity = 0;
 }
 
 // ================= BOTS 1:18 =================
@@ -3547,18 +3856,13 @@ const plane = new T.Mesh(new T.BufferGeometry(), allyMat); plane.visible = false
 const RAID = { on: false, t: 0, dur: 1, next: 30, a: new T.Vector3(), b: new T.Vector3(), targets: [] };
 const RAID_R = 0.7; // raio da explosão (m)
 const markerGeo = new T.RingGeometry(RAID_R * 0.85, RAID_R, 32).rotateX(-Math.PI / 2);
-const markers = [], rockets = [], booms = [];
+const markers = [], rockets = [];
 for (let i = 0; i < 8; i++) {
   const m = new T.Mesh(markerGeo, new T.MeshBasicMaterial({ color: 0xff2020, transparent: true, depthWrite: false, fog: false }));
   m.visible = false; scene.add(m); markers.push(m);
   const r = new T.Mesh(unitBox, new T.MeshBasicMaterial({ color: 0xffb040, fog: false }));
   r.scale.set(0.008, 0.008, 0.035); r.visible = false; scene.add(r);
   rockets.push({ m: r, from: new T.Vector3(), to: new T.Vector3(), t: 0, dur: 1, on: false, marker: null });
-}
-const boomGeo = new T.IcosahedronGeometry(1, 1);
-for (let i = 0; i < 6; i++) {
-  const m = new T.Mesh(boomGeo, new T.MeshBasicMaterial({ color: 0xffa030, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
-  m.visible = false; scene.add(m); booms.push({ m, t: 0 });
 }
 const scorch = new T.InstancedMesh(new T.CircleGeometry(1, 10).rotateX(-Math.PI / 2),
   new T.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: 0.5, depthWrite: false }), 16);
@@ -3572,7 +3876,7 @@ function resetRaid() {
   RAID.on = false; RAID.next = NET.on ? 20 : 30; RAID.targets.length = 0; plane.visible = false;
   for (const m of markers) m.visible = false;
   for (const r of rockets) { r.on = false; r.m.visible = false; }
-  for (const b of booms) b.m.visible = false;
+  fxClear();
   scorch.count = 0; scorchI = 0; SFX.engine(0);
 }
 function startRaid() { // quem simula o mundo escolhe a rota e os alvos e manda a todos
@@ -3604,14 +3908,9 @@ function applyRaid(A, Bp, tg) {
   SFX.engine(0.01);
 }
 function explode(p) {
-  const b = booms.find((x) => !x.m.visible) || booms[0];
-  b.m.position.copy(p); b.t = 0; b.m.visible = true;
-  sparks(p, 0xff8a20, 40, 3.0); sparks(p, 0x555555, 20, 1.6); sparks(p, 0xffe070, 16, 3.6);
-  _m4.makeScale(RAID_R * 0.55, 1, RAID_R * 0.55); _m4.setPosition(p.x, p.y + 0.0025, p.z);
-  scorch.setMatrixAt(scorchI, _m4); scorchI = (scorchI + 1) % 16; scorch.count = Math.max(scorch.count, scorchI || 16); scorch.instanceMatrix.needsUpdate = true;
+  blast(p, 0.42, { dust: 0x9a8a74 }); // bola de fogo, fumo, poeira, cratera, destroços e som
   const R = RAID_R;
   const dp = Math.hypot(p.x - P.pos.x, p.y - (P.pos.y + 0.05), p.z - P.pos.z);
-  SFX.boom(Math.max(0.2, 1 - dp / 4));
   if (dp < 2.5) P.shake = Math.max(P.shake, 0.5 * (1 - dp / 2.5));
   // cobertura: se houver um móvel entre a explosão e ti, o dano cai muito
   const covered = !lineClear(p.x, p.y + 0.06, p.z, P.pos.x, P.pos.y + P.h * 0.6, P.pos.z);
@@ -3630,20 +3929,13 @@ function explode(p) {
   if (isAuth()) for (const b of bots) if (b.alive && Math.hypot(p.x - b.pos.x, p.y - b.pos.y, p.z - b.pos.z) < 0.6) damageBotAuth(b, b.kind === 'berts' ? 6 : 3, 'O AVIÃO');
 }
 const raidEl = $('raid');
-const BOOM_T = 0.32; // duração da bola de fogo (s)
-function updateBooms(dt) { // corre em todos os modos (antes só no co-op: no deathmatch e no dogfight a bola de fogo ficava no ar)
-  for (const b of booms) if (b.m.visible) {
-    b.t += dt; const k = b.t / BOOM_T;
-    b.m.scale.setScalar(0.04 + RAID_R * 0.8 * Math.sqrt(Math.min(1, k)));
-    b.m.material.opacity = Math.max(0, 1 - k) ** 2; b.m.material.color.setHSL(0.08 - k * 0.06, 1, 0.55);
-    if (k >= 1) b.m.visible = false;
-  }
-}
 function updateRaid(dt) {
   for (const r of rockets) if (r.on) {
     r.t += dt; const k = Math.min(1, r.t / r.dur);
     r.m.position.lerpVectors(r.from, r.to, k);
-    if (Math.random() < 0.6) sparks(r.m.position, 0x9a9a9a, 1, 0.15);
+    const q = r.m.position; // rasto de fumo e chama do rocket
+    fxAdd(FIRE, q.x, q.y, q.z, 0, 0, 0, 0.05, 0.03, 0.015, 1, 0.6, 0.25, 0.9, 0, 0);
+    fxAdd(SMOKE, q.x, q.y, q.z, (Math.random() - 0.5) * 0.05, 0.02, (Math.random() - 0.5) * 0.05, 1.2 + Math.random() * 0.8, 0.012, 0.06, 0.8, 0.8, 0.78, 0.45, 1.5, 0.02, 0.5);
     if (k >= 1) { r.on = false; r.m.visible = false; if (r.marker) r.marker.visible = false; explode(r.to); }
   }
   if (!RAID.on) { raidEl.hidden = true; if (isAuth() && (RAID.next -= dt) <= 0) startRaid(); return; }
@@ -4146,11 +4438,8 @@ function chipDamage(d, src) {
   SFX.clunk();
   if (CHIP.hp <= 0) chipDestroy(false);
 }
-function chipBoom(p, big) {
-  const b = booms.find((x) => !x.m.visible) || booms[0];
-  b.m.position.copy(p); b.t = big ? 0 : 0.14; b.m.visible = true;
-  sparks(p, 0xff8a20, big ? 36 : 20, 2.4); sparks(p, 0x444444, 16, 1.4);
-  SFX.boom(sfxVol(p));
+function chipBoom(p, big) { // aeronave destruída: combustível = bola de fogo maior, fumo negro e destroços a arder
+  blast(p, big ? 0.34 : 0.22, { fuel: true, deb: big ? 12 : 6 });
 }
 function chipDestroy(ejected) {
   if (isAir()) return airDown(); // dogfight: abatido = morto (sem paraquedas)
@@ -4270,7 +4559,7 @@ function chipHitTest(p) {
 function chipFire() {
   const S = CHIP.spec, G = S.gun, RG = MAP === 'sala' ? 12 : 8;
   CHIP.fireCd = G.rate; CHIP.gunSide = -CHIP.gunSide; shotsFired++;
-  SFX.gunFire(G.snd, 1);
+  SFX.gunFire(G.snd, 1); if (G.snd === 'cannon') SFX.vulcan('me');
   // converge para onde a mira (centro do ecrã) aponta, dentro de um cone à frente do avião
   aimRay(); const tw0 = rayWorld(O, Dv, RG), r0 = rayBots(tw0, false);
   if (NET.on) { const p0 = rayPeers(r0.t); if (p0.p) r0.t = p0.t; } // deathmatch: as balas convergem no jogador na mira (antes passavam ao lado)
@@ -4292,9 +4581,13 @@ function chipFire() {
     shotsHit++;
     const fall = r.t <= 1 ? 1 : Math.max(0.5, 1 - 0.5 * (r.t - 1) / 2);
     sparks(_hit, 0xffe080, 6, 0.7); hitm.className = ''; hitmT = 0.12; hitm.style.opacity = '1';
+    if (G.c === 5) heiPop(_hit, false);
     damageBot(r.bot, G.dmg * fall, 'O ' + S.short);
-  } else if (pr && pr.p) pvpHit(pr.p, r.t, G.dmg);
-  else if (r.t < RG) { sparks(_hit, 0xffd080, G.c === 4 ? 6 : 3, G.c === 4 ? 0.7 : 0.4); if (G.c === 4 && Math.random() < 0.5) SFX.ricochet(sfxVol(_hit)); }
+  } else if (pr && pr.p) { if (G.c === 5) heiPop(_hit, false); pvpHit(pr.p, r.t, G.dmg); }
+  else if (r.t < RG) {
+    if (G.c === 5) heiPop(_hit, CHIP.gunSide > 0); // 20 mm explosivo: estouro e fumo em cada impacto (som a cada 2 tiros)
+    else { sparks(_hit, 0xffd080, G.c === 4 ? 6 : 3, G.c === 4 ? 0.7 : 0.4); if (G.c === 4 && Math.random() < 0.5) SFX.ricochet(sfxVol(_hit)); }
+  }
 }
 // avião muito danificado perde potência e manobrabilidade (até -15% abaixo de 40% de vida)
 function dmgPerf() { const C = CHIP; return 1 - 0.15 * Math.max(0, Math.min(1, 1 - C.hp / C.maxHp / 0.4)); }
@@ -4480,7 +4773,7 @@ function chipFly(dt) {
   gunHeatTick(dt);
   secTick(dt);
   if (C.flash > 0) { C.flash -= dt; chipMat.emissive.setRGB(0.6, 0.1, 0.05); } else chipMat.emissive.setRGB(0, 0, 0);
-  if (C.hp < C.maxHp * 0.35 && Math.random() < dt * 20) { _cv.set(0, 0.02, 0.12).applyQuaternion(_cq).add(chip.position); sparks(_cv, 0x333333, 1, 0.25); }
+  if (C.hp < C.maxHp * 0.5 && (C.smk = (C.smk || 0) - dt) <= 0) { _cv.set(0, 0.02, 0.12).applyQuaternion(_cq).add(chip.position); C.smk = dmgSmoke(_cv, 0.25 + 0.75 * (1 - C.hp / (C.maxHp * 0.5))); } // danificado: fumo (e chamas quase a cair)
   SFX.chipEngine(0.16 + C.thr * 0.12, C.thr, S, C.ab, C.spd / S.vmax);
   // câmara de perseguição (atrás e acima), sem atravessar paredes; caças mais "soltos", pesados mais lentos
   P.shake = Math.max(C.ab ? 0.035 : 0, P.shake - dt);
@@ -4520,12 +4813,13 @@ function camFov(t, dt) {
 // Quem dispara simula e decide o dano; os outros veem o mesmo projétil (evento 'pj') e a explosão ('px').
 const PROJ = [], PXSEEN = [], projMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const mslGeo = new Geo().cyl('z', 0, 0, 0, 0.0055, 0.12, 0xf2f2ee, 8).cyl('z', 0, 0, 0.066, 0.004, 0.014, 0x3a3e42, 8)
+  .cyl('z', 0, 0, 0.038, 0.0058, 0.006, 0xd8b020, 8).cyl('z', 0, 0, -0.03, 0.0058, 0.004, 0x8a6a3a, 8).cyl('z', 0, 0, -0.061, 0.0042, 0.004, 0x2a2a2a, 8) // faixas da ogiva (amarela) e do motor (castanha), tubeira
   .box(-0.014, -0.0006, -0.06, 0.014, 0.0006, -0.042, 0x9aa0a4).box(-0.0006, -0.014, -0.06, 0.0006, 0.014, -0.042, 0x9aa0a4)
   .box(-0.009, -0.0006, 0.03, 0.009, 0.0006, 0.04, 0x9aa0a4).box(-0.0006, -0.009, 0.03, 0.0006, 0.009, 0.04, 0x9aa0a4).build();
 const rktGeo = new Geo().cyl('z', 0, 0, 0, 0.004, 0.075, 0x8a8e92, 8).cyl('z', 0, 0, 0.042, 0.0028, 0.01, 0xd0c060, 8)
   .box(-0.008, -0.0005, -0.038, 0.008, 0.0005, -0.028, 0x5a5e62).box(-0.0005, -0.008, -0.038, 0.0005, 0.008, -0.028, 0x5a5e62).build();
 const projFlameGeo = new T.ConeGeometry(0.008, 0.05, 8, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -0.085);
-const _pq = new T.Quaternion(), _pqI = new T.Quaternion(), _pz = new T.Vector3(0, 0, 1), _pd = new T.Vector3(), _pt = new T.Vector3(), _pv = new T.Vector3(), _pa = new T.Vector3();
+const _pq = new T.Quaternion(), _pqR = new T.Quaternion(), _pqI = new T.Quaternion(), _pz = new T.Vector3(0, 0, 1), _pd = new T.Vector3(), _pt = new T.Vector3(), _pv = new T.Vector3(), _pa = new T.Vector3();
 let projN = 0;
 function projSpawn(kind, a, d, spd, tg, own, n, dmg) {
   let p = PROJ.find((q) => !q.on);
@@ -4534,10 +4828,10 @@ function projSpawn(kind, a, d, spd, tg, own, n, dmg) {
     p = { m: new T.Mesh(mslGeo, projMat), pos: new T.Vector3(), dir: new T.Vector3(), on: false };
     const fl = new T.Mesh(projFlameGeo, flameMat); p.m.add(fl); p.fl = fl; scene.add(p.m); PROJ.push(p);
   }
-  Object.assign(p, { on: true, kind, spd, tg, own, n, dmg, t: 0, smoke: 0 });
+  Object.assign(p, { on: true, kind, spd, tg, own, n, dmg, t: 0, smoke: 0, tr: 0, roll: Math.random() * 6.28 });
   p.m.geometry = kind === 'msl' ? mslGeo : rktGeo; p.fl.scale.setScalar(kind === 'msl' ? 1 : 0.7);
-  p.pos.copy(a); p.dir.copy(d).normalize(); p.m.position.copy(a); p.m.quaternion.setFromUnitVectors(_pz, p.dir); p.m.visible = true;
-  p.snd = SFX.projVoice(kind, a);
+  p.pos.copy(a); p.dir.copy(d).normalize(); p.m.position.copy(a); p.m.quaternion.setFromUnitVectors(_pz, p.dir); p.m.visible = true; p.fl.visible = true;
+  p.snd = SFX.projVoice(kind, a); launchPuff(a, p.dir, kind === 'msl');
   return p;
 }
 function projTarget(id, out, vel) { // onde está o alvo (como este PC o vê, igual ao que aparece no ecrã); vel: para onde vai (m/s)
@@ -4577,11 +4871,9 @@ function projKill(p, at, hitWorld) {
   }
   if (any) { shotsHit++; hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; SFX.hitBot(); }
 }
-function projBoom(at, big, hitWorld) {
-  const b = booms.find((x) => !x.m.visible) || booms[0];
-  b.m.position.copy(at); b.t = big ? 0.08 : 0.2; b.m.visible = true;
-  sparks(at, 0xffa030, big ? 26 : 16, 1.8); sparks(at, 0x555555, big ? 14 : 8, 1.0); if (hitWorld) sparks(at, 0xc8b89a, 8, 0.8);
-  SFX.explode(at, big ? 0.9 : 0.6);
+function projBoom(at, big, hitWorld) { // míssil: ogiva de fragmentação (rebenta no ar perto do alvo); rocket: mais pequeno
+  blast(at, big ? 0.3 : 0.2, { air: !hitWorld, deb: big ? 4 : 2, v: big ? 0.9 : 0.65 });
+  if (hitWorld) sparks(at, 0xc8b89a, 8, 0.8);
   const dp = at.distanceTo(camera.position); P.shake = Math.max(P.shake, Math.max(0, (big ? 0.5 : 0.35) * (1 - dp / 3)));
 }
 function updateProj(dt) {
@@ -4613,10 +4905,24 @@ function updateProj(dt) {
     if (tw <= step) { p.pos.addScaledVector(p.dir, Math.max(0, tw - 0.01)); projKill(p, p.pos, true); continue; }
     p.pos.addScaledVector(p.dir, step);
     if (p.t > (p.kind === 'msl' ? 3.6 : 2.4)) { projKill(p, p.pos, false); continue; }
-    p.m.position.copy(p.pos); p.m.quaternion.setFromUnitVectors(_pz, p.dir);
-    p.fl.scale.z = 0.8 + Math.random() * 0.5;
-    if ((p.smoke -= dt) <= 0) { p.smoke = 0.025; _pt.copy(p.pos).addScaledVector(p.dir, -0.06); sparks(_pt, p.kind === 'msl' ? 0xd8d8d8 : 0xb0b0b0, 1, 0.04); }
-    if (p.snd) p.snd.at(p.pos);
+    // a roda devagar sobre o eixo (como um AIM-9 real); o rocket, estabilizado por rotação, roda depressa
+    const msl = p.kind === 'msl'; p.roll += dt * (msl ? 5 : 16);
+    p.m.position.copy(p.pos); p.m.quaternion.setFromUnitVectors(_pz, p.dir).multiply(_pqR.setFromAxisAngle(_pz, p.roll));
+    // o motor queima ~2,3 s (rocket ~1,1 s) e depois apaga: deixa de haver chama e rasto, o míssil segue em planeio (a guia e a velocidade não mudam)
+    const burn = p.t < (msl ? 2.3 : 1.1);
+    p.fl.visible = burn;
+    if (burn) {
+      p.fl.scale.set(0.9 + Math.random() * 0.3, 0.9 + Math.random() * 0.3, 0.8 + Math.random() * 0.7);
+      _pt.copy(p.pos).addScaledVector(p.dir, msl ? -0.064 : -0.04);
+      fxAdd(FIRE, _pt.x, _pt.y, _pt.z, -p.dir.x * 0.4, -p.dir.y * 0.4, -p.dir.z * 0.4, 0.05, msl ? 0.034 : 0.024, 0.012, 1, 0.62, 0.28, 0.95, 0, 0); // brilho do escape
+      p.tr += step; const SP = msl ? 0.03 : 0.035;
+      while (p.tr >= SP) { // rasto de fumo contínuo (baforadas sobrepostas a cada 3 cm), que alarga, sobe e deriva devagar
+        p.tr -= SP; const b = p.tr, j = 0.04;
+        fxAdd(SMOKE, _pt.x - p.dir.x * b, _pt.y - p.dir.y * b, _pt.z - p.dir.z * b, (Math.random() - 0.5) * j, (Math.random() - 0.3) * j, (Math.random() - 0.5) * j,
+          (msl ? 1.7 : 1.1) + Math.random() * 0.9, msl ? 0.034 : 0.026, msl ? 0.09 : 0.065, 0.86, 0.86, 0.85, msl ? 0.42 : 0.34, 1.2, 0.012, 0.55);
+      }
+    }
+    if (p.snd) p.snd.at(p.pos, _pv.copy(p.dir).multiplyScalar(p.spd), burn);
   }
   mwarnTick(dt);
 }
@@ -4702,7 +5008,7 @@ function updateChip(dt) {
     C.vel.y -= 7 * dt; chip.position.addScaledVector(C.vel, dt);
     C.roll += C.spin * dt; C.pitch = Math.max(-1.2, C.pitch - dt * 1.5); chipPose();
     chipMat.emissive.setRGB(0.25, 0.08, 0.02);
-    if (Math.random() < dt * 40) sparks(chip.position, Math.random() < 0.5 ? 0x333333 : 0xff7020, 1, 0.3);
+    if ((C.smk = (C.smk || 0) - dt) <= 0) C.smk = dmgSmoke(chip.position, 1, -C.vel.x, -C.vel.y, -C.vel.z); // a cair em chamas
     if (chipProbeHit() !== null || chip.position.y - 0.03 < groundBelow(chip.position.x, chip.position.y + 0.05, chip.position.z)) {
       chipBoom(chip.position, true); chip.visible = false; C.state = 'gone';
       for (const b of bots) if (b.alive && b.pos.distanceTo(chip.position) < 0.45) damageBot(b, 3, 'OS DESTROÇOS');
@@ -5498,6 +5804,7 @@ function peerAudio() { // motores dos outros: os 3 mais perto, posicionados e co
   for (let i = 0; i < Math.min(3, L.length); i++) {
     const p = L[i], S = p.plane.V, kind = S.heli ? 'heli' : S.cls === 'jet' || S.id === 'kc390' ? 'jet' : S.cls === 'heavy' ? 'turboprop' : 'piston';
     SFX.emit('p' + p.id, kind, p.plane.position, p.plane.vel, p.thr, p.ab, 0.8 + p.thr * 0.35 + (p.ab ? 0.35 : 0), { bp: S.id === 'merlin' ? 15 : 21 });
+    if (p.ab && !p.abW && p.ad < 4) { SFX.at(p.plane.position); SFX.abLight(Math.max(0.2, 0.8 - p.ad * 0.15)); SFX.at(null); } p.abW = p.ab; // pós-combustão a acender
     const v = p.plane.vel.length();
     if (p.ad < 0.6 + S.span * 0.4 && v > 1.4 && !(p.wT > elapsed)) { // passou-te rente
       p.wT = elapsed + 1.5; SFX.at(p.plane.position); SFX.noise(0.7, Math.min(0.4, v * 0.1), 1300, 0, 'bandpass', 0.6); SFX.tone('sawtooth', 220, 120, 0.5, 0.04); SFX.at(null);
@@ -5522,7 +5829,7 @@ function updatePeers(dt) {
       if (p.plane.visible && dt > 0) p.plane.vel.lerp(_tmp.subVectors(p.plane.position, _tmp).multiplyScalar(1 / dt), Math.min(1, dt * 8)); else p.plane.vel.set(0, 0, 0); // para o efeito Doppler
       p.plane.visible = true; p.plane.rotation.set(-p.fly[4], p.fly[3], p.fly[5]);
       spinTick(p.plane.spin, dt, p.thr, p.ab);
-    } else if (p.plane) p.plane.visible = false;
+    } else if (p.plane) { if (p.plane.visible && p.st === 'dead') chipBoom(p.plane.position, true); p.plane.visible = false; } // abatido no ar: explode onde o vias
     if (p.mesh.visible) {
       const m = p.mesh; m.position.copy(p.pos);
       setKit(m, CHAMP.ids.has(p.id), p.sd && p.st === 'play', p.aw && p.st === 'play', p.kn && p.st === 'play');
@@ -5637,9 +5944,16 @@ function netEvent(m) {
       spawnBeam(_o2, _h2, c === 1 ? 0xffd040 : c === 2 ? 0xffd34a : c === 3 ? 0xfff4d0 : c === 4 ? 0xff9a30 : c === 5 ? 0xfff2b0 : 0x40f0ff, c === 3 || c === 4 ? 0.006 : c ? 0.004 : 0.0035);
       const v = Math.max(0.1, 1 - _o2.distanceTo(P.pos) / (isAir() ? 6 : 3));
       SFX.at(_o2); // som posicionado (esquerda/direita, distância, eco da sala)
-      if (c === 3) SFX.awp(Math.max(0.25, v)); else if (c === 1) SFX.gunFire('mg', v * 0.8); else if (c === 4) SFX.gunFire('hmg', v * 0.8); else if (c === 5) SFX.gunFire('cannon', v * 0.8);
+      if (c === 3) SFX.awp(Math.max(0.25, v)); else if (c === 1) SFX.gunFire('mg', v * 0.8); else if (c === 4) SFX.gunFire('hmg', v * 0.8); else if (c === 5) { SFX.gunFire('cannon', v * 0.8); SFX.vulcan(m.from | 0, _o2); }
       else if (c === 2) { SFX.gold(v * 0.7); sparks(_o2, 0xffe27a, 4, 0.35); } else SFX.laser(v * 0.7);
       SFX.at(null);
+      if (c === 5 && _o2.distanceTo(_h2) < (MAP === 'sala' ? 12 : 8) - 0.05) heiPop(_h2, Math.random() < 0.5); // granadas do canhão a rebentar onde batem
+      if (state === 'play' && (c === 1 || c === 4 || c === 5 || c === 3)) { // bala que te passa rente (não a que te acerta de frente no próprio atirador)
+        _tmp.subVectors(_h2, _o2); const L = _tmp.length();
+        if (L > 0.01) { _tmp.multiplyScalar(1 / L); _tmp2.subVectors(camera.position, _o2); const t = Math.max(0, Math.min(L, _tmp2.dot(_tmp)));
+          const dd = _tmp2.addScaledVector(_tmp, -t).length();
+          if (t > 0.3 && t < L - 0.02 && dd < (isAir() ? 0.22 : 0.1)) SFX.whiz(_tmp2.copy(_o2).addScaledVector(_tmp, t), dd); }
+      }
       if (isAuth()) for (const bt of bots) if (bt.alive && bt.pos.distanceTo(_o2) < CFG.bot.hear) bt.alert = Math.max(bt.alert, 3);
       break;
     }
@@ -5654,7 +5968,7 @@ function netEvent(m) {
       const a = nums(m.a, 3), d = nums(m.d, 3); if (!a || !d || !(Math.hypot(d[0], d[1], d[2]) > 0.1)) break;
       const tg = m.tg | 0, k = m.k === 1 ? 'msl' : 'rkt';
       projSpawn(k, _o2.set(a[0], a[1], a[2]), _h2.set(d[0], d[1], d[2]), Math.min(8, Math.max(0.5, +m.s || 3)), tg, false, m.n | 0, 0);
-      SFX.at(_o2); SFX.launch(k === 'msl', 0.7); SFX.at(null);
+      SFX.at(_o2); SFX.launch(k === 'msl', 0.8); SFX.at(null);
       if (k === 'msl' && tg === NET.id && state === 'play') { MWARN.t = 4; addFeed('⚠ MÍSSIL! esconde-te atrás de um móvel ou faz curvas apertadas'); }
       break;
     }
@@ -6810,7 +7124,7 @@ function worldUpdate(dt) {
   if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { updateBots(dt); updateAllies(dt); } else netInterp(dt);
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);
-  updateBooms(dt); if (!isFFA()) updateRaid(dt);
+  if (!isFFA()) updateRaid(dt);
   if (!isAir()) { updateCargo(dt); updateHeals(dt); } updateAWP();
   tickFeed(dt);
   updateShock(dt);
@@ -6902,7 +7216,7 @@ function updateFX(dt) {
   for (const b of beams) if (b.visible) { b.life -= dt; b.material.opacity = Math.max(0, b.life / 0.07); if (b.life <= 0) b.visible = false; }
   if (flash.visible) { flash.life -= dt; if (flash.life <= 0) flash.visible = false; }
   if (muzLight.intensity > 0 && !flash.visible) muzLight.intensity = 0;
-  updateSparks(dt);
+  updateSparks(dt); updateBlast(dt);
   P.recoil = Math.max(0, P.recoil - dt * 8);
   P.hurt = Math.max(0, P.hurt - dt * 2.5);
   dmgEl.style.opacity = P.hurt.toFixed(2);
