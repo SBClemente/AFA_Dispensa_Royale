@@ -4,11 +4,12 @@ Pastas:
 - `server/` — servidor (`server.js` = entrada, salas, voz/signaling, `/status`; `log.js` logs; `telemetry.js` carga do PC). Não precisa de `npm install`.
 - `src/` — código-fonte do jogo. Depois de mexer aqui: `node src/build.js` (ou `npm run build`).
 - `client/uniforms.js` — os 10 uniformes do RUFA e as skins extra (texturas e modelos procedurais); o build mete-o dentro do `index.html`.
-- `data/` — contas dos jogadores (`profiles.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
+- `data/` — contas dos jogadores (`profiles.json`) e feitos do dia e recordes do servidor (`daily.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
 - `client/index.html` — o jogo, gerado a partir de `src/` (não editar à mão). Também funciona sozinho com duplo clique (modo solo).
 - `logs/` — `server.log` (roda aos 2 MB para `server.log.1`). Formato: `HH:MM:SS NÍVEL [NET|COOP|FFA|VOICE|SYS] mensagem`.
 - `deploy/` — `dispensa.service` (arranque automático), `monitor` (painel no terminal) e `update.sh` (atualizar a partir do GitHub).
-- `package.json` — atalhos `npm start`, `npm run build` e `npm run monitor`.
+- `tools/check.js` — verificação antes de um Pull Request (`npm run check`); o GitHub corre-a sozinho em cada PR (`.github/workflows/check.yml`).
+- `package.json` — atalhos `npm start`, `npm run build`, `npm run monitor` e `npm run check`.
 
 ## 1. Instalar o Node.js (uma vez)
 ```bash
@@ -62,6 +63,7 @@ sudo ufw allow 8080/tcp
 - WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)
 - Shift correr (stamina) · C ou Ctrl agachar (só a câmara desce; mais lento e mais preciso, sem sprint) · F entrar/sair do Chipmunk
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora
+- Nas outras aeronaves (Dogfight e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16) e **botão direito / R** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 ou 2 volta à arma) · no telemóvel, botão FACA
 - Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
 
@@ -80,6 +82,25 @@ sudo ufw allow 8080/tcp
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
 - **DEATHMATCH (FFA)**: só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
+  O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
+- **DOGFIGHT**: combate aéreo entre jogadores noutro mapa, a **Sala 1** (sala de aula com 7 filas de bancadas em 2 blocos). Antes de entrar escolhes a aeronave (teclas 1–9 ou clique; ao fim de uns segundos escolhe sozinho) e nasces já dentro dela, estacionada numa bancada longe dos outros. Não há ejeção: ser abatido (ou cair) é morrer, e o abate vai para o último que te acertou. Ao renascer escolhes outra vez, mas não podes repetir a da vida anterior. Duração e quadro como no Deathmatch, e as vitórias contam para o campeão da sala. Os postos (Elo) só contam no Deathmatch.
+
+## Frota da FAP (aeronaves)
+Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** (com pós-combustão), **hélice**, **pesado** (lento a responder) e **helicóptero** (paira). Os maiores são alvos maiores mas têm mais vida.
+
+| Aeronave | Classe | Armas | Vida |
+|---|---|---|---|
+| F-16M | jato | canhão M61 20 mm + 2 mísseis AIM-9 (guiados) | 75 |
+| Chipmunk Mk20 | hélice | metralhadoras | 90 |
+| Epsilon TB-30 | hélice | metralhadoras + 4 rockets | 85 |
+| AW119 Koala | helicóptero | metralhadora 12,7 mm + 6 rockets | 100 |
+| EH-101 Merlin | helicóptero | metralhadoras pesadas .50 | 180 |
+| C-295M | pesado | metralhadoras pesadas .50 | 185 |
+| P-3C Orion | pesado | .50 + 4 rockets | 200 |
+| KC-390 | pesado a jato | metralhadoras pesadas .50 | 210 |
+| C-130H | pesado | metralhadoras pesadas .50 | 240 |
+
+Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` e `FLEET`). No co-op o Chipmunk continua a ser o avião da secretária.
 
 ## Carga do C-130, AWP e estações de cura (os dois modos)
 - Aos 45 s (e 60 s depois de cada caixa ser apanhada) passa um **C-130 da FAP** que larga uma caixa de paraquedas na cama 1, na cama 2 ou na secretária (aparece no radar a amarelo).
@@ -119,6 +140,12 @@ sudo ufw allow 8080/tcp
 - No fim da ronda aparece o teu tempo e se foi **novo recorde pessoal** (com a posição na tabela).
 - Fica em `data/profiles.json` (campo `coop` de cada conta). Também em `http://<ip>:8080/leaderboard.json`.
 - **Aparelho**: 📱 telemóvel, 💻 PC, 📱💻 os dois na mesma ronda. Aparece nos recordes (com filtro), feitos do dia, perfis, salas e quadros. É o que o próprio jogo indica. Recordes anteriores a este registo mostram "—".
+
+## Menu: feitos do dia, perfis, dev notes e música
+- **Feitos do dia**: os melhores e os piores de hoje no servidor (mais abates, maior série, mais dano, mais vitórias, melhor ala, sorte e azar nas caixas, mais mortes, pacifista, quem mais jogou…), com uma frase para cada um, e os **recordes de sempre** do servidor. O dia é o de Lisboa: à meia-noite os feitos recomeçam, os recordes ficam. Guardado em `data/daily.json` (`server/daily.js`).
+- **Perfil de jogador**: clica num nome no painel JOGADORES para ver a carreira, o dia de hoje, o posto e o arsenal dessa conta.
+- **Dev notes**: o que mudou em cada versão, escrito em `src/partA.html` (`#devList`). Quem fizer uma alteração visível acrescenta lá uma entrada.
+- **Música**: tema de guerra no menu, gerado no browser (sem ficheiros de áudio). Liga/desliga em **Definições** (♪ MÚSICA).
 
 ## Voz (Proximity Chat)
 - Voz por proximidade entre jogadores da mesma sala (direto P2P; se não ligar, passa pelo servidor).
