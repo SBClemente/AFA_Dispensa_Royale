@@ -5692,7 +5692,8 @@ function updateSpec(dt) {
 // exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
 // Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
 // 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
-const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '' };
+const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [] };
+try { PAD.aim = localStorage.getItem('dr_padaim') !== '0'; } catch (e) { /* ignora */ }
 const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
 function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
   const key = PAD_KEY[code] || (code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : code);
@@ -5728,12 +5729,19 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
       + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + '\n' + n.rb + ' = tecla R'
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
-  return 'Analógico esq.: mover · dir.: olhar\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar · ' + n.lt + '/' + n.rb + ' escudo\n' + n.y + ' faca\n')
     + (P.awp && !P.knife ? n.rs + ' (clique): mira AWP\n' : '') + n.x + ' avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
 }
+for (const [host, before] of [[$('ovSet').querySelector('.panel'), null], [$('ovPause'), $('pauseNote')]]) { // opção "ajuda à mira" (só aparece com um comando)
+  const l = document.createElement('label'), c = document.createElement('input');
+  l.className = 'padset'; l.hidden = true; c.type = 'checkbox'; c.checked = PAD.aim; l.append(c, '🎮 Ajuda à mira (comando)');
+  c.addEventListener('change', () => { PAD.aim = c.checked; for (const o of PAD.opts) o.firstChild.checked = PAD.aim; try { localStorage.setItem('dr_padaim', PAD.aim ? '1' : '0'); } catch (er) { /* ignora */ } });
+  if (host) { host.insertBefore(l, before && before.parentNode === host ? before : null); PAD.opts.push(l); }
+}
+function padSeen() { for (const o of PAD.opts) o.hidden = false; }
 addEventListener('gamepadconnected', (e) => {
-  if (PAD.i < 0) PAD.i = e.gamepad.index;
+  if (PAD.i < 0) PAD.i = e.gamepad.index; padSeen();
   addFeed('🎮 comando ' + (padIsPS(e.gamepad.id) ? 'PlayStation' : 'Xbox') + ' ligado');
 });
 addEventListener('gamepaddisconnected', (e) => {
@@ -5745,7 +5753,7 @@ addEventListener('gamepaddisconnected', (e) => {
 addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
 addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
 function padTargets() { // o que se pode escolher no ecrã aberto
-  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range]')].filter((el) => el.offsetParent !== null);
+  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled])')].filter((el) => el.offsetParent !== null);
 }
 function padFocus(el) {
   if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
@@ -5796,7 +5804,7 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
   const prev = PAD.prev, hit = (i) => b(i) && !prev[i];
   const [lx, ly] = padStick(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = padStick(g.axes[2] || 0, g.axes[3] || 0);
   let used = lx || ly || rx || ry; for (let i = 0; i < btn.length; i++) if (b(i)) used = true;
-  if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; } active(); }
+  if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; padSeen(); } active(); }
   const paused = !$('ovPause').hidden;
   if (state === 'play' && !paused && !AIR.open && !P.afk) {
     if (PAD.f) { padFocus(null); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } // Espaço não volta a carregar no botão do menu
@@ -5804,7 +5812,22 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
       // analógico esquerdo = joystick do telemóvel (mover; no avião motor/leme; no helicóptero cíclico)
       if (lx || ly || PAD.mv) { input.mx = lx; input.mz = ly; PAD.mv = !!(lx || ly); }
       // analógico direito = rato (olhar; no avião é para onde ele aponta)
-      if (rx || ry) { const zs = P.scope ? camera.fov / 72 : 1; P.yaw -= rx * Math.abs(rx) * dt * 3.2 * sens * zs; P.pitch -= ry * Math.abs(ry) * dt * 2.2 * sens * zs; }
+      // ajuda à mira (só com comando, a pé, como nos shooters de consola): perto de um inimigo visível a mira abranda
+      // e, enquanto te mexes ou disparas, é puxada um pouco para ele; empurrar o analógico para longe do alvo manda sempre
+      let slow = 1;
+      if (PAD.aim && !P.inPlane && !P.chute && !P.knife) {
+        const a = touchTarget(0.12); // cone de ~7°
+        if (a.near) {
+          const w = a.peer ? 0.5 : 1; // contra jogadores: metade da ajuda (como no telemóvel)
+          slow = 1 - 0.4 * w;
+          const away = Math.abs(rx) > 0.25 && -rx * a.dy < 0; // analógico a afastar do alvo
+          if ((lx || ly || rx || ry || b(7)) && !away && !P.scope) {
+            const k = Math.min(1, dt * 4 * w), m = dt * 1.0 * w, c = (v) => Math.max(-m, Math.min(m, v * k));
+            P.yaw += c(a.dy); P.pitch += c(a.dp);
+          }
+        }
+      }
+      if (rx || ry) { const zs = (P.scope ? camera.fov / 72 : 1) * slow; P.yaw -= rx * Math.abs(rx) * dt * 3.2 * sens * zs; P.pitch -= ry * Math.abs(ry) * dt * 2.2 * sens * zs; }
       if (b(7) !== PAD.fire) { PAD.fire = b(7); input.fire = PAD.fire; } // RT/R2 = clique esquerdo
       if (hit(6)) toggleShield(); // LT/L2 = clique direito (escudo; no avião arma secundária)
       if (hit(11)) cycleScope(); // R3 = clique na roda (mira da AWP)
