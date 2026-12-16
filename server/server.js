@@ -8,6 +8,7 @@ const http = require('http'), https = require('https'), fs = require('fs'), path
 
 const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
+const BUILD = (() => { try { return (/<meta name="dr-build" content="([0-9a-f]{12})">/.exec(fs.readFileSync(GAME, 'utf8')) || [])[1] || ''; } catch (e) { return ''; } })(); // versão da página no arranque
 const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SK = require('../client/skins.js'), DY = require('./daily');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 3, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
@@ -399,6 +400,7 @@ function onMsg(c, txt) {
     if (m.dev) c.dev = devOf(m);
     let a = null; // sem conta só se aceita o auto-login (hello) e o ecrã ENTRAR / CRIAR CONTA (login)
     if (m.t === 'hello') {
+      if (BUILD) send(c, { t: 'ver', v: BUILD }); // um separador antigo recarrega quando estiver parado no menu
       c.vis = m.vis !== false; c.outfit = PF.validOutfit(m.o);
       a = m.token ? PF.resume(clean(m.acct), m.token) : null;
       if (!a) return send(c, { t: 'auth', msg: m.token ? 'A sessão expirou. Entra outra vez com o PIN.' : '' });
