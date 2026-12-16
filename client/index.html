@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-DI/xD3dIqjokMS5qvj5SuvHXn7AIoZyjLuqvhFlUXoo=' 'sha256-2Nz9vfCGPEsoyNyPpQWj5OQ/c3F/KmRsRtPdJ1206Vg='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-DI/xD3dIqjokMS5qvj5SuvHXn7AIoZyjLuqvhFlUXoo=' 'sha256-RYY6nNY2OI9PXRVYlGS7eEFkg0QqyOusaONv59VWFgY='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="02ecba871f2b">
+<meta name="dr-build" content="308d3a77c7b0">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -34,10 +34,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #micTxt.talk{color:#7dff7d;text-shadow:0 0 8px #7dff7d,1px 1px 0 #000}
 #dcTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:18px;font-weight:bold;color:#ff4a3a;background:rgba(0,0,0,.6);padding:4px 12px;border:2px solid #ff4a3a;white-space:nowrap}
 #payHud{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:min(340px,70vw);font:bold 12px monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}#payHud .pt{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}#payHud .pb{position:relative;height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:5px}#payHud .pb i{position:absolute;left:0;top:0;bottom:0;background:#4aa8ff;border-radius:5px}#payHud .pb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffd23a}#payHud .pb em{position:absolute;top:-9px;font-style:normal;font-size:16px;transform:translateX(-50%)}#payHud.st2 .pb i{background:#ffd23a}#payHud.st3 .pb i{background:#ff5a48}
+#tdmHud{position:absolute;left:50%;top:40px;transform:translateX(-50%);text-align:center;font:bold 15px monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none;white-space:nowrap}#tdmHud .sc{display:flex;gap:10px;justify-content:center}#tdmHud .t0{color:#4aa8ff}#tdmHud .t1{color:#ff5a48}#tdmHud.me0 .t0,#tdmHud.me1 .t1{text-decoration:underline}#tdmHud small{display:block;font-size:10px;opacity:.85;margin-top:2px}
 #ffaTimer{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:24px;font-weight:bold;letter-spacing:2px;text-shadow:2px 2px 0 #000;color:#fff}
 #grHud{position:absolute;left:50%;top:38px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #grHud.knife{color:#ff6a4a;animation:blink .5s steps(2) infinite}
-#money{position:absolute;left:calc(min(40vw,260px) + 26px);top:10px;font:bold 20px "Courier New",monospace;color:#7dff7d;text-shadow:1px 1px 0 #000,0 0 6px rgba(0,0,0,.6);white-space:nowrap}
+#money{position:absolute;left:118px;top:33px;font:bold 18px "Courier New",monospace;color:#7dff7d;text-shadow:1px 1px 0 #000,0 0 6px rgba(0,0,0,.6);white-space:nowrap}
 #moneyAdd{display:block;font-size:13px;color:#b8ffb8;animation:monUp 1.6s ease-out forwards}#moneyAdd:empty{display:none}
 @keyframes monUp{0%{opacity:0;transform:translateY(6px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 #buyMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow:auto;background:rgba(12,16,12,.9);border:2px solid #7dff7d;border-radius:8px;padding:10px 14px;pointer-events:auto;z-index:20;color:#fff}
@@ -191,15 +192,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #home{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
 #side{display:flex;flex-direction:column;gap:14px;min-width:0}
 #modeTiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.mode.coop,.rm.coop{--m:#3a8a41}.mode.ffa,.rm.ffa{--m:#c8352a}.mode.air,.rm.air{--m:#2a74b8}.mode.gun,.rm.gun{--m:#c8741a}.mode.pay,.rm.pay{--m:#8a4ad0}
+.mode.coop,.rm.coop{--m:#3a8a41}.mode.ffa,.rm.ffa{--m:#c8352a}.mode.tdm,.rm.tdm{--m:#a0306e}.mode.air,.rm.air{--m:#2a74b8}.mode.gun,.rm.gun{--m:#c8741a}.mode.pay,.rm.pay{--m:#8a4ad0}
 .mode{background:var(--bg2);border:1px solid var(--ln);border-top:5px solid var(--m);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .mode b{font-size:22px;letter-spacing:.5px}.mode p{font-size:13px;line-height:1.35;color:var(--mut);max-width:none}
 .mode .cnt{font-size:13px;font-weight:600}.mode .cnt.on{color:#8fe08a}
 .mode .act{display:flex;gap:8px;margin-top:auto;align-items:center;flex-wrap:wrap}
 #ovStart .mode .go{background:var(--m);border-color:var(--m);color:#fff;flex:1;padding:12px;font-size:16px}
 .dur{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}#ovStart .dur select{padding:5px 8px;font-size:13px}
-.mode.air,.mode.gun,.mode.pay{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;border-top-width:1px;border-left:5px solid var(--m);padding:10px 14px}
-.mode.air b,.mode.gun b,.mode.pay b{font-size:16px}.mode.air p,.mode.gun p,.mode.pay p{flex:1;min-width:150px}.mode.air .act,.mode.gun .act,.mode.pay .act{margin:0}#ovStart .mode.air .go,#ovStart .mode.gun .go,#ovStart .mode.pay .go{flex:none;padding:8px 18px;font-size:14px}
+.mode.ffa,.mode.air,.mode.gun,.mode.pay{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;border-top-width:1px;border-left:5px solid var(--m);padding:10px 14px}
+.mode.ffa b,.mode.air b,.mode.gun b,.mode.pay b{font-size:16px}.mode.ffa p,.mode.air p,.mode.gun p,.mode.pay p{flex:1;min-width:150px}.mode.ffa .act,.mode.air .act,.mode.gun .act,.mode.pay .act{margin:0}#ovStart .mode.ffa .go,#ovStart .mode.air .go,#ovStart .mode.gun .go,#ovStart .mode.pay .go{flex:none;padding:8px 18px;font-size:14px}
 #roomsHead{margin:18px 0 8px}#ovStart #roomIn{font-size:13px;padding:5px 9px;width:200px;min-width:0}
 #lobbyList{display:flex;flex-direction:column;gap:6px}
 .rm{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border:1px solid var(--ln);border-left:4px solid var(--m);border-radius:8px}
@@ -288,9 +289,9 @@ html,body{overscroll-behavior:none}
 #hud,#touch,.ov{bottom:auto;height:100%;height:100dvh;height:var(--vh,100dvh)}
 .ov{max-height:100dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #ovStart,.ov{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
-#hpWrap,#hpTxt,#feed,#allies,#micTxt{margin-left:var(--sl)}
+#hpWrap,#hpTxt,#money,#feed,#allies,#micTxt{margin-left:var(--sl)}
 #radar,#fps,#keysHud,#count,#players{margin-right:var(--sr)}
-#hpWrap,#hpTxt,#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
+#hpWrap,#hpTxt,#money,#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#tdmHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
 #fps,#keysHud,#micTxt,#lockHint,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
@@ -393,6 +394,7 @@ html,body{overscroll-behavior:none}
   <canvas id="radar" width="176" height="176"></canvas>
   <div id="fps">FPS --</div>
   <div id="ffaTimer" hidden>5:00</div>
+  <div id="tdmHud" hidden><div class="sc"><b class="t0">DUCHES <span id="tdmS0">0</span></b><i>:</i><b class="t1"><span id="tdmS1">0</span> SANITAS</b></div><small id="tdmSub"></small></div>
   <div id="payHud" hidden><div class="pt"><b id="payTeam"></b><span id="paySt"></span></div><div class="pb"><i id="payFill"></i><u style="left:11.4%"></u><u style="left:76.4%"></u><em id="payCart">✈</em></div></div>
   <div id="grHud" hidden></div>
   <div id="keysHud" hidden></div><div id="micTxt" hidden>🎙 MICRO (M)</div>
@@ -482,7 +484,8 @@ html,body{overscroll-behavior:none}
         <h2>ESCOLHE O MODO</h2>
         <div id="modeTiles">
           <div class="mode coop" data-mode="coop"><b>CO-OP</b><p>Em equipa contra os bots e a Berts.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode ffa" data-mode="ffa"><b>DEATHMATCH</b><p>Todos contra todos. Ganha quem tiver mais abates.</p><span class="cnt"></span><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: começa quando a sala encher e ganha a equipa com mais abates. Morrer perde as armas compradas.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. As armas que compras ficam tuas. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode pay" data-mode="pay"><b>PAYLOAD</b><p>Casas de banho, 2 equipas: os DUCHES escoltam a aeronave-bomba pelo corredor até às sanitas; as SANITAS defendem. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode air" data-mode="air"><b>DOGFIGHT</b><p>Aviões da FAP na Sala 1. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
@@ -512,14 +515,14 @@ html,body{overscroll-behavior:none}
     <div><b>ALIADOS</b>Texas, Clems, Mats e Carms lutam contigo</div>
     <div><b>PERIGO</b>Avião a cada 30 s: abriga-te atrás de móveis. Berro da Berts a cada 10 s: salta por cima da onda de som, abriga-te ou ergue o escudo</div>
     <div><b>CONVITES</b>No painel JOGADORES carrega em Convidar. Se receberes um convite a meio do jogo, aceita com a tecla J</div>
-    <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no deathmatch). Dá para aterrar em cima do roupeiro</div>
+    <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no free for all e no deathmatch). Dá para aterrar em cima do roupeiro</div>
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
-    <div><b>DOGFIGHT</b>Deathmatch aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
+    <div><b>DOGFIGHT</b>Free for all aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
     <div><b>GUN RACE</b>Cada abate passa-te para a arma seguinte (HK416, G36, G3, Scorpion Evo 3, AWP, USP, C96, espada longa, faca). Quem fizer o último abate com a faca ganha. A faca (3) está sempre à mão: uma facada rouba um nível a quem morre. Sem avião nem caixa da AWP. Se o tempo acabar, ganha quem estiver mais à frente</div>
     <div><b>ARMAS</b>2 ou roda do rato troca a arma: laser, HK416, G36, G3, Scorpion Evo 3, USP, C96, AWP e espada longa (golpe em área: acerta em todos à tua frente). As armas de fogo têm carregador: R recarrega quando quiseres (com arma de fogo na mão o escudo fica no botão direito) e recarregam sozinhas quando esvaziam. USP e C96 disparam um tiro por clique</div>
-    <div><b>POSTOS</b>Com conta, o DEATHMATCH dá pontos de posto (tipo Elo): ganhar a postos mais altos vale muito. De Soldado a Marechal, como na Força Aérea</div>
+    <div><b>POSTOS</b>Com conta, o FREE FOR ALL dá pontos de posto (tipo Elo): ganhar a postos mais altos vale muito. De Soldado a Marechal, como na Força Aérea</div>
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
-    <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
+    <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. FREE FOR ALL: só jogadores, renasces em 2 s, ganha quem tiver mais abates e as armas compradas ficam contigo. DEATHMATCH: 2 equipas (2v2 a 5v5), só começa com a sala cheia, ganha a equipa com mais abates e morrer perde as armas compradas, como no CS. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
 </div>
 <div id="ovArs" class="ov" hidden>
@@ -531,6 +534,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Deathmatch por equipas e Free for all · 16/12</h3><ul><li>O antigo deathmatch chama-se agora <b>FREE FOR ALL</b>: todos contra todos e as armas que compras ficam tuas até saíres da sala (morrer já não as tira).</li><li>Modo novo <b>DEATHMATCH</b>, como no CS: 2 equipas (DUCHES e SANITAS) em <b>2v2, 3v3, 4v4 ou 5v5</b>. Até a sala encher é aquecimento; quando entra o último, começa para todos com a USP e 800 $. Ganha a equipa com mais abates e morrer perde as armas compradas.</li><li><b>G36</b> com ótica (botão direito) e <b>rajada de 3</b> por clique.</li><li>Quando alguém pega na aeronave da secretária, ela desaparece para toda a gente, também para quem entra na sala a meio.</li><li>O dinheiro passou para baixo da barra de vida, para não tapar o relógio.</li></ul></article>
   <article><h3>Economia, skins e armas · 16/12</h3><ul><li><b>Economia como no CS</b> no deathmatch, co-op e payload: começas com a <b>USP</b> e 800 $. Abates dão dinheiro (Evo 600 $, espada e faca 1500 $, no co-op cada bot vale um terço), ganhar a partida dá 3250 $ e perder 1400 $.</li><li><b>B abre o menu de compra</b> (números para comprar; no telemóvel, botão $). Morrer perde o que compraste; o dinheiro fica até saíres da sala.</li><li><b>AWP</b>: já não está na roda nem na loja. Só na caixa do C-130, com <b>5 balas</b>; depois apanha-se outra.</li><li><b>Botão direito liga a mira</b> (AWP e G3). O <b>escudo</b> passou para o clique na roda do rato (o R também o ergue sem arma de fogo); rodar a roda continua a trocar de arma.</li><li><b>Skins para todas as armas</b>: 28 novas nas duas caixas. As skins da antiga "Arma" passaram para a USP. Os outros veem a tua arma verdadeira na mão, com a skin.</li><li><b>Laser carregado</b>: segura o clique para carregar (até 1 s) e larga para disparar um feixe de 2 s que segue a mira, atravessa quem estiver à frente e acerta numa faixa mais larga. É a arma mais forte contra aviões e helicópteros (dano x3).</li><li><b>G3</b>: luneta no modelo e a menor dispersão de todas. O laser, a HK416 e a G36 perderam as óticas que não faziam nada.</li><li>Armas mais leves: o HUD já não reescreve a barra e o texto a cada frame e os tiros de muitos jogadores ao mesmo tempo gastam menos som.</li></ul></article>
   <article><h3>Dogfight 2.0 e frota FAP · 16/12</h3><ul><li><b>Sala 1 sem frustração</b>: raspões desviam o nariz sem parar o avião, já não se fica preso nas cadeiras, rasar uma mesa só faz faíscas e há uma almofada junto às paredes e ao teto. Curvas mais apertadas.</li><li>Sala mais bonita: tampos de faia, painéis LED com halo, reflexos no chão e quadros com apontamentos.</li><li>Frota: canopies de vidro com piloto, luzes de navegação, pós-combustão com núcleo azul, rastos de vapor nas curvas e fumo que piora com o dano. Cada avião tem o seu som; explosões mais graves.</li><li><b>Armas-torre explosivas</b>: as balas seguem a mira até 60° do nariz e rebentam.</li><li><b>Q</b>: flares nos pesados (despistam mísseis) e <b>Rajada Ás</b> no Chipmunk (15 s). <b>B</b>: bombas nos aviões grandes, com círculo de impacto. F-16 tranca mais depressa.</li><li>CO-OP e deathmatch: o avião aguenta o dobro e faz mais 60% de dano.</li></ul></article>
   <article><h3>Atualizações automáticas · 16/12</h3><ul><li>Quando sai uma versão nova, o jogo recarrega sozinho no menu. Nunca a meio de uma partida ou dentro de uma sala.</li></ul></article>
@@ -546,7 +550,7 @@ html,body{overscroll-behavior:none}
   <article><h3>Postos e contas · 15/12</h3><ul><li>Postos da Força Aérea no deathmatch, de Soldado a Marechal.</li><li>Conta obrigatória, painel JOGADORES com convites e versões M/F das skins.</li></ul></article>
   <article><h3>Dogfight · 15/12</h3><ul><li>Modo DOGFIGHT AÉREO na Sala 1, com os aviões estacionados nas bancadas.</li></ul></article>
 </div><button class="xclose">FECHAR</button></div>
-<div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no DEATHMATCH (FFA) com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
+<div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no FREE FOR ALL com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
 <div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
@@ -4576,11 +4580,12 @@ CHIP.spec = SPEC_Q;
 let CH_PROBES = SPEC_Q.probes;
 const DM_HP = 1.8;                     // deathmatch: as aeronaves do quarto aguentam 1,8× mais
 const DMA = { ct: 1 };                 // deathmatch: tipo da aeronave em jogo no quarto (o servidor sorteia e muda de tempos a tempos)
-function dmSpec() { return NET.on && NET.mode === 'ffa' ? FLEET[DMA.ct].V.quarto : SPEC_Q; }
+const dmLike = () => NET.on && (NET.mode === 'ffa' || NET.mode === 'tdm'); // free for all e deathmatch: aeronave sorteada pelo servidor
+function dmSpec() { return dmLike() ? FLEET[DMA.ct].V.quarto : SPEC_Q; }
 function chipUse(S) { // troca o avião que usas (tipo e escala do mapa)
   CHIP.spec = S; CH_PROBES = S.probes; GEAR = S.gear; chip.geometry = bodyGeo(S); spinSet(chipSpin, S); gearSet(chipGear, S);
   CHIP.gp = CHIP.gt = 1; CHIP.scrape = 0; CHIP.abF = 1; CHIP.abLock = false; CHIP.heat = 0; CHIP.hot = false; // trem em baixo, depósitos cheios
-  CHIP.maxHp = Math.round(S.hp * (NET.on && NET.mode === 'ffa' ? DM_HP : 1));
+  CHIP.maxHp = Math.round(S.hp * (dmLike() ? DM_HP : 1));
   CHIP.ammo = S.sec ? S.sec.n : 0; CHIP.rl = 0; CHIP.secCd = 0; CHIP.lockId = 0; CHIP.lockT = 0;
   CHIP.abCd = 0; CHIP.ace = 0; CHIP.aceRk = 0; CHIP.flare = 0; CHIP.barrel = 0; CHIP.bombs = S.bomb ? S.bomb.n : 0; CHIP.bombRl = 0; CHIP.bombCd = 0; // habilidade e bombas
 }
@@ -4604,7 +4609,7 @@ function parkChip() {
 }
 function chipType(ct) { // deathmatch: o servidor sorteou outra aeronave para o quarto
   if (!FLEET[ct] || ct === DMA.ct) return; DMA.ct = ct;
-  if (!(NET.on && NET.mode === 'ffa') || CHIP.state !== 'parked') return;
+  if (!dmLike() || CHIP.state !== 'parked') return;
   const g0 = GEAR; chipUse(dmSpec()); CHIP.hp = CHIP.maxHp; setChipTag(CHIP.spec.short);
   chip.position.y += GEAR - g0; chipPose(); chipDepenetrate();
   sparks(chip.position, 0xfff0c0, 14, 0.8); SFX.bugle();
@@ -5365,7 +5370,7 @@ function updateChip(dt) {
   if (IS_TOUCH_ACTIVE) secBtn();
   if (isAir()) { airPads(dt); promptEl.hidden = true; btnPlane.style.display = 'none'; return; }
   if (isPay()) { if (C.state === 'parked') { C.state = 'hidden'; chip.visible = false; chipTag.visible = false; } C.next = 20; promptEl.hidden = true; btnPlane.style.display = 'none'; return; } // payload: o avião é a bomba
-  if (C.state === 'hidden' || C.state === 'gone') { if ((C.next -= dt) <= 0) parkChip(); }
+  if (C.state === 'hidden' || C.state === 'gone') { if (chipTaken()) { C.state = 'taken'; chip.visible = false; chipTag.visible = false; } else if ((C.next -= dt) <= 0) parkChip(); } // alguém já anda nela: não aparece outra na secretária
   else if (C.state === 'parked') {
     chipTag.visible = true; chipTag.position.set(chip.position.x, chip.position.y + CHIP.spec.bb.max.y + 0.06 + Math.sin(elapsed * 4) * 0.01, chip.position.z);
     spinTick(chipSpin, dt * 0.05, 0, false);
@@ -5393,6 +5398,12 @@ function updateChip(dt) {
   btnPlane.style.display = IS_TOUCH_ACTIVE && (board || C.state === 'flying') ? 'flex' : 'none';
   btnPlane.textContent = C.state === 'flying' ? 'SAIR' : 'AVIÃO';
 }
+const chipTaken = () => NET.on && CHIP.by && CHIP.by !== NET.id && NET.peers.has(CHIP.by); // outro jogador está a pilotar
+function chipPark(p) { // a aeronave fica parada onde o piloto a deixou
+  if (CHIP.spec !== dmSpec()) chipUse(dmSpec());
+  CHIP.state = 'parked'; CHIP.hp = CHIP.maxHp; CHIP.yaw = p[3]; CHIP.pitch = CHIP.roll = CHIP.spd = CHIP.thr = 0;
+  chip.position.set(p[0], p[1], p[2]); chipPose(); chip.visible = true; chipMat.emissive.setRGB(0, 0, 0); setChipTag(CHIP.spec.short);
+}
 function chipNet(m) { // alguém (ou tu) pegou / largou / perdeu o Chipmunk
   const from = m.from | 0, o = m.o | 0;
   if (from === NET.id) {
@@ -5402,17 +5413,15 @@ function chipNet(m) { // alguém (ou tu) pegou / largou / perdeu o Chipmunk
     else netRaw({ t: 'chip', o: 0, p: [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw].map(r3) }); // já não dá: devolve
     return;
   }
-  if (o === 1) {
+  if (o === 1) { // pegou nela: desaparece de onde estava (secretária ou onde aterrou)
     CHIP.by = from;
     if (CHIP.state === 'parked' || CHIP.state === 'hidden' || CHIP.state === 'gone') { CHIP.state = 'taken'; chip.visible = false; chipTag.visible = false; }
     return;
   }
-  CHIP.by = 0; if (CHIP.state !== 'taken') return;
+  CHIP.by = 0; if (CHIP.state === 'flying' || CHIP.state === 'wreck') return;
   const p = o === 0 && nums(m.p, 4);
-  if (p) { // aterrou e saiu: o avião fica onde ele o deixou
-    CHIP.state = 'parked'; CHIP.hp = CHIP.maxHp; CHIP.yaw = p[3]; CHIP.pitch = CHIP.roll = CHIP.spd = CHIP.thr = 0;
-    chip.position.set(p[0], p[1], p[2]); chipPose(); chip.visible = true; chipMat.emissive.setRGB(0, 0, 0);
-  } else { CHIP.state = 'gone'; CHIP.next = 30; } // abatido: novo avião daqui a 30 s
+  if (p) chipPark(p); // aterrou e saiu: o avião fica onde ele o deixou
+  else if (CHIP.state === 'taken') { CHIP.state = 'gone'; CHIP.next = 30; } // abatido: novo avião daqui a 30 s
 }
 function chipToggle() {
   if (state !== 'play' || isAir()) return; // dogfight: não se sai do avião
@@ -5556,7 +5565,7 @@ function awpGone() { // última bala: a AWP vai fora e volta a outra arma
   P.awpN = 0; dropAWP(); addFeed('🎯 a AWP ficou sem balas: apanha outra na próxima caixa do C-130');
   const w = armList()[0] || 'usp'; P.wpn = w; P.semi = true; SFX.swap();
 }
-const zoomW = () => !P.awp && !P.knife && WPN[P.wpn] && WPN[P.wpn].zoom; // arma com mira sem ferrolho (G3)
+const zoomW = () => !P.awp && !P.knife && WPN[P.wpn] && WPN[P.wpn].zoom; // arma com mira sem ferrolho (G3 e G36)
 function setScope(n) {
   const z = zoomW();
   n = (P.awp || z) && state === 'play' && !P.inPlane && !P.afk ? (z ? Math.min(n, 1) : n) : 0;
@@ -5565,7 +5574,7 @@ function setScope(n) {
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   scopeEl.hidden = !P.scope;
 }
-function cycleScope() { if (!(P.awp || zoomW()) || P.inPlane || P.shield || P.rl > 0 || P.knife || state !== 'play' || (P.awp && P.awpN <= 0)) return; P.rezoom = 0; setScope((P.scope + 1) % (P.awp ? 3 : 2)); } // G3: liga/desliga
+function cycleScope() { if (!(P.awp || zoomW()) || P.inPlane || P.shield || P.rl > 0 || P.knife || state !== 'play' || (P.awp && P.awpN <= 0)) return; P.rezoom = 0; setScope((P.scope + 1) % (P.awp ? 3 : 2)); } // G3 e G36: liga/desliga
 canvas.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
 btnScope.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); cycleScope(); }, { passive: false });
 function awpFire() {
@@ -6476,17 +6485,18 @@ const WPN = {
       .box(-0.004, 0.015, -0.01, 0.004, 0.025, -0.005, 0x141516)      // alça de mira rebatível (sem ótica: não tem zoom)
       .box(0.009, 0.0, -0.05, 0.012, 0.004, -0.042, 0x9a9da3)         // botão do ferrolho
       .build() },
-  g36: { name: 'HK G36', dmg: 8, rate: 0.095, auto: true, mag: 30, rl: 2.1, sp: 0.0025, bloom: 0.0035, rec: 0.7, fall: [1.3, 4.2, 0.55], c: 7, snd: 'rifle', mz: -0.136, my: 0,
+  g36: { name: 'HK G36', dmg: 8, rate: 0.3, burst: 3, bi: 0.065, auto: false, zoom: 42, mag: 30, rl: 2.1, sp: 0.0022, bloom: 0.003, /* rajada de 3 por clique */ rec: 0.7, fall: [1.3, 4.2, 0.55], c: 7, snd: 'rifle', mz: -0.136, my: 0,
     geo: new Geo()
       .box(-0.009, -0.012, -0.064, 0.009, 0.012, 0.0, 0x27292b)       // corpo em polímero
       .box(-0.0085, -0.011, -0.1, 0.0085, 0.008, -0.064, 0x2e3032)    // guarda-mão
       .box(-0.0087, -0.004, -0.095, 0.0087, 0.002, -0.07, 0x1c1d1f)   // ventilação
       .cyl('z', 0, 0, -0.116, 0.0032, 0.03, 0x1b1c1e, 10)             // cano
       .cyl('z', 0, 0, -0.133, 0.0046, 0.008, 0x111213, 10)            // tapa-chamas
-      .box(-0.0055, 0.012, -0.066, 0.0055, 0.016, -0.004, 0x1d1e20)   // asa de transporte (sem ótica: não tem zoom)
+      .box(-0.0055, 0.012, -0.066, 0.0055, 0.016, -0.004, 0x1d1e20)   // asa de transporte com a ótica de 3× lá dentro (mira no botão direito)
       .box(-0.0055, 0.016, -0.066, -0.0035, 0.032, -0.004, 0x1d1e20).box(0.0035, 0.016, -0.066, 0.0055, 0.032, -0.004, 0x1d1e20)
       .box(-0.0055, 0.03, -0.066, 0.0055, 0.034, -0.004, 0x1d1e20)
-      .box(-0.0015, 0.016, -0.062, 0.0015, 0.024, -0.058, 0x131416)   // ponto de mira dentro da asa
+      .cyl('z', 0, 0.024, -0.034, 0.005, 0.05, 0x131416, 12)          // ótica dentro da asa
+      .cyl('z', 0, 0.024, -0.0595, 0.0042, 0.001, 0x3f8fd0, 12)       // lente
       .box(-0.004, 0.034, -0.05, 0.004, 0.037, -0.044, 0x2a2c2e)      // manivela de armar (em cima)
       .box(-0.006, -0.036, -0.054, 0.006, -0.012, -0.038, 0x9aa3ab)   // carregador translúcido
       .box(-0.006, -0.05, -0.058, 0.006, -0.036, -0.042, 0x8d969e)
@@ -6574,7 +6584,7 @@ const RACE_TXT = (i) => { const w = RACE[Math.max(0, i)]; return w === 'awp' ? '
 const GR = { lv: new Map(), me: 0 };
 const ARM = { pref: 'usp', wheelT: 0, hud: '' };
 try { const w = localStorage.getItem('dr_wpn'); if (WPN[w] && w !== 'awp') ARM.pref = w; } catch (e) { /* ignora */ }
-P.wpn = ARM.pref; P.ammo = {}; P.rl = 0; P.rlW = ''; P.semi = false; P.sA = 0; P.lastKn = 0; P.burst = 0; P.lastShot = 0; P.awpN = 0;
+P.wpn = ARM.pref; P.ammo = {}; P.rl = 0; P.rlW = ''; P.semi = false; P.sA = 0; P.lastKn = 0; P.burst = 0; P.lastShot = 0; P.awpN = 0; P.bq = 0; P.bqW = '';
 // tiro automático contínuo: cada bala seguida abre mais o cone (as primeiras saem certeiras); largar o gatilho repõe a precisão
 function autoBloom(b, rate) {
   const now = performance.now();
@@ -6585,9 +6595,10 @@ function fallOf(dist, fs) { // dano conforme a distância: total até fs[0], des
   const f = fs || [0.8, 3, 0.35];
   return dist <= f[0] ? 1 : Math.max(f[2], 1 - (1 - f[2]) * (dist - f[0]) / (f[1] - f[0]));
 }
-// ================= ECONOMIA (como no CS): deathmatch, co-op e payload =================
+// ================= ECONOMIA (como no CS): free for all, deathmatch, co-op e payload =================
 // Começas com a USP e 800 $. Cada abate dá dinheiro (conforme a arma), ganhar a partida dá 3250 $ e perder 1400 $.
-// B abre o menu de compra. O que compraste fica contigo até morreres (sobreviver à ronda do co-op guarda tudo); o dinheiro fica até saíres da sala.
+// B abre o menu de compra. No deathmatch, co-op e payload o que compraste fica contigo até morreres (sobreviver à ronda do co-op guarda tudo);
+// no free for all cada arma comprada fica tua até saíres da sala (a roda passa por todas). O dinheiro fica até saíres da sala.
 // O dinheiro é contado no teu PC, como o dano: entre amigos chega.
 const ECO_START = 800, ECO_MAX = 16000, ECO_WIN = 3250, ECO_LOSS = 1400;
 const SHOP = [ // id, preço, prémio por abate, espaço (sec = pistola, pri = arma principal), grupo no menu
@@ -6599,9 +6610,11 @@ const SHOP = [ // id, preço, prémio por abate, espaço (sec = pistola, pri = a
 ];
 const SHOP_BY = Object.fromEntries(SHOP.map((x) => [x.id, x]));
 const KILL_PAY = { knife: 1500, awp: 100, plane: 300 }; // o resto vem da tabela SHOP
-const ECO = { $: ECO_START, pri: '', sec: 'usp', died: false, open: false, hud: '', addT: 0 };
+const ECO = { $: ECO_START, pri: '', sec: 'usp', own: new Set(['usp']), died: false, open: false, hud: '', addT: 0 };
 const ecoOn = () => !isGun() && !isAir();
-function ecoNew() { ECO.$ = ECO_START; ECO.pri = ''; ECO.sec = 'usp'; ECO.died = false; ecoClose(); ecoHud(); } // sala nova (ou jogo sozinho): do zero
+const ecoKeep = () => NET.on && NET.mode === 'ffa'; // free for all: morrer não tira as armas compradas
+const ecoOwns = (id) => (ecoKeep() ? ECO.own.has(id) : ECO.pri === id || ECO.sec === id);
+function ecoNew() { ECO.$ = ECO_START; ECO.pri = ''; ECO.sec = 'usp'; ECO.own = new Set(['usp']); ECO.died = false; ecoClose(); ecoHud(); } // sala nova (ou jogo sozinho): do zero
 function ecoAdd(n, why) {
   if (!ecoOn() || !n) return;
   const was = ECO.$; ECO.$ = Math.max(0, Math.min(ECO_MAX, ECO.$ + n)); if (ECO.$ === was) return;
@@ -6621,7 +6634,7 @@ function ecoHud() {
   if (t !== ECO.hud) { ECO.hud = t; $('moneyTxt').textContent = t; e.hidden = !on; }
 }
 function armList() { // as armas que tens para trocar (tecla 2 / roda do rato)
-  const L = ecoOn() ? [ECO.pri, ECO.sec].filter(Boolean) : WLIST.filter((w) => w !== 'awp');
+  const L = !ecoOn() ? WLIST.filter((w) => w !== 'awp') : ecoKeep() ? SHOP.filter((x) => ECO.own.has(x.id)).map((x) => x.id) : [ECO.pri, ECO.sec].filter(Boolean);
   if (P.awpN > 0) L.unshift('awp');
   return L;
 }
@@ -6629,14 +6642,14 @@ function armEquip(w) { // põe a arma w na mão (a AWP fica guardada se trocares
   P.wpn = w;
   if (w === 'awp') { P.awp = true; P.overheat = false; P.heat = 0; } else if (P.awp) dropAWP();
   setScope(0);
-  P.knife = false; P.kA = 0; P.rl = 0; P.sA = 0; P.semi = true; input.fire = false; P.fireCd = Math.max(P.fireCd, 0.25); SFX.swap();
+  P.knife = false; P.kA = 0; P.rl = 0; P.sA = 0; P.semi = true; P.bq = 0; input.fire = false; P.fireCd = Math.max(P.fireCd, 0.25); SFX.swap();
   const kb = document.getElementById('btnKnife'); if (kb) kb.textContent = 'FACA';
 }
 function armReset() { // ao renascer: carregadores cheios; no gun race, a arma do teu nível; com economia, o que tinhas (ou a USP, se morreste)
   for (const k of WLIST) if (WPN[k].mag) P.ammo[k] = WPN[k].mag;
-  P.rl = 0; P.sA = 0; P.semi = true; P.lastKn = 0; P.burst = 0;
+  P.rl = 0; P.sA = 0; P.semi = true; P.lastKn = 0; P.burst = 0; P.bq = 0;
   if (isGun()) { grApply(); return; }
-  if (ECO.died || !ecoOn()) { P.awpN = 0; if (ECO.died) { ECO.pri = ''; ECO.sec = 'usp'; ECO.died = false; } } // morreste: perdes o que compraste (e a AWP)
+  if (ECO.died || !ecoOn()) { P.awpN = 0; if (ECO.died && !ecoKeep()) { ECO.pri = ''; ECO.sec = 'usp'; } ECO.died = false; } // morreste: perdes o que compraste (no free for all só a AWP)
   P.wpn = ecoOn() ? ECO.pri || ECO.sec : ARM.pref;
   if (P.awpN > 0 && ecoOn()) P.wpn = 'awp';
   if (P.wpn === 'awp') { P.awp = true; P.overheat = false; P.heat = 0; } else if (P.awp) dropAWP();
@@ -6649,6 +6662,7 @@ function armCycle(dir) {
   if (w === P.wpn && !P.knife) { addFeed('🔫 só tens ' + WPN[w].name + (ecoOn() ? ' · B para comprar armas' : '')); return; }
   armEquip(w);
   if (!ecoOn()) { ARM.pref = w; try { localStorage.setItem('dr_wpn', w); } catch (e) { /* ignora */ } }
+  else if (ecoKeep() && SHOP_BY[w]) ECO[SHOP_BY[w].s] = w; // free for all: renasces com a última que usaste
   armFeed();
 }
 function armFeed() {
@@ -6673,8 +6687,8 @@ function ecoMenu() {
   let g = '';
   SHOP.forEach((x, i) => {
     if (x.g !== g) { g = x.g; B.appendChild(el('h4', '', g)); }
-    const W = WPN[x.id], own = ECO.pri === x.id || ECO.sec === x.id, d = el('button', own ? 'own' : ECO.$ < x.p ? 'poor' : '');
-    d.append(el('b', '', String(i + 1)), el('span', '', W.name + (W.zoom ? ' · mira' : x.id === 'laser' ? ' · feixe carregado, x3 contra aviões' : '')), el('i', '', own ? 'TENS' : x.p + ' $'), el('small', '', '+' + x.k + ' $/abate'));
+    const W = WPN[x.id], own = ecoOwns(x.id), d = el('button', own ? 'own' : ECO.$ < x.p ? 'poor' : '');
+    d.append(el('b', '', String(i + 1)), el('span', '', W.name + (W.zoom ? ' · mira' : '') + (W.burst ? ' · rajada de ' + W.burst : '') + (x.id === 'laser' ? ' · feixe carregado, x3 contra aviões' : '')), el('i', '', own ? 'TENS' : x.p + ' $'), el('small', '', '+' + x.k + ' $/abate'));
     d.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); ecoBuy(x.id); });
     d.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); ecoBuy(x.id); }, { passive: false });
     B.appendChild(d);
@@ -6682,9 +6696,9 @@ function ecoMenu() {
 }
 function ecoBuy(id) {
   const x = SHOP_BY[id]; if (!x || !ecoCan()) return;
-  if (ECO.pri === id || ECO.sec === id) { if (P.wpn !== id || P.knife) { armEquip(id); armFeed(); } ecoClose(); return; }
+  if (ecoOwns(id)) { if (ecoKeep()) ECO[x.s] = id; if (P.wpn !== id || P.knife) { armEquip(id); armFeed(); } ecoClose(); return; }
   if (ECO.$ < x.p) { addFeed('🛒 faltam ' + (x.p - ECO.$) + ' $ para a ' + WPN[id].name); SFX.tone('square', 220, 160, 0.12, 0.08); return; }
-  ECO.$ -= x.p; ECO[x.s] = id; P.ammo[id] = WPN[id].mag || 0;
+  ECO.$ -= x.p; ECO[x.s] = id; ECO.own.add(id); P.ammo[id] = WPN[id].mag || 0;
   armEquip(id); SFX.arm('rack', 1); addFeed('🛒 compraste: ' + WPN[id].name + ' (−' + x.p + ' $)'); armFeed();
   ecoHud(); ecoClose();
 }
@@ -6709,10 +6723,19 @@ function armFire() {
   const W = WPN[P.wpn];
   if (W.melee) { swordAttack(); return; }
   if (P.rl > 0) return;
-  if (!W.auto && P.semi && !input.auto) return; // semiautomática: um tiro por clique
+  if (!W.auto && P.semi && !input.auto) return; // semiautomática: um tiro (ou uma rajada) por clique
   P.semi = true;
   if ((P.ammo[P.wpn] | 0) <= 0) { armReload(); return; }
-  P.ammo[P.wpn]--; P.fireCd = W.rate; P.recoil = W.rec; shotsFired++; P.heatIdle = 0; P.inv = 0; // disparar acaba com a proteção de spawn
+  if (W.burst) { P.bq = Math.min(W.burst, P.ammo[P.wpn] | 0) - 1; P.bqW = P.wpn; } // G36: rajada de 3
+  armShot(W);
+}
+function armBurst() { // os tiros que faltam da rajada saem sozinhos, mesmo que largues o clique
+  const W = WPN[P.wpn];
+  if (P.bqW !== P.wpn || state !== 'play' || P.inPlane || P.shield || P.knife || P.awp || P.rl > 0 || P.chute || (P.ammo[P.wpn] | 0) <= 0) { P.bq = 0; return; }
+  P.bq--; armShot(W);
+}
+function armShot(W) {
+  P.ammo[P.wpn]--; P.fireCd = W.burst && P.bq > 0 ? W.bi : W.rate; P.recoil = W.rec; shotsFired++; P.heatIdle = 0; P.inv = 0; // disparar acaba com a proteção de spawn
   SFX.arm(W.snd, 1);
   for (const b of bots) if (b.alive && b.pos.distanceTo(P.pos) < CFG.bot.hear * 1.3) b.alert = Math.max(b.alert, 3);
   aimRay();
@@ -6722,7 +6745,7 @@ function armFire() {
     _d.set(Math.cos(a) * rr, Math.sin(a) * rr, -1).applyQuaternion(camera.quaternion).normalize();
     Dv[0] = _d.x; Dv[1] = _d.y; Dv[2] = _d.z;
   }
-  if (W.auto) autoBloom(W.bloom, W.rate); else { P.burst = 0; P.bloom = Math.min(0.06, P.bloom + W.bloom); } if (W.rec > 1) P.shake = Math.max(P.shake, 0.02 * W.rec);
+  if (W.auto || W.burst) autoBloom(W.bloom, W.burst ? W.bi : W.rate); else { P.burst = 0; P.bloom = Math.min(0.06, P.bloom + W.bloom); } if (W.rec > 1) P.shake = Math.max(P.shake, 0.02 * W.rec);
   const tw = rayWorld(O, Dv, 10), r = rayBots(tw, IS_TOUCH_ACTIVE && !P.scope);
   const pr = NET.on ? rayPeers(r.t) : null; if (pr && pr.p) { r.t = pr.t; r.bot = null; }
   _hit.copy(_d).multiplyScalar(r.t).add(_o);
@@ -6933,7 +6956,7 @@ function addPeer(d) {
   NET.peers.set(id, p); return p;
 }
 function peerLabel(id, name) { return (CHAMP.ids.has(id) ? '👑 ' : '') + name; }
-function tagCss(p) { return NET.mode === 'pay' && p.tm >= 0 ? TEAM_CSS[p.tm] : p.color; } // payload: o nome tem a cor da equipa
+function tagCss(p) { return isTeam() && p.tm >= 0 ? TEAM_CSS[p.tm] : p.color; } // payload e deathmatch: o nome tem a cor da equipa
 function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), tagCss(p), p.rp); p.tag.visible = false; p.tag.material.depthTest = true; }
 function dropPeer(p) {
   voiceDrop(p.id);
@@ -7118,7 +7141,7 @@ function netEvent(m) {
     }
     case 'died': {
       const p = NET.peers.get(m.from | 0); if (!p) break;
-      if (isFFA()) spawnSkull(p.pos.x, p.pos.y + 0.14, p.pos.z); // no deathmatch todos são inimigos
+      if (isFFA() && !mate(p)) spawnSkull(p.pos.x, p.pos.y + 0.14, p.pos.z); // jogadores contra jogadores: caveira nos inimigos
       if ((m.kp | 0) === NET.id) { P.kills++; ecoKill(m.kn === 1 ? 'knife' : myWeapon()); SFX.kill(); hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; if (isFFA() && state === 'play') { P.hp = Math.min(CFG.hp, P.hp + 20); updateHUD(); addFeed('+20 HP'); } addFeed('✝ ELIMINASTE ' + p.name + '!'); voiceDeath(p.id, p.name); }
       else addFeed('✝ ' + p.name + ' foi abatido ' + por(cleanTxt(m.by, 40)));
       break;
@@ -7214,14 +7237,28 @@ function leaveRoomLocal() {
   }
   resetGame(); renderLobby();
 }
-// ---- DEATHMATCH (FFA): só jogadores, 5:00, renascer em 2 s, quadro final ----
+// ---- FREE FOR ALL (ffa) e DEATHMATCH por equipas (tdm): só jogadores, 5:00, renascer em 2 s, quadro final ----
 const FFA = { over: false, endAt: 0, join: false, sf0: 0, sh0: 0, deaths: 0, dmgBy: new Map() };
-function isFFA() { return NET.on && (NET.mode === 'ffa' || NET.mode === 'air' || NET.mode === 'gun' || NET.mode === 'pay'); } // deathmatch, dogfight, gun race e payload (jogadores contra jogadores)
+const PVP_MODES = ['ffa', 'tdm', 'air', 'gun', 'pay'];
+function isFFA() { return NET.on && PVP_MODES.includes(NET.mode); } // free for all, deathmatch, dogfight, gun race e payload (jogadores contra jogadores)
+function isTdm() { return NET.on && NET.mode === 'tdm'; }
+function isTeam() { return NET.on && (NET.mode === 'pay' || NET.mode === 'tdm'); } // 2 equipas, sem fogo amigo
+// deathmatch (como no CS): 2v2 a 5v5; aquecimento até a sala encher, depois ganha a equipa com mais abates. Morrer perde as armas compradas.
+const TDM = { wait: false, n: 0, max: 0, ts: [0, 0], sig: '' };
+const tdmEl = $('tdmHud');
+function tdmHud() {
+  const on = isTdm() && state !== 'menu', me = NET.tm | 0;
+  const sig = on ? [TDM.wait, TDM.n, TDM.max, TDM.ts[0], TDM.ts[1], me].join() : '';
+  if (sig === TDM.sig) return; TDM.sig = sig; tdmEl.hidden = !on; if (!on) return;
+  $('tdmS0').textContent = TDM.ts[0]; $('tdmS1').textContent = TDM.ts[1];
+  tdmEl.className = 'me' + me;
+  $('tdmSub').textContent = TDM.wait ? 'AQUECIMENTO · À ESPERA DE JOGADORES ' + TDM.n + '/' + TDM.max : 'ÉS ' + (me ? 'DAS SANITAS' : 'DOS DUCHES');
+}
 function isGun() { return NET.on && NET.mode === 'gun'; }
 // ================= PAYLOAD (escolta) nas casas de banho =================
 // 2 equipas: DUCHES (0, atacam) empurram a aeronave-bomba do balneário pelo corredor até às sanitas; SANITAS (1) defendem.
 // O servidor decide quem está ao pé dela e onde está (PL em server/server.js); aqui só se desenha e se mostra no HUD.
-function mate(p) { return isPay() && p && p.tm === (NET.tm | 0); } // colega de equipa no payload
+function mate(p) { return isTeam() && p && p.tm === (NET.tm | 0); } // colega de equipa (payload e deathmatch)
 function isPay() { return NET.on && NET.mode === 'pay'; }
 const PAY = { x: 1.825, z0: 3.7, z1: 16.0, r: 0.45, cps: [5.1, 13.1], z: 3.7, zt: 3.7, st: 0, a: 0, d: 0, cp: 0, boom: false, blink: 0 };
 const TEAM_CSS = ['#4aa8ff', '#ff5a48'], TEAM_TXT = ['DUCHES', 'SANITAS'];
@@ -7284,11 +7321,11 @@ function updatePay(dt) {
 }
 function isAir() { return NET.on && NET.mode === 'air'; }
 const invEl = $('invTxt'), staEl = $('sta'), staBar = $('staBar'), ffaEl = $('ffaTimer');
-// deathmatch: spawns próprios dos jogadores (chão, camas, secretária), não os dos bots do co-op
+// free for all e deathmatch: spawns próprios dos jogadores (chão, camas, secretária), não os dos bots do co-op
 const FFA_SPAWNS = [SPAWN, [2.0, 0, 1.1], [2.0, 0, 3.6], [3.0, 0, 6.5], [1.3, 0, 4.8], [2.6, 0, 4.9], [1.0, 0, 1.9],
   [3.2, 0.46, 2.5], [3.2, 0.46, 5.7], [0.38, 0.76, 2.85], [2.9, 0, 3.2]];
 function ffaSpawnPoint() { // o ponto mais afastado dos outros jogadores (payload: na casa de banho da tua equipa)
-  const list = isPay() ? PAY_SPAWNS[NET.tm | 0] : FFA_SPAWNS;
+  const list = isPay() ? PAY_SPAWNS[NET.tm | 0] : isTdm() ? tdmSpawns(NET.tm | 0) : FFA_SPAWNS;
   let best = list[0], bd = -1;
   for (const s of list) {
     let d = 9;
@@ -7298,20 +7335,27 @@ function ffaSpawnPoint() { // o ponto mais afastado dos outros jogadores (payloa
   }
   return best;
 }
+function tdmSpawns(tm) { // deathmatch: cada equipa nasce na sua metade do mapa (ao longo do comprimento)
+  const a = [...FFA_SPAWNS].sort((p, q) => p[2] - q[2]), h = Math.ceil(a.length / 2);
+  return tm ? a.slice(a.length - h) : a.slice(0, h);
+}
 function ffaPlay() { if (FFA.over) { FFA.join = true; netRaw({ t: 'ffaNew' }); return; } airPickOpen(() => { if (!FFA.over) { resetPlayer(); startPlay(); } }); }
 function ffaStart(left) {
   $('rankUp').hidden = true;
   FFA.over = false; FFA.endAt = performance.now() + left; FFA.deaths = 0; P.kills = 0;
   shotsFired = shotsHit = 0; FFA.sf0 = FFA.sh0 = 0;
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
+  if (isTdm()) { TDM.wait = false; TDM.ts = [0, 0]; P.awpN = 0; ecoNew(); } // deathmatch: a sala encheu, toda a gente começa do zero (USP e 800 $)
   if (go) { if (isAir()) { airPickOpen(() => { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); }, 12); } else { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); } }
   if (isGun()) { GR.lv.clear(); GR.me = 0; grApply(); }
   if (isPay()) payReset();
-  addFeed((isAir() ? 'DOGFIGHT · ' : isGun() ? 'GUN RACE · ' : isPay() ? 'PAYLOAD · ' : 'DEATHMATCH · ') + Math.round(left / 60000) + ':00 · boa sorte');
+  addFeed((isAir() ? 'DOGFIGHT · ' : isGun() ? 'GUN RACE · ' : isPay() ? 'PAYLOAD · ' : isTdm() ? 'DEATHMATCH · ' : 'FREE FOR ALL · ') + Math.round(left / 60000) + ':00 · boa sorte');
+  if (isTdm()) addFeed(NET.tm ? '🚽 És das SANITAS (vermelho): mais abates que os DUCHES para ganhar!' : '🚿 És dos DUCHES (azul): mais abates que as SANITAS para ganhar!');
   if (isPay()) addFeed(NET.tm ? '🛡 És das SANITAS (vermelho): não deixes a aeronave-bomba chegar cá!' : '✈ És dos DUCHES (azul): fica ao pé da aeronave-bomba para a levar até às sanitas!'); updateHUD(); ffaClock();
 }
 function ffaClock() {
-  ffaEl.hidden = !isFFA(); if (!isFFA()) return;
+  ffaEl.hidden = !isFFA(); tdmHud(); if (!isFFA()) return;
+  if (isTdm() && TDM.wait) { ffaEl.textContent = TDM.n + '/' + TDM.max; ffaEl.style.color = '#ffd23a'; return; } // aquecimento
   const s = FFA.over ? 0 : Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000));
   ffaEl.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   ffaEl.style.color = s <= 30 ? '#f53' : '';
@@ -7531,11 +7575,12 @@ function netOn(m) {
     case 'rooms': NET.rooms = Array.isArray(m.list) ? m.list.filter((r) => r && typeof r === 'object').slice(0, 50) : []; renderLobby(); break;
     case 'welcome': { // entraste numa sala
       NET.on = true; NET.hostId = m.host | 0; NET.room = { id: m.room | 0, name: cleanTxt(m.roomName, 16) };
-      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = m.mode === 'ffa' || m.mode === 'air' || m.mode === 'gun' || m.mode === 'pay' ? m.mode : 'coop'; NET.tm = m.tm === 1 ? 1 : 0; payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
+      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = PVP_MODES.includes(m.mode) ? m.mode : 'coop'; TDM.wait = !!m.wait; TDM.max = Math.min(10, m.max | 0); TDM.n = (Array.isArray(m.players) ? m.players.length : 0) + 1; TDM.ts = Array.isArray(m.ts) ? [m.ts[0] | 0, m.ts[1] | 0] : [0, 0]; NET.tm = m.tm === 1 ? 1 : 0; payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
       for (const p of NET.peers.values()) dropPeer(p);
       NET.peers.clear();
       if (Array.isArray(m.players)) for (const d of m.players) if (d && typeof d === 'object') addPeer(d);
-      ecoNew(); resetGame();
+      ecoNew(); resetGame(); resetChip(); // quem entra a meio não vê na secretária a aeronave que outro já pilota
+      { const p = !CHIP.by && nums(m.chipP, 4); if (p && !isAir() && !isPay() && !isGun()) chipPark(p); } // ou vê-a onde o último piloto a deixou
       if (m.cargo && typeof m.cargo === 'object') cargoGround(m.cargo.id | 0, m.cargo.s | 0);
       addFeed('entraste na sala ' + NET.room.name);
       voiceCtx(); micHUD(); voiceMic().then(() => { for (const id of NET.peers.keys()) voiceCall(id); });
@@ -7588,9 +7633,16 @@ function netOn(m) {
     case 'rank': onRank(m); break;
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
     case 'pl': plSet(m); break;
+    case 'wait': { const was = TDM.n; TDM.wait = true; TDM.n = m.n | 0; TDM.max = Math.min(10, m.max | 0); FFA.over = false;
+      if (FFA.join && state === 'board') { FFA.join = false; resetPlayer(); startPlay(); } // nova ronda sem a sala cheia: volta ao aquecimento
+      ffaClock(); renderLobby(); if (TDM.n > was) addFeed('⏳ ' + TDM.n + '/' + TDM.max + ' na sala · o deathmatch começa quando encher'); break; }
+    case 'ts': if (Array.isArray(m.ts)) { TDM.ts = [m.ts[0] | 0, m.ts[1] | 0]; tdmHud(); } break;
     case 'plCp': { const n = m.n | 0; PAY.cp = Math.max(PAY.cp, n); FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); ffaClock(); addFeed('🚩 CHECKPOINT ' + n + ' · +1:00 no relógio'); SFX.bugle(); break; }
     case 'ffaEnd': FFA.over = true; ffaClock(); ecoClose();
-      if (ecoOn() && Array.isArray(m.board)) { const top = m.board[0]; ecoRound(m.tw === 0 || m.tw === 1 ? m.tw === NET.tm : !!(top && (top[7] | 0) === NET.id && top[2] > 0)); } if (m.tw === 0 || m.tw === 1) addFeed('🏆 ' + (m.tw ? 'As SANITAS aguentaram: a defesa ganhou!' : 'Os DUCHES rebentaram as sanitas: o ataque ganhou!')); if (m.win) { addFeed('🏆 ' + cleanName(m.win) + ' ganhou o GUN RACE com a faca!'); grHud(); } showBoard(Array.isArray(m.board) ? m.board : []); break;
+      if (Array.isArray(m.ts)) TDM.ts = [m.ts[0] | 0, m.ts[1] | 0];
+      if (ecoOn() && Array.isArray(m.board)) { const top = m.board[0]; ecoRound(m.tw === 0 || m.tw === 1 ? m.tw === NET.tm : isTdm() ? false : !!(top && (top[7] | 0) === NET.id && top[2] > 0)); }
+      if (isTdm()) addFeed('🏆 ' + TDM.ts[0] + ' - ' + TDM.ts[1] + ' · ' + (m.tw === 0 ? 'ganharam os DUCHES!' : m.tw === 1 ? 'ganharam as SANITAS!' : 'empate!'));
+      else if (m.tw === 0 || m.tw === 1) addFeed('🏆 ' + (m.tw ? 'As SANITAS aguentaram: a defesa ganhou!' : 'Os DUCHES rebentaram as sanitas: o ataque ganhou!')); if (m.win) { addFeed('🏆 ' + cleanName(m.win) + ' ganhou o GUN RACE com a faca!'); grHud(); } showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'gr': grSet(m); break;
     case 'pvp': { // levaste um tiro de outro jogador
       const p = NET.peers.get(m.from | 0), d = Math.min(m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 35, +m.d || 0); // AWP, facada nas costas e espada: até 100; k: míssil/rocket (explosão)
@@ -7646,7 +7698,7 @@ function verTry() {
   location.reload();
 }
 let lobbySig = '';
-const MODE_TXT = { coop: 'CO-OP', ffa: 'DEATHMATCH', air: 'DOGFIGHT', gun: 'GUN RACE', pay: 'PAYLOAD' };
+const MODE_TXT = { coop: 'CO-OP', ffa: 'FREE FOR ALL', tdm: 'DEATHMATCH', air: 'DOGFIGHT', gun: 'GUN RACE', pay: 'PAYLOAD' };
 const ST_TXT = ['NO MENU', 'A JOGAR', 'ABATIDO', 'A VER'];
 const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const DEV = { m: ['📱', 'telemóvel'], p: ['💻', 'PC'], x: ['📱💻', 'telemóvel e PC'] }, cleanDev = (v) => (typeof v === 'string' && Object.hasOwn(DEV, v) ? v : '');
@@ -7672,7 +7724,7 @@ function renderLobby() {
   if (gate) return;
   if (NET.on) { // dentro da sala: quem está, em que estado, quem é anfitrião / piloto / campeão
     const m = NET.mode || 'coop';
-    const mc = m === 'ffa' ? '#c0281e' : m === 'air' ? '#2a74b8' : m === 'gun' ? '#c8741a' : '#3f8a3a';
+    const mc = m === 'ffa' ? '#c0281e' : m === 'tdm' ? '#a0306e' : m === 'air' ? '#2a74b8' : m === 'gun' ? '#c8741a' : m === 'pay' ? '#8a4ad0' : '#3f8a3a';
     $('lbRoom').style.setProperty('--m', mc); $('roomBadge').style.setProperty('--m', mc); $('roomBadge').textContent = MODE_TXT[m] || m;
     $('roomName').textContent = NET.room ? NET.room.name : ''; roomClock();
     const R = $('roomPlayers'); R.textContent = '';
@@ -7699,7 +7751,8 @@ function renderLobby() {
     const d = el('div', 'rm ' + m), t = el('div', 't'), b = el('b'), dots = el('div', 'dots');
     b.append(el('i', 'badge', MODE_TXT[m]), document.createTextNode(cleanTxt(r.name, 16)));
     const info = n + '/' + max + ' jogadores' + (r.map === 'wc' ? ' · casas de banho' : '') + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
-      (m !== 'coop' ? (r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
+      (m === 'tdm' ? ' · ' + max / 2 + 'v' + max / 2 : '') +
+      (m !== 'coop' ? (r.wait ? ' · à espera de ' + (max - n) + (max - n === 1 ? ' jogador' : ' jogadores') : r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
     t.append(b, el('small', '', info));
     const rks = Array.isArray(r.rk) ? r.rk : [];
     (Array.isArray(r.cols) ? r.cols : []).slice(0, 14).forEach((c, k) => {
@@ -7714,7 +7767,7 @@ function renderLobby() {
 function roomClock() { // relógio do deathmatch / dogfight no cabeçalho da sala
   const info = $('roomInfo'); if (!NET.on) return;
   const n = NET.peers.size + 1, who = n + (n === 1 ? ' jogador' : ' jogadores') + (NET.id === NET.hostId ? ' · és o anfitrião' : '');
-  info.textContent = isFFA() ? (FFA.over ? 'acabou · JOGAR = nova ronda · ' : 'faltam ' + mmss(Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000))) + ' · ') + who : who;
+  info.textContent = isTdm() && TDM.wait ? 'à espera de jogadores: ' + TDM.n + '/' + TDM.max + ' · começa quando a sala encher · ' + who : isFFA() ? (FFA.over ? 'acabou · JOGAR = nova ronda · ' : 'faltam ' + mmss(Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000))) + ' · ') + who : who;
 }
 setInterval(() => { if (!$('ovStart').hidden && NET.on) roomClock(); }, 1000);
 function updatePlayersHUD() {
@@ -8038,7 +8091,7 @@ function openRanks() {
   });
   const me = ACC.me, nx = me && RANKS.LIST[mine + 1];
   $('rkMine').textContent = !me ? 'Entra numa conta (Nome + PIN) para teres posto: sem conta jogas como convidado.'
-    : `És ${RANKS.LIST[mine].name} com ${myRp()} pontos (máximo ${Math.max(me.rpPeak | 0, myRp())}, ${me.rpGames | 0} deathmatch${(me.rpGames | 0) === 1 ? '' : 'es'})` + (nx ? ` · faltam ${nx.min - myRp()} para ${nx.name}.` : ' · chegaste ao topo.');
+    : `És ${RANKS.LIST[mine].name} com ${myRp()} pontos (máximo ${Math.max(me.rpPeak | 0, myRp())}, ${me.rpGames | 0} free for all${(me.rpGames | 0) === 1 ? '' : 's'})` + (nx ? ` · faltam ${nx.min - myRp()} para ${nx.name}.` : ' · chegaste ao topo.');
   $('ovRanks').hidden = false;
 }
 function onRank(m) { // fim de um deathmatch: pontos novos de um jogador
@@ -8067,7 +8120,7 @@ function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da 
   acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
 }
 // ---------------- jogadores registados, convites e avisos ----------------
-const USERS = { list: [], at: 0, sig: '' }, USER_ST = ['Offline', 'No Menu', 'Em Co-op', 'Em FFA', 'Em Dogfight', 'Em Gun Race', 'Em Payload'];
+const USERS = { list: [], at: 0, sig: '' }, USER_ST = ['Offline', 'No Menu', 'Em Co-op', 'Em Free for all', 'Em Dogfight', 'Em Gun Race', 'Em Payload', 'Em Deathmatch'];
 function ago(s) { return s < 60 ? 'há instantes' : s < 3600 ? 'há ' + Math.floor(s / 60) + ' min' : s < 86400 ? 'há ' + Math.floor(s / 3600) + ' h' : 'há ' + Math.floor(s / 86400) + ' d'; }
 function renderUsers() {
   if (!ACC.me || $('ovStart').hidden) return;
@@ -8134,7 +8187,7 @@ function renderProf(m) {
   c('DANO TOTAL', nf(S.totalDamage));
   c('RONDAS', nf(S.roundsPlayed) + ' jogadas · ' + nf(S.wins) + ' vitórias (' + (S.roundsPlayed ? Math.round(100 * S.wins / S.roundsPlayed) : 0) + '%)');
   const dr = m.devRounds || {}; c('JOGA EM', dr.m || dr.p ? '📱 ' + nf(dr.m) + ' · 💻 ' + nf(dr.p) + ' rondas' : m.dev ? DEV[cleanDev(m.dev) || 'p'].join(' ') : 'Ainda não se sabe.');
-  c('POSTO', 'Máximo ' + nf(m.rpPeak) + ' pts · ' + nf(m.rpGames) + ' deathmatches');
+  c('POSTO', 'Máximo ' + nf(m.rpPeak) + ' pts · ' + nf(m.rpGames) + ' free for all');
   c('MELHOR SÉRIE', nf(m.bestStreak) + ' abates seguidos', 'good');
   if (m.coop && m.coop.t) c('RECORDE CO-OP', (+m.coop.t).toFixed(1) + ' s · ' + (m.coop.acc | 0) + '% precisão · ' + nf(m.coopRuns) + ' rondas ganhas', '', m.coop.dev);
   const T = m.today; c('HOJE', T ? nf(T.k) + ' abates · ' + nf(T.d) + ' mortes · ' + nf(T.dmg) + ' dano · série ' + nf(T.bs) : 'Ainda não jogou hoje.');
@@ -8181,7 +8234,7 @@ function notifBtn() { $('btnNotif').hidden = !(window.Notification && window.isS
 function followLink() { // ?join=coop | ffa | air | <nº da sala>, com &from=<quem convidou>; só depois de haver conta
   const q = new URLSearchParams(location.search), j = q.get('join'), from = cleanTxt(q.get('from') || '', 12); if (!j) return;
   history.replaceState(null, '', location.pathname);
-  if (['coop', 'ffa', 'air', 'gun', 'pay'].includes(j)) { NET.auto = true; netRaw({ t: 'quick', mode: j, mins: 5, from }); }
+  if (['coop', 'ffa', 'tdm', 'air', 'gun', 'pay'].includes(j)) { NET.auto = true; netRaw({ t: 'quick', mode: j, mins: 5, from }); }
   else if (/^\d{1,9}$/.test(j)) { NET.auto = true; netRaw({ t: 'join', room: +j, from }); }
 }
 // ---------------- recordes co-op (tabela vem do servidor, por conta) ----------------
@@ -8282,7 +8335,7 @@ function netInit() {
   acctInit();
   try { $('nameIn').value = ACC.saved ? ACC.saved.name : localStorage.getItem('dr_name') || ''; } catch (e) { /* sem armazenamento */ }
   for (const c of document.querySelectorAll('#modeTiles .mode')) { // JOGAR = entra numa sala desse modo (ou cria-a) e começa; Criar sala = sala nova, à espera dos outros
-    const ask = (t) => { const d = c.querySelector('select'), mp = c.querySelector('.mapSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { max: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), name: $('roomIn').value.trim() || NET.name }); };
+    const ask = (t) => { const d = c.querySelector('.durSel') || c.querySelector('select'), mp = c.querySelector('.mapSel'), sz = c.querySelector('.sizeSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { max: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), ...(sz ? { size: +sz.value } : {}), name: $('roomIn').value.trim() || NET.name }); };
     c.querySelector('.go').addEventListener('click', () => { NET.auto = true; ask('quick'); });
     c.querySelector('.new').addEventListener('click', () => ask('create'));
   }
@@ -8692,7 +8745,8 @@ function walk(dt) {
   camera.updateMatrixWorld();
   // disparo
   P.fireCd -= dt;
-  if ((input.fire || input.auto) && P.fireCd <= 0 && !P.chute && !P.afk) playerFire();
+  if (P.bq > 0) { if (P.fireCd <= 0) armBurst(); } // rajada a meio (G36)
+  else if ((input.fire || input.auto) && P.fireCd <= 0 && !P.chute && !P.afk) playerFire();
 }
 function updateFX(dt) {
   for (const b of beams) if (b.visible) { b.life -= dt; b.material.opacity = Math.max(0, b.life / (b.life0 || 0.07)); if (b.life <= 0) b.visible = false; }

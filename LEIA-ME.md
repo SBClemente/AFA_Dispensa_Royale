@@ -56,22 +56,22 @@ sudo ufw allow 8080/tcp
 - Aberto com duplo clique (sem servidor), o jogo continua a dar para jogar sozinho sem conta.
 
 ## Jogadores e convites
-- O painel **JOGADORES** mostra todas as contas: online primeiro, depois o último acesso. Estado: No Menu, Em Co-op, Em FFA, Em Dogfight ou Offline (há X).
+- O painel **JOGADORES** mostra todas as contas: online primeiro, depois o último acesso. Estado: No Menu, Em Co-op, Em Free for all, Em Deathmatch, Em Dogfight, Em Gun Race, Em Payload ou Offline (há X).
 - **Convidar** alguém online: aparece-lhe um aviso com som e o botão **ACEITAR E ENTRAR** (tecla J a meio do jogo). Se não estiveres numa sala, abre-se uma co-op.
 - **Convidar** alguém offline: o convite espera 15 min no servidor e o link é copiado para colares numa mensagem (`/?join=<sala>&from=<nome>`).
-- Links diretos: `/?join=coop`, `/?join=ffa` ou `/?join=air` entram logo numa sala desse modo.
+- Links diretos: `/?join=coop`, `/?join=ffa` (free for all), `/?join=tdm` (deathmatch 2v2), `/?join=gun`, `/?join=pay` ou `/?join=air` entram logo numa sala desse modo.
 - **Avisos no telemóvel (opcional)**: instala a app [ntfy](https://ntfy.sh), subscreve um tópico difícil de adivinhar e escreve-o em **Definições**. Os convites feitos quando estás offline chegam lá (no máximo 1 por minuto). Quem souber o tópico consegue ler os avisos.
 - `PUBLIC_URL` (variável de ambiente opcional) fixa o endereço usado nos links do ntfy.
 
 ## Controlos
-- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP e G3) · **clique na roda do rato escudo** (gasta stamina; a 0 = GUARD BREAK) · **R** recarrega com uma arma de fogo na mão, senão também é o escudo · **B** menu de compra
+- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP, G3 e G36) · **clique na roda do rato escudo** (gasta stamina; a 0 = GUARD BREAK) · **R** recarrega com uma arma de fogo na mão, senão também é o escudo · **B** menu de compra
 - Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F entrar/sair do Chipmunk
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
-- Nas outras aeronaves (Dogfight e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
+- Nas outras aeronaves (Dogfight, Free for all e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 volta à arma) · no telemóvel, botão FACA
-- **2** ou **rodar a roda do rato** troca entre as armas que tens (no telemóvel, botão ARMA ⇄). Com economia (deathmatch, co-op e payload) são só as que compraste; nos outros modos, todas menos a AWP. **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR).
-- Com a AWP ou a G3: **botão direito** = mira (AWP: 1.º clique zoom, 2.º mais zoom, 3.º sai; G3: liga/desliga) · no telemóvel, botão MIRA
+- **2** ou **rodar a roda do rato** troca entre as armas que tens (no telemóvel, botão ARMA ⇄). Com economia (free for all, deathmatch, co-op e payload) são só as que compraste; nos outros modos, todas menos a AWP. **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR).
+- Com a AWP, a G3 ou a G36: **botão direito** = mira (AWP: 1.º clique zoom, 2.º mais zoom, 3.º sai; G3 e G36: liga/desliga) · no telemóvel, botão MIRA
 
 ### Comando (Xbox / PlayStation)
 
@@ -97,9 +97,13 @@ sudo ufw allow 8080/tcp
 - **CO-OP**: todos contra os bots e a Berts. Zero fogo amigo (cliente e servidor). Ataques aéreos de 20 em 20 s.
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
   No cartão CO-OP escolhes **1, 2 ou 3 jogadores**: o servidor não deixa entrar mais. A equipa ganha ao eliminar todos os inimigos e perde quando todos os jogadores forem abatidos.
-- **DEATHMATCH (FFA)**: só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
+- **FREE FOR ALL** (`ffa`, antes chamado Deathmatch): todos contra todos, só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
+  Quando alguém pega na aeronave, ela desaparece da secretária para toda a gente, também para quem entra na sala a meio (e quem entra depois de ela aterrar vê-a onde o piloto a deixou).
+  As armas que compras ficam tuas até saíres da sala: morrer só tira a AWP, e a roda do rato passa por todas as que compraste.
+- **DEATHMATCH** (`tdm`, por equipas, como no CS): **2v2, 3v3, 4v4 ou 5v5**, escolhido ao criar a sala (lotação = 2 × equipa). Enquanto a sala não enche é **aquecimento**: podes andar e disparar, mas nada conta, e o HUD mostra quantos faltam (ex.: 3/4). Quando entra o último jogador, a partida começa para todos: dinheiro a zero (USP e 800 $), estatísticas a zero e cada equipa nasce na sua metade do mapa.
+  Equipas DUCHES (azul) e SANITAS (vermelho), sem fogo amigo; cada abate de um inimigo dá 1 ponto à equipa (placar no topo). Quando o relógio acaba ganha a equipa com mais pontos (empate = ninguém ganha). **Morrer perde as armas compradas** (voltas à USP), como no CS. Se alguém sair a meio, a partida continua e o lugar fica livre; para a ronda seguinte a sala tem de voltar a encher. Também tem a aeronave da secretária. Não conta para os postos (Elo).
 - **DOGFIGHT**: combate aéreo entre jogadores noutro mapa, a **Sala 1** (sala de aula com 7 filas de bancadas em 2 blocos). Antes de entrar escolhes a aeronave (teclas 1–9 ou clique; ao fim de uns segundos escolhe sozinho) e nasces já dentro dela, estacionada numa bancada longe dos outros. Não há ejeção: ser abatido (ou cair) é morrer, e o abate vai para o último que te acertou. Ao renascer escolhes outra vez, mas não podes repetir a da vida anterior. Duração e quadro como no Deathmatch, e as vitórias contam para o campeão da sala. Os postos (Elo) só contam no Deathmatch.
 - **GUN RACE**: só jogadores, como no Deathmatch, mas cada abate passa-te para a arma seguinte: **HK416 → G36 → G3 → Scorpion Evo 3 → AWP → USP → C96 → espada longa → faca**. Quem fizer o último abate com a faca ganha logo a ronda (como o Arms Race do CS). A faca (3) está sempre à mão: matar alguém à facada também te faz subir e rouba-lhe um nível. Não há troca de arma, avião nem caixa da AWP. Se o relógio acabar antes, ganha quem estiver no nível mais alto (depois abates). O nível de cada um aparece no quadro; não conta para os postos (Elo). Duração escolhida ao criar (10 min por defeito).
 
@@ -108,7 +112,7 @@ sudo ufw allow 8080/tcp
 |---|---|---|---|---|---|
 | Laser | tiro a tiro **carregado**: segura o clique até 1 s, larga e sai um feixe de 2 s que segue a mira, atravessa quem estiver no caminho e faz dano numa faixa mais larga | 30 a 110 no feixe inteiro (x3 em aviões e helicópteros) | 1 feixe de cada vez | aquece 20–45% por feixe | — |
 | HK416 | espingarda automática 5,56 | 8 | 0,09 s | 30 | 2,0 s |
-| HK G36 | espingarda automática 5,56 | 8 | 0,095 s | 30 | 2,1 s |
+| HK G36 | espingarda 5,56, **rajada de 3** por clique, **ótica** na asa (botão direito, zoom mais curto que a G3) | 8 | 0,065 s na rajada, 0,3 s entre rajadas | 30 | 2,1 s |
 | HK G3 | espingarda de batalha 7,62, semiautomática, **luneta** (botão direito) e a **menor dispersão** de todas | 15 | 0,1 s | 20 | 2,4 s |
 | CZ Scorpion Evo 3 | pistola-metralhadora 9 mm (perde dano ao longe) | 5,5 | 0,06 s | 30 | 1,7 s |
 | HK USP | pistola, tiro a tiro | 12 | 0,16 s | 12 | 1,3 s |
@@ -119,10 +123,10 @@ sudo ufw allow 8080/tcp
 - A **AWP** não se compra nem está na roda: só vem na caixa do C-130, com **5 balas**. Na última, vai fora e voltas à outra arma; para ter outra, apanha a próxima caixa. Morrer perde-a. No Gun Race a AWP do nível não acaba.
 - O **laser** é a arma mais eficaz contra veículos: o feixe faz o triplo do dano a aviões e helicópteros.
 
-## Economia (como no CS): Deathmatch, Co-op e Payload
+## Economia (como no CS): Free for all, Deathmatch, Co-op e Payload
 - Começas com a **HK USP** e **800 $**. Dinheiro por abate: 300 $ (Scorpion Evo 600 $, espada e faca 1500 $, AWP 100 $); no co-op cada bot vale um terço (mínimo 50 $). Fim da partida: **3250 $** a quem ganha, **1400 $** a quem perde. Máximo 16 000 $.
 - **B** abre o menu de compra (teclas 1–8 compram; no telemóvel, botão **$** em cima). Preços: USP 200 · C96 500 · Scorpion Evo 1250 · Laser 1800 · G36 2700 · HK416 3000 · G3 3300 · Espada longa 1000.
-- Tens uma pistola e uma arma principal de cada vez: a nova substitui a antiga. **Morrer perde o que compraste** (voltas à USP); quem sobrevive à ronda do co-op fica com tudo. O dinheiro fica até saíres da sala (sozinho, até voltares ao menu).
+- No Deathmatch, Co-op e Payload tens uma pistola e uma arma principal de cada vez: a nova substitui a antiga. **Morrer perde o que compraste** (voltas à USP); quem sobrevive à ronda do co-op fica com tudo. No **Free for all** cada arma comprada fica tua até saíres da sala (morrer não a tira). No Deathmatch o dinheiro volta a 800 $ quando a partida começa. O dinheiro fica até saíres da sala (sozinho, até voltares ao menu).
 - O dinheiro é contado no teu PC (como o dano), não no servidor.
 - Recarregar a meio (R) deita fora as balas que sobravam no carregador, como numa arma a sério.
 
@@ -167,7 +171,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 ## Postos (ranks da Força Aérea)
 
 - Todos começam a **Soldado**. Há 23 postos, como na FAP: Praças (Soldado → Cabo-Adjunto), Sargentos (2º Furriel → Sargento-Mor), Capitães e Subalternos (Aspirante → Capitão), Oficiais Superiores (Major → Coronel) e Oficiais Generais (Brigadeiro-General → Marechal). Botão **🎖 POSTOS** no menu mostra todos, com as divisas e os pontos de cada um.
-- Sobe-se a jogar **DEATHMATCH (FFA)** com conta. No fim de cada ronda o servidor compara cada jogador com cada adversário pela classificação final (Elo): ganhar a quem tem posto mais alto dá muitos pontos (até ~48), ganhar a quem está muito abaixo quase nada; perder para quem está muito abaixo custa muito. Para contar é preciso pelo menos 2 jogadores e 1 abate. Convidados contam como adversários de 0 pontos, mas não ganham posto.
+- Sobe-se a jogar **FREE FOR ALL** com conta. No fim de cada ronda o servidor compara cada jogador com cada adversário pela classificação final (Elo): ganhar a quem tem posto mais alto dá muitos pontos (até ~48), ganhar a quem está muito abaixo quase nada; perder para quem está muito abaixo custa muito. Para contar é preciso pelo menos 2 jogadores e 1 abate. Convidados contam como adversários de 0 pontos, mas não ganham posto.
 - Limiares: 2º Cabo 100 · 1º Cabo 220 · Cabo-Adjunto 360 · 2º Furriel 520 · Furriel 700 · 2º Sargento 900 · 1º Sargento 1120 · Sargento-Ajudante 1360 · Sargento-Chefe 1620 · Sargento-Mor 1900 · Aspirante 2200 · Alferes 2520 · Tenente 2860 · Capitão 3220 · Major 3600 · Tenente-Coronel 4000 · Coronel 4450 · Brigadeiro-General 4950 · Major-General 5500 · Tenente-General 6100 · General 6800 · Marechal 7600. Afinar em `client/ranks.js` (`LIST` e `ELO`).
 - O posto aparece na conta (com barra até ao próximo), nas salas do lobby, na lista de jogadores da sala, por cima da cabeça dos jogadores e nos quadros (TAB e fim da partida, com os pontos ganhos/perdidos). Fica guardado na conta (`rp` em `data/profiles.json`).
 
