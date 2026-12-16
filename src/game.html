@@ -1256,7 +1256,7 @@ function toggleShield() {
   if (P.knife) { P.knife = false; P.kA = 0; } // o escudo vai para a mão: a faca guarda-se
   P.shield = !P.shield; input.fire = false; SFX.swap();
 }
-addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat) toggleShield(); });
+addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying')) toggleShield(); }); // no avião o R é o trem
 // o escudo só protege o que vem da frente (cone de ~150°) e depois de erguido
 function shieldBlocks(dx, dz) {
   if (!P.shield || P.swap < 1) return false; // só depois de erguido (130 ms)
@@ -1746,7 +1746,7 @@ addEventListener('mousemove', (e) => {
 });
 document.documentElement.addEventListener('mouseleave', () => { mouseIn = false; });
 function edgeLook(dt) {
-  if (locked || IS_TOUCH_ACTIVE || !mouseIn || lastMX < 0 || P.afk) return;
+  if (locked || IS_TOUCH_ACTIVE || !mouseIn || lastMX < 0 || P.afk || PAD.on) return; // com o comando o rato parado na borda não roda
   const ex = lastMX / innerWidth, ey = lastMY / innerHeight, E = 0.1;
   if (ex < E) P.yaw += dt * 2.0 * sens * (1 - ex / E); else if (ex > 1 - E) P.yaw -= dt * 2.0 * sens * (1 - (1 - ex) / E);
   if (ey < E) P.pitch += dt * 1.3 * sens * (1 - ey / E); else if (ey > 1 - E) P.pitch -= dt * 1.3 * sens * (1 - (1 - ey) / E);
@@ -2691,8 +2691,9 @@ function finP(g, r, t, ta, tb, col, tipCol, f, x = 0) { // deriva: r/t = [y, zBo
   const L = (p, q) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f], Bm = L(B, Cc), Am = L(A, Dd), tm = ta + (tb - ta) * f;
   return g.slab(A, B, Bm, Am, ta, tm, [1, 0, 0], col).slab(Am, Bm, Cc, Dd, tm, tb, [1, 0, 0], tipCol);
 }
-const wheel = (g, x, y, z, r, w) => g.cyl('x', x, y, z, r, w, TYR, 10).cyl('x', x, y, z, r * 0.45, w * 1.08, 0x8a8e92, 8);
-const strut = (g, x, y0, y1, z, r) => g.cyl('y', x, (y0 + y1) / 2, z, r, y1 - y0, STR, 6);
+let GEAR_TO = null; // acMake: com um Geo aqui, rodas e pernas do trem vão para ele (malha à parte, que recolhe)
+const wheel = (g, x, y, z, r, w) => (GEAR_TO || g).cyl('x', x, y, z, r, w, TYR, 10).cyl('x', x, y, z, r * 0.45, w * 1.08, 0x8a8e92, 8);
+const strut = (g, x, y0, y1, z, r) => (GEAR_TO || g).cyl('y', x, (y0 + y1) / 2, z, r, y1 - y0, STR, 6);
 function roundW(g, w, f, s) { // cruzes no extradorso das asas, a uma fração f da envergadura (w = [raiz, ponta, espRaiz, espPonta])
   const [r, t, ta, tb] = w, L = (a, b) => a + (b - a) * f, le = L(r[2], t[2]), te = L(r[3], t[3]);
   for (const k of [-1, 1]) cruzDeCristo(g, k * L(r[0], t[0]), L(r[1], t[1]) + L(ta, tb) / 2 + 0.01, le + (te - le) * 0.35, s, false, TK);
@@ -2923,8 +2924,14 @@ function acMake(model, real, span, o) {
     const d = new Geo(); for (const sp of spins) d.cyl(sp.ax, sp.p[0], sp.p[1], sp.p[2], sp.r * 0.97, sp.r * 0.012, 0xc4c8cc, 20); disc = d.build().scale(s, s, s);
     const g2 = new Geo(); model(g2, o); for (const sp of spins) spinBlades(g2, sp, 1); parked = g2.build().scale(s, s, s);
   }
+  // trem de aterragem à parte: corpo sem rodas + rodas/pernas (escalam para dentro da fuselagem ao recolher)
+  const gg = new Geo(), gb = new Geo(); GEAR_TO = gg; model(gb, o); GEAR_TO = null;
+  let body = geo, gearG = null;
+  if (gg.p.length) { body = gb.build().scale(s, s, s); body.computeBoundingBox(); gearG = gg.build().scale(s, s, s); }
+  const probes = (info.probes || []).map(S3), bot = body.boundingBox.min.y;
   return { geo, parked, frames, disc, heli: !!info.heli, nB: spins.length ? spins[0].n : 2, bb: geo.boundingBox,
-    muz: (info.muz || [[0, 0, real * 0.4]]).map(S3), secP: (info.sec || []).map(S3), noz: (info.noz || []).map(S3), probes: (info.probes || []).map(S3) };
+    muz: (info.muz || [[0, 0, real * 0.4]]).map(S3), secP: (info.sec || []).map(S3), noz: (info.noz || []).map(S3), probes,
+    body, gearG, belly: -bot, probesUp: probes.map((q) => (q[1] < bot ? [q[0], bot + 0.002, q[2]] : q)) }; // sonda das rodas sobe para a barriga
 }
 // pás a girar + disco translúcido (2 malhas por avião, partilhadas por tipo)
 const discMat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide });
@@ -2953,18 +2960,29 @@ function spinTick(sp, dt, thr, ab) {
     flameMat.opacity = 0.3 + 0.3 * k; // translúcida: não tapa o avião visto de trás
   }
 }
+// trem de aterragem: malha das rodas/pernas, filha do avião; gp 1 = em baixo, 0 = recolhido
+function mkGear(obj, mat) { const m = new T.Mesh(new T.BufferGeometry(), mat); m.visible = false; m.V = null; obj.add(m); return m; }
+function gearSet(m, V) { m.V = V && V.retract ? V : null; if (m.V) m.geometry = V.gearG; m.visible = !!m.V; m.scale.set(1, 1, 1); }
+function gearPose(m, gp) { // recolhe para dentro e para cima (para o eixo da fuselagem)
+  if (!m.V) return; const k = gp * gp * (3 - 2 * gp);
+  m.visible = k > 0.04; m.scale.set(0.55 + 0.45 * k, 0.06 + 0.94 * k, 0.9 + 0.1 * k);
+}
+const bodyGeo = (V) => (V.retract ? V.body : V.geo);
+// altura do eixo acima do chão: com o trem a meio caminho entre as rodas e a barriga
+const gearH = (S, gp) => (S.retract ? S.belly + (S.gear - S.belly) * gp : S.gear);
 // ---------------- dados da frota: classe de voo, armas, vida ----------------
-const FM = { // física por classe: aceleração, arrasto, gravidade, resposta (inércia), perda na curva, picada, inclinação, câmara
-  jet: { acc: 1.5, drag: 0.35, grav: 1.35, resp: 9, bleed: 0.42, pr: 2.2, bank: 0.55, rollMax: 1.35, rr: 9, corner: 0.55, ab: 1.35, lag: 24, camRoll: 0.32, fov: 10 },
-  prop: { acc: 0.8, drag: 0.5, grav: 1.1, resp: 7, bleed: 0.18, pr: 1.7, bank: 0.42, rollMax: 1.0, rr: 5.5, corner: 0.42, ab: 0, lag: 30, camRoll: 0.2, fov: 5 },
-  heavy: { acc: 0.42, drag: 0.3, grav: 1.25, resp: 2.3, bleed: 0.22, pr: 0.9, bank: 0.36, rollMax: 0.55, rr: 1.8, corner: 0.5, ab: 0, lag: 12, camRoll: 0.12, fov: 4 },
-  heli: { acc: 1.6, drag: 0, grav: 0, resp: 6, bleed: 0, pr: 1.2, bank: 0, rollMax: 0.32, rr: 4, corner: 0, ab: 0, lag: 18, camRoll: 0.1, fov: 3 },
+const FM = { // física por classe: aceleração, arrasto, gravidade, resposta (inércia), perda na curva, picada, inclinação, câmara,
+  // trem recolhido (+velocidade máx.), tempo a recolher/baixar (s), força do aerofreio
+  jet: { acc: 1.5, drag: 0.35, grav: 1.35, resp: 9, bleed: 0.42, pr: 2.2, bank: 0.55, rollMax: 1.35, rr: 9, corner: 0.55, ab: 1.35, lag: 24, camRoll: 0.32, fov: 10, gearUp: 0.14, gearT: 0.9, brake: 1.3 },
+  prop: { acc: 0.8, drag: 0.5, grav: 1.1, resp: 7, bleed: 0.18, pr: 1.7, bank: 0.42, rollMax: 1.0, rr: 5.5, corner: 0.42, ab: 0, lag: 30, camRoll: 0.2, fov: 5, gearUp: 0.16, gearT: 1.3, brake: 0.7 },
+  heavy: { acc: 0.42, drag: 0.3, grav: 1.25, resp: 2.3, bleed: 0.22, pr: 0.9, bank: 0.36, rollMax: 0.55, rr: 1.8, corner: 0.5, ab: 0, lag: 12, camRoll: 0.12, fov: 4, gearUp: 0.15, gearT: 2.1, brake: 0.45 },
+  heli: { acc: 1.6, drag: 0, grav: 0, resp: 6, bleed: 0, pr: 1.2, bank: 0, rollMax: 0.32, rr: 4, corner: 0, ab: 0, lag: 18, camRoll: 0.1, fov: 3, gearUp: 0.1, gearT: 1.6, brake: 0 },
 };
-const GUN = { // c = tipo de traçador na rede; dmg = × (10 de dano por bala a curta distância)
-  mg: { rate: 0.075, dmg: 0.5, spread: 0.02, col: 0xffd040, w: 0.004, c: 1, snd: 'mg', txt: 'metralhadoras' },
-  cannon: { rate: 0.045, dmg: 0.42, spread: 0.012, col: 0xfff2b0, w: 0.0035, c: 5, snd: 'cannon', txt: 'canhão M61 20 mm' },
-  hmg: { rate: 0.11, dmg: 0.95, spread: 0.032, col: 0xff9a30, w: 0.006, c: 4, snd: 'hmg', txt: 'metralhadoras pesadas .50' },
-  hmgL: { rate: 0.09, dmg: 0.62, spread: 0.026, col: 0xffb040, w: 0.005, c: 4, snd: 'hmg', txt: 'metralhadora 12,7 mm' },
+const GUN = { // c = tipo de traçador na rede; dmg = × (10 de dano por bala a curta distância); heat = s de fogo contínuo até aquecer
+  mg: { heat: 7, rate: 0.075, dmg: 0.5, spread: 0.02, col: 0xffd040, w: 0.004, c: 1, snd: 'mg', txt: 'metralhadoras' },
+  cannon: { heat: 3.4, rate: 0.045, dmg: 0.42, spread: 0.012, col: 0xfff2b0, w: 0.0035, c: 5, snd: 'cannon', txt: 'canhão M61 20 mm' },
+  hmg: { heat: 5, rate: 0.11, dmg: 0.95, spread: 0.032, col: 0xff9a30, w: 0.006, c: 4, snd: 'hmg', txt: 'metralhadoras pesadas .50' },
+  hmgL: { heat: 5.5, rate: 0.09, dmg: 0.62, spread: 0.026, col: 0xffb040, w: 0.005, c: 4, snd: 'hmg', txt: 'metralhadora 12,7 mm' },
 };
 const SEC = {
   msl: { kind: 'msl', n: 2, reload: 6, dmg: 45, txt: '2 mísseis AIM-9 (guiados)' },
@@ -2973,10 +2991,10 @@ const SEC = {
 };
 // real = envergadura (ou rotor) em metros; vmax m/s, viragem rad/s, perda m/s (à escala da sala)
 const FLEET = [
-  { id: 'f16', name: 'F-16M', short: 'F-16', cls: 'jet', real: 9.96, vmax: 3.0, turn: 2.0, stall: 1.0, hp: 75, gun: GUN.cannon, sec: SEC.msl, mdl: mF16, tag: 'Caça · o mais rápido · pós-combustão' },
-  { id: 'chip', name: 'CHIPMUNK Mk20', short: 'CHIPMUNK', cls: 'prop', real: 10.45, vmax: 1.8, turn: 2.45, stall: 0.42, hp: 90, gun: GUN.mg, sec: null, mdl: mChip, tag: 'Hélice · o mais ágil' },
+  { id: 'f16', name: 'F-16M', short: 'F-16', cls: 'jet', real: 9.96, vmax: 3.0, turn: 2.0, stall: 1.0, hp: 80, gun: GUN.cannon, sec: SEC.msl, mdl: mF16, tag: 'Caça · o mais rápido · pós-combustão' },
+  { id: 'chip', name: 'CHIPMUNK Mk20', short: 'CHIPMUNK', cls: 'prop', real: 10.45, vmax: 1.8, turn: 2.55, stall: 0.42, hp: 100, gun: GUN.mg, sec: null, mdl: mChip, gearFix: true, tag: 'Hélice · o mais ágil · trem fixo' },
   { id: 'tb30', name: 'EPSILON TB-30', short: 'TB-30', cls: 'prop', real: 7.92, vmax: 2.15, turn: 2.25, stall: 0.5, hp: 85, gun: GUN.mg, sec: SEC.rkt, mdl: mTB30, tag: 'Hélice · ágil · rockets' },
-  { id: 'koala', name: 'AW119 KOALA', short: 'KOALA', cls: 'heli', real: 10.83, vmax: 1.5, turn: 2.4, stall: 0, hp: 100, gun: GUN.hmgL, sec: SEC.rkt6, mdl: mKoala, heli: true, acc: 1.7, climb: 1.05, tag: 'Helicóptero · paira · rockets' },
+  { id: 'koala', name: 'AW119 KOALA', short: 'KOALA', cls: 'heli', real: 10.83, vmax: 1.6, gearFix: true, turn: 2.4, stall: 0, hp: 100, gun: GUN.hmgL, sec: SEC.rkt6, mdl: mKoala, heli: true, acc: 1.7, climb: 1.05, tag: 'Helicóptero · paira · rockets' },
   { id: 'merlin', name: 'EH-101 MERLIN', short: 'MERLIN', cls: 'heli', real: 18.59, vmax: 1.3, turn: 1.6, stall: 0, hp: 180, gun: GUN.hmg, sec: null, mdl: mMerlin, heli: true, acc: 0.95, climb: 0.8, tag: 'Helicóptero pesado · paira · blindado' },
   { id: 'c295', name: 'C-295M', short: 'C-295', cls: 'heavy', real: 25.81, vmax: 1.8, turn: 1.45, stall: 0.6, hp: 185, gun: GUN.hmg, sec: null, mdl: mC295, tag: 'Pesado · .50 · resistente' },
   { id: 'p3', name: 'P-3C ORION', short: 'P-3C', cls: 'heavy', real: 30.37, vmax: 2.0, turn: 1.35, stall: 0.65, hp: 200, gun: GUN.hmg, sec: SEC.rkt, mdl: mP3, tag: 'Pesado · .50 + rockets' },
@@ -2992,6 +3010,8 @@ FLEET.forEach((f, i) => {
     Object.assign(V, A, { span, map: m });
     if (m === 'quarto') V.vmax = f.vmax * 0.85;
     V.gear = Math.max(0.02, -bb.min.y);                                       // do eixo ao fundo (rodas/esquis)
+    V.retract = !f.gearFix && !!A.gearG;                                      // trem recolhível (o Chipmunk e o Koala têm trem fixo/esquis)
+    V.belly = Math.max(0.01, Math.min(V.gear, A.belly));                      // do eixo à barriga (trem recolhido)
     V.hb = 0.26 * ((bb.max.x - bb.min.x) + (bb.max.z - bb.min.z)) / 2;        // hitbox: os grandes são alvos maiores (e têm mais vida)
     V.hv = Math.max(0.05, 0.45 * (bb.max.y - bb.min.y));
     V.cam = Math.max(1, span / 0.58 * 0.95) * (f.heli ? 1.1 : 1);
@@ -3003,6 +3023,7 @@ const chipGeo = FLEET[1].V.quarto.geo; // Chipmunk do co-op (envergadura 0,58 m)
 const chipMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const chip = new T.Mesh(chipGeo, chipMat); chip.rotation.order = 'YXZ'; chip.visible = false; scene.add(chip);
 const chipSpin = mkSpin(chip, chipMat); spinSet(chipSpin, FLEET[1].V.quarto);
+const chipGear = mkGear(chip, chipMat);
 plane.geometry = acMake(mAlpha, 9.11, 0.28).geo; // ataque aéreo do co-op: Alpha Jet
 const chipTags = {}; // etiqueta por cima da aeronave estacionada (uma por nome, criada quando é precisa)
 function chipTagOf(t) { let s = chipTags[t]; if (!s) { s = chipTags[t] = label(t, '#7fd8ff'); s.scale.set(0.12, 0.03, 1); s.material.depthTest = false; s.visible = false; } return s; }
@@ -3027,14 +3048,16 @@ let GEAR = SPEC_Q.gear;                      // altura do eixo da fuselagem acim
 const CHIP_SPOT = [0.47, 0.76, 3.45];        // em cima da secretária (tampo), virado para o portátil (+z)
 const CHIP = { state: 'hidden', next: 20, hp: 100, maxHp: 100, yaw: 0, pitch: 0, roll: 0, spd: 0, thr: 0, sink: 0,
   ground: true, fireCd: 0, gunSide: 1, flash: 0, bump: 0, vel: new T.Vector3(), spin: 0, hearT: 0, firstTime: true, by: 0, req: 0, lastSrc: null, lastSrcT: -9,
-  spec: null, yr: 0, vy: 0, hv: new T.Vector3(), ab: false, ammo: 0, rl: 0, secCd: 0, secSide: 1, lockId: 0, lockT: 0 };
+  spec: null, yr: 0, vy: 0, hv: new T.Vector3(), ab: false, ammo: 0, rl: 0, secCd: 0, secSide: 1, lockId: 0, lockT: 0,
+  gp: 1, gt: 1, scrape: 0, gwT: 0, abF: 1, abLock: false, heat: 0, hot: false, shotT: 0, brk: false };
 CHIP.spec = SPEC_Q;
 let CH_PROBES = SPEC_Q.probes;
 const DM_HP = 1.8;                     // deathmatch: as aeronaves do quarto aguentam 1,8× mais
 const DMA = { ct: 1 };                 // deathmatch: tipo da aeronave em jogo no quarto (o servidor sorteia e muda de tempos a tempos)
 function dmSpec() { return NET.on && NET.mode === 'ffa' ? FLEET[DMA.ct].V.quarto : SPEC_Q; }
 function chipUse(S) { // troca o avião que usas (tipo e escala do mapa)
-  CHIP.spec = S; CH_PROBES = S.probes; GEAR = S.gear; chip.geometry = S.geo; spinSet(chipSpin, S);
+  CHIP.spec = S; CH_PROBES = S.probes; GEAR = S.gear; chip.geometry = bodyGeo(S); spinSet(chipSpin, S); gearSet(chipGear, S);
+  CHIP.gp = CHIP.gt = 1; CHIP.scrape = 0; CHIP.abF = 1; CHIP.abLock = false; CHIP.heat = 0; CHIP.hot = false; // trem em baixo, depósitos cheios
   CHIP.maxHp = Math.round(S.hp * (NET.on && NET.mode === 'ffa' ? DM_HP : 1));
   CHIP.ammo = S.sec ? S.sec.n : 0; CHIP.rl = 0; CHIP.secCd = 0; CHIP.lockId = 0; CHIP.lockT = 0;
 }
@@ -3079,11 +3102,13 @@ function enterChip() {
   P.shield = false; P.swap = 0; $('btnShield').textContent = 'ESCUDO';
   P.inPlane = true; standUp(); P.sprint = false; input.jump = false; // só controlos do avião
   CHIP.state = 'flying'; CHIP.thr = 0; CHIP.spd = 0; CHIP.ground = true; CHIP.sink = 0; CHIP.bump = 0; CHIP.yr = 0; CHIP.vy = 0; CHIP.hv.set(0, 0, 0); CHIP.ab = false;
+  CHIP.gp = CHIP.gt = 1; CHIP.heat = 0; CHIP.hot = false; CHIP.abF = 1; CHIP.abLock = false; GEAR = CHIP.spec.gear; CH_PROBES = CHIP.spec.probes; gearPose(chipGear, 1);
   P.yaw = P.cy = CHIP.yaw + Math.PI; P.pitch = P.cp = 0; P.vel.set(0, 0, 0); input.fire = false;
   chipTag.visible = false; promptEl.hidden = true; chipHud.hidden = false;
-  const S = CHIP.spec, sec = S.sec ? (IS_TOUCH_ACTIVE ? ' · ' : ' · R/botão direito: ') + (S.sec.kind === 'msl' ? 'mísseis' : 'rockets') : '';
-  if (S.heli) addFeed(IS_TOUCH_ACTIVE ? S.name + ': joystick move · direita aponta (para cima/baixo sobe/desce)' + sec : S.name + ': W/S frente/trás · A/D lados · Espaço/C sobe/desce · rato aponta' + sec);
-  else addFeed((IS_TOUCH_ACTIVE ? S.name + ': joystick acelera · direita aponta' : S.name + ': W acelera · rato aponta' + (S.fm.ab ? ' · Shift pós-combustão' : '') + (isAir() ? '' : ' · F sai')) + sec);
+  const S = CHIP.spec, sec = S.sec ? (IS_TOUCH_ACTIVE ? ' · ' : ' · botão direito/E: ') + (S.sec.kind === 'msl' ? 'mísseis' : 'rockets') : '';
+  const gr = S.retract ? (IS_TOUCH_ACTIVE ? ' · TREM recolhe' : ' · R trem') : '';
+  if (S.heli) addFeed(IS_TOUCH_ACTIVE ? S.name + ': joystick move · direita aponta (para cima/baixo sobe/desce)' + sec + gr : S.name + ': W/S frente/trás · A/D lados · Espaço/C sobe/desce · rato aponta' + sec + gr);
+  else addFeed((IS_TOUCH_ACTIVE ? S.name + ': joystick acelera · direita aponta' : S.name + ': W acelera · S travão · rato aponta' + (S.fm.ab ? ' · Shift pós-combustão' : '') + (isAir() ? '' : ' · F sai')) + sec + gr);
   SFX.ready();
 }
 function exitChip() { // no chão: trava e sai a pé; no ar: salta de paraquedas (o avião cai)
@@ -3235,7 +3260,7 @@ function chipFire() {
   chipForward(_cf);
   _d.copy(_hit).sub(_muz).normalize();
   if (_d.dot(_cf) < (S.heli ? 0.9 : 0.94)) _d.copy(_cf);
-  const sp = G.spread; _d.x += (Math.random() - 0.5) * sp; _d.y += (Math.random() - 0.5) * sp; _d.z += (Math.random() - 0.5) * sp; _d.normalize();
+  const sp = G.spread * (1 + 0.8 * CHIP.heat); _d.x += (Math.random() - 0.5) * sp; _d.y += (Math.random() - 0.5) * sp; _d.z += (Math.random() - 0.5) * sp; _d.normalize();
   _o.copy(_muz); O[0] = _o.x; O[1] = _o.y; O[2] = _o.z; Dv[0] = _d.x; Dv[1] = _d.y; Dv[2] = _d.z;
   const tw = rayWorld(O, Dv, RG), r = rayBots(tw, IS_TOUCH_ACTIVE);
   const pr = NET.on ? rayPeers(r.t) : null; if (pr && pr.p) { r.t = pr.t; r.bot = null; }
@@ -3256,6 +3281,43 @@ function chipFire() {
     else { sparks(_hit, 0xffd080, G.c === 4 ? 6 : 3, G.c === 4 ? 0.7 : 0.4); if (G.c === 4 && Math.random() < 0.5) SFX.ricochet(sfxVol(_hit)); }
   }
 }
+// avião muito danificado perde potência e manobrabilidade (até -15% abaixo de 40% de vida)
+function dmgPerf() { const C = CHIP; return 1 - 0.15 * Math.max(0, Math.min(1, 1 - C.hp / C.maxHp / 0.4)); }
+// ---- trem de aterragem: R recolhe/baixa (função à parte para ligar a outro botão ou comando) ----
+function gearToggle() {
+  const C = CHIP, S = C.spec;
+  if (state !== 'play' || C.state !== 'flying') return;
+  if (!S.retract) { addFeed(S.short + ': trem fixo, não recolhe'); return; }
+  if (C.gt > 0.5 && C.ground) { addFeed('no chão o trem não recolhe'); return; }
+  C.gt = C.gt > 0.5 ? 0 : 1;
+  SFX.noise(S.fm.gearT * 0.7, 0.05, 700, 0, 'bandpass', 3); SFX.tone('sawtooth', 120, C.gt ? 80 : 160, S.fm.gearT * 0.6, 0.02); // hidráulica
+  addFeed(C.gt ? '▼ trem em baixo' : '▲ trem recolhido');
+}
+function gearTick(dt) {
+  const C = CHIP, S = C.spec;
+  if (!S.retract) { C.gp = C.gt = 1; return; }
+  if (C.gp !== C.gt) {
+    C.gp = C.gt > C.gp ? Math.min(C.gt, C.gp + dt / S.fm.gearT) : Math.max(C.gt, C.gp - dt / S.fm.gearT);
+    if (C.gp === C.gt) SFX.kick(0.25); // trancado
+  }
+  gearPose(chipGear, C.gp);
+  GEAR = gearH(S, C.gp); CH_PROBES = C.gp < 0.5 ? S.probesUp : S.probes;
+  // aviso de trem: perto do chão, devagar e a descer com o trem recolhido
+  C.gwarn = false;
+  if (!C.ground && C.gt < 0.5) {
+    const alt = chip.position.y - GEAR - groundBelow(chip.position.x, chip.position.y, chip.position.z);
+    C.gwarn = alt < 0.45 && C.vy < -0.03 && (S.heli ? C.spd < S.vmax * 0.5 : C.spd < S.stall * 1.7);
+    if (C.gwarn && (C.gwT -= dt) <= 0) { C.gwT = 0.9; SFX.tone('square', 520, 520, 0.12, 0.05); SFX.tone('square', 520, 520, 0.12, 0.05, 0.2); }
+  }
+}
+// arma do avião aquece com fogo contínuo: a 100% bloqueia até arrefecer; quente = mais dispersão
+function gunHeatTick(dt) {
+  const C = CHIP, G = C.spec.gun;
+  if (input.fire && C.fireCd <= 0 && !C.hot) { chipFire(); C.heat = Math.min(1, C.heat + G.rate / G.heat); C.shotT = 0; if (C.heat >= 1) { C.hot = true; addFeed('🔥 arma sobreaquecida: espera que arrefeça'); SFX.tone('sawtooth', 300, 120, 0.3, 0.04); } }
+  C.shotT += dt;
+  if (C.shotT > 0.3 || C.hot) C.heat = Math.max(0, C.heat - dt * (C.hot ? 0.55 : 0.45));
+  if (C.hot && C.heat < 0.25) C.hot = false;
+}
 // ---- asa fixa: caças, aviões a hélice e pesados (energia, velocidade de canto, inércia) ----
 const _vw = new T.Vector3();
 function wingFly(dt, dy) {
@@ -3263,15 +3325,24 @@ function wingFly(dt, dy) {
   let th = 0; if (keys.KeyW) th += 1; if (keys.KeyS) th -= 1; th -= input.mz;
   C.thr = Math.max(0, Math.min(1, C.thr + th * dt * (K.ab ? 1.2 : 0.9)));
   const boost = keys.ShiftLeft || keys.ShiftRight || (IS_TOUCH_ACTIVE && input.mz < -0.92);
-  C.ab = !!(K.ab && boost && C.thr > 0.9 && !C.ground);
-  const vmax = S.vmax * (C.ab ? K.ab : 1), tgt = C.thr * vmax;
-  C.spd += (tgt - C.spd) * Math.min(1, dt * (tgt > C.spd ? K.acc * (C.ab ? 1.4 : 1) : C.ground ? 1.6 : K.drag));
+  C.ab = !!(K.ab && boost && C.thr > 0.9 && !C.ground && !C.abLock);
+  if (K.ab) { // pós-combustão gasta combustível (~8 s seguidos); recupera devagar e só volta a acender acima de 30%
+    if (C.ab) { C.abF -= dt / 8; if (C.abF <= 0) { C.abF = 0; C.abLock = true; C.ab = false; addFeed('pós-combustão esgotada: espera que recupere'); } }
+    else { C.abF = Math.min(1, C.abF + dt / 11); if (C.abLock && C.abF > 0.3) C.abLock = false; }
+  }
+  // trem recolhido = menos arrasto: mais velocidade máxima, mais aceleração e plana mais (sensação arcade)
+  const gu = S.retract ? 1 - C.gp : 0, belly = S.retract && C.gp < 0.6;
+  const perf = dmgPerf(), brake = (keys.KeyS || input.mz > 0.9) && C.thr <= 0.01; // S com o motor ao mínimo: travões / aerofreio
+  C.brk = brake && (C.ground ? !belly : K.brake > 0);
+  const vmax = S.vmax * (C.ab ? K.ab : 1) * (1 + K.gearUp * gu) * perf, tgt = C.ground && belly ? 0 : C.thr * vmax; // de barriga no chão não acelera
+  const dec = C.ground ? (belly ? 2.4 : C.brk ? 3.2 : 1.6) : K.drag * (1 - 0.3 * gu) + (C.brk ? K.brake : 0);
+  C.spd += (tgt - C.spd) * Math.min(1, dt * (tgt > C.spd ? K.acc * (C.ab ? 1.4 : 1) * (1 + 0.3 * gu) : dec));
   if (!C.ground) C.spd -= Math.sin(C.pitch) * dt * K.grav; // subir custa velocidade, picar ganha
   // viragem: fraca perto da perda, máxima na velocidade de canto, um pouco pior muito depressa
   const vc = Math.max(S.stall * 1.25, K.corner * S.vmax), s0 = S.stall * 0.5;
   let eff = C.spd <= vc ? Math.max(0.3, Math.min(1, (C.spd - s0) / Math.max(0.01, vc - s0))) : Math.max(0.72, 1 - 0.28 * (C.spd - vc) / Math.max(0.1, S.vmax * 1.35 - vc));
   if (C.ground) eff = Math.max(0.5, eff) * 0.7;
-  const yrMax = S.turn * eff, want = Math.max(-yrMax, Math.min(yrMax, dy * 3));
+  const yrMax = S.turn * eff * (0.5 + 0.5 * perf), want = Math.max(-yrMax, Math.min(yrMax, dy * 3));
   C.yr += (want - C.yr) * Math.min(1, dt * K.resp); // os pesados demoram a entrar e a sair da curva
   C.yaw += C.yr * dt;
   if (!C.ground) C.spd -= Math.abs(C.yr) / S.turn * dt * K.bleed * C.spd; // curvas apertadas gastam energia
@@ -3297,12 +3368,17 @@ function heliFly(dt, dy) {
   const fw = Math.max(-1, Math.min(1, (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - input.mz));
   const sd = Math.max(-1, Math.min(1, (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + input.mx));
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), rx = -fz, rz = fx; // frente e direita do piloto
-  const tf = fw * (fw > 0 ? S.vmax : S.vmax * 0.45), ts = sd * S.vmax * 0.6, a = Math.min(1, dt * S.acc * (C.ground ? 0.5 : 1));
+  const vm = S.vmax * (1 + K.gearUp * (S.retract ? 1 - C.gp : 0)) * dmgPerf(); // Merlin: trem recolhido = mais rápido
+  const tf = fw * (fw > 0 ? vm : vm * 0.45), ts = sd * vm * 0.6, a = Math.min(1, dt * S.acc * (C.ground ? 0.5 : 1));
   C.hv.x += (fx * tf + rx * ts - C.hv.x) * a; C.hv.z += (fz * tf + rz * ts - C.hv.z) * a;
   let cl = Math.max(-1, Math.min(1, (keys.Space || keys.ArrowUp ? 1 : 0) - (keys.KeyC || keys.ControlLeft || keys.ControlRight || keys.ArrowDown ? 1 : 0) + input.climb));
   if (!cl && Math.abs(P.pitch) > 0.3) cl = Math.max(-1, Math.min(1, (P.pitch - Math.sign(P.pitch) * 0.3) * 2.2));
-  C.vy += (cl * S.climb - C.vy) * Math.min(1, dt * 2.5);
+  // efeito de solo (almofada de ar até ~meio rotor do chão: desce mais devagar, sobe melhor) e sustentação de translação (sobe melhor a andar)
+  const alt = chip.position.y - GEAR - groundBelow(chip.position.x, chip.position.y, chip.position.z), ge = Math.max(0, 1 - alt / (S.span * 0.5));
+  const lift = cl > 0 ? 1 + 0.3 * ge + 0.2 * Math.min(1, C.spd / S.vmax) : 1 - 0.55 * ge;
+  C.vy += (cl * S.climb * lift - C.vy) * Math.min(1, dt * 2.5);
   C.thr = Math.min(1, 0.45 + 0.3 * Math.abs(fw) + 0.15 * Math.abs(sd) + 0.25 * Math.max(0, cl));
+  if (C.ground && S.retract && C.gp < 0.6) { C.hv.multiplyScalar(Math.max(0, 1 - dt * 3)); C.vy = Math.max(0, C.vy); } // de barriga: só sobe
   const fsp = C.hv.x * fx + C.hv.z * fz, ssp = C.hv.x * rx + C.hv.z * rz;
   C.spd = Math.hypot(C.hv.x, C.hv.z);
   const tilt = -fsp / S.vmax * 0.2 - (tf - fsp) / S.vmax * 0.14; // nariz em baixo a acelerar, em cima a travar
@@ -3341,6 +3417,7 @@ function chipFly(dt) {
   P.pitch = Math.max(-1.1, Math.min(1.1, P.pitch)); P.yaw = Math.atan2(Math.sin(P.yaw), Math.cos(P.yaw));
   // o avião persegue a direção da câmara com viragem limitada (cada classe à sua maneira)
   const wantYaw = P.yaw + Math.PI, dy = Math.atan2(Math.sin(wantYaw - C.yaw), Math.cos(wantYaw - C.yaw));
+  gearTick(dt);
   if (heli) heliFly(dt, dy); else wingFly(dt, dy);
   // movimento em sub-passos com colisão por pontos (nariz, pontas das asas/rotor, cauda, canopy)
   const steps = Math.max(1, Math.ceil(_vw.length() * dt / 0.02));
@@ -3355,6 +3432,9 @@ function chipFly(dt) {
       if (!C.ground && (_vw.y < -0.85 || Math.abs(C.roll) > 0.6)) { // aterragem dura
         const d = 12 + 30 * Math.max(0, -_vw.y - 0.85); addFeed('aterragem dura!'); chipDamage(d); if (C.state !== 'flying') return;
         C.spd *= 0.5; C.hv.multiplyScalar(0.5);
+      } else if (!C.ground && S.retract && C.gp < 0.6 && (C.spd > 0.25 || _vw.y < -0.3)) { // aterragem de barriga
+        addFeed('aterragem de barriga! baixa o trem (R)'); chipDamage(6 + 16 * Math.min(1, C.spd / S.vmax) + 10 * Math.max(0, -_vw.y - 0.3)); if (C.state !== 'flying') return;
+        C.spd *= 0.6; C.hv.multiplyScalar(0.4);
       }
       chip.position.y = fl + GEAR; C.ground = true; C.sink = 0; if (C.pitch < 0) C.pitch = 0;
       if (heli) { C.vy = Math.max(0, C.vy); _vw.y = Math.max(0, _vw.y); }
@@ -3376,8 +3456,13 @@ function chipFly(dt) {
   P.pos.set(chip.position.x, chip.position.y - 0.055, chip.position.z); P.vel.set(0, 0, 0); P.ground = false;
   if ((C.hearT -= dt) <= 0) { C.hearT = 0.3; for (const b of bots) if (b.alive && b.pos.distanceTo(chip.position) < 1.4) b.alert = Math.max(b.alert, 1); }
   spinTick(chipSpin, dt, C.thr, C.ab);
+  if (C.ground && S.retract && C.gp < 0.6 && C.spd > 0.15) { // a arrastar a barriga: faíscas, abanão e dano aos poucos
+    if (Math.random() < dt * 30) { _cv.set((Math.random() - 0.5) * 0.04, -GEAR, 0).applyQuaternion(_cq).add(chip.position); sparks(_cv, 0xffd080, 2, 0.5); }
+    P.shake = Math.max(P.shake, 0.08); C.scrape += dt * C.spd * 6;
+    if (C.scrape >= 3) { C.scrape = 0; chipDamage(3); if (C.state !== 'flying') return; }
+  }
   C.fireCd -= dt;
-  if (input.fire && C.fireCd <= 0) chipFire();
+  gunHeatTick(dt);
   secTick(dt);
   if (C.flash > 0) { C.flash -= dt; chipMat.emissive.setRGB(0.6, 0.1, 0.05); } else chipMat.emissive.setRGB(0, 0, 0);
   if (C.hp < C.maxHp * 0.5 && (C.smk = (C.smk || 0) - dt) <= 0) { _cv.set(0, 0.02, 0.12).applyQuaternion(_cq).add(chip.position); C.smk = dmgSmoke(_cv, 0.25 + 0.75 * (1 - C.hp / (C.maxHp * 0.5))); } // danificado: fumo (e chamas quase a cair)
@@ -3404,9 +3489,12 @@ function chipFly(dt) {
   const hf = Math.max(0, C.hp) / C.maxHp;
   chipBar.style.width = (hf * 100).toFixed(0) + '%';
   chipBar.style.background = hf > 0.5 ? '#7fd8ff' : hf > 0.25 ? '#ffd23a' : '#ff4a3a';
-  const st = C.ground ? 'NO CHÃO' : heli ? (C.spd < 0.12 && Math.abs(C.vy) < 0.1 ? 'A PAIRAR' : C.spd.toFixed(1) + ' m/s') : C.spd < S.stall ? 'PERDA!' : C.ab ? 'PÓS-COMBUSTÃO ' + C.spd.toFixed(1) : C.spd.toFixed(1) + ' m/s';
+  const st = C.ground ? (S.retract && C.gp < 0.6 ? 'DE BARRIGA!' : C.brk ? 'TRAVÕES' : 'NO CHÃO') : heli ? (C.spd < 0.12 && Math.abs(C.vy) < 0.1 ? 'A PAIRAR' : C.spd.toFixed(1) + ' m/s') : C.spd < S.stall ? 'PERDA!' : C.ab ? 'PÓS-COMBUSTÃO ' + C.spd.toFixed(1) : C.spd.toFixed(1) + ' m/s' + (C.brk ? ' · AEROFREIO' : '');
   const W2 = S.sec ? ' · ' + (S.sec.kind === 'msl' ? 'MÍSSEIS ' : 'ROCKETS ') + C.ammo + (C.ammo < S.sec.n ? ' (' + Math.ceil(C.rl) + 's)' : '') : '';
-  chipTxt.textContent = S.short + ' ' + Math.ceil(Math.max(0, C.hp) * 100 / C.maxHp) + '% · ' + (heli ? 'ROTOR ' : 'MOTOR ') + Math.round(C.thr * 100) + '% · ' + st + W2;
+  const GR = S.retract ? ' · TREM ' + (C.gp !== C.gt ? (C.gt ? '▼…' : '▲…') : C.gt ? '▼' : '▲') + (C.gwarn ? ' (BAIXA O TREM!)' : '') : '';
+  const HT = C.hot ? ' · ARMA QUENTE!' : C.heat > 0.6 ? ' · ARMA ' + Math.round(C.heat * 100) + '%' : '';
+  const AB = S.fm.ab && (C.abF < 1 || C.ab) ? ' · PC ' + Math.round(C.abF * 100) + '%' + (C.abLock ? ' (a recuperar)' : '') : '';
+  chipTxt.textContent = S.short + ' ' + Math.ceil(Math.max(0, C.hp) * 100 / C.maxHp) + '% · ' + (heli ? 'ROTOR ' : 'MOTOR ') + Math.round(C.thr * 100) + '%' + (dmgPerf() < 0.99 ? ' (DANIFICADO)' : '') + ' · ' + st + W2 + GR + AB + HT;
   if (hf < 0.25 && !C.ground && (C.warnT = (C.warnT || 0) - dt) <= 0) { C.warnT = 0.6; SFX.warn(); } // alarme de dano
 }
 function camFov(t, dt) {
@@ -3594,7 +3682,11 @@ function secBtn() { // telemóvel: no avião, o botão do escudo dispara míssei
   touchLayer.classList.toggle('sec', on);
   const t = on ? (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'ROCKET ') + C.ammo : 'ESCUDO';
   if (b.textContent !== t) b.textContent = t;
+  const g = C.state === 'flying' && !!C.spec.retract; touchLayer.classList.toggle('gear', g); // botão do trem
+  const tg = C.gt ? 'TREM ▲' : 'TREM ▼'; if (g && btnGear.textContent !== tg) btnGear.textContent = tg;
 }
+const btnGear = $('btnGear');
+btnGear.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); gearToggle(); }, { passive: false });
 function updateChip(dt) {
   const C = CHIP;
   if (C.state !== 'flying') { if (!lockEl.hidden) lockEl.hidden = true; SFX.seeker(0); if (!P.scope && camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); } }
@@ -3655,6 +3747,10 @@ function chipToggle() {
   else if (canBoard()) { if (!NET.on) enterChip(); else if (performance.now() - CHIP.req > 1500) { CHIP.req = performance.now(); netRaw({ t: 'chip', o: 1 }); } }
 }
 addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat) chipToggle(); });
+addEventListener('keydown', (e) => { // no avião: R trem de aterragem, E arma secundária (o botão direito também)
+  if (e.repeat || CHIP.state !== 'flying' || (e.target && e.target.tagName === 'INPUT')) return;
+  if (e.code === 'KeyR') gearToggle(); else if (e.code === 'KeyE' && state === 'play') chipSecondary();
+});
 btnPlane.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); chipToggle(); }, { passive: false });
 btnPlane.addEventListener('click', chipToggle);
 // dano no jogador passa por aqui: se estiver a pilotar, quem leva é o avião
@@ -4014,9 +4110,9 @@ function airPickOpen(then, secs) {
       const c = document.createElement('button'); c.className = 'pk ' + f.cls; c.dataset.i = i;
       const h = document.createElement('b'); h.textContent = (i + 1) + ' · ' + f.name;
       const t = document.createElement('small'); t.textContent = f.tag;
-      const w = document.createElement('em'); w.textContent = f.gun.txt + (f.sec ? ' + ' + f.sec.txt : '');
+      const w = document.createElement('em'); w.textContent = f.gun.txt + (f.sec ? ' + ' + f.sec.txt : '') + (f.V.sala.retract ? ' · trem recolhível' : '');
       const u = document.createElement('u'); u.textContent = 'usaste na última vida';
-      c.append(h, t, bar('Velocidade', f.vmax * (f.fm.ab || 1) / 4), bar('Agilidade', (f.turn - 1.1) / 1.4), bar('Vida', f.hp / 240), w, u);
+      c.append(h, t, bar('Velocidade', f.vmax * (f.fm.ab || 1) * (f.V.sala.retract ? 1 + f.fm.gearUp : 1) / 4.6), bar('Agilidade', (f.turn - 1.1) / 1.4), bar('Vida', f.hp / 240), w, u);
       c.addEventListener('click', () => airPickDo(i));
       grid.append(c);
     });
@@ -4720,7 +4816,7 @@ function peerState(m) {
   if (!p.seen || (st === 'play' && p.st !== 'play')) { p.pos.copy(p.npos); p.yaw = p.nyaw; p.seen = true; }
   if (st !== p.st) { if (st === 'dead') p.fall = 0; p.st = st; renderLobby(); }
   p.chute = !!m.ch; p.fly = nums(m.f, 6); p.ft = p.fly && m.f.length > 6 && FLEET[m.f[6] | 0] ? m.f[6] | 0 : -1;
-  const e7 = p.fly && m.f.length > 7 ? Math.max(0, +m.f[7] | 0) : 60; p.ab = e7 >= 1000; p.thr = Math.min(1, (e7 % 1000) / 100); p.inv = !!m.iv; p.mu = !!m.mu; p.stance = p.fly ? 'stand' : STANCES[m.cr | 0] || 'stand'; p.h = CFG.ph * STANCE[p.stance].h; p.sd = !!m.sd; p.aw = !!m.aw; p.kn = !!m.kn;
+  const e7 = p.fly && m.f.length > 7 ? Math.max(0, +m.f[7] | 0) : 60; p.ab = e7 >= 1000; p.thr = Math.min(1, (e7 % 1000) / 100); p.gp = p.fly && m.f.length > 8 ? Math.max(0, Math.min(1, (+m.f[8] || 0) / 10)) : 1; p.inv = !!m.iv; p.mu = !!m.mu; p.stance = p.fly ? 'stand' : STANCES[m.cr | 0] || 'stand'; p.h = CFG.ph * STANCE[p.stance].h; p.sd = !!m.sd; p.aw = !!m.aw; p.kn = !!m.kn;
 }
 function peerAudio() { // motores dos outros: os 3 mais perto, posicionados e com Doppler; passagem rasante = sopro
   if (!SFX.ctx || state === 'menu') return;
@@ -4746,9 +4842,10 @@ function updatePeers(dt) {
     const show = p.st === 'play' || p.st === 'dead', flying = !!(p.st === 'play' && p.fly);
     p.mesh.visible = show && !flying && !(p.inv && p.st === 'play' && Math.sin(elapsed * 30) < 0); // a piscar = proteção de spawn
     if (flying) { // a pilotar a aeronave dele (o tipo vem no estado)
-      if (!p.plane) { p.plane = new T.Mesh(chipGeo, chipMat); p.plane.rotation.order = 'YXZ'; p.plane.spin = mkSpin(p.plane, chipMat); p.plane.V = null; p.plane.vel = new T.Vector3(); scene.add(p.plane); }
+      if (!p.plane) { p.plane = new T.Mesh(chipGeo, chipMat); p.plane.rotation.order = 'YXZ'; p.plane.spin = mkSpin(p.plane, chipMat); p.plane.gear = mkGear(p.plane, chipMat); p.plane.gs = 1; p.plane.V = null; p.plane.vel = new T.Vector3(); scene.add(p.plane); }
       const V = acV(FLEET[p.ft] || FLEET[1]);
-      if (p.plane.V !== V) { p.plane.V = V; p.plane.geometry = V.geo; spinSet(p.plane.spin, V); }
+      if (p.plane.V !== V) { p.plane.V = V; p.plane.geometry = bodyGeo(V); spinSet(p.plane.spin, V); gearSet(p.plane.gear, V); p.plane.gs = p.gp; }
+      p.plane.gs += Math.max(-dt, Math.min(dt, (p.gp == null ? 1 : p.gp) - p.plane.gs)); gearPose(p.plane.gear, p.plane.gs); // trem dos outros (suavizado)
       _tmp.copy(p.plane.position);
       if (!p.plane.visible) p.plane.position.set(p.fly[0], p.fly[1], p.fly[2]); else p.plane.position.lerp(_tmp2.set(p.fly[0], p.fly[1], p.fly[2]), k);
       if (p.plane.visible && dt > 0) p.plane.vel.lerp(_tmp.subVectors(p.plane.position, _tmp).multiplyScalar(1 / dt), Math.min(1, dt * 8)); else p.plane.vel.set(0, 0, 0); // para o efeito Doppler
@@ -4829,7 +4926,7 @@ function netTick(dt) {
     NET.stT = 0.05; // o teu boneco, 20x por segundo
     const s = { t: 'st', x: r3(P.pos.x), y: r3(P.pos.y), z: r3(P.pos.z), yaw: r3(P.yaw), hp: Math.ceil(Math.max(0, P.hp)), s: STATE_CODE[state] || 0, ch: P.chute ? 1 : 0 };
     if (state === 'dead' || state === 'lose') { s.x = r3(DC.body.x); s.y = r3(DC.body.y); s.z = r3(DC.body.z); s.yaw = r3(DC.yaw0); }
-    if (CHIP.state === 'flying' && state === 'play') { s.f = [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw, CHIP.pitch, CHIP.roll].map(r3); s.f.push(CHIP.spec.i, Math.round(CHIP.thr * 20) * 5 + (CHIP.ab ? 1000 : 0)); } // tipo + motor (som e chama dos outros)
+    if (CHIP.state === 'flying' && state === 'play') { s.f = [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw, CHIP.pitch, CHIP.roll].map(r3); s.f.push(CHIP.spec.i, Math.round(CHIP.thr * 20) * 5 + (CHIP.ab ? 1000 : 0), Math.round(CHIP.gp * 10)); } // tipo + motor (som e chama dos outros) + trem (0–10)
     if (P.inv > 0 && state === 'play') s.iv = 1;
     if (P.stance !== 'stand' && state === 'play') s.cr = STANCES.indexOf(P.stance); // postura: 1 agachado, 2 deitado
     if (P.shield && P.swap > 0.5 && state === 'play') s.sd = 1;
@@ -6027,6 +6124,170 @@ function updateSpec(dt) {
   camera.position.copy(SPEC.cam); camera.lookAt(SPEC.look); camera.updateMatrixWorld();
 }
 
+// ================= COMANDO (Xbox / PlayStation, Gamepad API) =================
+// Os botões viram as teclas e cliques que já existem (keydown/keyup sintéticos), por isso cada botão faz
+// exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
+// Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
+// 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
+const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [] };
+try { PAD.aim = localStorage.getItem('dr_padaim') !== '0'; } catch (e) { /* ignora */ }
+const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
+function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
+  const key = PAD_KEY[code] || (code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : code);
+  (document.body || document).dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key, bubbles: true, cancelable: true }));
+}
+// Sony: vendor 054c (o DualShock 4 chama-se só "Wireless Controller"); o da Xbox é "Xbox Wireless Controller" (vendor 045e)
+function padIsPS(id) { return !/xbox|045e/i.test(id) && /054c|playstation|dualsense|dualshock|wireless controller/i.test(id); }
+function padTap(code) { padKey(code, true); padKey(code, false); }
+function padHold(want) { // teclas mantidas: carrega/larga só quando muda
+  for (const c of PAD.held) if (!want.has(c)) { PAD.held.delete(c); padKey(c, false); }
+  for (const c of want) if (!PAD.held.has(c)) { PAD.held.add(c); padKey(c, true); }
+}
+function padRelease() {
+  padHold(new Set());
+  if (PAD.fire) { PAD.fire = false; input.fire = false; }
+  if (PAD.mv) { PAD.mv = false; input.mx = input.mz = 0; }
+  PAD.run = false;
+}
+function padStick(x, y) { // zona morta radial e curva suave (mais precisão perto do centro)
+  const m = Math.hypot(x, y); if (m < PAD_DZ) return [0, 0];
+  const k = Math.min(1, (m - PAD_DZ) / (1 - PAD_DZ)); return [x / m * k, y / m * k];
+}
+function padNames() {
+  return PAD.ps ? { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', ls: 'L3', rs: 'R3', view: 'SHARE', menu: 'OPTIONS' }
+    : { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'LS', rs: 'RS', view: 'VIEW', menu: 'MENU' };
+}
+function padHelp() { // texto de ajuda (H) quando se joga com o comando
+  const n = padNames();
+  if (P.inPlane) {
+    const S = CHIP.spec;
+    return (S.heli ? 'Analógico esq.: frente/trás/lados\nAnalógico dir.: virar · ' + n.a + '/' + n.b + ' subir/descer\n'
+      : 'Analógico esq.: ↕ motor · ↔ leme\nAnalógico dir.: apontar o avião\n' + n.a + '/' + n.b + ' subir/descer' + (S.fm.ab ? '\n' + n.lb + ' pós-combustão' : '') + '\n')
+      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
+      + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+  }
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
+    + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar · ' + n.lt + '/' + n.rb + ' escudo\n' + n.y + ' faca\n')
+    + (isGun() ? '' : '→ trocar de arma' + (WPN[P.wpn].mag ? ' · ← recarregar' : '') + '\n')
+    + (P.awp && !P.knife ? n.rs + ' (clique): mira AWP\n' : '') + n.x + ' avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+}
+for (const [host, before] of [[$('ovSet').querySelector('.panel'), null], [$('ovPause'), $('pauseNote')]]) { // opção "ajuda à mira" (só aparece com um comando)
+  const l = document.createElement('label'), c = document.createElement('input');
+  l.className = 'padset'; l.hidden = true; c.type = 'checkbox'; c.checked = PAD.aim; l.append(c, '🎮 Ajuda à mira (comando)');
+  c.addEventListener('change', () => { PAD.aim = c.checked; for (const o of PAD.opts) o.firstChild.checked = PAD.aim; try { localStorage.setItem('dr_padaim', PAD.aim ? '1' : '0'); } catch (er) { /* ignora */ } });
+  if (host) { host.insertBefore(l, before && before.parentNode === host ? before : null); PAD.opts.push(l); }
+}
+function padSeen() { for (const o of PAD.opts) o.hidden = false; }
+addEventListener('gamepadconnected', (e) => {
+  if (PAD.i < 0) PAD.i = e.gamepad.index; padSeen();
+  addFeed('🎮 comando ' + (padIsPS(e.gamepad.id) ? 'PlayStation' : 'Xbox') + ' ligado');
+});
+addEventListener('gamepaddisconnected', (e) => {
+  if (e.gamepad.index !== PAD.i) return;
+  PAD.i = -1; padRelease(); PAD.on = false; addFeed('🎮 comando desligado');
+  if (state === 'play' && $('ovPause').hidden) pause();
+});
+// rato ou teclado de verdade: a ajuda e o "olhar na borda" voltam ao modo PC
+addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
+addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
+function padTargets() { // o que se pode escolher no ecrã aberto
+  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled])')].filter((el) => el.offsetParent !== null);
+}
+function padFocus(el) {
+  if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
+  PAD.f = el; if (!el) return;
+  el.classList.add('padf'); try { el.focus({ preventScroll: true }); } catch (er) { /* ignora */ }
+  if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+}
+function padNear(from, els, dir) { // o mais próximo nessa direção (navegação espacial)
+  const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let best = null, bd = Infinity;
+  for (const el of els) {
+    if (el === from) continue;
+    const b = el.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+    const along = dir === 'l' ? -dx : dir === 'r' ? dx : dir === 'u' ? -dy : dy, side = dir === 'l' || dir === 'r' ? Math.abs(dy) : Math.abs(dx);
+    if (along < 4) continue;
+    const d = along + side * 2.5; if (d < bd) { bd = d; best = el; }
+  }
+  return best;
+}
+function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/analógico escolhe, A carrega, B volta
+  const els = padTargets(), main = ['btnResume', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
+  if (PAD.f && !els.includes(PAD.f)) padFocus(null);
+  const ax = g.axes, b = (i) => g.buttons[i] && g.buttons[i].pressed;
+  const dir = b(12) || (ax[1] || 0) < -0.6 ? 'u' : b(13) || (ax[1] || 0) > 0.6 ? 'd' : b(14) || (ax[0] || 0) < -0.6 ? 'l' : b(15) || (ax[0] || 0) > 0.6 ? 'r' : '';
+  if (dir !== PAD.nav) { PAD.nav = dir; PAD.navT = 0; } else PAD.navT -= dt;
+  if (dir && PAD.navT <= 0 && els.length) {
+    PAD.navT = PAD.navT === 0 ? 0.4 : 0.15; // primeiro passo, depois repete enquanto mantido
+    const f = PAD.f;
+    if (f && f.type === 'range' && (dir === 'l' || dir === 'r')) { // sliders (sensibilidade, volume)
+      const st = (parseFloat(f.max) - parseFloat(f.min)) / 40;
+      f.value = String(Math.max(+f.min, Math.min(+f.max, parseFloat(f.value) + (dir === 'r' ? st : -st))));
+      f.dispatchEvent(new Event('input', { bubbles: true }));
+    } else padFocus(f ? padNear(f, els, dir) || f : main || els[0]);
+  }
+  if (hit(0)) { // A: carrega no que está selecionado (sem nada selecionado, primeiro seleciona)
+    const f = PAD.f; if (f && f.type !== 'range') { f.click(); padFocus(null); } else if (!f) padFocus(main || els[0] || null);
+  }
+  if (hit(9) && main) { main.click(); padFocus(null); } // Start: o botão principal do ecrã (jogar, continuar, reiniciar)
+  else if (hit(1) || hit(9)) padTap('Escape'); // B: fechar/voltar
+}
+function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
+  if (!navigator.getGamepads) return;
+  const pads = navigator.getGamepads(); let g = pads[PAD.i];
+  if (!g || !g.connected) { g = null; for (const p of pads) if (p && p.connected) { g = p; PAD.i = p.index; break; } }
+  if (!g) return;
+  PAD.ps = padIsPS(g.id);
+  const btn = g.buttons, val = (i) => (btn[i] ? btn[i].value || (btn[i].pressed ? 1 : 0) : 0), b = (i) => val(i) > 0.4;
+  const prev = PAD.prev, hit = (i) => b(i) && !prev[i];
+  const [lx, ly] = padStick(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = padStick(g.axes[2] || 0, g.axes[3] || 0);
+  let used = lx || ly || rx || ry; for (let i = 0; i < btn.length; i++) if (b(i)) used = true;
+  if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; padSeen(); } active(); }
+  const paused = !$('ovPause').hidden;
+  if (state === 'play' && !paused && !AIR.open && !P.afk) {
+    if (PAD.f) { padFocus(null); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } // Espaço não volta a carregar no botão do menu
+    if (!IS_TOUCH_ACTIVE) {
+      // analógico esquerdo = joystick do telemóvel (mover; no avião motor/leme; no helicóptero cíclico)
+      if (lx || ly || PAD.mv) { input.mx = lx; input.mz = ly; PAD.mv = !!(lx || ly); }
+      // analógico direito = rato (olhar; no avião é para onde ele aponta)
+      // ajuda à mira (só com comando, a pé, como nos shooters de consola): perto de um inimigo visível a mira abranda
+      // e, enquanto te mexes ou disparas, é puxada um pouco para ele; empurrar o analógico para longe do alvo manda sempre
+      let slow = 1;
+      if (PAD.aim && !P.inPlane && !P.chute && !P.knife) {
+        const a = touchTarget(0.12); // cone de ~7°
+        if (a.near) {
+          const w = a.peer ? 0.5 : 1; // contra jogadores: metade da ajuda (como no telemóvel)
+          slow = 1 - 0.4 * w;
+          const away = Math.abs(rx) > 0.25 && -rx * a.dy < 0; // analógico a afastar do alvo
+          if ((lx || ly || rx || ry || b(7)) && !away && !P.scope) {
+            const k = Math.min(1, dt * 4 * w), m = dt * 1.0 * w, c = (v) => Math.max(-m, Math.min(m, v * k));
+            P.yaw += c(a.dy); P.pitch += c(a.dp);
+          }
+        }
+      }
+      if (rx || ry) { const zs = (P.scope ? camera.fov / 72 : 1) * slow; P.yaw -= rx * Math.abs(rx) * dt * 3.2 * sens * zs; P.pitch -= ry * Math.abs(ry) * dt * 2.2 * sens * zs; }
+      if (b(7) !== PAD.fire) { PAD.fire = b(7); input.fire = PAD.fire; } // RT/R2 = clique esquerdo
+      if (hit(6)) toggleShield(); // LT/L2 = clique direito (escudo; no avião arma secundária)
+      if (hit(11)) cycleScope(); // R3 = clique na roda (mira da AWP)
+    }
+    if (hit(10)) PAD.run = true; if (ly > -0.3) PAD.run = false; // L3: sprint até largares o analógico
+    const want = new Set();
+    if (b(0)) want.add('Space'); if (b(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5)) want.add('KeyR');
+    if (b(4) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12)) want.add('KeyM'); if (b(13)) want.add('KeyZ');
+    padHold(want);
+    if (hit(3)) padTap(P.knife ? 'Digit1' : 'Digit3'); // Y/△: arma <-> faca
+    if (hit(15)) padTap('Digit2'); if (hit(14) && !P.knife) padTap('Digit1'); // D-pad: → troca de arma · ← recarrega
+    if (hit(9)) { if (document.exitPointerLock && locked) document.exitPointerLock(); else pause(); } // Start = ESC
+  } else {
+    if (PAD.held.size || PAD.fire || PAD.mv) padRelease();
+    if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
+      if (hit(0) || hit(15)) padTap('Space'); if (hit(14)) padTap('ArrowLeft');
+      if (hit(1) || hit(9)) padTap('Escape');
+    } else padMenu(g, hit, dt);
+  }
+  for (let i = 0; i < btn.length; i++) prev[i] = b(i);
+}
+
 // ================= LOOP PRINCIPAL =================
 const clock = new T.Clock();
 function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
@@ -6041,10 +6302,10 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   if (P.inv > 0) P.inv -= dt;
   invEl.hidden = !(P.inv > 0);
   staBar.style.width = (P.sta * 100).toFixed(0) + '%'; staEl.className = P.staLock ? 'lock' : P.sta >= 1 ? 'full' : '';
-  lockHint.hidden = locked || IS_TOUCH_ACTIVE || elapsed - P.t0 > 8;
-  const kt = KH.off || IS_TOUCH_ACTIVE ? '' : P.inPlane
-    ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nRato ou Espaço/C: subir/descer\n')
-      + 'Clique ' + CHIP.spec.gun.txt + (CHIP.spec.sec ? '\nBtn dir./R ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
+  lockHint.hidden = locked || IS_TOUCH_ACTIVE || PAD.on || elapsed - P.t0 > 8;
+  const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
+    ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nS no mínimo: travões/aerofreio\nRato ou Espaço/C: subir/descer\n')
+      + (CHIP.spec.retract ? 'R trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./E ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
     : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : 'Clique disparar · Btn dir./R escudo\n3 faca\n') + (P.awp && !P.knife ? 'Roda do rato (clique): mira AWP\n' : '') + 'F avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
@@ -6227,6 +6488,7 @@ const touchUI = MOBILE.init({ target: touchTarget, ledge: ledgeAhead, P, input, 
 function frame() {
   requestAnimationFrame(frame); touchUI.tick();
   const raw = clock.getDelta(), dt = Math.min(0.05, raw);
+  padPoll(dt); // comando Xbox/PS
   trackFPS(raw);
   if (state === 'play') localUpdate(dt);
   else if (state === 'dead') updateDeathCam(dt);
