@@ -37,6 +37,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #ffaTimer{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:24px;font-weight:bold;letter-spacing:2px;text-shadow:2px 2px 0 #000;color:#fff}
 #grHud{position:absolute;left:50%;top:38px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #grHud.knife{color:#ff6a4a;animation:blink .5s steps(2) infinite}
+#money{position:absolute;left:calc(min(40vw,260px) + 26px);top:10px;font:bold 20px "Courier New",monospace;color:#7dff7d;text-shadow:1px 1px 0 #000,0 0 6px rgba(0,0,0,.6);white-space:nowrap}
+#moneyAdd{display:block;font-size:13px;color:#b8ffb8;animation:monUp 1.6s ease-out forwards}#moneyAdd:empty{display:none}
+@keyframes monUp{0%{opacity:0;transform:translateY(6px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+#buyMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow:auto;background:rgba(12,16,12,.9);border:2px solid #7dff7d;border-radius:8px;padding:10px 14px;pointer-events:auto;z-index:20;color:#fff}
+#buyMenu header{display:flex;justify-content:space-between;align-items:baseline;font-weight:bold;color:#7dff7d;margin-bottom:4px}#buyMenu header b{font-size:20px}
+#buyMenu h4{font-size:11px;letter-spacing:2px;color:#9aa;margin:8px 0 3px}
+#buyMenu button{display:grid;grid-template-columns:22px 1fr auto;column-gap:8px;align-items:center;width:100%;margin:2px 0;padding:5px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:5px;color:#fff;font:bold 14px "Courier New",monospace;text-align:left;cursor:pointer;touch-action:manipulation}
+#buyMenu button b{color:#ffd23a}#buyMenu button i{font-style:normal;color:#7dff7d}#buyMenu button small{grid-column:2/4;font-size:11px;color:#9aa;font-weight:normal}
+#buyMenu button:hover{background:rgba(125,255,125,.16)}#buyMenu button.poor{opacity:.45}#buyMenu button.poor i{color:#f66}#buyMenu button.own{border-color:#7dff7d}#buyMenu button.own i{color:#ffd23a}
+#buyMenu p{font-size:11px;color:#aab;margin-top:8px;line-height:1.4}
 #wpnTxt{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;text-shadow:1px 1px 0 #000;white-space:pre}
 #boardBody small.gl{color:#ffd27a;font-size:.8em;white-space:nowrap}
 #sta{position:absolute;left:50%;top:calc(50% + 30px);width:70px;height:3px;margin-left:-35px;background:rgba(0,0,0,.45);transition:opacity .3s}
@@ -138,7 +148,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #healTxt{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#6dff8e;text-shadow:0 0 8px #2f9a48,1px 1px 0 #000}
 #hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;opacity:.6}
 #players{position:absolute;right:14px;top:242px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
-#hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt,#hud.nobody #wpnTxt{display:none}
+#hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt,#hud.nobody #wpnTxt,#hud.nobody #buyMenu{display:none}
 #hud.nobody #hpWrap,#hud.nobody #hpTxt,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
 #hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
@@ -396,6 +406,9 @@ html,body{overscroll-behavior:none}
   <div id="shieldTxt" hidden>ESCUDO ERGUIDO</div>
   <div id="awpTxt" hidden>AWP</div>
   <div id="wpnTxt" hidden></div>
+  <div id="money" hidden><span id="moneyTxt"></span><span id="moneyAdd"></span></div>
+  <div id="buyMenu" hidden><header><span>🛒 COMPRAR <small>(B fecha)</small></span><b id="buyMoney"></b></header><div id="buyList"></div>
+    <p>Tecla do número = comprar. Uma pistola e uma arma principal de cada vez: a nova substitui a antiga. Morrer perde o que compraste; o dinheiro fica. A <b>AWP</b> não se compra: vem na caixa do C-130 (5 balas).</p></div>
   <div id="healTxt" hidden>✚ A CURAR +10/s</div>
   <div id="sta" class="full"><div id="staBar"></div></div>
   <div id="invTxt" hidden>PROTEGIDO</div>
@@ -431,7 +444,7 @@ html,body{overscroll-behavior:none}
   <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
   <div id="btnUp" class="tbtn">SOBE</div>
   <div id="btnDown" class="tbtn">DESCE</div>
-  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button></div>
+  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Comprar armas" hidden>$</button></div>
   <div id="rotMsg">↻ Roda o telemóvel para horizontal</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
@@ -518,6 +531,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Economia, skins e armas · 16/12</h3><ul><li><b>Economia como no CS</b> no deathmatch, co-op e payload: começas com a <b>USP</b> e 800 $. Abates dão dinheiro (Evo 600 $, espada e faca 1500 $, no co-op cada bot vale um terço), ganhar a partida dá 3250 $ e perder 1400 $.</li><li><b>B abre o menu de compra</b> (números para comprar; no telemóvel, botão $). Morrer perde o que compraste; o dinheiro fica até saíres da sala.</li><li><b>AWP</b>: já não está na roda nem na loja. Só na caixa do C-130, com <b>5 balas</b>; depois apanha-se outra.</li><li><b>Botão direito liga a mira</b> (AWP e G3). O <b>escudo</b> passou para o clique na roda do rato (o R também o ergue sem arma de fogo); rodar a roda continua a trocar de arma.</li><li><b>Skins para todas as armas</b>: 28 novas nas duas caixas. As skins da antiga "Arma" passaram para a USP. Os outros veem a tua arma verdadeira na mão, com a skin.</li><li><b>Laser carregado</b>: segura o clique para carregar (até 1 s) e larga para disparar um feixe de 2 s que segue a mira, atravessa quem estiver à frente e acerta numa faixa mais larga. É a arma mais forte contra aviões e helicópteros (dano x3).</li><li><b>G3</b>: luneta no modelo e a menor dispersão de todas. O laser, a HK416 e a G36 perderam as óticas que não faziam nada.</li><li>Armas mais leves: o HUD já não reescreve a barra e o texto a cada frame e os tiros de muitos jogadores ao mesmo tempo gastam menos som.</li></ul></article>
   <article><h3>Dogfight 2.0 e frota FAP · 16/12</h3><ul><li><b>Sala 1 sem frustração</b>: raspões desviam o nariz sem parar o avião, já não se fica preso nas cadeiras, rasar uma mesa só faz faíscas e há uma almofada junto às paredes e ao teto. Curvas mais apertadas.</li><li>Sala mais bonita: tampos de faia, painéis LED com halo, reflexos no chão e quadros com apontamentos.</li><li>Frota: canopies de vidro com piloto, luzes de navegação, pós-combustão com núcleo azul, rastos de vapor nas curvas e fumo que piora com o dano. Cada avião tem o seu som; explosões mais graves.</li><li><b>Armas-torre explosivas</b>: as balas seguem a mira até 60° do nariz e rebentam.</li><li><b>Q</b>: flares nos pesados (despistam mísseis) e <b>Rajada Ás</b> no Chipmunk (15 s). <b>B</b>: bombas nos aviões grandes, com círculo de impacto. F-16 tranca mais depressa.</li><li>CO-OP e deathmatch: o avião aguenta o dobro e faz mais 60% de dano.</li></ul></article>
   <article><h3>Atualizações automáticas · 16/12</h3><ul><li>Quando sai uma versão nova, o jogo recarrega sozinho no menu. Nunca a meio de uma partida ou dentro de uma sala.</li></ul></article>
   <article><h3>Recarregar e AWP na roda · 16/12</h3><ul><li><b>R recarrega</b> a qualquer momento com uma arma de fogo na mão (como no CS); o escudo fica no botão direito. No telemóvel, botão RECARREGAR; no comando, RB/R1 ou D-pad ←.</li><li>A <b>AWP</b> está na roda das armas (2 ou roda do rato) e volta contigo quando renasces. A caixa do C-130 continua a dar uma.</li></ul></article>

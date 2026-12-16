@@ -11,7 +11,9 @@ const RARITY = [ // p = probabilidade (%) de cada raridade ao abrir uma caixa
   { name: 'Lendária', color: '#eb4b4b', p: 1.2, sell: 400 },
   { name: '★ Faca', color: '#e4ae39', p: 0.3, sell: 1500 },
 ];
-const SLOTS = ['gun', 'shield', 'awp', 'knife'], SLOT_NAME = { gun: 'Arma', shield: 'Escudo', awp: 'Sniper (AWP)', knife: 'Faca' };
+// "gun" é a USP (a pistola com que todos começam): as skins da antiga arma laser passaram para ela; cada arma tem o seu espaço
+const SLOTS = ['gun', 'c96', 'evo', 'hk416', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife'];
+const SLOT_NAME = { gun: 'Pistola (USP)', c96: 'Mauser C96', evo: 'Scorpion Evo 3', hk416: 'HK416', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Sniper (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
 const CRATES = {
   mil: { name: 'Caixa Esquadra', desc: 'Skins militares a sério: camuflados, carbono, insígnias e ouro de oficial.', color: '#5a7a3a', price: 120 },
   fan: { name: 'Caixa Delírio', desc: 'Skins troll, fantásticas e fascinantes: néon, galáxias, pizza… e a lenda do dragão.', color: '#c03ad0', price: 120 },
@@ -51,6 +53,35 @@ const LIST = [
   { id: 'a_androide', w: 'awp', crate: 'fan', r: 3, name: 'Androide', note: 'inspirada na Asiimov', p: { t: 'android', c: ['#f2f2ee', '#f06a1a', '#16171a', '#8a8f96'] }, m: 0.2, r2: 0.35 },
   { id: 'g_holo', w: 'gun', crate: 'fan', r: 4, name: 'Holograma', p: { t: 'holo', c: [] }, g: 0.45, m: 0.6, r2: 0.2 },
   { id: 'a_dragao', w: 'awp', crate: 'fan', r: 4, name: 'Lenda do Dragão', note: 'inspirada na Dragon Lore', p: { t: 'dragon', c: ['#d8d2b0', '#b8281a', '#e8b030', '#3a6a4a'] }, m: 0.3, r2: 0.35 },
+  // ---------- armas novas: 2 skins por caixa para cada uma ----------
+  { id: 'c_bronze', w: 'c96', crate: 'mil', r: 0, name: 'Bronze de 1896', p: { t: 'brushed', c: ['#8a6a3a'] }, m: 0.7, r2: 0.35 },
+  { id: 'c_oficial', w: 'c96', crate: 'mil', r: 3, name: 'Oficial', p: { t: 'ornate', c: ['#1a1410', '#d8b050'] }, m: 0.55, r2: 0.3 },
+  { id: 'c_bolacha', w: 'c96', crate: 'fan', r: 0, name: 'Bolacha Maria', p: { t: 'cardboard', c: ['#e0b878', '#b8894a', '#f0d29a'] }, m: 0, r2: 0.8 },
+  { id: 'c_fantasma', w: 'c96', crate: 'fan', r: 2, name: 'Fantasma', p: { t: 'holo', c: [] }, g: 0.35, m: 0.5, r2: 0.25 },
+  { id: 'e_mata', w: 'evo', crate: 'mil', r: 0, name: 'Mata', p: { t: 'camo', c: ['#3e4a2c', '#5a6a3a', '#2a3020', '#7a7448'] } },
+  { id: 'e_noite', w: 'evo', crate: 'mil', r: 2, name: 'Visão Noturna', p: { t: 'digital', c: ['#0e1a10', '#1e3a20', '#3aff6a', '#12261a'] }, g: 0.35 },
+  { id: 'e_chiclete', w: 'evo', crate: 'fan', r: 1, name: 'Chiclete de Morango', p: { t: 'spots', c: ['#ff5a8a', '#ffffff', '#ff9ab8'] }, r2: 0.3 },
+  { id: 'e_vapor', w: 'evo', crate: 'fan', r: 3, name: 'Vaporwave', p: { t: 'neon', c: ['#2a0a3a', '#ff6ad5', '#6af0ff'] }, g: 0.8 },
+  { id: 'h4_areia', w: 'hk416', crate: 'mil', r: 1, name: 'Areia do Deserto', p: { t: 'digital', c: ['#c8b088', '#a08858', '#e0d0a8', '#7a6a48'] } },
+  { id: 'h4_forcas', w: 'hk416', crate: 'mil', r: 4, name: 'Forças Especiais', p: { t: 'tiger', c: ['#1a1c1e', '#6a7a3a'] }, m: 0.4, r2: 0.3 },
+  { id: 'h4_bd', w: 'hk416', crate: 'fan', r: 0, name: 'Banda Desenhada', p: { t: 'smiley', c: ['#f4f0e0', '#1a1a1a'] } },
+  { id: 'h4_magma', w: 'hk416', crate: 'fan', r: 4, name: 'Magma', p: { t: 'lava', c: ['#140604', '#ff3a10', '#ffb030'] }, g: 1.0 },
+  { id: 'g36_alpino', w: 'g36', crate: 'mil', r: 0, name: 'Alpino', p: { t: 'camo', c: ['#d8dde0', '#9aa4aa', '#f4f6f8', '#6a747a'] } },
+  { id: 'g36_carbono', w: 'g36', crate: 'mil', r: 2, name: 'Carbono Azul', p: { t: 'carbon', c: ['#141a26', '#2a4a7a'] }, m: 0.4, r2: 0.3 },
+  { id: 'g36_gelado', w: 'g36', crate: 'fan', r: 1, name: 'Gelado de Pistácio', p: { t: 'bands', c: ['#b8e0a0', '#f4e8c8', '#f0a8c0', '#b8e0a0'] }, r2: 0.6 },
+  { id: 'g36_espelhos', w: 'g36', crate: 'fan', r: 3, name: 'Discoteca', p: { t: 'disco', c: ['#c8d0e0', '#6a7aa0', '#ffffff', '#8affe0'] }, m: 0.85, r2: 0.12 },
+  { id: 'g3_ultramar', w: 'hkg3', crate: 'mil', r: 1, name: 'Ultramar', p: { t: 'camo', c: ['#6a6a3a', '#4a3a22', '#8a8050', '#2a2a1a'] } },
+  { id: 'g3_quinas', w: 'hkg3', crate: 'mil', r: 3, name: 'Quinas', p: { t: 'cross', c: ['#1a3a8a', '#f0f2f4'] } },
+  { id: 'g3_pizza', w: 'hkg3', crate: 'fan', r: 0, name: 'Pizza Quatro Queijos', p: { t: 'pizza', c: ['#f0d070', '#fff4c0', '#c89a3a'] }, m: 0, r2: 0.7 },
+  { id: 'g3_nebulosa', w: 'hkg3', crate: 'fan', r: 2, name: 'Nebulosa', p: { t: 'galaxy', c: ['#0a0a1e', '#3a8ae8', '#e83a8a', '#8a3ae8'] }, g: 0.5 },
+  { id: 'l_tropa', w: 'laser', crate: 'mil', r: 0, name: 'Verde Tropa', p: { t: 'solid', c: ['#4a5a34'] } },
+  { id: 'l_alerta', w: 'laser', crate: 'mil', r: 2, name: 'Alerta Vermelho', p: { t: 'stripes', c: ['#1a1a1a', '#e8c020', '#1a1a1a', '#e8c020'] } },
+  { id: 'l_plasma', w: 'laser', crate: 'fan', r: 1, name: 'Plasma', p: { t: 'neon', c: ['#06101e', '#2af0ff', '#8a5aff'] }, g: 0.9 },
+  { id: 'l_cometa', w: 'laser', crate: 'fan', r: 4, name: 'Cometa', p: { t: 'galaxy', c: ['#04040e', '#ffb03a', '#3ad8ff', '#ff5ac8'] }, g: 0.6 },
+  { id: 'sw_templario', w: 'sword', crate: 'mil', r: 1, name: 'Templário', p: { t: 'cross', c: ['#e8e8e8', '#b8141c'] }, m: 0.6, r2: 0.3 },
+  { id: 'sw_damasco', w: 'sword', crate: 'mil', r: 4, name: 'Aço de Damasco', p: { t: 'marble', c: ['#4a4e56', '#c8ccd4', '#2a2c30'] }, m: 0.9, r2: 0.2 },
+  { id: 'sw_baguete', w: 'sword', crate: 'fan', r: 0, name: 'Baguete', p: { t: 'cardboard', c: ['#d89a4a', '#a8682a', '#f0c88a'] }, m: 0, r2: 0.85 },
+  { id: 'sw_arcoiris', w: 'sword', crate: 'fan', r: 3, name: 'Lâmina Arco-Íris', p: { t: 'fade', c: ['#ff3a3a', '#ffd23a', '#3aff6a', '#3a8aff', '#b03aff'] }, m: 0.8, r2: 0.15 },
 ];
 // ---------- facas: 4 modelos x acabamentos (a raridade mais alta de todas) ----------
 const KNIVES = { karambit: 'Karambit', butterfly: 'Borboleta', baioneta: 'Baioneta', messe: 'Faca da Messe' };

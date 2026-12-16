@@ -64,19 +64,19 @@ sudo ufw allow 8080/tcp
 - `PUBLIC_URL` (variável de ambiente opcional) fixa o endereço usado nos links do ntfy.
 
 ## Controlos
-- WASD mover · rato olhar · clique disparar · espaço saltar · botão direito escudo (gasta stamina; a 0 = GUARD BREAK) · **R** recarrega com uma arma de fogo na mão, senão também é o escudo
+- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP e G3) · **clique na roda do rato escudo** (gasta stamina; a 0 = GUARD BREAK) · **R** recarrega com uma arma de fogo na mão, senão também é o escudo · **B** menu de compra
 - Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F entrar/sair do Chipmunk
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
 - Nas outras aeronaves (Dogfight e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 volta à arma) · no telemóvel, botão FACA
-- **2** ou **roda do rato** troca a arma principal, AWP incluída (no telemóvel, botão ARMA ⇄); fica guardada para a próxima vez. **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR). Ver *Armas* abaixo
-- Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
+- **2** ou **rodar a roda do rato** troca entre as armas que tens (no telemóvel, botão ARMA ⇄). Com economia (deathmatch, co-op e payload) são só as que compraste; nos outros modos, todas menos a AWP. **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR).
+- Com a AWP ou a G3: **botão direito** = mira (AWP: 1.º clique zoom, 2.º mais zoom, 3.º sai; G3: liga/desliga) · no telemóvel, botão MIRA
 
 ### Comando (Xbox / PlayStation)
 
 - Liga o comando por USB ou Bluetooth e carrega num botão: aparece "🎮 comando ligado" e a ajuda (H) passa a mostrar os botões do teu comando. Mexer no rato volta à ajuda do teclado.
-- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** escudo (botão direito) · **A/✕** salta · **B/○** agacha (manter) · D-pad ↓ deita · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← recarrega (1) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega com arma de fogo, senão escudo) · clicar **R3** mira da AWP · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
+- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** escudo · **A/✕** salta · **B/○** agacha (manter) · D-pad ↓ deita · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← recarrega (1) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega com arma de fogo, senão escudo) · clicar **R3** mira (AWP e G3) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
 - **Ajuda à mira** (só com comando, a pé): com um inimigo visível perto da mira (~7°), o analógico direito abranda e, enquanto te mexes ou disparas, a mira é puxada um pouco para ele. Empurrar o analógico para longe do alvo manda sempre. Contra jogadores a ajuda é metade (como no telemóvel); com a mira da AWP só abranda. Desliga-se em **Definições** ou na **Pausa** ("🎮 Ajuda à mira", aparece quando há um comando ligado).
 - No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária · **RB/R1** = tecla R · **X/□** sai
 - Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nos sliders da pausa, ←/→ muda o valor.
@@ -106,17 +106,24 @@ sudo ufw allow 8080/tcp
 ## Armas
 | Arma | Tipo | Dano (corpo) | Cadência | Carregador | Recarga |
 |---|---|---|---|---|---|
-| Laser | a de sempre | 10 | 0,16 s | sobreaquece ao fim de 30 tiros | — |
+| Laser | tiro a tiro **carregado**: segura o clique até 1 s, larga e sai um feixe de 2 s que segue a mira, atravessa quem estiver no caminho e faz dano numa faixa mais larga | 30 a 110 no feixe inteiro (x3 em aviões e helicópteros) | 1 feixe de cada vez | aquece 20–45% por feixe | — |
 | HK416 | espingarda automática 5,56 | 8 | 0,09 s | 30 | 2,0 s |
-| HK G36 | espingarda automática 5,56 (mira 3x) | 8 | 0,095 s | 30 | 2,1 s |
-| HK G3 | espingarda de batalha 7,62 (mais recuo) | 13 | 0,12 s | 20 | 2,4 s |
+| HK G36 | espingarda automática 5,56 | 8 | 0,095 s | 30 | 2,1 s |
+| HK G3 | espingarda de batalha 7,62, semiautomática, **luneta** (botão direito) e a **menor dispersão** de todas | 15 | 0,1 s | 20 | 2,4 s |
 | CZ Scorpion Evo 3 | pistola-metralhadora 9 mm (perde dano ao longe) | 5,5 | 0,06 s | 30 | 1,7 s |
 | HK USP | pistola, tiro a tiro | 12 | 0,16 s | 12 | 1,3 s |
 | Mauser C96 | pistola, tiro a tiro | 15 | 0,22 s | 10 | 2,4 s |
 | Espada longa | corpo a corpo, **dano em área** | 60 (pelas costas mata) | 0,8 s | — | — |
 - Tiro na cabeça dá o dobro. O dano desce com a distância (menos nas espingardas, mais na Scorpion e nas pistolas). Nos bots o dano é 1/10.
 - A espada acerta em **todos** os que estão ao alcance num arco de ~120° à tua frente (bots e, no Deathmatch/Gun Race, jogadores), sem atravessar paredes.
-- A **AWP** também está na roda (entre a C96 e a espada) e volta contigo quando renasces. A da caixa do C-130 substitui a arma que tiveres até morreres.
+- A **AWP** não se compra nem está na roda: só vem na caixa do C-130, com **5 balas**. Na última, vai fora e voltas à outra arma; para ter outra, apanha a próxima caixa. Morrer perde-a. No Gun Race a AWP do nível não acaba.
+- O **laser** é a arma mais eficaz contra veículos: o feixe faz o triplo do dano a aviões e helicópteros.
+
+## Economia (como no CS): Deathmatch, Co-op e Payload
+- Começas com a **HK USP** e **800 $**. Dinheiro por abate: 300 $ (Scorpion Evo 600 $, espada e faca 1500 $, AWP 100 $); no co-op cada bot vale um terço (mínimo 50 $). Fim da partida: **3250 $** a quem ganha, **1400 $** a quem perde. Máximo 16 000 $.
+- **B** abre o menu de compra (teclas 1–8 compram; no telemóvel, botão **$** em cima). Preços: USP 200 · C96 500 · Scorpion Evo 1250 · Laser 1800 · G36 2700 · HK416 3000 · G3 3300 · Espada longa 1000.
+- Tens uma pistola e uma arma principal de cada vez: a nova substitui a antiga. **Morrer perde o que compraste** (voltas à USP); quem sobrevive à ronda do co-op fica com tudo. O dinheiro fica até saíres da sala (sozinho, até voltares ao menu).
+- O dinheiro é contado no teu PC (como o dano), não no servidor.
 - Recarregar a meio (R) deita fora as balas que sobravam no carregador, como numa arma a sério.
 
 ## Frota da FAP (aeronaves)
@@ -172,7 +179,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Probabilidades** (iguais nas duas caixas; dentro de cada raridade, todas as skins têm a mesma chance): Comum 55% · Invulgar 25% · Rara 13% · Épica 5,5% · Lendária 1,2% · **★ Faca 0,3%** (a mais rara). Lenda do Dragão: 0,6% por caixa; uma faca concreta (modelo + acabamento): 0,015%.
 - **Facas**: Karambit, Borboleta, Baioneta e Faca da Messe (de cozinha). Acabamentos na Esquadra: Têmpera, Teia Carmesim, Matança, Noturna. No Delírio: Fade, Doppler, Fade Mármore, Dente de Tigre, Ultravioleta. Quem não tem faca usa a **Faca de Combate** (aço) de série.
 - Abrir uma caixa mostra a fita a rodar até ao item. **O sorteio é feito no servidor** (`crypto.randomInt`), não no browser. Vender dá: Comum 8 · Invulgar 20 · Rara 50 · Épica 140 · Lendária 400 · Faca 1500 🪙.
-- As skins veem-se na tua mão (arma, AWP, escudo, faca) e nos outros jogadores em 3.ª pessoa. A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
+- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), C96, Scorpion Evo, HK416, G36, G3, Laser, AWP, espada longa, escudo e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
 - **Trocas**: em Trocas › Nova proposta escolhe um jogador, toca nos teus itens e nos dele (até 12 de cada lado), junta créditos e uma mensagem. Quem recebe vê um número vermelho no botão Arsenal e pode **Aceitar** ou **Recusar**; quem propôs pode **Cancelar**. Ao aceitar, o servidor volta a confirmar que os itens e os créditos ainda existem. As propostas duram 24 h e perdem-se se o servidor reiniciar (os itens nunca se perdem).
 - Fica guardado na conta (`arsenal` em `data/profiles.json`). Afinar raridades, preços e skins em `client/skins.js`; créditos e caixa grátis em `server/inventory.js` (`EARN`, `CRATE_EVERY`).
 
