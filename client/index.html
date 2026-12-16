@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-znkeKUBPpik63ZAqWE2L3hsDTLEe3ZLP8iPqtYzOZ18='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-/L3SfuHAoB/4HrNLznUZKRbFpTSnMFYSDUjypobunu0='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="867bbd9e105e">
+<meta name="dr-build" content="8e2a62018d73">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -3359,7 +3359,7 @@ function playerFire() {
     _d.set(Math.cos(a) * rr, Math.sin(a) * rr, -1).applyQuaternion(camera.quaternion).normalize();
     Dv[0] = _d.x; Dv[1] = _d.y; Dv[2] = _d.z;
   }
-  P.bloom = Math.min(0.05, P.bloom + 0.006); P.inv = 0; // disparar acaba com a proteção de spawn
+  autoBloom(0.0035, CFG.fireRate); P.inv = 0; // disparar acaba com a proteção de spawn
   const tw = rayWorld(O, Dv, 10);
   const r = rayBots(tw, IS_TOUCH_ACTIVE);
   const pr = NET.on ? rayPeers(r.t) : null; if (pr && pr.p) { r.t = pr.t; r.bot = null; }
@@ -5449,13 +5449,16 @@ function giveAWP() {
   SFX.awpPick();
 }
 function dropAWP() { P.awp = false; P.rezoom = 0; setScope(0); }
+const zoomW = () => !P.awp && !P.knife && WPN[P.wpn] && WPN[P.wpn].zoom; // arma com mira sem ferrolho (G3)
 function setScope(n) {
-  n = P.awp && state === 'play' && !P.inPlane && !P.afk ? n : 0;
+  const z = zoomW();
+  n = (P.awp || z) && state === 'play' && !P.inPlane && !P.afk ? (z ? Math.min(n, 1) : n) : 0;
   if (n !== P.scope) { P.scope = n; if (n) SFX.zoom(); }
-  if (camera.fov !== AWP.fov[P.scope]) { camera.fov = AWP.fov[P.scope]; camera.updateProjectionMatrix(); }
+  const fov = z && P.scope ? z : AWP.fov[P.scope];
+  if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   scopeEl.hidden = !P.scope;
 }
-function cycleScope() { if (!P.awp || P.inPlane || P.shield) return; P.rezoom = 0; setScope((P.scope + 1) % 3); }
+function cycleScope() { if (!(P.awp || zoomW()) || P.inPlane || P.shield || P.rl > 0) return; P.rezoom = 0; setScope((P.scope + 1) % (P.awp ? 3 : 2)); } // G3: liga/desliga
 canvas.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
 btnScope.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); cycleScope(); }, { passive: false });
 function awpFire() {
@@ -5487,11 +5490,11 @@ function awpFire() {
 }
 function updateAWP() {
   if (P.awp && P.rezoom && P.fireCd <= 0) { const z = P.rezoom; P.rezoom = 0; if (!P.shield) setScope(z); }
-  if (P.scope && (state !== 'play' || P.inPlane || P.afk || P.shield || !P.awp)) setScope(0);
+  if (P.scope && (state !== 'play' || P.inPlane || P.afk || P.shield || P.rl > 0 || !(P.awp || zoomW()))) setScope(0); // G3: a recarregar sai da mira
   awpTxt.hidden = !(P.awp && state === 'play' && !P.inPlane && !P.scope);
   if (!awpTxt.hidden) awpTxt.textContent = P.fireCd > 0.05 ? 'AWP · a puxar o ferrolho…' : 'AWP · ' + (IS_TOUCH_ACTIVE ? 'MIRA' : 'roda do rato') + ' = zoom';
   $('heat').style.display = P.awp ? 'none' : '';
-  btnScope.style.display = IS_TOUCH_ACTIVE && P.awp && !P.inPlane ? 'flex' : 'none';
+  btnScope.style.display = IS_TOUCH_ACTIVE && (P.awp || zoomW()) && !P.inPlane ? 'flex' : 'none';
 }
 
 // ================= ESTAÇÕES DE CURA: +10 de vida por segundo enquanto estás em cima =================
@@ -6287,7 +6290,7 @@ function updateKnifeVM(dt) {
 // ================= ARMAS NOVAS (HK416, G36, G3, Scorpion Evo 3, USP, C96) E ESPADA LONGA · GUN RACE =================
 // Tecla 2 ou roda do rato troca a arma principal (1 com ela na mão recarrega); a escolha fica guardada.
 // dmg: dano por bala a curta distância (vida 100; nos bots /10) · rate: s entre tiros · auto: rajada ao manter o clique
-// mag/rl: carregador e recarga (s) · sp: imprecisão (rad) · bloom: imprecisão que cada tiro acrescenta · rec: recuo da arma
+// zoom: fov da mira (G3; sem o ferrolho da AWP) · mag/rl: carregador e recarga (s) · sp: imprecisão (rad) · bloom: imprecisão que cada tiro acrescenta · rec: recuo da arma
 // fall: [dano total até, dano mínimo a partir de, mínimo] · c: traçador na rede · snd: som · mz/my: boca do cano no viewmodel
 const swordMat = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.7, roughness: 0.3 });
 const swordGeo = new Geo() // espada longa (montante): lâmina de dois gumes com goteira, guarda em cruz, punho de mão e meia, pomo; ponta em -z
@@ -6344,7 +6347,7 @@ const WPN = {
       .box(-0.006, -0.024, 0.028, 0.006, 0.008, 0.038, 0x27292b)
       .box(-0.006, -0.024, 0.0, 0.006, -0.018, 0.032, 0x27292b)
       .build() },
-  hkg3: { name: 'HK G3', dmg: 13, rate: 0.12, auto: true, mag: 20, rl: 2.4, sp: 0.004, bloom: 0.007, rec: 1.3, fall: [1.6, 5, 0.65], c: 8, snd: 'battle', mz: -0.13, my: 0.002,
+  hkg3: { name: 'HK G3', dmg: 15, rate: 0.1, auto: false, zoom: 34, mag: 20, rl: 2.4, sp: 0.005, bloom: 0.007, rec: 1.3, fall: [2.2, 6, 0.7], c: 8, snd: 'battle', mz: -0.13, my: 0.002,
     geo: new Geo() // a mesma G3 da do campeão, mas preta e verde-oliva
       .box(-0.0085, -0.011, -0.07, 0.0085, 0.011, 0.0, 0x2a2b2d)      // caixa da culatra (chapa estampada)
       .box(-0.004, 0.011, -0.066, 0.004, 0.014, -0.008, 0x1d1e20)     // calha
@@ -6362,7 +6365,7 @@ const WPN = {
       .box(-0.007, -0.024, 0.034, 0.007, 0.01, 0.039, 0x151617)       // chapa da coronha
       .box(0.0085, -0.002, -0.05, 0.011, 0.004, -0.04, 0x8a8d92)      // manivela de armar
       .build() },
-  evo: { name: 'CZ Scorpion Evo 3', dmg: 5.5, rate: 0.06, auto: true, mag: 30, rl: 1.7, sp: 0.009, bloom: 0.0035, rec: 0.5, fall: [0.6, 2.6, 0.35], c: 9, snd: 'smg', mz: -0.093, my: 0.002,
+  evo: { name: 'CZ Scorpion Evo 3', dmg: 6.5, rate: 0.06, auto: true, mag: 30, rl: 1.7, sp: 0.016, bloom: 0.0035, rec: 0.5, fall: [0.6, 2.6, 0.35], c: 9, snd: 'smg', mz: -0.093, my: 0.002,
     geo: new Geo()
       .box(-0.0095, -0.011, -0.052, 0.0095, 0.013, 0.004, 0x2a2b2d)   // caixa da culatra angulosa
       .box(-0.004, 0.013, -0.05, 0.004, 0.016, 0.002, 0x151617)       // calha
@@ -6379,7 +6382,7 @@ const WPN = {
       .box(-0.005, -0.004, 0.004, 0.005, 0.006, 0.032, 0x232426)      // coronha esqueleto
       .box(-0.006, -0.02, 0.028, 0.006, 0.008, 0.035, 0x232426)
       .build() },
-  usp: { name: 'HK USP', dmg: 12, rate: 0.16, auto: false, mag: 12, rl: 1.3, sp: 0.004, bloom: 0.008, rec: 0.9, fall: [0.7, 2.8, 0.4], c: 10, snd: 'pistol', mz: -0.08, my: 0.008,
+  usp: { name: 'HK USP', dmg: 16, rate: 0.16, auto: false, mag: 12, rl: 1.3, sp: 0.014, bloom: 0.008, rec: 0.9, fall: [0.7, 2.8, 0.4], c: 10, snd: 'pistol', mz: -0.08, my: 0.008,
     geo: new Geo()
       .box(-0.0055, 0.0, -0.078, 0.0055, 0.014, -0.022, 0x1d1e20)     // corrediça
       .box(-0.0057, 0.004, -0.034, 0.0057, 0.012, -0.024, 0x151617)   // estrias
@@ -6392,7 +6395,7 @@ const WPN = {
       .box(-0.004, 0.014, -0.027, 0.004, 0.018, -0.023, 0x111213)     // alça de mira
       .box(-0.002, 0.012, -0.022, 0.002, 0.016, -0.018, 0x111213)     // cão
       .build() },
-  c96: { name: 'Mauser C96', dmg: 15, rate: 0.22, auto: false, mag: 10, rl: 2.4, sp: 0.006, bloom: 0.01, rec: 1.4, fall: [0.9, 3.4, 0.45], c: 11, snd: 'c96', mz: -0.106, my: 0.006,
+  c96: { name: 'Mauser C96', dmg: 19, rate: 0.22, auto: false, mag: 10, rl: 2.4, sp: 0.018, bloom: 0.01, rec: 1.4, fall: [0.9, 3.4, 0.45], c: 11, snd: 'c96', mz: -0.106, my: 0.006,
     geo: new Geo() // "broomhandle": carregador fixo à frente do gatilho, cano comprido, punho de cabo de vassoura
       .box(-0.006, -0.006, -0.064, 0.006, 0.012, -0.01, 0x2a2c31)     // armação
       .box(-0.0062, 0.0, -0.06, 0.0062, 0.004, -0.016, 0x3a3d44)      // fresagem lateral
@@ -6415,24 +6418,31 @@ const RACE_TXT = (i) => { const w = RACE[Math.max(0, i)]; return w === 'awp' ? '
 const GR = { lv: new Map(), me: 0 };
 const ARM = { pref: 'laser', wheelT: 0, hud: '' };
 try { const w = localStorage.getItem('dr_wpn'); if (WPN[w]) ARM.pref = w; } catch (e) { /* ignora */ }
-P.wpn = ARM.pref; P.ammo = {}; P.rl = 0; P.rlW = ''; P.semi = false; P.sA = 0; P.lastKn = 0;
+P.wpn = ARM.pref; P.ammo = {}; P.rl = 0; P.rlW = ''; P.semi = false; P.sA = 0; P.lastKn = 0; P.burst = 0; P.lastShot = 0;
+// tiro automático contínuo: cada bala seguida abre mais o cone (as primeiras saem certeiras); largar o gatilho repõe a precisão
+function autoBloom(b, rate) {
+  const now = performance.now();
+  P.burst = now - P.lastShot < rate * 1500 + 150 ? Math.min(25, P.burst + 1) : 0; P.lastShot = now;
+  P.bloom = Math.min(0.06, P.bloom + b * (0.5 + 0.12 * P.burst));
+}
 function fallOf(dist, fs) { // dano conforme a distância: total até fs[0], desce até fs[2] em fs[1]
   const f = fs || [0.8, 3, 0.35];
   return dist <= f[0] ? 1 : Math.max(f[2], 1 - (1 - f[2]) * (dist - f[0]) / (f[1] - f[0]));
 }
 function armReset() { // ao renascer: carregadores cheios; no gun race, a arma do teu nível
   for (const k of WLIST) if (WPN[k].mag) P.ammo[k] = WPN[k].mag;
-  P.rl = 0; P.sA = 0; P.semi = true; P.lastKn = 0;
+  P.rl = 0; P.sA = 0; P.semi = true; P.lastKn = 0; P.burst = 0;
   if (isGun()) grApply(); else { P.wpn = ARM.pref; if (P.wpn !== 'awp' && P.awp) dropAWP(); } // a AWP escolhida na roda volta contigo (armTick); a da caixa perde-se ao morrer
 }
 function armCycle(dir) {
   if (state !== 'play' || P.inPlane || P.chute || isGun()) return;
   const n = WLIST.length; P.wpn = WLIST[(WLIST.indexOf(P.wpn) + dir + n) % n]; ARM.pref = P.wpn;
-  if (P.wpn === 'awp') { P.awp = true; P.overheat = false; P.heat = 0; setScope(0); } else if (P.awp) dropAWP();
+  if (P.wpn === 'awp') { P.awp = true; P.overheat = false; P.heat = 0; } else if (P.awp) dropAWP();
+  setScope(0);
   try { localStorage.setItem('dr_wpn', P.wpn); } catch (e) { /* ignora */ }
   P.knife = false; P.kA = 0; P.rl = 0; P.sA = 0; P.semi = true; input.fire = false; P.fireCd = Math.max(P.fireCd, 0.25); SFX.swap();
   const kb = document.getElementById('btnKnife'); if (kb) kb.textContent = 'FACA';
-  const W = WPN[P.wpn]; addFeed('🔫 ' + W.name + (W.mag ? ' · ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : W.melee ? ' · golpe em área à tua frente' : P.awp ? ' · 1 tiro = 1 abate · ' + (IS_TOUCH_ACTIVE ? 'MIRA' : 'roda do rato (clique)') + ' = zoom' : ''));
+  const W = WPN[P.wpn]; addFeed('🔫 ' + W.name + (W.mag ? ' · ' + (P.ammo[P.wpn] | 0) + '/' + W.mag + (W.zoom ? ' · ' + (IS_TOUCH_ACTIVE ? 'MIRA' : 'clique na roda do rato') + ' = mira' : '') : W.melee ? ' · golpe em área à tua frente' : P.awp ? ' · 1 tiro = 1 abate · ' + (IS_TOUCH_ACTIVE ? 'MIRA' : 'roda do rato (clique)') + ' = zoom' : ''));
 }
 addEventListener('wheel', (e) => { // roda do rato: troca de arma (clicar na roda continua a ser a mira da AWP)
   if (state !== 'play' || P.scope || Math.abs(e.deltaY) < 1 || performance.now() - ARM.wheelT < 150) return; // com a mira da AWP a roda não troca
@@ -6457,14 +6467,14 @@ function armFire() {
   SFX.arm(W.snd, 1);
   for (const b of bots) if (b.alive && b.pos.distanceTo(P.pos) < CFG.bot.hear * 1.3) b.alert = Math.max(b.alert, 3);
   aimRay();
-  const sp = P.spread + W.sp * (P.ground ? STANCE[P.stance].acc : 1.6);
+  const sp = P.spread + W.sp * (P.scope ? 0.3 : 1) * (P.ground ? STANCE[P.stance].acc : 1.6); // com a mira da G3 o cone inato fecha
   if (sp > 0.0005) { // cone de imprecisão
     const a = Math.random() * Math.PI * 2, rr = Math.tan(sp) * Math.sqrt(Math.random());
     _d.set(Math.cos(a) * rr, Math.sin(a) * rr, -1).applyQuaternion(camera.quaternion).normalize();
     Dv[0] = _d.x; Dv[1] = _d.y; Dv[2] = _d.z;
   }
-  P.bloom = Math.min(0.06, P.bloom + W.bloom); if (W.rec > 1) P.shake = Math.max(P.shake, 0.02 * W.rec);
-  const tw = rayWorld(O, Dv, 10), r = rayBots(tw, IS_TOUCH_ACTIVE);
+  if (W.auto) autoBloom(W.bloom, W.rate); else { P.burst = 0; P.bloom = Math.min(0.06, P.bloom + W.bloom); } if (W.rec > 1) P.shake = Math.max(P.shake, 0.02 * W.rec);
+  const tw = rayWorld(O, Dv, 10), r = rayBots(tw, IS_TOUCH_ACTIVE && !P.scope);
   const pr = NET.on ? rayPeers(r.t) : null; if (pr && pr.p) { r.t = pr.t; r.bot = null; }
   _hit.copy(_d).multiplyScalar(r.t).add(_o);
   _muz.set(0.022, -0.02, -0.05).applyQuaternion(camera.quaternion).add(_o);
@@ -8377,7 +8387,7 @@ function walk(dt) {
   if (P.staLock && P.sta >= 0.2) P.staLock = false;
   if (P.gb > 0) P.gb -= dt;
   // imprecisão: parado < a andar < no ar < sprint; disparar seguido abre o cone
-  P.bloom = Math.max(0, P.bloom - dt * 0.1);
+  P.bloom = Math.max(0, P.bloom - dt * (P.burst > 1 && performance.now() - P.lastShot < 250 ? 0.02 : 0.1)); // em rajada o cone quase não fecha
   const sp0 = !P.ground ? 0.035 : P.sprint ? 0.07 : il > 0.1 ? 0.022 : 0.004;
   P.spread += (Math.min(0.07, sp0 + P.bloom) * (P.ground ? ST.acc : 1) - P.spread) * Math.min(1, dt * 12);
   const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd;

@@ -586,7 +586,7 @@ function onMsg(c, txt) {
       const t = r.clients.get(m.to | 0), d = +m.d;
       if (t && !m.k && !t.fly && !hitOk(t, m.y)) break; // tiro/facada por cima de quem está agachado ou deitado
       if (t && r.mode === 'pay' && t.tm === c.tm) break; // payload: sem fogo amigo
-      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 35)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 35 (C96 na cabeça)
+      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 40)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 40 (C96 na cabeça: 38)
       break;
     }
   }
