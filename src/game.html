@@ -1256,7 +1256,7 @@ function toggleShield() {
   if (P.knife) { P.knife = false; P.kA = 0; } // o escudo vai para a mão: a faca guarda-se
   P.shield = !P.shield; input.fire = false; SFX.swap();
 }
-addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying')) toggleShield(); }); // no avião o R é o trem
+addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying')) { if (!armReload()) toggleShield(); } }); // no avião o R é o trem; com arma de fogo na mão recarrega (o escudo fica no botão direito)
 // o escudo só protege o que vem da frente (cone de ~150°) e depois de erguido
 function shieldBlocks(dx, dz) {
   if (!P.shield || P.swap < 1) return false; // só depois de erguido (130 ms)
@@ -4751,9 +4751,10 @@ const WPN = {
       .box(-0.0057, -0.034, -0.022, 0.0057, -0.03, -0.01, 0x472c18).box(-0.0057, -0.022, -0.022, 0.0057, -0.018, -0.01, 0x472c18) // estrias
       .box(-0.0025, -0.016, -0.044, 0.0025, -0.006, -0.028, 0x2a2c31) // guarda-mato
       .build() },
+  awp: { name: 'AWP' }, // a AWP de sempre (awpFire): na roda das armas ou na caixa do C-130
   sword: { name: 'Espada longa', melee: true, rate: 0.8, reach: 0.15, arc: 0.45, dmg: 60, botDmg: 3, c: 12 }, // dano em área: todos no arco à frente
 };
-const WLIST = ['laser', 'hk416', 'g36', 'hkg3', 'evo', 'usp', 'c96', 'sword']; // ordem da troca (tecla 2) e índice enviado na rede
+const WLIST = ['laser', 'hk416', 'g36', 'hkg3', 'evo', 'usp', 'c96', 'awp', 'sword']; // ordem da troca (tecla 2) e índice enviado na rede
 const WBYC = {}; for (const k of WLIST) if (WPN[k].c) WBYC[WPN[k].c] = WPN[k];
 const RACE = ['hk416', 'g36', 'hkg3', 'evo', 'awp', 'usp', 'c96', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
 const RACE_TXT = (i) => { const w = RACE[Math.max(0, i)]; return w === 'awp' ? 'AWP' : w === 'knife' ? 'Faca' : WPN[w].name; };
@@ -4768,26 +4769,28 @@ function fallOf(dist, fs) { // dano conforme a distância: total até fs[0], des
 function armReset() { // ao renascer: carregadores cheios; no gun race, a arma do teu nível
   for (const k of WLIST) if (WPN[k].mag) P.ammo[k] = WPN[k].mag;
   P.rl = 0; P.sA = 0; P.semi = true; P.lastKn = 0;
-  if (isGun()) grApply(); else if (P.wpn !== ARM.pref) P.wpn = ARM.pref;
+  if (isGun()) grApply(); else { P.wpn = ARM.pref; if (P.wpn !== 'awp' && P.awp) dropAWP(); } // a AWP escolhida na roda volta contigo (armTick); a da caixa perde-se ao morrer
 }
 function armCycle(dir) {
   if (state !== 'play' || P.inPlane || P.chute || isGun()) return;
-  if (P.awp) { addFeed('a AWP fica na mão até morreres'); return; }
   const n = WLIST.length; P.wpn = WLIST[(WLIST.indexOf(P.wpn) + dir + n) % n]; ARM.pref = P.wpn;
+  if (P.wpn === 'awp') { P.awp = true; P.overheat = false; P.heat = 0; setScope(0); } else if (P.awp) dropAWP();
   try { localStorage.setItem('dr_wpn', P.wpn); } catch (e) { /* ignora */ }
   P.knife = false; P.kA = 0; P.rl = 0; P.sA = 0; P.semi = true; input.fire = false; P.fireCd = Math.max(P.fireCd, 0.25); SFX.swap();
   const kb = document.getElementById('btnKnife'); if (kb) kb.textContent = 'FACA';
-  const W = WPN[P.wpn]; addFeed('🔫 ' + W.name + (W.mag ? ' · ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : W.melee ? ' · golpe em área à tua frente' : ''));
+  const W = WPN[P.wpn]; addFeed('🔫 ' + W.name + (W.mag ? ' · ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : W.melee ? ' · golpe em área à tua frente' : P.awp ? ' · 1 tiro = 1 abate · ' + (IS_TOUCH_ACTIVE ? 'MIRA' : 'roda do rato (clique)') + ' = zoom' : ''));
 }
 addEventListener('wheel', (e) => { // roda do rato: troca de arma (clicar na roda continua a ser a mira da AWP)
-  if (state !== 'play' || Math.abs(e.deltaY) < 1 || performance.now() - ARM.wheelT < 150) return;
+  if (state !== 'play' || P.scope || Math.abs(e.deltaY) < 1 || performance.now() - ARM.wheelT < 150) return; // com a mira da AWP a roda não troca
   ARM.wheelT = performance.now(); armCycle(e.deltaY > 0 ? 1 : -1);
 }, { passive: true });
 { const b = document.getElementById('btnWpn'); if (b) b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); armCycle(1); }, { passive: false }); }
-function armReload() {
+{ const b = document.getElementById('btnReload'); if (b) b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); armReload(); }, { passive: false }); }
+function armReload() { // devolve true se a arma na mão tem carregador (mesmo cheio ou já a recarregar): aí o R não ergue o escudo
   const W = WPN[P.wpn];
-  if (!W.mag || P.rl > 0 || P.awp || P.knife || (P.ammo[P.wpn] | 0) >= W.mag || state !== 'play') return;
-  P.rl = W.rl; P.rlW = P.wpn; SFX.arm('mag', 1);
+  if (!W.mag || P.awp || P.knife || P.shield || P.inPlane || state !== 'play') return false;
+  if (P.rl > 0 || (P.ammo[P.wpn] | 0) >= W.mag) return true;
+  P.rl = W.rl; P.rlW = P.wpn; P.fireCd = Math.max(P.fireCd, 0.1); SFX.arm('mag', 1); return true; // recarrega a qualquer momento: o que sobrava no carregador perde-se
 }
 function armFire() {
   const W = WPN[P.wpn];
@@ -4940,6 +4943,10 @@ function grHud() {
 const HEAT_TXT = heatTxt.textContent;
 function armTick(dt) {
   if (!input.fire) P.semi = false;
+  if (state === 'play' && !P.inPlane) { // AWP: a da caixa passa a ser a arma na mão; a escolhida na roda volta ao renascer
+    if (P.awp && P.wpn !== 'awp') P.wpn = 'awp';
+    else if (!P.awp && P.wpn === 'awp' && !isGun()) { P.awp = true; P.overheat = false; P.heat = 0; P.fireCd = Math.max(P.fireCd, 0.4); setScope(0); }
+  }
   if (isGun() && RACE[GR.me] === 'knife' && !P.knife && !P.shield && state === 'play' && !P.inPlane) P.knife = true; // a faca volta depois de baixar o escudo
   if (P.rl > 0 && (P.rl -= dt) <= 0) { P.rl = 0; const W = WPN[P.rlW]; if (W && W.mag && P.rlW === P.wpn) { P.ammo[P.rlW] = W.mag; SFX.arm('rack', 1); } }
   const W = WPN[P.wpn], ok = state === 'play' && !P.inPlane && !P.awp && !P.knife, gun = ok && !!W.mag;
@@ -4948,9 +4955,10 @@ function armTick(dt) {
     heatTxt.hidden = !(P.rl > 0); heatTxt.textContent = 'A RECARREGAR…'; heatTxt.style.color = '#ffd27a';
   } else if (heatBar.style.background) { heatBar.style.background = ''; heatTxt.textContent = HEAT_TXT; heatTxt.style.color = ''; }
   if (ok && W.melee) $('heat').style.display = 'none';
-  const wt = $('wpnTxt'), t = ok && P.wpn !== 'laser' ? W.name + (W.mag ? '  ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : '') + (isGun() || IS_TOUCH_ACTIVE ? '' : '  · 2 troca') : '';
+  const wt = $('wpnTxt'), t = ok && P.wpn !== 'laser' ? W.name + (W.mag ? '  ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : '') + (IS_TOUCH_ACTIVE ? '' : (W.mag ? '  · R recarrega' : '') + (isGun() ? '' : '  · 2 troca')) : '';
   if (t !== ARM.hud) { ARM.hud = t; wt.textContent = t; wt.hidden = !t; }
   const bw = $('btnWpn'); if (bw) bw.style.display = IS_TOUCH_ACTIVE && !P.inPlane && !isGun() ? '' : 'none';
+  const br = $('btnReload'); if (br) br.style.display = IS_TOUCH_ACTIVE && gun ? '' : 'none';
 }
 // ---- caveira vermelha por cima de cada inimigo abatido: 4 s e depois desvanece ----
 const skullTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
@@ -6446,7 +6454,7 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
   return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
-    + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar · ' + n.lt + '/' + n.rb + ' escudo\n' + n.y + ' faca\n')
+    + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar · ' + (WPN[P.wpn].mag && !P.awp ? n.lt + ' escudo · ' + n.rb + ' recarregar' : n.lt + '/' + n.rb + ' escudo') + '\n' + n.y + ' faca\n')
     + (isGun() ? '' : '→ trocar de arma' + (WPN[P.wpn].mag ? ' · ← recarregar' : '') + '\n')
     + (P.awp && !P.knife ? n.rs + ' (clique): mira AWP\n' : '') + n.x + ' avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
 }
@@ -6585,7 +6593,7 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
     ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nS no mínimo: travões/aerofreio\nRato ou Espaço/C: subir/descer\n')
       + (CHIP.spec.retract ? 'R trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./E ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
-    : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : 'Clique disparar · Btn dir./R escudo\n3 faca\n') + (P.awp && !P.knife ? 'Roda do rato (clique): mira AWP\n' : '') + 'F avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
+    : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · R recarregar\nBtn dir. escudo · 3 faca\n' : 'Clique disparar · Btn dir./R escudo\n3 faca\n')) + (P.awp && !P.knife ? 'Roda do rato (clique): mira AWP\n' : '') + 'F avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
