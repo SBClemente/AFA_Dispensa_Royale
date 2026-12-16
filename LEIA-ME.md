@@ -68,6 +68,15 @@ sudo ufw allow 8080/tcp
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 ou 2 volta à arma) · no telemóvel, botão FACA
 - Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
 
+### Comando (Xbox / PlayStation)
+
+- Liga o comando por USB ou Bluetooth e carrega num botão: aparece "🎮 comando ligado" e a ajuda (H) passa a mostrar os botões do teu comando. Mexer no rato volta à ajuda do teclado.
+- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** escudo (botão direito) · **A/✕** salta · **B/○** agacha (manter) · D-pad ↓ deita · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R · clicar **R3** mira da AWP · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
+- No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária · **RB/R1** = tecla R · **X/□** sai
+- Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nos sliders da pausa, ←/→ muda o valor.
+- Cada botão envia a mesma tecla que o teclado, por isso faz sempre o mesmo que essa tecla. Chrome e Edge: funciona em http. Firefox: só com https ou em `localhost`.
+- Código: secção COMANDO em `src/game.html` (`padPoll`, chamada no início de cada frame).
+
 ### Telemóvel
 
 - Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: sprint), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ESCUDO liga/desliga com um toque; ⋯ abre AGACHAR, DEITAR e FACA. FOGO e SALTO continuam a funcionar à mão.

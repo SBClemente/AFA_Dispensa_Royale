@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-EXotM8Tl39pMOpWt2r3d4Br/MJ7AEWVto0LMsCgsozk='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-3omdOpdrzlXBbELP1XXTno92Vp4WdTyIBN9of+85FQE='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -145,6 +145,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #ovStart button,#ovWard button,#ovSet button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
 #ovStart button:hover,#ovWard button:hover,#ovSet button:hover{border-color:#5d6a85}
 .ov button:focus-visible,.ov input:focus-visible,.ov select:focus-visible{outline:2px solid #ffd23a;outline-offset:2px}
+.ov .padf{outline:3px solid #ffd23a;outline-offset:3px} /* comando: o que está selecionado com o D-pad */
 #ovStart button:disabled{opacity:.45;cursor:default}
 #ovStart button.pri,#ovSet button.pri{background:var(--y);border-color:var(--y);color:#17130a}
 #ovStart button.ghost{background:transparent;color:var(--mut)}
@@ -2745,7 +2746,7 @@ addEventListener('mousemove', (e) => {
 });
 document.documentElement.addEventListener('mouseleave', () => { mouseIn = false; });
 function edgeLook(dt) {
-  if (locked || IS_TOUCH_ACTIVE || !mouseIn || lastMX < 0 || P.afk) return;
+  if (locked || IS_TOUCH_ACTIVE || !mouseIn || lastMX < 0 || P.afk || PAD.on) return; // com o comando o rato parado na borda não roda
   const ex = lastMX / innerWidth, ey = lastMY / innerHeight, E = 0.1;
   if (ex < E) P.yaw += dt * 2.0 * sens * (1 - ex / E); else if (ex > 1 - E) P.yaw -= dt * 2.0 * sens * (1 - (1 - ex) / E);
   if (ey < E) P.pitch += dt * 1.3 * sens * (1 - ey / E); else if (ey > 1 - E) P.pitch -= dt * 1.3 * sens * (1 - (1 - ey) / E);
@@ -6681,6 +6682,145 @@ function updateSpec(dt) {
   camera.position.copy(SPEC.cam); camera.lookAt(SPEC.look); camera.updateMatrixWorld();
 }
 
+// ================= COMANDO (Xbox / PlayStation, Gamepad API) =================
+// Os botões viram as teclas e cliques que já existem (keydown/keyup sintéticos), por isso cada botão faz
+// exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
+// Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
+// 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
+const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '' };
+const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
+function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
+  const key = PAD_KEY[code] || (code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : code);
+  (document.body || document).dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key, bubbles: true, cancelable: true }));
+}
+// Sony: vendor 054c (o DualShock 4 chama-se só "Wireless Controller"); o da Xbox é "Xbox Wireless Controller" (vendor 045e)
+function padIsPS(id) { return !/xbox|045e/i.test(id) && /054c|playstation|dualsense|dualshock|wireless controller/i.test(id); }
+function padTap(code) { padKey(code, true); padKey(code, false); }
+function padHold(want) { // teclas mantidas: carrega/larga só quando muda
+  for (const c of PAD.held) if (!want.has(c)) { PAD.held.delete(c); padKey(c, false); }
+  for (const c of want) if (!PAD.held.has(c)) { PAD.held.add(c); padKey(c, true); }
+}
+function padRelease() {
+  padHold(new Set());
+  if (PAD.fire) { PAD.fire = false; input.fire = false; }
+  if (PAD.mv) { PAD.mv = false; input.mx = input.mz = 0; }
+  PAD.run = false;
+}
+function padStick(x, y) { // zona morta radial e curva suave (mais precisão perto do centro)
+  const m = Math.hypot(x, y); if (m < PAD_DZ) return [0, 0];
+  const k = Math.min(1, (m - PAD_DZ) / (1 - PAD_DZ)); return [x / m * k, y / m * k];
+}
+function padNames() {
+  return PAD.ps ? { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', ls: 'L3', rs: 'R3', view: 'SHARE', menu: 'OPTIONS' }
+    : { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'LS', rs: 'RS', view: 'VIEW', menu: 'MENU' };
+}
+function padHelp() { // texto de ajuda (H) quando se joga com o comando
+  const n = padNames();
+  if (P.inPlane) {
+    const S = CHIP.spec;
+    return (S.heli ? 'Analógico esq.: frente/trás/lados\nAnalógico dir.: virar · ' + n.a + '/' + n.b + ' subir/descer\n'
+      : 'Analógico esq.: ↕ motor · ↔ leme\nAnalógico dir.: apontar o avião\n' + n.a + '/' + n.b + ' subir/descer' + (S.fm.ab ? '\n' + n.lb + ' pós-combustão' : '') + '\n')
+      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + '\n' + n.rb + ' = tecla R'
+      + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+  }
+  return 'Analógico esq.: mover · dir.: olhar\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
+    + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar · ' + n.lt + '/' + n.rb + ' escudo\n' + n.y + ' faca\n')
+    + (P.awp && !P.knife ? n.rs + ' (clique): mira AWP\n' : '') + n.x + ' avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+}
+addEventListener('gamepadconnected', (e) => {
+  if (PAD.i < 0) PAD.i = e.gamepad.index;
+  addFeed('🎮 comando ' + (padIsPS(e.gamepad.id) ? 'PlayStation' : 'Xbox') + ' ligado');
+});
+addEventListener('gamepaddisconnected', (e) => {
+  if (e.gamepad.index !== PAD.i) return;
+  PAD.i = -1; padRelease(); PAD.on = false; addFeed('🎮 comando desligado');
+  if (state === 'play' && $('ovPause').hidden) pause();
+});
+// rato ou teclado de verdade: a ajuda e o "olhar na borda" voltam ao modo PC
+addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
+addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
+function padTargets() { // o que se pode escolher no ecrã aberto
+  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range]')].filter((el) => el.offsetParent !== null);
+}
+function padFocus(el) {
+  if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
+  PAD.f = el; if (!el) return;
+  el.classList.add('padf'); try { el.focus({ preventScroll: true }); } catch (er) { /* ignora */ }
+  if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+}
+function padNear(from, els, dir) { // o mais próximo nessa direção (navegação espacial)
+  const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let best = null, bd = Infinity;
+  for (const el of els) {
+    if (el === from) continue;
+    const b = el.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+    const along = dir === 'l' ? -dx : dir === 'r' ? dx : dir === 'u' ? -dy : dy, side = dir === 'l' || dir === 'r' ? Math.abs(dy) : Math.abs(dx);
+    if (along < 4) continue;
+    const d = along + side * 2.5; if (d < bd) { bd = d; best = el; }
+  }
+  return best;
+}
+function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/analógico escolhe, A carrega, B volta
+  const els = padTargets(), main = ['btnResume', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
+  if (PAD.f && !els.includes(PAD.f)) padFocus(null);
+  const ax = g.axes, b = (i) => g.buttons[i] && g.buttons[i].pressed;
+  const dir = b(12) || (ax[1] || 0) < -0.6 ? 'u' : b(13) || (ax[1] || 0) > 0.6 ? 'd' : b(14) || (ax[0] || 0) < -0.6 ? 'l' : b(15) || (ax[0] || 0) > 0.6 ? 'r' : '';
+  if (dir !== PAD.nav) { PAD.nav = dir; PAD.navT = 0; } else PAD.navT -= dt;
+  if (dir && PAD.navT <= 0 && els.length) {
+    PAD.navT = PAD.navT === 0 ? 0.4 : 0.15; // primeiro passo, depois repete enquanto mantido
+    const f = PAD.f;
+    if (f && f.type === 'range' && (dir === 'l' || dir === 'r')) { // sliders (sensibilidade, volume)
+      const st = (parseFloat(f.max) - parseFloat(f.min)) / 40;
+      f.value = String(Math.max(+f.min, Math.min(+f.max, parseFloat(f.value) + (dir === 'r' ? st : -st))));
+      f.dispatchEvent(new Event('input', { bubbles: true }));
+    } else padFocus(f ? padNear(f, els, dir) || f : main || els[0]);
+  }
+  if (hit(0)) { // A: carrega no que está selecionado (sem nada selecionado, primeiro seleciona)
+    const f = PAD.f; if (f && f.type !== 'range') { f.click(); padFocus(null); } else if (!f) padFocus(main || els[0] || null);
+  }
+  if (hit(9) && main) { main.click(); padFocus(null); } // Start: o botão principal do ecrã (jogar, continuar, reiniciar)
+  else if (hit(1) || hit(9)) padTap('Escape'); // B: fechar/voltar
+}
+function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
+  if (!navigator.getGamepads) return;
+  const pads = navigator.getGamepads(); let g = pads[PAD.i];
+  if (!g || !g.connected) { g = null; for (const p of pads) if (p && p.connected) { g = p; PAD.i = p.index; break; } }
+  if (!g) return;
+  PAD.ps = padIsPS(g.id);
+  const btn = g.buttons, val = (i) => (btn[i] ? btn[i].value || (btn[i].pressed ? 1 : 0) : 0), b = (i) => val(i) > 0.4;
+  const prev = PAD.prev, hit = (i) => b(i) && !prev[i];
+  const [lx, ly] = padStick(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = padStick(g.axes[2] || 0, g.axes[3] || 0);
+  let used = lx || ly || rx || ry; for (let i = 0; i < btn.length; i++) if (b(i)) used = true;
+  if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; } active(); }
+  const paused = !$('ovPause').hidden;
+  if (state === 'play' && !paused && !AIR.open && !P.afk) {
+    if (PAD.f) { padFocus(null); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } // Espaço não volta a carregar no botão do menu
+    if (!IS_TOUCH_ACTIVE) {
+      // analógico esquerdo = joystick do telemóvel (mover; no avião motor/leme; no helicóptero cíclico)
+      if (lx || ly || PAD.mv) { input.mx = lx; input.mz = ly; PAD.mv = !!(lx || ly); }
+      // analógico direito = rato (olhar; no avião é para onde ele aponta)
+      if (rx || ry) { const zs = P.scope ? camera.fov / 72 : 1; P.yaw -= rx * Math.abs(rx) * dt * 3.2 * sens * zs; P.pitch -= ry * Math.abs(ry) * dt * 2.2 * sens * zs; }
+      if (b(7) !== PAD.fire) { PAD.fire = b(7); input.fire = PAD.fire; } // RT/R2 = clique esquerdo
+      if (hit(6)) toggleShield(); // LT/L2 = clique direito (escudo; no avião arma secundária)
+      if (hit(11)) cycleScope(); // R3 = clique na roda (mira da AWP)
+    }
+    if (hit(10)) PAD.run = true; if (ly > -0.3) PAD.run = false; // L3: sprint até largares o analógico
+    const want = new Set();
+    if (b(0)) want.add('Space'); if (b(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5)) want.add('KeyR');
+    if (b(4) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12)) want.add('KeyM'); if (b(13)) want.add('KeyZ');
+    padHold(want);
+    if (hit(3)) padTap(P.knife ? 'Digit1' : 'Digit3'); // Y/△: arma <-> faca
+    if (hit(9)) { if (document.exitPointerLock && locked) document.exitPointerLock(); else pause(); } // Start = ESC
+  } else {
+    if (PAD.held.size || PAD.fire || PAD.mv) padRelease();
+    if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
+      if (hit(0) || hit(15)) padTap('Space'); if (hit(14)) padTap('ArrowLeft');
+      if (hit(1) || hit(9)) padTap('Escape');
+    } else padMenu(g, hit, dt);
+  }
+  for (let i = 0; i < btn.length; i++) prev[i] = b(i);
+}
+
 // ================= LOOP PRINCIPAL =================
 const clock = new T.Clock();
 function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
@@ -6695,8 +6835,8 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   if (P.inv > 0) P.inv -= dt;
   invEl.hidden = !(P.inv > 0);
   staBar.style.width = (P.sta * 100).toFixed(0) + '%'; staEl.className = P.staLock ? 'lock' : P.sta >= 1 ? 'full' : '';
-  lockHint.hidden = locked || IS_TOUCH_ACTIVE || elapsed - P.t0 > 8;
-  const kt = KH.off || IS_TOUCH_ACTIVE ? '' : P.inPlane
+  lockHint.hidden = locked || IS_TOUCH_ACTIVE || PAD.on || elapsed - P.t0 > 8;
+  const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
     ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nRato ou Espaço/C: subir/descer\n')
       + 'Clique ' + CHIP.spec.gun.txt + (CHIP.spec.sec ? '\nBtn dir./R ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
     : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : 'Clique disparar · Btn dir./R escudo\n3 faca\n') + (P.awp && !P.knife ? 'Roda do rato (clique): mira AWP\n' : '') + 'F avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
@@ -6881,6 +7021,7 @@ const touchUI = MOBILE.init({ target: touchTarget, ledge: ledgeAhead, P, input, 
 function frame() {
   requestAnimationFrame(frame); touchUI.tick();
   const raw = clock.getDelta(), dt = Math.min(0.05, raw);
+  padPoll(dt); // comando Xbox/PS
   trackFPS(raw);
   if (state === 'play') localUpdate(dt);
   else if (state === 'dead') updateDeathCam(dt);
