@@ -65,7 +65,8 @@ sudo ufw allow 8080/tcp
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora
 - Nas outras aeronaves (Dogfight e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16) e **botão direito / R** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
-- **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 ou 2 volta à arma) · no telemóvel, botão FACA
+- **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 volta à arma) · no telemóvel, botão FACA
+- **2** ou **roda do rato** troca a arma principal (no telemóvel, botão ARMA ⇄); fica guardada para a próxima vez. **1** com uma arma de fogo na mão recarrega. Ver *Armas* abaixo
 - Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
 
 ### Telemóvel
@@ -86,6 +87,22 @@ sudo ufw allow 8080/tcp
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
 - **DOGFIGHT**: combate aéreo entre jogadores noutro mapa, a **Sala 1** (sala de aula com 7 filas de bancadas em 2 blocos). Antes de entrar escolhes a aeronave (teclas 1–9 ou clique; ao fim de uns segundos escolhe sozinho) e nasces já dentro dela, estacionada numa bancada longe dos outros. Não há ejeção: ser abatido (ou cair) é morrer, e o abate vai para o último que te acertou. Ao renascer escolhes outra vez, mas não podes repetir a da vida anterior. Duração e quadro como no Deathmatch, e as vitórias contam para o campeão da sala. Os postos (Elo) só contam no Deathmatch.
+- **GUN RACE**: só jogadores, como no Deathmatch, mas cada abate passa-te para a arma seguinte: **HK416 → G36 → G3 → Scorpion Evo 3 → AWP → USP → C96 → espada longa → faca**. Quem fizer o último abate com a faca ganha logo a ronda (como o Arms Race do CS). A faca (3) está sempre à mão: matar alguém à facada também te faz subir e rouba-lhe um nível. Não há troca de arma, avião nem caixa da AWP. Se o relógio acabar antes, ganha quem estiver no nível mais alto (depois abates). O nível de cada um aparece no quadro; não conta para os postos (Elo). Duração escolhida ao criar (10 min por defeito).
+
+## Armas
+| Arma | Tipo | Dano (corpo) | Cadência | Carregador | Recarga |
+|---|---|---|---|---|---|
+| Laser | a de sempre | 10 | 0,16 s | sobreaquece ao fim de 30 tiros | — |
+| HK416 | espingarda automática 5,56 | 8 | 0,09 s | 30 | 2,0 s |
+| HK G36 | espingarda automática 5,56 (mira 3x) | 8 | 0,095 s | 30 | 2,1 s |
+| HK G3 | espingarda de batalha 7,62 (mais recuo) | 13 | 0,12 s | 20 | 2,4 s |
+| CZ Scorpion Evo 3 | pistola-metralhadora 9 mm (perde dano ao longe) | 5,5 | 0,06 s | 30 | 1,7 s |
+| HK USP | pistola, tiro a tiro | 12 | 0,16 s | 12 | 1,3 s |
+| Mauser C96 | pistola, tiro a tiro | 15 | 0,22 s | 10 | 2,4 s |
+| Espada longa | corpo a corpo, **dano em área** | 60 (pelas costas mata) | 0,8 s | — | — |
+- Tiro na cabeça dá o dobro. O dano desce com a distância (menos nas espingardas, mais na Scorpion e nas pistolas). Nos bots o dano é 1/10.
+- A espada acerta em **todos** os que estão ao alcance num arco de ~120° à tua frente (bots e, no Deathmatch/Gun Race, jogadores), sem atravessar paredes.
+- A AWP da caixa do C-130 continua a substituir a arma que tiveres até morreres.
 
 ## Frota da FAP (aeronaves)
 Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** (com pós-combustão), **hélice**, **pesado** (lento a responder) e **helicóptero** (paira). Os maiores são alvos maiores mas têm mais vida.
