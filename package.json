@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server/server.js",
     "build": "node src/build.js",
-    "monitor": "python3 deploy/monitor"
+    "monitor": "python3 deploy/monitor",
+    "check": "node tools/check.js"
   },
   "engines": { "node": ">=14" }
 }
