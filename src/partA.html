@@ -127,6 +127,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #btnPlane{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:102px;width:62px;height:62px;background:rgba(40,160,220,.6);display:none}
 #shieldTxt{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#6fe8b0;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #btnScope{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(230,190,40,.55);font-size:12px;display:none}
+#btnReload{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(255,210,122,.5);font-size:11px;display:none}
 #btnKnife{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:174px;width:54px;height:54px;background:rgba(180,180,200,.45);font-size:11px}
 #btnWpn{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:236px;width:54px;height:54px;background:rgba(220,170,80,.45);font-size:11px}
 #scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 33vmin,rgba(0,0,0,.55) 33.3vmin,#000 34.2vmin)}
@@ -290,10 +291,10 @@ html,body{overscroll-behavior:none}
 #btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
 #btnProne{right:266px;bottom:18px;width:56px;height:56px;background:rgba(150,110,220,.5);font-size:10px}
 #btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
-#btnScope{right:36px;bottom:146px;width:58px;height:58px}
+#btnScope,#btnReload{right:36px;bottom:146px;width:58px;height:58px}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
 #btnWpn{right:198px;bottom:218px;width:52px;height:52px;font-size:10px}
-#touch.fly #btnKnife,#touch.fly #btnWpn{display:none}
+#touch.fly #btnKnife,#touch.fly #btnWpn,#touch.fly #btnReload{display:none}
 #btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
 #hint{white-space:nowrap}
 #btnMore{right:202px;bottom:24px;width:50px;height:50px;background:rgba(0,0,0,.4);font-size:24px}
@@ -420,6 +421,7 @@ html,body{overscroll-behavior:none}
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnKnife" class="tbtn">FACA</div>
   <div id="btnWpn" class="tbtn">ARMA ⇄</div>
+  <div id="btnReload" class="tbtn">RECAR&shy;REGAR</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnGear" class="tbtn">TREM ▲</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
@@ -499,7 +501,7 @@ html,body{overscroll-behavior:none}
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
     <div><b>DOGFIGHT</b>Deathmatch aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
     <div><b>GUN RACE</b>Cada abate passa-te para a arma seguinte (HK416, G36, G3, Scorpion Evo 3, AWP, USP, C96, espada longa, faca). Quem fizer o último abate com a faca ganha. A faca (3) está sempre à mão: uma facada rouba um nível a quem morre. Sem avião nem caixa da AWP. Se o tempo acabar, ganha quem estiver mais à frente</div>
-    <div><b>ARMAS</b>2 ou roda do rato troca a arma: laser, HK416, G36, G3, Scorpion Evo 3, USP, C96 e espada longa (golpe em área: acerta em todos à tua frente). As armas de fogo têm carregador e recarregam sozinhas quando esvaziam; 1 com a arma na mão recarrega antes. USP e C96 disparam um tiro por clique</div>
+    <div><b>ARMAS</b>2 ou roda do rato troca a arma: laser, HK416, G36, G3, Scorpion Evo 3, USP, C96, AWP e espada longa (golpe em área: acerta em todos à tua frente). As armas de fogo têm carregador: R recarrega quando quiseres (com arma de fogo na mão o escudo fica no botão direito) e recarregam sozinhas quando esvaziam. USP e C96 disparam um tiro por clique</div>
     <div><b>POSTOS</b>Com conta, o DEATHMATCH dá pontos de posto (tipo Elo): ganhar a postos mais altos vale muito. De Soldado a Marechal, como na Força Aérea</div>
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
@@ -515,6 +517,7 @@ html,body{overscroll-behavior:none}
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
   <article><h3>Atualizações automáticas · 16/12</h3><ul><li>Quando sai uma versão nova, o jogo recarrega sozinho no menu. Nunca a meio de uma partida ou dentro de uma sala.</li></ul></article>
+  <article><h3>Recarregar e AWP na roda · 16/12</h3><ul><li><b>R recarrega</b> a qualquer momento com uma arma de fogo na mão (como no CS); o escudo fica no botão direito. No telemóvel, botão RECARREGAR; no comando, RB/R1 ou D-pad ←.</li><li>A <b>AWP</b> está na roda das armas (2 ou roda do rato) e volta contigo quando renasces. A caixa do C-130 continua a dar uma.</li></ul></article>
   <article><h3>Armas novas e GUN RACE · 16/12</h3><ul><li>Seis armas de fogo novas com modelo, som e comportamento próprios: HK416, HK G36, HK G3, CZ Scorpion Evo 3, HK USP e Mauser C96. Carregador, recarga, queda de dano com a distância e pistolas semiautomáticas.</li><li>Espada longa: corte horizontal com dano em área, acerta em todos os que estão no arco à tua frente; pelas costas mata.</li><li>Tecla 2 ou roda do rato para trocar de arma (no telemóvel, botão ARMA ⇄); a escolha fica guardada.</li><li>Modo novo GUN RACE: cada abate dá a arma seguinte e o último abate tem de ser com a faca, como no Arms Race do CS. Uma facada rouba um nível.</li></ul></article>
   <article><h3>Contas mais seguras · 16/12</h3><ul><li><b>Código de recuperação</b>: perdeste o PIN? Em Entrar, carrega em <b>Esqueci-me do PIN</b>, usa o código e escolhe um novo. Quem já tem conta cria o código no menu.</li><li>O PIN pode ser uma palavra-passe. Os novos têm 6 ou mais caracteres; os antigos continuam a funcionar.</li><li>Em Definições: mudar o PIN, pedir outro código e sair dos outros aparelhos.</li></ul></article>
   <article><h3>Frota mais realista · 16/12</h3><ul><li><b>R recolhe o trem</b>: o avião fica mais rápido e acelera melhor. Aterrar de barriga dá dano; há aviso de trem perto do chão. O Chipmunk e o Koala têm trem fixo.</li><li>S no mínimo trava no chão e abre o aerofreio no ar; arma secundária passa para o botão direito ou E.</li><li>Pós-combustão do F-16 limitada (~8 s), armas que aquecem com fogo contínuo e motor mais fraco quando o avião está muito danificado.</li><li>Helicópteros com efeito de solo. Equilíbrio: F-16 80 de vida, Chipmunk 100 e mais ágil, Koala mais rápido.</li></ul></article>

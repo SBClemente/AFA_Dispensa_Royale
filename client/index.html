@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-tc8PYwM685omNZUYVpHSTKlUpV9h5IK6H9RPp0mwRuU='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-iqrHWIOTn4LBv0R5ETDlp09uX1TJAHl2mmWtpFx7Iyo='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="a0d6d8320a19">
+<meta name="dr-build" content="90f642ae049b">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -127,6 +127,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #btnPlane{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:102px;width:62px;height:62px;background:rgba(40,160,220,.6);display:none}
 #shieldTxt{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#6fe8b0;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #btnScope{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(230,190,40,.55);font-size:12px;display:none}
+#btnReload{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(255,210,122,.5);font-size:11px;display:none}
 #btnKnife{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:174px;width:54px;height:54px;background:rgba(180,180,200,.45);font-size:11px}
 #btnWpn{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:236px;width:54px;height:54px;background:rgba(220,170,80,.45);font-size:11px}
 #scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 33vmin,rgba(0,0,0,.55) 33.3vmin,#000 34.2vmin)}
@@ -290,10 +291,10 @@ html,body{overscroll-behavior:none}
 #btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
 #btnProne{right:266px;bottom:18px;width:56px;height:56px;background:rgba(150,110,220,.5);font-size:10px}
 #btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
-#btnScope{right:36px;bottom:146px;width:58px;height:58px}
+#btnScope,#btnReload{right:36px;bottom:146px;width:58px;height:58px}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
 #btnWpn{right:198px;bottom:218px;width:52px;height:52px;font-size:10px}
-#touch.fly #btnKnife,#touch.fly #btnWpn{display:none}
+#touch.fly #btnKnife,#touch.fly #btnWpn,#touch.fly #btnReload{display:none}
 #btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
 #hint{white-space:nowrap}
 #btnMore{right:202px;bottom:24px;width:50px;height:50px;background:rgba(0,0,0,.4);font-size:24px}
@@ -420,6 +421,7 @@ html,body{overscroll-behavior:none}
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnKnife" class="tbtn">FACA</div>
   <div id="btnWpn" class="tbtn">ARMA ⇄</div>
+  <div id="btnReload" class="tbtn">RECAR&shy;REGAR</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnGear" class="tbtn">TREM ▲</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
@@ -499,7 +501,7 @@ html,body{overscroll-behavior:none}
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
     <div><b>DOGFIGHT</b>Deathmatch aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
     <div><b>GUN RACE</b>Cada abate passa-te para a arma seguinte (HK416, G36, G3, Scorpion Evo 3, AWP, USP, C96, espada longa, faca). Quem fizer o último abate com a faca ganha. A faca (3) está sempre à mão: uma facada rouba um nível a quem morre. Sem avião nem caixa da AWP. Se o tempo acabar, ganha quem estiver mais à frente</div>
-    <div><b>ARMAS</b>2 ou roda do rato troca a arma: laser, HK416, G36, G3, Scorpion Evo 3, USP, C96 e espada longa (golpe em área: acerta em todos à tua frente). As armas de fogo têm carregador e recarregam sozinhas quando esvaziam; 1 com a arma na mão recarrega antes. USP e C96 disparam um tiro por clique</div>
+    <div><b>ARMAS</b>2 ou roda do rato troca a arma: laser, HK416, G36, G3, Scorpion Evo 3, USP, C96, AWP e espada longa (golpe em área: acerta em todos à tua frente). As armas de fogo têm carregador: R recarrega quando quiseres (com arma de fogo na mão o escudo fica no botão direito) e recarregam sozinhas quando esvaziam. USP e C96 disparam um tiro por clique</div>
     <div><b>POSTOS</b>Com conta, o DEATHMATCH dá pontos de posto (tipo Elo): ganhar a postos mais altos vale muito. De Soldado a Marechal, como na Força Aérea</div>
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
@@ -515,6 +517,7 @@ html,body{overscroll-behavior:none}
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
   <article><h3>Atualizações automáticas · 16/12</h3><ul><li>Quando sai uma versão nova, o jogo recarrega sozinho no menu. Nunca a meio de uma partida ou dentro de uma sala.</li></ul></article>
+  <article><h3>Recarregar e AWP na roda · 16/12</h3><ul><li><b>R recarrega</b> a qualquer momento com uma arma de fogo na mão (como no CS); o escudo fica no botão direito. No telemóvel, botão RECARREGAR; no comando, RB/R1 ou D-pad ←.</li><li>A <b>AWP</b> está na roda das armas (2 ou roda do rato) e volta contigo quando renasces. A caixa do C-130 continua a dar uma.</li></ul></article>
   <article><h3>Armas novas e GUN RACE · 16/12</h3><ul><li>Seis armas de fogo novas com modelo, som e comportamento próprios: HK416, HK G36, HK G3, CZ Scorpion Evo 3, HK USP e Mauser C96. Carregador, recarga, queda de dano com a distância e pistolas semiautomáticas.</li><li>Espada longa: corte horizontal com dano em área, acerta em todos os que estão no arco à tua frente; pelas costas mata.</li><li>Tecla 2 ou roda do rato para trocar de arma (no telemóvel, botão ARMA ⇄); a escolha fica guardada.</li><li>Modo novo GUN RACE: cada abate dá a arma seguinte e o último abate tem de ser com a faca, como no Arms Race do CS. Uma facada rouba um nível.</li></ul></article>
   <article><h3>Contas mais seguras · 16/12</h3><ul><li><b>Código de recuperação</b>: perdeste o PIN? Em Entrar, carrega em <b>Esqueci-me do PIN</b>, usa o código e escolhe um novo. Quem já tem conta cria o código no menu.</li><li>O PIN pode ser uma palavra-passe. Os novos têm 6 ou mais caracteres; os antigos continuam a funcionar.</li><li>Em Definições: mudar o PIN, pedir outro código e sair dos outros aparelhos.</li></ul></article>
   <article><h3>Frota mais realista · 16/12</h3><ul><li><b>R recolhe o trem</b>: o avião fica mais rápido e acelera melhor. Aterrar de barriga dá dano; há aviso de trem perto do chão. O Chipmunk e o Koala têm trem fixo.</li><li>S no mínimo trava no chão e abre o aerofreio no ar; arma secundária passa para o botão direito ou E.</li><li>Pós-combustão do F-16 limitada (~8 s), armas que aquecem com fogo contínuo e motor mais fraco quando o avião está muito danificado.</li><li>Helicópteros com efeito de solo. Equilíbrio: F-16 80 de vida, Chipmunk 100 e mais ágil, Koala mais rápido.</li></ul></article>
@@ -2599,7 +2602,7 @@ function toggleShield() {
   if (P.knife) { P.knife = false; P.kA = 0; } // o escudo vai para a mão: a faca guarda-se
   P.shield = !P.shield; input.fire = false; SFX.swap();
 }
-addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying')) toggleShield(); }); // no avião o R é o trem
+addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying')) { if (!armReload()) toggleShield(); } }); // no avião o R é o trem; com arma de fogo na mão recarrega (o escudo fica no botão direito)
 // o escudo só protege o que vem da frente (cone de ~150°) e depois de erguido
 function shieldBlocks(dx, dz) {
   if (!P.shield || P.swap < 1) return false; // só depois de erguido (130 ms)
@@ -6100,9 +6103,10 @@ const WPN = {
       .box(-0.0057, -0.034, -0.022, 0.0057, -0.03, -0.01, 0x472c18).box(-0.0057, -0.022, -0.022, 0.0057, -0.018, -0.01, 0x472c18) // estrias
       .box(-0.0025, -0.016, -0.044, 0.0025, -0.006, -0.028, 0x2a2c31) // guarda-mato
       .build() },
+  awp: { name: 'AWP' }, // a AWP de sempre (awpFire): na roda das armas ou na caixa do C-130
   sword: { name: 'Espada longa', melee: true, rate: 0.8, reach: 0.15, arc: 0.45, dmg: 60, botDmg: 3, c: 12 }, // dano em área: todos no arco à frente
 };
-const WLIST = ['laser', 'hk416', 'g36', 'hkg3', 'evo', 'usp', 'c96', 'sword']; // ordem da troca (tecla 2) e índice enviado na rede
+const WLIST = ['laser', 'hk416', 'g36', 'hkg3', 'evo', 'usp', 'c96', 'awp', 'sword']; // ordem da troca (tecla 2) e índice enviado na rede
 const WBYC = {}; for (const k of WLIST) if (WPN[k].c) WBYC[WPN[k].c] = WPN[k];
 const RACE = ['hk416', 'g36', 'hkg3', 'evo', 'awp', 'usp', 'c96', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
 const RACE_TXT = (i) => { const w = RACE[Math.max(0, i)]; return w === 'awp' ? 'AWP' : w === 'knife' ? 'Faca' : WPN[w].name; };
@@ -6117,26 +6121,28 @@ function fallOf(dist, fs) { // dano conforme a distância: total até fs[0], des
 function armReset() { // ao renascer: carregadores cheios; no gun race, a arma do teu nível
   for (const k of WLIST) if (WPN[k].mag) P.ammo[k] = WPN[k].mag;
   P.rl = 0; P.sA = 0; P.semi = true; P.lastKn = 0;
-  if (isGun()) grApply(); else if (P.wpn !== ARM.pref) P.wpn = ARM.pref;
+  if (isGun()) grApply(); else { P.wpn = ARM.pref; if (P.wpn !== 'awp' && P.awp) dropAWP(); } // a AWP escolhida na roda volta contigo (armTick); a da caixa perde-se ao morrer
 }
 function armCycle(dir) {
   if (state !== 'play' || P.inPlane || P.chute || isGun()) return;
-  if (P.awp) { addFeed('a AWP fica na mão até morreres'); return; }
   const n = WLIST.length; P.wpn = WLIST[(WLIST.indexOf(P.wpn) + dir + n) % n]; ARM.pref = P.wpn;
+  if (P.wpn === 'awp') { P.awp = true; P.overheat = false; P.heat = 0; setScope(0); } else if (P.awp) dropAWP();
   try { localStorage.setItem('dr_wpn', P.wpn); } catch (e) { /* ignora */ }
   P.knife = false; P.kA = 0; P.rl = 0; P.sA = 0; P.semi = true; input.fire = false; P.fireCd = Math.max(P.fireCd, 0.25); SFX.swap();
   const kb = document.getElementById('btnKnife'); if (kb) kb.textContent = 'FACA';
-  const W = WPN[P.wpn]; addFeed('🔫 ' + W.name + (W.mag ? ' · ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : W.melee ? ' · golpe em área à tua frente' : ''));
+  const W = WPN[P.wpn]; addFeed('🔫 ' + W.name + (W.mag ? ' · ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : W.melee ? ' · golpe em área à tua frente' : P.awp ? ' · 1 tiro = 1 abate · ' + (IS_TOUCH_ACTIVE ? 'MIRA' : 'roda do rato (clique)') + ' = zoom' : ''));
 }
 addEventListener('wheel', (e) => { // roda do rato: troca de arma (clicar na roda continua a ser a mira da AWP)
-  if (state !== 'play' || Math.abs(e.deltaY) < 1 || performance.now() - ARM.wheelT < 150) return;
+  if (state !== 'play' || P.scope || Math.abs(e.deltaY) < 1 || performance.now() - ARM.wheelT < 150) return; // com a mira da AWP a roda não troca
   ARM.wheelT = performance.now(); armCycle(e.deltaY > 0 ? 1 : -1);
 }, { passive: true });
 { const b = document.getElementById('btnWpn'); if (b) b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); armCycle(1); }, { passive: false }); }
-function armReload() {
+{ const b = document.getElementById('btnReload'); if (b) b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); armReload(); }, { passive: false }); }
+function armReload() { // devolve true se a arma na mão tem carregador (mesmo cheio ou já a recarregar): aí o R não ergue o escudo
   const W = WPN[P.wpn];
-  if (!W.mag || P.rl > 0 || P.awp || P.knife || (P.ammo[P.wpn] | 0) >= W.mag || state !== 'play') return;
-  P.rl = W.rl; P.rlW = P.wpn; SFX.arm('mag', 1);
+  if (!W.mag || P.awp || P.knife || P.shield || P.inPlane || state !== 'play') return false;
+  if (P.rl > 0 || (P.ammo[P.wpn] | 0) >= W.mag) return true;
+  P.rl = W.rl; P.rlW = P.wpn; P.fireCd = Math.max(P.fireCd, 0.1); SFX.arm('mag', 1); return true; // recarrega a qualquer momento: o que sobrava no carregador perde-se
 }
 function armFire() {
   const W = WPN[P.wpn];
@@ -6289,6 +6295,10 @@ function grHud() {
 const HEAT_TXT = heatTxt.textContent;
 function armTick(dt) {
   if (!input.fire) P.semi = false;
+  if (state === 'play' && !P.inPlane) { // AWP: a da caixa passa a ser a arma na mão; a escolhida na roda volta ao renascer
+    if (P.awp && P.wpn !== 'awp') P.wpn = 'awp';
+    else if (!P.awp && P.wpn === 'awp' && !isGun()) { P.awp = true; P.overheat = false; P.heat = 0; P.fireCd = Math.max(P.fireCd, 0.4); setScope(0); }
+  }
   if (isGun() && RACE[GR.me] === 'knife' && !P.knife && !P.shield && state === 'play' && !P.inPlane) P.knife = true; // a faca volta depois de baixar o escudo
   if (P.rl > 0 && (P.rl -= dt) <= 0) { P.rl = 0; const W = WPN[P.rlW]; if (W && W.mag && P.rlW === P.wpn) { P.ammo[P.rlW] = W.mag; SFX.arm('rack', 1); } }
   const W = WPN[P.wpn], ok = state === 'play' && !P.inPlane && !P.awp && !P.knife, gun = ok && !!W.mag;
@@ -6297,9 +6307,10 @@ function armTick(dt) {
     heatTxt.hidden = !(P.rl > 0); heatTxt.textContent = 'A RECARREGAR…'; heatTxt.style.color = '#ffd27a';
   } else if (heatBar.style.background) { heatBar.style.background = ''; heatTxt.textContent = HEAT_TXT; heatTxt.style.color = ''; }
   if (ok && W.melee) $('heat').style.display = 'none';
-  const wt = $('wpnTxt'), t = ok && P.wpn !== 'laser' ? W.name + (W.mag ? '  ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : '') + (isGun() || IS_TOUCH_ACTIVE ? '' : '  · 2 troca') : '';
+  const wt = $('wpnTxt'), t = ok && P.wpn !== 'laser' ? W.name + (W.mag ? '  ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : '') + (IS_TOUCH_ACTIVE ? '' : (W.mag ? '  · R recarrega' : '') + (isGun() ? '' : '  · 2 troca')) : '';
   if (t !== ARM.hud) { ARM.hud = t; wt.textContent = t; wt.hidden = !t; }
   const bw = $('btnWpn'); if (bw) bw.style.display = IS_TOUCH_ACTIVE && !P.inPlane && !isGun() ? '' : 'none';
+  const br = $('btnReload'); if (br) br.style.display = IS_TOUCH_ACTIVE && gun ? '' : 'none';
 }
 // ---- caveira vermelha por cima de cada inimigo abatido: 4 s e depois desvanece ----
 const skullTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
@@ -7865,7 +7876,7 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
   return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
-    + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar · ' + n.lt + '/' + n.rb + ' escudo\n' + n.y + ' faca\n')
+    + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar · ' + (WPN[P.wpn].mag && !P.awp ? n.lt + ' escudo · ' + n.rb + ' recarregar' : n.lt + '/' + n.rb + ' escudo') + '\n' + n.y + ' faca\n')
     + (isGun() ? '' : '→ trocar de arma' + (WPN[P.wpn].mag ? ' · ← recarregar' : '') + '\n')
     + (P.awp && !P.knife ? n.rs + ' (clique): mira AWP\n' : '') + n.x + ' avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
 }
@@ -8004,7 +8015,7 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
     ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nS no mínimo: travões/aerofreio\nRato ou Espaço/C: subir/descer\n')
       + (CHIP.spec.retract ? 'R trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./E ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
-    : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : 'Clique disparar · Btn dir./R escudo\n3 faca\n') + (P.awp && !P.knife ? 'Roda do rato (clique): mira AWP\n' : '') + 'F avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
+    : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · R recarregar\nBtn dir. escudo · 3 faca\n' : 'Clique disparar · Btn dir./R escudo\n3 faca\n')) + (P.awp && !P.knife ? 'Roda do rato (clique): mira AWP\n' : '') + 'F avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
