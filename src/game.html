@@ -10,7 +10,7 @@ const T = THREE;
 let W = 4.6, D = 7.0, H = 2.9;              // mudam com o mapa (quarto / Sala 1 do dogfight) · largura (janela->camas), profundidade (armário->parede sul), pé-direito
 const CFG = {
   pr: 0.03, ph: 0.10, eye: 0.088,           // jogador: miniatura 1:18 (~10 cm)
-  speed: 1.05, jumpV: 2.95, gravity: 12, step: 0.035,
+  speed: 0.72, jumpV: 2.95, gravity: 12, step: 0.035,
   hp: 100, fireRate: 0.16, heatShots: 30, // sobreaquece ao fim de 30 tiros seguidos
   bot: { hp: 3, range: 2.4, speed: 0.5, dmg: 8, shotSpeed: 4.0, cdMin: 0.9, cdMax: 1.7, spread: 0.035, fov: Math.cos(1.35), hear: 1.5 },
   resH: 720                                  // resolução vertical interna máxima (ajusta-se sozinha para manter 60 FPS; era 540)
@@ -1838,15 +1838,15 @@ function humanGeo(shirt, pants, hair, extra) {
   return g.build();
 }
 const ALLY_DEFS = [
-  { name: 'TEXAS', css: '#ff7a6a', type: 'throw', proj: 'dumbbell', dmg: 2, range: 2.3, cd: 3.2, speed: 0.9, scale: 1.18,
+  { name: 'TEXAS', css: '#ff7a6a', type: 'throw', proj: 'dumbbell', dmg: 2, range: 2.3, cd: 3.2, speed: 0.62, scale: 1.18,
     geo: humanGeo(0xc0392b, 0x2c2c34, 0x1a1a1a, (g) => g.box(-0.024, 0.08, -0.012, 0.024, 0.098, 0.012, 0xc0392b)        // ombros largos
       .box(0.02, 0.056, 0.004, 0.024, 0.06, 0.03, 0x777777).box(0.016, 0.05, 0.026, 0.028, 0.066, 0.032, 0x222222)) },  // haltere
-  { name: 'CLEMS', css: '#6ab8ff', type: 'ram', dmg: 2, speed: 2.4, scale: 1.0,
+  { name: 'CLEMS', css: '#6ab8ff', type: 'ram', dmg: 2, speed: 1.65, scale: 1.0,
     geo: humanGeo(0x2e86de, 0x1b4f8a, 0x6a4020, (g) => g.box(-0.0095, 0.108, -0.0095, 0.0095, 0.112, 0.0095, 0xffffff)) }, // fita
-  { name: 'MATS', css: '#ffffff', type: 'throw', proj: 'pan', dmg: 1, range: 2.0, cd: 1.8, speed: 1.0, scale: 1.05,
+  { name: 'MATS', css: '#ffffff', type: 'throw', proj: 'pan', dmg: 1, range: 2.0, cd: 1.8, speed: 0.68, scale: 1.05,
     geo: humanGeo(0xf2f2f2, 0x333333, 0x2a1a10, (g) => g.box(-0.008, 0.123, -0.008, 0.008, 0.14, 0.008, 0xffffff)        // chapéu de chef
       .box(0.012, 0.07, 0.006, 0.04, 0.073, 0.034, 0x2a2a2a)) },                                                         // panela
-  { name: 'CARMS', css: '#ffd23a', type: 'kick', dmg: 2, speed: 1.4, scale: 1.08,
+  { name: 'CARMS', css: '#ffd23a', type: 'kick', dmg: 2, speed: 0.95, scale: 1.08,
     geo: humanGeo(0xf1c40f, 0x6b4a2a, 0x8a5a2a, (g) => g.box(-0.003, 0.1, -0.02, 0.003, 0.12, -0.009, 0x8a5a2a)) },     // rabo-de-cavalo
 ];
 const allyMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
@@ -2279,13 +2279,16 @@ function explode(p) {
   if (isAuth()) for (const b of bots) if (b.alive && Math.hypot(p.x - b.pos.x, p.y - b.pos.y, p.z - b.pos.z) < 0.6) damageBotAuth(b, b.kind === 'berts' ? 6 : 3, 'O AVIÃO');
 }
 const raidEl = $('raid');
-function updateRaid(dt) {
+const BOOM_T = 0.32; // duração da bola de fogo (s)
+function updateBooms(dt) { // corre em todos os modos (antes só no co-op: no deathmatch e no dogfight a bola de fogo ficava no ar)
   for (const b of booms) if (b.m.visible) {
-    b.t += dt; const k = b.t / 0.45;
+    b.t += dt; const k = b.t / BOOM_T;
     b.m.scale.setScalar(0.04 + RAID_R * 0.8 * Math.sqrt(Math.min(1, k)));
-    b.m.material.opacity = Math.max(0, 1 - k); b.m.material.color.setHSL(0.08 - k * 0.06, 1, 0.55);
+    b.m.material.opacity = Math.max(0, 1 - k) ** 2; b.m.material.color.setHSL(0.08 - k * 0.06, 1, 0.55);
     if (k >= 1) b.m.visible = false;
   }
+}
+function updateRaid(dt) {
   for (const r of rockets) if (r.on) {
     r.t += dt; const k = Math.min(1, r.t / r.dur);
     r.m.position.lerpVectors(r.from, r.to, k);
@@ -2630,7 +2633,7 @@ const GUN = { // c = tipo de traçador na rede; dmg = × (10 de dano por bala a 
   hmgL: { rate: 0.09, dmg: 0.62, spread: 0.026, col: 0xffb040, w: 0.005, c: 4, snd: 'hmg', txt: 'metralhadora 12,7 mm' },
 };
 const SEC = {
-  msl: { kind: 'msl', n: 2, reload: 6, dmg: 38, txt: '2 mísseis AIM-9 (guiados)' },
+  msl: { kind: 'msl', n: 2, reload: 6, dmg: 45, txt: '2 mísseis AIM-9 (guiados)' },
   rkt: { kind: 'rkt', n: 4, reload: 4, dmg: 22, txt: '4 rockets' },
   rkt6: { kind: 'rkt', n: 6, reload: 5, dmg: 20, txt: '6 rockets' },
 };
@@ -2769,7 +2772,7 @@ function chipDamage(d, src) {
 }
 function chipBoom(p, big) {
   const b = booms.find((x) => !x.m.visible) || booms[0];
-  b.m.position.copy(p); b.t = big ? 0 : 0.2; b.m.visible = true;
+  b.m.position.copy(p); b.t = big ? 0 : 0.14; b.m.visible = true;
   sparks(p, 0xff8a20, big ? 36 : 20, 2.4); sparks(p, 0x444444, 16, 1.4);
   SFX.boom(sfxVol(p));
 }
@@ -3083,7 +3086,7 @@ const mslGeo = new Geo().cyl('z', 0, 0, 0, 0.0055, 0.12, 0xf2f2ee, 8).cyl('z', 0
 const rktGeo = new Geo().cyl('z', 0, 0, 0, 0.004, 0.075, 0x8a8e92, 8).cyl('z', 0, 0, 0.042, 0.0028, 0.01, 0xd0c060, 8)
   .box(-0.008, -0.0005, -0.038, 0.008, 0.0005, -0.028, 0x5a5e62).box(-0.0005, -0.008, -0.038, 0.0005, 0.008, -0.028, 0x5a5e62).build();
 const projFlameGeo = new T.ConeGeometry(0.008, 0.05, 8, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -0.085);
-const _pq = new T.Quaternion(), _pqI = new T.Quaternion(), _pz = new T.Vector3(0, 0, 1), _pd = new T.Vector3(), _pt = new T.Vector3();
+const _pq = new T.Quaternion(), _pqI = new T.Quaternion(), _pz = new T.Vector3(0, 0, 1), _pd = new T.Vector3(), _pt = new T.Vector3(), _pv = new T.Vector3(), _pa = new T.Vector3();
 let projN = 0;
 function projSpawn(kind, a, d, spd, tg, own, n, dmg) {
   let p = PROJ.find((q) => !q.on);
@@ -3098,10 +3101,25 @@ function projSpawn(kind, a, d, spd, tg, own, n, dmg) {
   p.snd = SFX.projVoice(kind, a);
   return p;
 }
-function projTarget(id, out) { // onde está o alvo (como este PC o vê)
-  if (id === NET.id) { if (state !== 'play') return null; return CHIP.state === 'flying' ? out.copy(chip.position) : out.set(P.pos.x, P.pos.y + 0.06, P.pos.z); }
+function projTarget(id, out, vel) { // onde está o alvo (como este PC o vê, igual ao que aparece no ecrã); vel: para onde vai (m/s)
+  if (vel) vel.set(0, 0, 0);
+  if (id === NET.id) {
+    if (state !== 'play') return null;
+    if (CHIP.state !== 'flying') return out.set(P.pos.x, P.pos.y + 0.06, P.pos.z);
+    if (vel) chipForward(vel).multiplyScalar(CHIP.spd);
+    return out.copy(chip.position);
+  }
   const q = NET.peers.get(id); if (!q || q.st !== 'play' || q.hp <= 0) return null;
-  return q.fly ? out.set(q.fly[0], q.fly[1], q.fly[2]) : out.set(q.pos.x, q.pos.y + 0.06, q.pos.z);
+  if (!q.fly) return out.set(q.pos.x, q.pos.y + 0.06, q.pos.z);
+  if (q.plane && q.plane.visible) { if (vel) vel.copy(q.plane.vel); return out.copy(q.plane.position); } // posição suavizada (a que vês)
+  return out.set(q.fly[0], q.fly[1], q.fly[2]);
+}
+function projFuseR(q, p) { // raio da espoleta de proximidade: aeronaves grandes são alvos maiores; o alvo trancado tem folga extra
+  return (q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05) + (q.id === p.tg ? 0.09 : 0.05);
+}
+function segDist(a, dir, len, c) { // distância do ponto c ao segmento a -> a + dir*len; devolve [distância, t]
+  _pa.copy(c).sub(a); const t = Math.max(0, Math.min(len, _pa.dot(dir)));
+  return [_pa.addScaledVector(dir, -t).length(), t];
 }
 function projKill(p, at, hitWorld) {
   p.on = false; p.m.visible = false; if (p.snd) { p.snd.stop(); p.snd = null; }
@@ -3109,7 +3127,7 @@ function projKill(p, at, hitWorld) {
   if (!p.own) { PXSEEN.push(p.n); if (PXSEEN.length > 16) PXSEEN.shift(); return; }
   netEv({ e: 'px', n: p.n, k: p.kind === 'msl' ? 1 : 2, p: [r3(at.x), r3(at.y), r3(at.z)] });
   if (!isFFA()) return;
-  const R = p.kind === 'msl' ? 0.32 : 0.26; let any = false;
+  const R = p.kind === 'msl' ? 0.38 : 0.28; let any = false;
   for (const q of NET.peers.values()) { // dano por área, mais forte no centro (o alvo direto leva tudo)
     if (q.st !== 'play' || q.hp <= 0 || !projTarget(q.id, _pt)) continue;
     const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb : 0.05, dd = Math.max(0, _pt.distanceTo(at) - hb * 0.6);
@@ -3122,7 +3140,7 @@ function projKill(p, at, hitWorld) {
 }
 function projBoom(at, big, hitWorld) {
   const b = booms.find((x) => !x.m.visible) || booms[0];
-  b.m.position.copy(at); b.t = big ? 0.12 : 0.28; b.m.visible = true;
+  b.m.position.copy(at); b.t = big ? 0.08 : 0.2; b.m.visible = true;
   sparks(at, 0xffa030, big ? 26 : 16, 1.8); sparks(at, 0x555555, big ? 14 : 8, 1.0); if (hitWorld) sparks(at, 0xc8b89a, 8, 0.8);
   SFX.explode(at, big ? 0.9 : 0.6);
   const dp = at.distanceTo(camera.position); P.shake = Math.max(P.shake, Math.max(0, (big ? 0.5 : 0.35) * (1 - dp / 3)));
@@ -3133,24 +3151,28 @@ function updateProj(dt) {
     p.t += dt;
     if (p.kind === 'msl') {
       p.spd = Math.min(5.5, p.spd + dt * 7);
-      if (p.tg && p.t > 0.15 && projTarget(p.tg, _pt)) { // guia: vira para o alvo com viragem limitada (dá para fugir com curvas apertadas)
+      if (p.tg && p.t > 0.12 && projTarget(p.tg, _pt, _pv)) { // guia: aponta para onde o alvo VAI estar (avanço), com viragem limitada (foge-se escondendo atrás de móveis)
         _pd.copy(_pt).sub(p.pos); const dist = _pd.length(); _pd.multiplyScalar(1 / (dist || 1));
-        const ang = Math.acos(Math.max(-1, Math.min(1, p.dir.dot(_pd)))), mx = 2.8 * dt;
-        if (ang < 1.9) { if (ang > mx) { _pq.setFromUnitVectors(p.dir, _pd); _pq.slerp(_pqI, 1 - mx / ang); p.dir.applyQuaternion(_pq).normalize(); } else p.dir.copy(_pd); }
-        const tq = NET.peers.get(p.tg);
-        if (p.own && dist < 0.07 + (tq && tq.fly ? acV(FLEET[tq.ft] || FLEET[1]).hb * 0.55 : 0)) { projKill(p, p.pos, false); continue; }
+        const tgo = Math.min(1.2, dist / Math.max(1, p.spd - _pv.dot(_pd))); // tempo até ao encontro
+        _pd.copy(_pt).addScaledVector(_pv, tgo).sub(p.pos).normalize();
+        const ang = Math.acos(Math.max(-1, Math.min(1, p.dir.dot(_pd)))), mx = (dist < 0.8 ? 4.0 : 3.3) * dt;
+        if (ang < 2.6) { if (ang > mx) { _pq.setFromUnitVectors(p.dir, _pd); _pq.slerp(_pqI, 1 - mx / ang); p.dir.applyQuaternion(_pq).normalize(); } else p.dir.copy(_pd); }
       }
     }
     // avança e bate no mundo
     const step = p.spd * dt; O[0] = p.pos.x; O[1] = p.pos.y; O[2] = p.pos.z; Dv[0] = p.dir.x; Dv[1] = p.dir.y; Dv[2] = p.dir.z;
-    const tw = rayWorld(O, Dv, step + 0.01);
+    const tw = rayWorld(O, Dv, step + 0.01), len = Math.min(step, tw);
+    if (p.own && isFFA()) { // espoleta de proximidade ao longo de todo o percurso deste frame (a mais de 5 m/s, só ver o ponto final deixava passar o míssil "através" do alvo)
+      let best = Infinity;
+      for (const q of NET.peers.values()) {
+        if (q.st !== 'play' || q.hp <= 0 || !projTarget(q.id, _pt)) continue;
+        const [dd, t] = segDist(p.pos, p.dir, len, _pt);
+        if (dd < projFuseR(q, p) && t < best) best = t;
+      }
+      if (best < Infinity) { p.pos.addScaledVector(p.dir, best); projKill(p, p.pos, false); continue; }
+    }
     if (tw <= step) { p.pos.addScaledVector(p.dir, Math.max(0, tw - 0.01)); projKill(p, p.pos, true); continue; }
     p.pos.addScaledVector(p.dir, step);
-    if (p.own && isFFA()) { // espoleta de proximidade: qualquer jogador perto
-      let hit = false;
-      for (const q of NET.peers.values()) { if (q.st === 'play' && q.hp > 0 && projTarget(q.id, _pt) && _pt.distanceTo(p.pos) < (q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05) + 0.03) { hit = true; break; } }
-      if (hit) { projKill(p, p.pos, false); continue; }
-    }
     if (p.t > (p.kind === 'msl' ? 3.6 : 2.4)) { projKill(p, p.pos, false); continue; }
     p.m.position.copy(p.pos); p.m.quaternion.setFromUnitVectors(_pz, p.dir);
     p.fl.scale.z = 0.8 + Math.random() * 0.5;
@@ -3166,7 +3188,7 @@ function mwarnTick(dt) { // aviso de míssil (RWR): bips enquanto um míssil te 
   if (on && (MWARN.beep -= dt) <= 0) { let d = 9; for (const q of PROJ) if (q.on && !q.own && q.tg === NET.id) d = Math.min(d, q.pos.distanceTo(P.pos)); MWARN.beep = Math.max(0.08, Math.min(0.4, d / 12)); SFX.rwr(); }
 }
 function projClear() { for (const p of PROJ) if (p.on) { p.on = false; p.m.visible = false; if (p.snd) { p.snd.stop(); p.snd = null; } } }
-// trancar o alvo (F-16): mantém alguém dentro do círculo durante 0,7 s
+// trancar o alvo (F-16): mantém alguém dentro do círculo durante 0,45 s
 const lockEl = $('lockBox'), mslWarnEl = $('mslWarn'), MWARN = { t: 0, beep: 0 };
 function lockTick(dt) {
   const C = CHIP, S = C.spec;
@@ -3183,7 +3205,7 @@ function lockTick(dt) {
     }
   }
   if (best && best.id === C.lockId) C.lockT += dt; else { C.lockId = best ? best.id : 0; C.lockT = 0; }
-  const locked = !!best && C.lockT >= 0.7;
+  const locked = !!best && C.lockT >= 0.45;
   SFX.seeker(best ? (locked ? 2 : 1) : 0);
   lockEl.hidden = !best;
   if (best) {
@@ -4183,7 +4205,7 @@ function netEvent(m) {
       const tg = m.tg | 0, k = m.k === 1 ? 'msl' : 'rkt';
       projSpawn(k, _o2.set(a[0], a[1], a[2]), _h2.set(d[0], d[1], d[2]), Math.min(8, Math.max(0.5, +m.s || 3)), tg, false, m.n | 0, 0);
       SFX.at(_o2); SFX.launch(k === 'msl', 0.7); SFX.at(null);
-      if (k === 'msl' && tg === NET.id && state === 'play') { MWARN.t = 4; addFeed('⚠ MÍSSIL! faz curvas apertadas para fugir'); }
+      if (k === 'msl' && tg === NET.id && state === 'play') { MWARN.t = 4; addFeed('⚠ MÍSSIL! esconde-te atrás de um móvel ou faz curvas apertadas'); }
       break;
     }
     case 'px': { // explosão de um míssil/rocket de outro jogador
@@ -5338,7 +5360,7 @@ function worldUpdate(dt) {
   if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { updateBots(dt); updateAllies(dt); } else netInterp(dt);
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);
-  if (!isFFA()) updateRaid(dt);
+  updateBooms(dt); if (!isFFA()) updateRaid(dt);
   if (!isAir()) { updateCargo(dt); updateHeals(dt); } updateAWP();
   tickFeed(dt);
   updateShock(dt);
@@ -5372,7 +5394,7 @@ function walk(dt) {
   P.bloom = Math.max(0, P.bloom - dt * 0.1);
   const sp0 = !P.ground ? 0.035 : P.sprint ? 0.07 : P.crouch ? (il > 0.1 ? 0.01 : 0.0015) : il > 0.1 ? 0.022 : 0.004;
   P.spread += (Math.min(0.07, sp0 + P.bloom) - P.spread) * Math.min(1, dt * 12);
-  const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.6 : 1) * (P.crouch ? 0.5 : 1);
+  const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * (P.crouch ? 0.5 : 1);
   let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;
   if (P.chute) { wx *= 0.3; wz *= 0.3; input.jump = false; } // paraquedas: deriva lenta
   // peso: a velocidade chega à pretendida com aceleração (arranque e travagem curtos no chão, pouco controlo no ar)
