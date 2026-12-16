@@ -293,6 +293,7 @@ html,body{overscroll-behavior:none}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch,#touch.fly #btnProne{display:none}
 #touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
+#btnGear{display:none;right:264px;bottom:92px;width:60px;height:60px;background:rgba(110,120,140,.6);font-size:10px}#touch.fly.gear #btnGear{display:flex} /* no avião: trem de aterragem */
 #mTop{position:absolute;right:calc(150px + var(--sr));top:calc(8px + var(--st));display:flex;gap:5px;pointer-events:auto}
 #mTop button,#btnExit{font:bold 16px/1 system-ui,sans-serif;width:34px;height:36px;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.4);color:#fff;touch-action:manipulation}
 #mTop button.on{border-color:#7dff7d;color:#7dff7d}#btnMMic.off{opacity:.55;text-decoration:line-through}
@@ -405,6 +406,7 @@ html,body{overscroll-behavior:none}
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnKnife" class="tbtn">FACA</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
+  <div id="btnGear" class="tbtn">TREM ▲</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
   <div id="btnProne" class="tbtn">DEITAR</div>
   <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
@@ -490,6 +492,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Frota mais realista · 16/12</h3><ul><li><b>R recolhe o trem</b>: o avião fica mais rápido e acelera melhor. Aterrar de barriga dá dano; há aviso de trem perto do chão. O Chipmunk e o Koala têm trem fixo.</li><li>S no mínimo trava no chão e abre o aerofreio no ar; arma secundária passa para o botão direito ou E.</li><li>Pós-combustão do F-16 limitada (~8 s), armas que aquecem com fogo contínuo e motor mais fraco quando o avião está muito danificado.</li><li>Helicópteros com efeito de solo. Equilíbrio: F-16 80 de vida, Chipmunk 100 e mais ágil, Koala mais rápido.</li></ul></article>
   <article><h3>Explosões, mísseis e som · 16/12</h3><ul><li>Explosões novas: clarão que ilumina a sala, bola de fogo que arrefece de branco para vermelho, fumo que sobe e fica no ar, onda de choque, poeira, cratera e destroços a arder.</li><li>Aeronaves abatidas rebentam com combustível (fumo negro); danificadas deitam fumo e, quase a cair, chamas. No dogfight vês o fumo de quem está mal.</li><li>Mísseis com rasto de fumo contínuo, chama do motor que apaga ao fim de ~2 s, rotação e faixas da ogiva. A guia e a precisão não mudaram.</li><li>Som: o canhão do F-16 faz o BRRRT contínuo do M61 (sobe de rotação, ao largar ecoa), granadas de 20 mm rebentam onde batem, .50 e metralhadoras com mais corpo e sem tiros iguais.</li><li>Explosões ouvem-se depois do clarão (consoante a distância), com eco; muito perto ficas atordoado com um apito nos ouvidos. Balas que te passam rente estalam e assobiam; a pós-combustão acende com um "whump".</li></ul></article>
   <article><h3>Animações e gráficos · 16/12</h3><ul><li>Os bonecos mexem as pernas e os braços: passada com os pés assentes, braços a balançar, inclinação ao acelerar, respiração, salto e agachar.</li><li>Quedas em ragdoll: quem é abatido tomba para onde o tiro o empurra, bate no chão e fica com os membros soltos; quem leva um tiro recua.</li><li>Movimento com peso: arranque e travagem suaves, pouco controlo no ar, câmara com balanço, passos e mola ao aterrar, arma com inércia.</li><li>Luz do sol pela janela com sombras reais dos móveis e dos bonecos (no PC) e imagem mais cinematográfica.</li></ul></article>
   <article><h3>Menu principal · 15/12</h3><ul><li>Novo: <b>Feitos do dia</b> com os melhores e os piores de hoje e os recordes de sempre do servidor.</li><li>Clica num nome em JOGADORES para abrir o perfil completo (carreira, hoje, posto, arsenal).</li><li>Música do menu nova: tema de guerra em Ré menor com cordas, metais e taikos.</li></ul></article>

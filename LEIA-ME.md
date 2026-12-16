@@ -63,8 +63,8 @@ sudo ufw allow 8080/tcp
 - WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)
 - Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F entrar/sair do Chipmunk
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
-- No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora
-- Nas outras aeronaves (Dogfight e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16) e **botão direito / R** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
+- No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
+- Nas outras aeronaves (Dogfight e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 ou 2 volta à arma) · no telemóvel, botão FACA
 - Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
 
@@ -82,7 +82,7 @@ sudo ufw allow 8080/tcp
 
 - Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: sprint), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ESCUDO liga/desliga com um toque; ⋯ abre AGACHAR, DEITAR e FACA. FOGO e SALTO continuam a funcionar à mão.
 - Cada ajuda desliga-se em **Definições** ou na **Pausa**. Sem "Controlos simples" tudo é manual (ESCUDO e FOGO: manter premido).
-- No avião: joystick acelera e vira, SOBE/DESCE, FOGO (manual), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
+- No avião: joystick acelera e vira, SOBE/DESCE, FOGO (manual), TREM (nas aeronaves com trem recolhível), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
 - Sem barra de endereços: no menu do browser (iPhone: Partilhar) escolhe **Adicionar ao Ecrã Principal** e abre o jogo pelo ícone. No iPhone é a forma mais segura de ter ecrã inteiro.
 - Código: `client/mobile.js` (embutido no `index.html` por `node src/build.js`).
 - H mostra/esconde o bloco de controlos (canto inferior direito; muda sozinho a pé / no avião)
@@ -102,8 +102,8 @@ Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** 
 
 | Aeronave | Classe | Armas | Vida |
 |---|---|---|---|
-| F-16M | jato | canhão M61 20 mm + 2 mísseis AIM-9 (guiados) | 75 |
-| Chipmunk Mk20 | hélice | metralhadoras | 90 |
+| F-16M | jato | canhão M61 20 mm + 2 mísseis AIM-9 (guiados) | 80 |
+| Chipmunk Mk20 | hélice | metralhadoras | 100 |
 | Epsilon TB-30 | hélice | metralhadoras + 4 rockets | 85 |
 | AW119 Koala | helicóptero | metralhadora 12,7 mm + 6 rockets | 100 |
 | EH-101 Merlin | helicóptero | metralhadoras pesadas .50 | 180 |
@@ -112,7 +112,16 @@ Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** 
 | KC-390 | pesado a jato | metralhadoras pesadas .50 | 210 |
 | C-130H | pesado | metralhadoras pesadas .50 | 240 |
 
-Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` e `FLEET`). No co-op o Chipmunk continua a ser o avião da secretária.
+### Pilotagem
+- **Trem de aterragem (R)**: recolhido, a aeronave fica mais rápida (+14% no jato, +16% nos de hélice, +15% nos pesados, +10% no Merlin), acelera melhor e perde menos velocidade quando cortas o motor. Leva entre 0,9 s (F-16) e 2,1 s (pesados) a subir ou descer. No chão não recolhe. O Chipmunk (trem fixo) e o Koala (esquis) não têm trem recolhível.
+- Perto do chão, devagar e a descer com o trem recolhido, soa um aviso e o HUD mostra **BAIXA O TREM!**. Aterrar de barriga causa dano, o avião arrasta-se com faíscas e não acelera até baixares o trem.
+- **Travões e aerofreio**: S com o motor no mínimo trava no chão e abre o aerofreio no ar (mais forte no F-16, fraco nos pesados).
+- **Pós-combustão (F-16)**: dá para cerca de 8 s seguidos. Recupera sozinha e só volta a acender acima de 30% (o HUD mostra **PC %**).
+- **Armas aquecem**: fogo contínuo aquece a arma (o canhão do F-16 em ~3,7 s, as .50 em ~5 s, as metralhadoras ligeiras em ~8 s). Quente dispersa mais; a 100% bloqueia até arrefecer. Rajadas curtas não aquecem.
+- **Dano**: abaixo de 40% de vida o motor perde até 15% de potência e de viragem (HUD: DANIFICADO).
+- **Helicópteros**: efeito de solo (perto do chão descem mais devagar e sobem melhor) e sobem melhor quando já vão a andar.
+
+Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` e `FLEET`; `gearUp`, `gearT` e `brake` em `FM`, `heat` em `GUN`). No co-op o Chipmunk continua a ser o avião da secretária.
 
 ## Carga do C-130, AWP e estações de cura (os dois modos)
 - Aos 45 s (e 60 s depois de cada caixa ser apanhada) passa um **C-130 da FAP** que larga uma caixa de paraquedas na cama 1, na cama 2 ou na secretária (aparece no radar a amarelo).
