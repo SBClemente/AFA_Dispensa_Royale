@@ -64,19 +64,19 @@ sudo ufw allow 8080/tcp
 - `PUBLIC_URL` (variável de ambiente opcional) fixa o endereço usado nos links do ntfy.
 
 ## Controlos
-- WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)
+- WASD mover · rato olhar · clique disparar · espaço saltar · botão direito escudo (gasta stamina; a 0 = GUARD BREAK) · **R** recarrega com uma arma de fogo na mão, senão também é o escudo
 - Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F entrar/sair do Chipmunk
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
 - Nas outras aeronaves (Dogfight e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 volta à arma) · no telemóvel, botão FACA
-- **2** ou **roda do rato** troca a arma principal (no telemóvel, botão ARMA ⇄); fica guardada para a próxima vez. **1** com uma arma de fogo na mão recarrega. Ver *Armas* abaixo
+- **2** ou **roda do rato** troca a arma principal, AWP incluída (no telemóvel, botão ARMA ⇄); fica guardada para a próxima vez. **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR). Ver *Armas* abaixo
 - Com a AWP: clique na roda do rato = mira (1.º clique zoom, 2.º mais zoom, 3.º sai) · no telemóvel, botão MIRA
 
 ### Comando (Xbox / PlayStation)
 
 - Liga o comando por USB ou Bluetooth e carrega num botão: aparece "🎮 comando ligado" e a ajuda (H) passa a mostrar os botões do teu comando. Mexer no rato volta à ajuda do teclado.
-- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** escudo (botão direito) · **A/✕** salta · **B/○** agacha (manter) · D-pad ↓ deita · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← recarrega (1) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R · clicar **R3** mira da AWP · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
+- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** escudo (botão direito) · **A/✕** salta · **B/○** agacha (manter) · D-pad ↓ deita · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← recarrega (1) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega com arma de fogo, senão escudo) · clicar **R3** mira da AWP · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
 - **Ajuda à mira** (só com comando, a pé): com um inimigo visível perto da mira (~7°), o analógico direito abranda e, enquanto te mexes ou disparas, a mira é puxada um pouco para ele. Empurrar o analógico para longe do alvo manda sempre. Contra jogadores a ajuda é metade (como no telemóvel); com a mira da AWP só abranda. Desliga-se em **Definições** ou na **Pausa** ("🎮 Ajuda à mira", aparece quando há um comando ligado).
 - No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária · **RB/R1** = tecla R · **X/□** sai
 - Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nos sliders da pausa, ←/→ muda o valor.
@@ -116,7 +116,8 @@ sudo ufw allow 8080/tcp
 | Espada longa | corpo a corpo, **dano em área** | 60 (pelas costas mata) | 0,8 s | — | — |
 - Tiro na cabeça dá o dobro. O dano desce com a distância (menos nas espingardas, mais na Scorpion e nas pistolas). Nos bots o dano é 1/10.
 - A espada acerta em **todos** os que estão ao alcance num arco de ~120° à tua frente (bots e, no Deathmatch/Gun Race, jogadores), sem atravessar paredes.
-- A AWP da caixa do C-130 continua a substituir a arma que tiveres até morreres.
+- A **AWP** também está na roda (entre a C96 e a espada) e volta contigo quando renasces. A da caixa do C-130 substitui a arma que tiveres até morreres.
+- Recarregar a meio (R) deita fora as balas que sobravam no carregador, como numa arma a sério.
 
 ## Frota da FAP (aeronaves)
 Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** (com pós-combustão), **hélice**, **pesado** (lento a responder) e **helicóptero** (paira). Os maiores são alvos maiores mas têm mais vida.
