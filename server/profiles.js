@@ -1,7 +1,8 @@
-// Contas dos jogadores (Nome + PIN) em data/profiles.json. Sem dependências; a pasta data/ nunca vai para o GitHub.
+// Contas dos jogadores (Nome + PIN ou palavra-passe) em data/profiles.json. Sem dependências; a pasta data/ nunca vai para o GitHub.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const L = require('./log');
+const REC = require('./recovery'), { keyOf, sha, same } = REC;
 const { IDS, norm } = require('../client/uniforms.js');
 
 const DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), FILE = path.join(DIR, 'profiles.json');
@@ -10,9 +11,6 @@ const STATS = ['totalKills', 'totalDeaths', 'totalAssists', 'totalDamage', 'roun
 const PREFS = { sens: [0.05, 3], sfx: [0, 1], chat: [0, 1.5] };
 
 const profiles = new Map(); // nome em minúsculas -> perfil
-const keyOf = (name) => String(name).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
-const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
 // ---------------- disco (ficheiro temporário + rename: nunca fica a meio) ----------------
 let readOnly = false, dirty = false, timer = null, writing = false;
@@ -25,6 +23,7 @@ function load() {
       if (!p.createdAt) { p.createdAt = p.created || new Date().toISOString(); delete p.created; } // contas antigas
       if (!p.lastSeen) p.lastSeen = p.createdAt;
       p.unlockedOutfits = [...new Set([...(p.unlockedOutfits || []), ...IDS])]; // uniformes novos ficam logo disponíveis
+      p.tokens = (p.tokens || []).map((t) => (typeof t === 'string' ? { h: t, t: Date.now() } : t)); // sessões antigas passam a ter validade
       profiles.set(k, p);
     }
     L.info('SYS', `contas: ${profiles.size} perfil(s) carregado(s)`);
@@ -50,60 +49,116 @@ process.on('exit', () => { // ao desligar grava já o que faltar
   try { const tmp = FILE + '.fim.tmp'; fs.writeFileSync(tmp, dump(), { mode: 0o600 }); fs.renameSync(tmp, FILE); } catch (e) { /* já não há nada a fazer */ }
 });
 
+// ---------------- PIN / palavra-passe: scrypt, um de cada vez e fora da thread do jogo ----------------
+const scrypt = (p, inner) => new Promise((res, rej) => crypto.scrypt(inner, p.salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 << 20 }, (e, k) => (e ? rej(e) : res('s1:' + k.toString('hex')))));
+const inner = (p, pin) => sha(p.salt + ':' + pin); // o hash antigo; agora é só a entrada do scrypt
+let tail = Promise.resolve(), queued = 0;
+function queue(fn) { // em fila: tentativas em paralelo não passam à frente do limite nem ocupam o processador todo
+  if (queued >= 40) return Promise.resolve(err('O servidor está ocupado. Tenta daqui a pouco.'));
+  queued++; const r = tail.then(fn).catch((e) => { L.err('SYS', 'contas: ' + e.message); return err('Algo falhou no servidor. Tenta outra vez.'); }).then((v) => { queued--; return v; });
+  tail = r; return r;
+}
+async function pinOk(p, pin) { const h = inner(p, pin); return same(p.pinHash.startsWith('s1:') ? await scrypt(p, h) : h, p.pinHash); }
+async function setPin(p, pin) { const n = { salt: crypto.randomBytes(16).toString('hex') }; const h = await scrypt(n, inner(n, pin)); p.salt = n.salt; p.pinHash = h; p.weak = false; }
+async function upgrade() { // contas antigas: reforça o hash já ao arrancar, sem esperar que o jogador entre
+  let n = 0;
+  for (const p of profiles.values()) if (!p.pinHash.startsWith('s1:')) await queue(async () => { if (!p.pinHash.startsWith('s1:')) { p.pinHash = await scrypt(p, p.pinHash); n++; } });
+  if (n) { L.info('SYS', `contas: ${n} PIN(s) com proteção reforçada`); save(); }
+}
+function pinErr(pin, name) { // regras para um PIN novo (os antigos de 4 e 5 dígitos continuam a entrar)
+  if (pin.length < 6 || pin.length > 64) return 'Usa pelo menos 6 caracteres (números, letras ou ambos).';
+  const low = pin.toLowerCase(), step = new Set([...low].slice(1).map((c, i) => c.charCodeAt(0) - low.charCodeAt(i)));
+  if (new Set(low).size < 3 || (step.size === 1 && Math.abs([...step][0]) <= 1) || low === keyOf(name) || ['password', 'qwerty', '123123'].includes(low)) return 'Esse é fácil de adivinhar. Escolhe outro.';
+  return '';
+}
+const pinStr = (x) => (typeof x === 'string' ? x.slice(0, 65).normalize('NFC') : '');
+
 // ---------------- limite de tentativas (um PIN de 4 dígitos só tem 10 000 combinações) ----------------
 const fails = new Map(); // 'c:conta' ou 'i:ip' -> { n, until, t }
 const news = new Map();  // ip -> horas a que criou contas
-const FORGET = 30 * 60000;
+const FORGET = { c: 24 * 3600000, i: 30 * 60000, r: 24 * 3600000 }; // conta, IP e códigos de recuperação por IP
 function blocked(k) { const f = fails.get(k); return f && f.until > Date.now() ? f.until - Date.now() : 0; }
-function fail(k, free) { // depois de `free` falhas, espera 1 min, 2, 4… até 15
+function fail(k, free) { // depois de `free` falhas, espera 1 min, 2, 4… até 60
   const now = Date.now(), f = fails.get(k) || { n: 0, until: 0, t: 0 };
-  if (now - f.t > FORGET) f.n = 0;
-  f.n++; f.t = now; if (f.n >= free) f.until = now + Math.min(15, 2 ** (f.n - free)) * 60000;
+  if (now - f.t > FORGET[k[0]]) f.n = 0;
+  f.n++; f.t = now; if (f.n >= free) f.until = now + Math.min(60, 2 ** (f.n - free)) * 60000;
   fails.set(k, f);
 }
 setInterval(() => {
   const now = Date.now();
-  for (const [k, f] of fails) if (now - f.t > FORGET) fails.delete(k);
+  for (const [k, f] of fails) if (now - f.t > FORGET[k[0]]) fails.delete(k);
   for (const [k, a] of news) if (now - a[a.length - 1] > 3600000) news.delete(k);
 }, 600000).unref();
 
 // ---------------- contas ----------------
 const err = (msg) => ({ err: msg });
+const SESSION = 90 * 86400000; // uma sessão sem uso durante 90 dias deixa de entrar sozinha
+const live = (p) => (p.tokens || []).filter((x) => Date.now() - x.t < SESSION);
+const waitMsg = (ms) => err(`Demasiadas tentativas. Espera ${Math.ceil(ms / 60000)} min.`);
 function newToken(p) { // o browser guarda o token (não o PIN); aqui fica só o hash
-  const t = crypto.randomBytes(24).toString('hex'); p.tokens = [...(p.tokens || []), sha(t)].slice(-MAX_TOKENS); save(); return t;
+  const t = crypto.randomBytes(24).toString('hex'); p.tokens = [...live(p), { h: sha(t), t: Date.now() }].slice(-MAX_TOKENS); save(); return t;
 }
-function login(name, pin, ip, outfit, create) { // create: true = criar conta; false = entrar numa que já existe
+function newRec(p) { const code = REC.newCode(); p.recHash = REC.hashCode(code); p.recAt = new Date().toISOString(); save(); return code; } // só o hash fica guardado
+const login = (name, pin, ip, outfit, create) => queue(() => doLogin(name, pinStr(pin), ip, outfit, create)); // create: true = criar conta; false = entrar numa que já existe
+async function doLogin(name, pin, ip, outfit, create) {
   if (String(name).length < 2) return err('O nome precisa de pelo menos 2 letras.');
-  if (!/^\d{4,6}$/.test(String(pin))) return err('O PIN tem de ter 4 a 6 dígitos.');
-  const key = keyOf(name), wait = Math.max(blocked('c:' + key), blocked('i:' + ip));
-  if (wait) return err(`Demasiadas tentativas. Espera ${Math.ceil(wait / 60000)} min.`);
+  if (!pin) return err('Escreve o teu PIN.');
+  const key = keyOf(name), wait = Math.max(create ? 0 : blocked('c:' + key), blocked('i:' + ip));
+  if (wait) return waitMsg(wait);
   let p = profiles.get(key);
   if (p && create) return err(`O nome "${p.name}" já existe. Escolhe outro, ou usa ENTRAR se a conta é tua.`);
   if (!p && !create) { fail('i:' + ip, 15); return err('Não há nenhuma conta com esse nome. Usa CRIAR CONTA.'); }
   if (p) {
-    if (!same(sha(p.salt + ':' + pin), p.pinHash)) { fail('c:' + key, 5); fail('i:' + ip, 15); return err(`PIN errado para "${p.name}".`); }
-    fails.delete('c:' + key);
+    if (!(await pinOk(p, pin))) { fail('c:' + key, 5); fail('i:' + ip, 15); return err(`PIN errado para "${p.name}".`); }
+    fails.delete('c:' + key); p.weak = pin.length < 6;
     return { key, token: newToken(p), created: false };
   }
+  const bad = pinErr(pin, name); if (bad) return err(bad);
   if (readOnly || profiles.size >= MAX_PROFILES) return err('O servidor não consegue criar contas agora.');
   const recent = (news.get(ip) || []).filter((t) => Date.now() - t < 3600000);
   if (recent.length >= MAX_NEW_PER_HOUR) return err('Criaste muitas contas. Tenta daqui a uma hora.');
   news.set(ip, [...recent, Date.now()]);
-  const salt = crypto.randomBytes(8).toString('hex');
   const now = new Date().toISOString(), [outfitId, sex] = norm(outfit).split(':');
-  p = { name: String(name), salt, pinHash: sha(salt + ':' + pin), tokens: [], createdAt: now, lastSeen: now,
+  p = { name: String(name), salt: '', pinHash: '', tokens: [], createdAt: now, lastSeen: now,
     outfitId, sex: sex || 'M', unlockedOutfits: [...IDS], stats: Object.fromEntries(STATS.map((k) => [k, 0])), prefs: {} };
-  profiles.set(key, p);
-  return { key, token: newToken(p), created: true };
+  await setPin(p, pin); profiles.set(key, p);
+  return { key, token: newToken(p), created: true, code: newRec(p) };
 }
-function resume(name, token) { // auto-login
-  const key = keyOf(name), p = profiles.get(key), h = sha(String(token));
-  return p && (p.tokens || []).some((t) => same(t, h)) ? { key } : null;
+// recuperar: nome + código (o da conta, ou um de 24 h dado pelo administrador) + PIN novo. Fecha todas as sessões e troca o código.
+const recover = (name, code, pin, ip) => queue(async () => {
+  const key = keyOf(name), p = profiles.get(key), wait = blocked('r:' + ip), np = pinStr(pin); if (wait) return waitMsg(wait);
+  const bad = pinErr(np, name); if (bad) return err(bad);
+  const own = p && p.recHash && same(p.recHash, REC.hashCode(code)), adm = !own && p && REC.tempOk(key, code);
+  if (!own && !adm) { fail('r:' + ip, 10); return err('O nome ou o código não estão certos.'); }
+  await setPin(p, np); REC.tempDrop(key); p.tokens = []; fails.delete('c:' + key); fails.delete('r:' + ip);
+  return { key, token: newToken(p), created: false, code: newRec(p), recovered: true };
+});
+// código novo. O primeiro não pede PIN (quem já tem sessão mas se esqueceu do PIN fica protegido); trocar um que já existe pede
+const recNew = (key, pin, ip) => queue(async () => {
+  const p = profiles.get(key); if (!p) return err('Conta inválida.');
+  if (p.recHash) { const e = await confirm(key, p, pin, ip); if (e) return e; }
+  return { code: newRec(p) };
+});
+const changePin = (key, pin, npin, ip) => queue(async () => { // fecha as outras sessões; a atual recebe um token novo
+  const p = profiles.get(key); if (!p) return err('Conta inválida.');
+  const np = pinStr(npin), bad = pinErr(np, p.name); if (bad) return err(bad);
+  const e = await confirm(key, p, pin, ip); if (e) return e;
+  await setPin(p, np); REC.tempDrop(key); p.tokens = []; return { token: newToken(p) };
+});
+async function confirm(key, p, pin, ip) { // PIN atual, com o mesmo limite de tentativas do ENTRAR
+  const wait = Math.max(blocked('c:' + key), blocked('i:' + ip)); if (wait) return waitMsg(wait);
+  if (await pinOk(p, pinStr(pin))) { fails.delete('c:' + key); return null; }
+  fail('c:' + key, 5); fail('i:' + ip, 15); return err('O PIN atual está errado.');
 }
-function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((t) => t !== h); save(); } }
+function outOthers(key) { const p = profiles.get(key); if (!p) return err('Conta inválida.'); p.tokens = []; return { token: newToken(p) }; }
+function resume(name, token) { // auto-login; usar a sessão renova os 90 dias
+  const key = keyOf(name), p = profiles.get(key), h = sha(String(token)), s = p && live(p).find((x) => same(x.h, h));
+  if (!s) return null; s.t = Date.now(); save(); return { key };
+}
+function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((x) => x.h !== h); save(); } }
 function view(key) { // o que o próprio jogador pode ver (sem PIN nem tokens)
   const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.coop || null,
-    rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0 };
+    rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, sec: { code: !!p.recHash, weak: !!p.weak } };
 }
 function add(key, delta) { // estatísticas de carreira
   const p = profiles.get(key); if (!p) return;
@@ -168,5 +223,5 @@ function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens
 }
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
-load();
-module.exports = { mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+load(); upgrade();
+module.exports = { recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };

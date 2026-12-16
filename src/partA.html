@@ -155,7 +155,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #ovStart button:disabled{opacity:.45;cursor:default}
 #ovStart button.pri,#ovSet button.pri{background:var(--y);border-color:var(--y);color:#17130a}
 #ovStart button.ghost{background:transparent;color:var(--mut)}
-#ovStart input,#ovStart select,#ovSet input[type=text]{font:15px system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;user-select:text;-webkit-user-select:text}
+#ovStart input,#ovStart select,#ovSet input[type=text],#ovSet input[type=password]{font:15px system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;user-select:text;-webkit-user-select:text}
 #topBar{width:100%;max-width:1060px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #topBar h1{font:bold 26px "Courier New",monospace;letter-spacing:2px;text-shadow:2px 2px 0 #a0201a}
 #topBar .sub{margin:0;letter-spacing:2px;font-size:11px}
@@ -166,11 +166,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 .panel h2{font-size:13px;font-weight:700;letter-spacing:1px;color:var(--mut);margin-bottom:10px;display:flex;align-items:center;gap:10px}
 .panel h2{white-space:nowrap}.panel h2 .r{margin-left:auto;font-weight:400;letter-spacing:0}
 #gate{width:min(94vw,380px);margin:auto;display:flex;flex-direction:column;gap:12px}
-#gateTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#gateTabs[hidden]{display:none!important}#gateTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #ovStart #gateTabs button.on,#ovWard .seg button.on{background:#333d52;border-color:var(--y);color:#fff}
 #gateForm{display:flex;flex-direction:column;gap:10px}
 #gateForm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-#pinIn{letter-spacing:5px}
+#pinIn{letter-spacing:2px}#recIn{font-family:ui-monospace,Consolas,monospace;text-transform:uppercase}#ovStart #btnForgot{background:none;border:0;color:var(--mut);text-decoration:underline;font-weight:400;padding:6px;align-self:center}
+#secBar{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--y);border-radius:10px;padding:10px 14px;font-size:14px;background:var(--bg)}#secBar span{flex:1;min-width:200px}
+#secBox{display:flex;flex-direction:column;gap:8px}#secBox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}#secMsg{font-size:13px;min-height:18px;color:#9fd27a}#secMsg.err{color:#ff8a7a}
+#ovCode{z-index:40;background:rgba(8,10,16,.97)}#ovCode h1{font-size:clamp(20px,5vw,36px)}#ovCode button{font-size:15px;padding:10px 16px}#ovCode .row{justify-content:center;flex-wrap:wrap}#ovCode p{max-width:460px;font-size:15px;line-height:1.4}#codeTxt{font:700 clamp(20px,6vw,32px) ui-monospace,Consolas,monospace;letter-spacing:1px;color:#ffd23a;background:#0c0f16;border:1px solid #2c3444;border-radius:10px;padding:14px 16px;user-select:all;-webkit-user-select:all}
 #acctMsg{font-size:13px;min-height:18px;color:#9fd27a}#acctMsg.err{color:#ff8a7a}
 #home{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
 #side{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -445,12 +448,15 @@ html,body{overscroll-behavior:none}
     <div id="gateTabs"><button id="tabLogin" class="on" aria-pressed="true">Entrar</button><button id="tabNew" aria-pressed="false">Criar conta</button></div>
     <div id="gateForm">
       <label>Nome de utilizador <input id="nameIn" type="text" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-      <label>PIN (4 a 6 dígitos) <input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+      <label id="recLab" hidden>Código de recuperação <input id="recIn" type="text" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <label><span id="pinLab">PIN ou palavra-passe</span> <input id="pinIn" type="password" maxlength="64" autocomplete="current-password"></label>
       <button id="btnLogin" class="pri">Entrar</button>
+      <button id="btnForgot">Esqueci-me do PIN</button>
     </div>
     <div id="acctMsg" role="status"></div>
   </section>
   <div id="home" hidden>
+    <div id="secBar" hidden><span><b>Protege a tua conta.</b> Cria um código de recuperação: sem ele, se perderes o PIN perdes a conta.</span><button id="btnSecBar" class="pri">Criar código</button></div>
     <main class="panel">
       <div id="lbHome">
         <h2>ESCOLHE O MODO</h2>
@@ -505,6 +511,7 @@ html,body{overscroll-behavior:none}
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
   <article><h3>Armas novas e GUN RACE · 16/12</h3><ul><li>Seis armas de fogo novas com modelo, som e comportamento próprios: HK416, HK G36, HK G3, CZ Scorpion Evo 3, HK USP e Mauser C96. Carregador, recarga, queda de dano com a distância e pistolas semiautomáticas.</li><li>Espada longa: corte horizontal com dano em área, acerta em todos os que estão no arco à tua frente; pelas costas mata.</li><li>Tecla 2 ou roda do rato para trocar de arma (no telemóvel, botão ARMA ⇄); a escolha fica guardada.</li><li>Modo novo GUN RACE: cada abate dá a arma seguinte e o último abate tem de ser com a faca, como no Arms Race do CS. Uma facada rouba um nível.</li></ul></article>
+  <article><h3>Contas mais seguras · 16/12</h3><ul><li><b>Código de recuperação</b>: perdeste o PIN? Em Entrar, carrega em <b>Esqueci-me do PIN</b>, usa o código e escolhe um novo. Quem já tem conta cria o código no menu.</li><li>O PIN pode ser uma palavra-passe. Os novos têm 6 ou mais caracteres; os antigos continuam a funcionar.</li><li>Em Definições: mudar o PIN, pedir outro código e sair dos outros aparelhos.</li></ul></article>
   <article><h3>Frota mais realista · 16/12</h3><ul><li><b>R recolhe o trem</b>: o avião fica mais rápido e acelera melhor. Aterrar de barriga dá dano; há aviso de trem perto do chão. O Chipmunk e o Koala têm trem fixo.</li><li>S no mínimo trava no chão e abre o aerofreio no ar; arma secundária passa para o botão direito ou E.</li><li>Pós-combustão do F-16 limitada (~8 s), armas que aquecem com fogo contínuo e motor mais fraco quando o avião está muito danificado.</li><li>Helicópteros com efeito de solo. Equilíbrio: F-16 80 de vida, Chipmunk 100 e mais ágil, Koala mais rápido.</li></ul></article>
   <article><h3>Explosões, mísseis e som · 16/12</h3><ul><li>Explosões novas: clarão que ilumina a sala, bola de fogo que arrefece de branco para vermelho, fumo que sobe e fica no ar, onda de choque, poeira, cratera e destroços a arder.</li><li>Aeronaves abatidas rebentam com combustível (fumo negro); danificadas deitam fumo e, quase a cair, chamas. No dogfight vês o fumo de quem está mal.</li><li>Mísseis com rasto de fumo contínuo, chama do motor que apaga ao fim de ~2 s, rotação e faixas da ogiva. A guia e a precisão não mudaram.</li><li>Som: o canhão do F-16 faz o BRRRT contínuo do M61 (sobe de rotação, ao largar ecoa), granadas de 20 mm rebentam onde batem, .50 e metralhadoras com mais corpo e sem tiros iguais.</li><li>Explosões ouvem-se depois do clarão (consoante a distância), com eco; muito perto ficas atordoado com um apito nos ouvidos. Balas que te passam rente estalam e assobiam; a pós-combustão acende com um "whump".</li></ul></article>
   <article><h3>Animações e gráficos · 16/12</h3><ul><li>Os bonecos mexem as pernas e os braços: passada com os pés assentes, braços a balançar, inclinação ao acelerar, respiração, salto e agachar.</li><li>Quedas em ragdoll: quem é abatido tomba para onde o tiro o empurra, bate no chão e fica com os membros soltos; quem leva um tiro recua.</li><li>Movimento com peso: arranque e travagem suaves, pouco controlo no ar, câmara com balanço, passos e mola ao aterrar, arma com inércia.</li><li>Luz do sol pela janela com sombras reais dos móveis e dos bonecos (no PC) e imagem mais cinematográfica.</li></ul></article>
@@ -520,8 +527,13 @@ html,body{overscroll-behavior:none}
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
   <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
   <div class="row"><button id="btnMusic">♪ MÚSICA: ON</button></div>
+  <div id="secBox"><b>Conta</b><p id="secNote"></p>
+    <label>PIN atual <input id="secPin" type="password" maxlength="64" autocomplete="current-password"></label>
+    <label>PIN ou palavra-passe nova (6 ou mais caracteres) <input id="secNew" type="password" maxlength="64" autocomplete="new-password"></label>
+    <div class="row"><button id="btnPin" class="pri">Mudar PIN</button><button id="btnCode">Novo código de recuperação</button><button id="btnOut">Sair dos outros aparelhos</button></div><div id="secMsg" role="status"></div></div>
   <div id="ntfyBox"><b>Convites no telemóvel (opcional)</b><p>Instala a app ntfy, subscreve um tópico com um nome difícil de adivinhar e escreve-o aqui. Quem souber o tópico consegue ler os avisos.</p><div class="row"><input id="ntfyIn" type="text" maxlength="80" placeholder="tópico ntfy" aria-label="Tópico ntfy" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="btnNtfy" class="pri">Guardar</button></div></div>
 </div><button id="btnSetClose">Fechar</button></div>
+<div id="ovCode" class="ov" hidden><h1>CÓDIGO DE RECUPERAÇÃO</h1><p>Guarda-o agora: não volta a aparecer. Se perderes o PIN, é com ele que recuperas a conta. Não o mostres a ninguém.</p><div id="codeTxt"></div><div class="row"><button id="btnCodeCopy">COPIAR</button><button id="btnCodeFile">GUARDAR FICHEIRO</button><button id="btnCodeOk">JÁ O GUARDEI</button></div></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Game Chat <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1 id="winTitle">DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ESPECTAR</button><button class="small quit">SAIR PARA O MENU</button></div>

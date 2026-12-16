@@ -44,10 +44,14 @@ sudo ufw allow 8080/tcp
   em 3ª pessoa (clique/espaço troca de jogador, ESC sai). Dá para pôr na TV.
 
 ## Contas e skins
-- **Conta obrigatória**: o primeiro ecrã é **Entrar** ou **Criar conta** (nome único + PIN de 4 a 6 dígitos). Sem conta não há menu nem salas. O browser entra sozinho da próxima vez; **Sair da conta** está no topo do menu.
-- O nome não distingue maiúsculas e o servidor guarda só o hash do PIN. Cada conta tem `createdAt` e `lastSeen` em `data/profiles.json`.
+- **Conta obrigatória**: o primeiro ecrã é **Entrar** ou **Criar conta** (nome único + PIN ou palavra-passe com 6 ou mais caracteres; os PIN antigos de 4 e 5 dígitos continuam a entrar). Sem conta não há menu nem salas. O browser entra sozinho da próxima vez; **Sair da conta** está no topo do menu.
+- O nome não distingue maiúsculas e o servidor guarda só o hash do PIN (scrypt com sal). Cada conta tem `createdAt` e `lastSeen` em `data/profiles.json`.
 - Fica guardado: skin, sensibilidade e volumes, e a carreira (abates, mortes, assistências, dano, rondas e vitórias). Assistências e dano só contam no Deathmatch.
-- Cinco PIN errados bloqueiam a conta por 1 min (depois 2, 4… até 15). PIN esquecido: pára o servidor e apaga essa conta em `data/profiles.json`.
+- **Código de recuperação**: aparece uma vez ao criar a conta; quem já tinha conta cria-o no aviso do menu. Perdeste o PIN? **Entrar → Esqueci-me do PIN**, nome + código + PIN novo. Isso fecha todas as sessões e dá um código novo.
+- **Sem PIN nem código**: no servidor, `dispensa recuperar <nome>` mostra um código de uma utilização, válido 24 h. Confirma que é mesmo o dono antes de lho dares.
+- **Definições → Conta**: mudar o PIN, pedir outro código, sair dos outros aparelhos. Uma sessão sem uso durante 90 dias expira.
+- Cinco PIN errados bloqueiam a entrada nessa conta por 1 min (depois 2, 4… até 60). O código de recuperação continua a funcionar durante o bloqueio.
+- Os IP dos jogadores só aparecem em `/status` aberto no próprio servidor. Cuida da pasta `data/`: tem as contas todas.
 - **Vestiário**: 10 uniformes do RUFA (Desporto, Serviço Interno, Instrução, Campanha, Tripulante Voo e Cabedal, N.º 2, Grande Uniforme, Banda e Gala) e **Nu com Bomboca**, em versão Homem (M) ou Mulher (F). A hitbox é igual em todas.
 - Aberto com duplo clique (sem servidor), o jogo continua a dar para jogar sozinho sem conta.
 
