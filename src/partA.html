@@ -21,9 +21,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 [hidden]{display:none!important}
 #c{position:fixed;inset:0;width:100%;height:100%;height:100dvh;height:var(--vh,100dvh);display:block;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #hud{position:fixed;inset:0;pointer-events:none}
-#hpWrap{position:absolute;left:14px;top:12px;width:min(40vw,260px);height:20px;border:2px solid #fff;background:#300}
-#hpBar{height:100%;width:100%;background:linear-gradient(#5f5,#1a1)}
-#hpTxt{position:absolute;left:14px;top:35px;font-size:15px;text-shadow:1px 1px 0 #000}
+#hearts{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:none}
+#heartsC{width:300px;height:30px;image-rendering:crisp-edges;image-rendering:pixelated;filter:drop-shadow(0 0 3px rgba(0,0,0,.55))}
+#hpTxt{font:bold 17px monospace;color:#fff;text-shadow:1px 1px 0 #000,0 0 4px #000;min-width:3ch}
+#hpTxt.low{color:#ff5a48}
 #feed{position:absolute;left:14px;top:132px;font-size:13px;line-height:1.4;white-space:pre;text-shadow:1px 1px 0 #000;color:#ffd23a}
 #allies{position:absolute;left:14px;top:54px;font-size:14px;line-height:1.35;white-space:pre;text-shadow:1px 1px 0 #000;color:#dfe}
 #radar{position:absolute;right:12px;top:58px;width:176px;height:176px}
@@ -37,7 +38,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #ffaTimer{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:24px;font-weight:bold;letter-spacing:2px;text-shadow:2px 2px 0 #000;color:#fff}
 #grHud{position:absolute;left:50%;top:38px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #grHud.knife{color:#ff6a4a;animation:blink .5s steps(2) infinite}
-#money{position:absolute;left:calc(min(40vw,260px) + 26px);top:10px;font:bold 20px "Courier New",monospace;color:#7dff7d;text-shadow:1px 1px 0 #000,0 0 6px rgba(0,0,0,.6);white-space:nowrap}
+#money{position:absolute;left:14px;top:10px;font:bold 20px "Courier New",monospace;color:#7dff7d;text-shadow:1px 1px 0 #000,0 0 6px rgba(0,0,0,.6);white-space:nowrap}
 #moneyAdd{display:block;font-size:13px;color:#b8ffb8;animation:monUp 1.6s ease-out forwards}#moneyAdd:empty{display:none}
 @keyframes monUp{0%{opacity:0;transform:translateY(6px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 #buyMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow:auto;background:rgba(12,16,12,.9);border:2px solid #7dff7d;border-radius:8px;padding:10px 14px;pointer-events:auto;z-index:20;color:#fff}
@@ -53,7 +54,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #sta.full{opacity:.25}
 #staBar{height:100%;width:100%;background:#ffe9a0}
 #sta.lock #staBar{background:#f53}
-#invTxt{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#8fe8ff;text-shadow:1px 1px 0 #000;animation:blink .25s steps(2) infinite}
+#invTxt{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#8fe8ff;text-shadow:1px 1px 0 #000;animation:blink .25s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
 #board,#tabB table{border-collapse:collapse;margin:10px auto 14px;font-size:15px}
 #board td,#board th,#tabB td,#tabB th{padding:4px 12px;border-bottom:1px solid #555;text-align:right}
@@ -135,7 +136,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #chuteTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(14px,2.8vw,22px);font-weight:bold;color:#ffb03a;text-shadow:2px 2px 0 #000;white-space:nowrap}
 #btnShield{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:30px;width:62px;height:62px;background:rgba(60,200,140,.5);font-size:11px}
 #btnPlane{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:102px;width:62px;height:62px;background:rgba(40,160,220,.6);display:none}
-#shieldTxt{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#6fe8b0;text-shadow:1px 1px 0 #000;white-space:nowrap}
+#shieldTxt{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#6fe8b0;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #btnScope{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(230,190,40,.55);font-size:12px;display:none}
 #btnReload{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(255,210,122,.5);font-size:11px;display:none}
 #btnKnife{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:174px;width:54px;height:54px;background:rgba(180,180,200,.45);font-size:11px}
@@ -145,11 +146,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #scope:before{left:0;right:0;top:50%;height:1px}
 #scope:after{top:0;bottom:0;left:50%;width:1px}
 #awpTxt{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);font-size:12px;font-weight:bold;color:#ffe08a;text-shadow:1px 1px 0 #000;white-space:nowrap}
-#healTxt{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#6dff8e;text-shadow:0 0 8px #2f9a48,1px 1px 0 #000}
+#healTxt{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#6dff8e;text-shadow:0 0 8px #2f9a48,1px 1px 0 #000}
 #hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;opacity:.6}
 #players{position:absolute;right:14px;top:242px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
 #hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt,#hud.nobody #wpnTxt,#hud.nobody #buyMenu{display:none}
-#hud.nobody #hpWrap,#hud.nobody #hpTxt,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
+#hud.nobody #hearts,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
 #hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
 #kcBig{font-size:clamp(20px,4.6vw,40px);font-weight:bold;color:#ff4a3a;letter-spacing:3px}
@@ -288,10 +289,10 @@ html,body{overscroll-behavior:none}
 #hud,#touch,.ov{bottom:auto;height:100%;height:100dvh;height:var(--vh,100dvh)}
 .ov{max-height:100dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #ovStart,.ov{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
-#hpWrap,#hpTxt,#feed,#allies,#micTxt{margin-left:var(--sl)}
+#feed,#allies,#micTxt{margin-left:var(--sl)}
 #radar,#fps,#keysHud,#count,#players{margin-right:var(--sr)}
-#hpWrap,#hpTxt,#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
-#fps,#keysHud,#micTxt,#lockHint,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
+#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
+#fps,#keysHud,#micTxt,#lockHint,#hearts,#wpnTxt,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
@@ -327,7 +328,7 @@ html,body{overscroll-behavior:none}
 @media (max-height:500px),(max-width:900px){
   .ov table,#tabB#tabB table{font-size:12px;margin:4px auto 8px}#board td,#board th,#tabB td,#tabB th,#lbTab td,#lbTab th{padding:3px 7px}
   .touch #radar{width:104px;height:104px;top:54px}.touch #players{top:162px;font-size:11px}.touch #count{font-size:15px}
-  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpWrap{width:30vw}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
+  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #heartsC{width:200px;height:20px}.touch #hearts{bottom:46px}.touch #hpTxt{font-size:14px}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
   .touch #chipHud{width:min(34vw,240px);font-size:11px;top:78px}
 }
 @media (max-height:500px){
@@ -387,8 +388,7 @@ html,body{overscroll-behavior:none}
 
 <div id="hud" hidden>
   <div id="scope" hidden></div>
-  <div id="hpWrap"><div id="hpBar"></div></div>
-  <div id="hpTxt">VIDA 100</div>
+  <div id="hearts"><canvas id="heartsC" width="100" height="10"></canvas><b id="hpTxt">100</b></div>
   <div id="count">BOTS 0</div>
   <canvas id="radar" width="176" height="176"></canvas>
   <div id="fps">FPS --</div>
