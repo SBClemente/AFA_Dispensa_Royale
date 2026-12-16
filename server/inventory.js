@@ -102,7 +102,7 @@ function handle(c, m) {
       if (!(I.crates[k] > 0)) { H.toast(c, 'Não tens nenhuma ' + SK.CRATES[k].name + '.', 1); return true; }
       if (I.items.length >= MAX_ITEMS) { H.toast(c, 'O Arsenal está cheio (' + MAX_ITEMS + '): vende alguma coisa.', 1); return true; }
       I.crates[k]--; const s = SK.roll(k, rnd), it = addItem(I, s.id); PF.dirty();
-      H.send(c, { t: 'opened', c: k, u: it.u, s: s.id }); push(c.acct); DY.crate(c.acct, PF.nameOf(c.acct), s);
+      H.send(c, { t: 'opened', c: k, u: it.u, s: s.id }); push(c.acct); DY.crate(c.acct, PF.nameOf(c.acct), s, c.dev);
       if (s.r >= 3) H.L.info('NET', `🎁 ${c.name} abriu ${SK.CRATES[k].name}: ${s.name} (${SK.RARITY[s.r].name})`);
       return true;
     }

@@ -41,7 +41,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 @keyframes blink{50%{opacity:.35}}
 #board,#tabB table{border-collapse:collapse;margin:10px auto 14px;font-size:15px}
 #board td,#board th,#tabB td,#tabB th{padding:4px 12px;border-bottom:1px solid #555;text-align:right}
-#board td:first-child,#board th:first-child,#tabB td:first-child,#tabB th:first-child{text-align:left}
+#board td:first-child,#board th:first-child,#tabB td:first-child,#tabB th:first-child{text-align:left;white-space:nowrap}
 #board tr.me,#tabB tr.me{background:rgba(255,210,58,.22)}
 #tabB{position:fixed;left:50%;top:14%;transform:translateX(-50%);background:rgba(10,10,14,.82);border:1px solid #666;padding:6px 10px;z-index:30;pointer-events:none;color:#fff}
 #board i,#tabB i{display:inline-block;width:10px;height:10px;margin-right:6px}
@@ -242,6 +242,7 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #lbTab td:nth-child(2),#lbTab th:nth-child(2){text-align:left}
 #lbTab tr.me{background:rgba(255,210,58,.22)}
 #lbTab tr:nth-child(1) td:first-child{color:#ffd23a}#lbTab tr:nth-child(2) td:first-child{color:#d8d8e8}#lbTab tr:nth-child(3) td:first-child{color:#e0955a}
+#lbTab td:nth-child(3),#lbTab th:nth-child(3){text-align:center}.ov #lbDev button.on{background:#ffd23a;color:#17130a}.dev{font-size:.9em;white-space:nowrap;font-family:system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif}#roomPlayers .pl .dev{flex:none}
 #winStats .rec{display:block;margin-top:8px;color:#ffd23a;font-weight:bold}
 #lbNote,#lbMine{max-width:640px;text-align:center;color:#cdd}
 #ovWard,#ovSet{justify-content:flex-start;background:rgba(8,10,16,.96);z-index:20}
@@ -280,6 +281,12 @@ html,body{overscroll-behavior:none}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
 #touch.fly #btnKnife{display:none}
 #btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
+#hint{white-space:nowrap}
+#btnMore{right:202px;bottom:24px;width:50px;height:50px;background:rgba(0,0,0,.4);font-size:24px}
+#touch:not(.simple) #btnMore,#touch.fly #btnMore,#touch.simple:not(.more) #btnCrouch,#touch.simple:not(.more) #btnKnife{display:none}
+#touch.simple #btnCrouch{right:264px;bottom:20px}#touch.simple #btnKnife{right:264px;bottom:90px;width:60px;height:60px}
+.tset{display:none;gap:6px 16px;font:14px system-ui,"Segoe UI",Roboto,sans-serif;text-align:left}.touch .tset{display:grid;grid-template-columns:auto auto;justify-content:center}
+.tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch{display:none}
 #touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
@@ -304,6 +311,7 @@ html,body{overscroll-behavior:none}
   #home{gap:8px;grid-template-columns:minmax(0,1fr) 240px}#side{gap:8px}#userList{max-height:none}#myThumb{width:48px;height:72px}
   #gateForm{gap:7px}#gate{gap:7px}#ovSet .panel{gap:8px}#tabB{top:52px}
 }
+@media (max-height:500px) and (min-width:560px){#ovPause{flex-flow:row wrap;align-content:safe center;gap:10px 16px}#ovPause h1,#ovPause .tset,#ovPause p{width:100%;max-width:none}#ovPause .sens{font-size:12px}#ovPause .sens input{width:110px}}
 @media (max-height:500px) and (max-width:600px){#home{grid-template-columns:minmax(0,1fr)}}
 
 /* ---- Arsenal: inventário, caixas, trocas ---- */
@@ -395,6 +403,7 @@ html,body{overscroll-behavior:none}
   <div id="btnKnife" class="tbtn">FACA</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
+  <div id="btnMore" class="tbtn" aria-label="Mais: agachar e faca">⋯</div>
   <div id="btnUp" class="tbtn">SOBE</div>
   <div id="btnDown" class="tbtn">DESCE</div>
   <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button></div>
@@ -484,7 +493,7 @@ html,body{overscroll-behavior:none}
   <article><h3>Dogfight · 15/12</h3><ul><li>Modo DOGFIGHT AÉREO na Sala 1, com os aviões estacionados nas bancadas.</li></ul></article>
 </div><button class="xclose">FECHAR</button></div>
 <div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no DEATHMATCH (FFA) com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
-<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
+<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
   <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>

@@ -115,7 +115,11 @@ function setOutfit(key, o) { // 'id' (homem) ou 'id:F' (mulher)
   p.outfitId = id; p.sex = sex || 'M'; save(); return true;
 }
 function touch(key) { const p = profiles.get(key); if (p) { p.lastSeen = new Date().toISOString(); save(); } } // ao entrar e ao sair
-const list = () => [...profiles].map(([key, p]) => ({ key, name: p.name, seen: Date.parse(p.lastSeen) || 0 }));
+// aparelho: 'm' telemóvel, 'p' PC, 'x' misto, '' não se sabe (contas e recordes antigos). É o que o jogo diz, não uma prova
+const mixDev = (a, b) => (!a || !b ? a || b || '' : a === b ? a : 'x');
+function setDev(key, dev) { const p = profiles.get(key); if (p && (dev === 'm' || dev === 'p') && p.dev !== dev) { p.dev = dev; save(); } }
+function devRound(key, dev) { const p = profiles.get(key); if (!p || (dev !== 'm' && dev !== 'p')) return; p.devRounds = { m: 0, p: 0, ...p.devRounds }; p.devRounds[dev]++; save(); }
+const list = () => [...profiles].map(([key, p]) => ({ key, dev: p.dev || '', name: p.name, seen: Date.parse(p.lastSeen) || 0 }));
 function setNtfy(key, topic) { // tópico ntfy.sh opcional; vazio desliga. Nunca é mostrado aos outros jogadores
   const p = profiles.get(key), t = String(topic || '').trim().replace(/^(https?:\/\/)?ntfy\.sh\//i, '');
   if (!p || (t && !/^[A-Za-z0-9_-]{1,64}$/.test(t))) return false;
@@ -131,14 +135,14 @@ function setPrefs(key, o) {
 
 // ---------------- recordes co-op (melhor ronda de cada conta: menos tempo, depois mais precisão) ----------------
 const better = (a, b) => !b || a.t < b.t || (a.t === b.t && a.acc > b.acc);
-function coopTop(n = 25) {
-  return [...profiles.entries()].filter(([, p]) => p.coop && p.coop.t > 0)
+function coopTop(n = 25, dev) { // dev: só recordes feitos nesse aparelho
+  return [...profiles.entries()].filter(([, p]) => p.coop && p.coop.t > 0 && (!dev || p.coop.dev === dev))
     .sort(([, a], [, b]) => a.coop.t - b.coop.t || b.coop.acc - a.coop.acc || String(a.coop.at).localeCompare(String(b.coop.at)))
-    .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, t: p.coop.t, acc: p.coop.acc, n: p.coop.n, runs: p.coopRuns || 1, at: p.coop.at }));
+    .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, t: p.coop.t, acc: p.coop.acc, n: p.coop.n, runs: p.coopRuns || 1, at: p.coop.at, dev: p.coop.dev || '' }));
 }
-function coopRun(key, run) { // run = { t (s), acc (%), n (jogadores na ronda) }
+function coopRun(key, run) { // run = { t (s), acc (%), n (jogadores na ronda), dev }
   const p = profiles.get(key); if (!p) return null;
-  const r = { t: Math.round(run.t * 10) / 10, acc: Math.max(0, Math.min(100, run.acc | 0)), n: Math.max(1, run.n | 0), at: new Date().toISOString() };
+  const r = { t: Math.round(run.t * 10) / 10, acc: Math.max(0, Math.min(100, run.acc | 0)), n: Math.max(1, run.n | 0), at: new Date().toISOString() }; if (run.dev) r.dev = run.dev;
   const best = better(r, p.coop); if (best) p.coop = r;
   p.coopRuns = (p.coopRuns || 0) + 1; save();
   const rank = coopTop(MAX_PROFILES).findIndex((e) => e.key === key) + 1;
@@ -160,9 +164,9 @@ function arsenal(key) { // objeto vivo do inventário da conta (criado na 1.ª v
 }
 function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens, ntfy nem preferências)
   const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.coop || null, coopRuns: p.coopRuns || 0,
-    rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
+    rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, dev: p.dev || '', devRounds: p.devRounds || null, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
 }
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load();
-module.exports = { arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };

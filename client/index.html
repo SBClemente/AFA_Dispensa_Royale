@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-9zjnPF7BBUlhpX/usuNvPx1ufSlK08PXyRQNc8cWdsU=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-z16QSAsxtzddgf67LEUqD2BDZZYk/cuiqt5A/jl76oc='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-QpS7sBtXtXzVpL23J2bButy95MTBUruwGU7Q7y6/ohs=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-b1aoOcaLQm13Y6sd7XzIOixOQuEAIG4hKWV8zNdSyBA='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -41,7 +41,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 @keyframes blink{50%{opacity:.35}}
 #board,#tabB table{border-collapse:collapse;margin:10px auto 14px;font-size:15px}
 #board td,#board th,#tabB td,#tabB th{padding:4px 12px;border-bottom:1px solid #555;text-align:right}
-#board td:first-child,#board th:first-child,#tabB td:first-child,#tabB th:first-child{text-align:left}
+#board td:first-child,#board th:first-child,#tabB td:first-child,#tabB th:first-child{text-align:left;white-space:nowrap}
 #board tr.me,#tabB tr.me{background:rgba(255,210,58,.22)}
 #tabB{position:fixed;left:50%;top:14%;transform:translateX(-50%);background:rgba(10,10,14,.82);border:1px solid #666;padding:6px 10px;z-index:30;pointer-events:none;color:#fff}
 #board i,#tabB i{display:inline-block;width:10px;height:10px;margin-right:6px}
@@ -242,6 +242,7 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #lbTab td:nth-child(2),#lbTab th:nth-child(2){text-align:left}
 #lbTab tr.me{background:rgba(255,210,58,.22)}
 #lbTab tr:nth-child(1) td:first-child{color:#ffd23a}#lbTab tr:nth-child(2) td:first-child{color:#d8d8e8}#lbTab tr:nth-child(3) td:first-child{color:#e0955a}
+#lbTab td:nth-child(3),#lbTab th:nth-child(3){text-align:center}.ov #lbDev button.on{background:#ffd23a;color:#17130a}.dev{font-size:.9em;white-space:nowrap;font-family:system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif}#roomPlayers .pl .dev{flex:none}
 #winStats .rec{display:block;margin-top:8px;color:#ffd23a;font-weight:bold}
 #lbNote,#lbMine{max-width:640px;text-align:center;color:#cdd}
 #ovWard,#ovSet{justify-content:flex-start;background:rgba(8,10,16,.96);z-index:20}
@@ -280,6 +281,12 @@ html,body{overscroll-behavior:none}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
 #touch.fly #btnKnife{display:none}
 #btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
+#hint{white-space:nowrap}
+#btnMore{right:202px;bottom:24px;width:50px;height:50px;background:rgba(0,0,0,.4);font-size:24px}
+#touch:not(.simple) #btnMore,#touch.fly #btnMore,#touch.simple:not(.more) #btnCrouch,#touch.simple:not(.more) #btnKnife{display:none}
+#touch.simple #btnCrouch{right:264px;bottom:20px}#touch.simple #btnKnife{right:264px;bottom:90px;width:60px;height:60px}
+.tset{display:none;gap:6px 16px;font:14px system-ui,"Segoe UI",Roboto,sans-serif;text-align:left}.touch .tset{display:grid;grid-template-columns:auto auto;justify-content:center}
+.tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch{display:none}
 #touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
@@ -304,6 +311,7 @@ html,body{overscroll-behavior:none}
   #home{gap:8px;grid-template-columns:minmax(0,1fr) 240px}#side{gap:8px}#userList{max-height:none}#myThumb{width:48px;height:72px}
   #gateForm{gap:7px}#gate{gap:7px}#ovSet .panel{gap:8px}#tabB{top:52px}
 }
+@media (max-height:500px) and (min-width:560px){#ovPause{flex-flow:row wrap;align-content:safe center;gap:10px 16px}#ovPause h1,#ovPause .tset,#ovPause p{width:100%;max-width:none}#ovPause .sens{font-size:12px}#ovPause .sens input{width:110px}}
 @media (max-height:500px) and (max-width:600px){#home{grid-template-columns:minmax(0,1fr)}}
 
 /* ---- Arsenal: inventário, caixas, trocas ---- */
@@ -395,6 +403,7 @@ html,body{overscroll-behavior:none}
   <div id="btnKnife" class="tbtn">FACA</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
+  <div id="btnMore" class="tbtn" aria-label="Mais: agachar e faca">⋯</div>
   <div id="btnUp" class="tbtn">SOBE</div>
   <div id="btnDown" class="tbtn">DESCE</div>
   <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button></div>
@@ -484,7 +493,7 @@ html,body{overscroll-behavior:none}
   <article><h3>Dogfight · 15/12</h3><ul><li>Modo DOGFIGHT AÉREO na Sala 1, com os aviões estacionados nas bancadas.</li></ul></article>
 </div><button class="xclose">FECHAR</button></div>
 <div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no DEATHMATCH (FFA) com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
-<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
+<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES CO-OP</h1><p id="lbNote">Melhor ronda de cada conta: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda.</p><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="rondas ganhas que contaram">Rondas</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
   <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
@@ -989,11 +998,29 @@ window.MOBILE = (() => {
     try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignora */ }
   }
 
+  // ---- opções (guardadas neste aparelho). Simples: dois polegares, o jogo dispara, salta e ajuda a apontar; Manual: tudo à mão ----
+  const OPT = { simple: true, fire: true, aim: true, jump: true };
+  try { const o = JSON.parse(localStorage.getItem('dr_touch') || '{}'); for (const k in OPT) if (typeof o[k] === 'boolean') OPT[k] = o[k]; } catch (e) { /* sem armazenamento */ }
+  function options(hosts, changed) { // o mesmo bloco em Definições e na Pausa
+    const all = [];
+    const sync = () => { for (const [k, c] of all) { c.checked = OPT[k]; c.disabled = k !== 'simple' && !OPT.simple; } };
+    for (const [host, before] of hosts) {
+      const box = document.createElement('div'); box.className = 'tset';
+      for (const [k, txt] of [['simple', 'Controlos simples'], ['fire', 'Disparo automático'], ['aim', 'Ajuda à mira'], ['jump', 'Salto automático']]) {
+        const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; l.append(c, txt); box.appendChild(l); all.push([k, c]);
+        c.addEventListener('change', () => { OPT[k] = c.checked; sync(); changed(); try { localStorage.setItem('dr_touch', JSON.stringify(OPT)); } catch (e) { /* ignora */ } });
+      }
+      host.insertBefore(box, before);
+    }
+    sync();
+  }
+
   // ---- controlos táteis. G = ligação ao jogo (ver game.html) ----
   function init(G) {
     const $ = (id) => document.getElementById(id), { P, input, canvas } = G;
     const layer = $('touch'), base = $('stickBase'), knob = $('stickKnob'), R = 50;
     const stick = { id: null, x: 0, y: 0 }, looks = new Map(), held = new Map(); // dedo -> posição / dedo -> botão
+    let run = false, lookT = 0, lookDx = 0, slow = 1; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo
     const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
     if (isTouch) set(true);
     addEventListener('touchstart', () => { if (!G.on) set(true); }, { passive: true });
@@ -1002,13 +1029,13 @@ window.MOBILE = (() => {
     // manter premido: [ao carregar, ao largar]; arrastar a partir do botão também aponta
     const HOLD = {
       btnFire: [() => { input.fire = true; }, () => { input.fire = false; }],
-      btnShield: [() => { if (!P.shield) G.toggleShield(); }, () => { if (P.shield) G.toggleShield(); }],
+      btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
       btnJump: [() => { input.jump = true; }, () => {}],
       btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
       btnDown: [() => { input.climb = -1; }, () => { input.climb = 0; }]
     };
     function stickOff() {
-      stick.id = null; input.mx = input.mz = 0; input.sprint = false;
+      stick.id = null; input.mx = input.mz = 0; input.sprint = run = false;
       base.classList.remove('run'); base.style.left = base.style.top = ''; knob.style.transform = '';
     }
     function release(id) {
@@ -1018,14 +1045,15 @@ window.MOBILE = (() => {
     }
     function reset() {
       stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
-      input.fire = input.jump = input.crouch = false; input.climb = 0; P.shield = false; G.tabBoard(false);
+      input.fire = input.auto = input.jump = input.crouch = false; layer.classList.remove('more'); hitT = 0; slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
     }
     function start(e) {
       if (G.state !== 'play') return;
       e.preventDefault();
       for (const t of e.changedTouches) {
         const b = t.target;
-        if (b.id === 'btnCrouch') { input.crouch = !input.crouch; continue; }
+        if (b.id === 'btnMore') { layer.classList.toggle('more'); continue; }
+        if (b.id === 'btnCrouch') { input.crouch = !input.crouch; layer.classList.remove('more'); continue; }
         if (HOLD[b.id]) { held.set(t.identifier, b); b.classList.add('down'); HOLD[b.id][0](); looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
         if (t.clientX < innerWidth / 2) {
           if (stick.id !== null) continue;
@@ -1041,12 +1069,13 @@ window.MOBILE = (() => {
           let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
           if (m > R) { dx *= R / m; dy *= R / m; }
           const live = m > R * 0.12; input.mx = live ? dx / R : 0; input.mz = live ? dy / R : 0;
-          input.sprint = m >= R && dy < -R * 0.5; // até à borda, para a frente; stamina e escudo são regras do jogo
-          base.classList.toggle('run', input.sprint); knob.style.transform = `translate(${dx}px,${dy}px)`;
+          run = m >= R && dy < -R * 0.5; input.sprint = run && !input.auto; // até à borda, para a frente; stamina e escudo são regras do jogo
+          base.classList.toggle('run', run); knob.style.transform = `translate(${dx}px,${dy}px)`;
           continue;
         }
         const l = looks.get(t.identifier); if (!l) continue;
-        const k = 0.009 * G.sens * (P.scope ? G.zoom : 1);
+        const k = 0.009 * G.sens * (P.scope ? G.zoom : 1) * slow;
+        lookT = performance.now(); lookDx = t.clientX - l[0];
         P.yaw -= (t.clientX - l[0]) * k; P.pitch -= (t.clientY - l[1]) * k;
         l[0] = t.clientX; l[1] = t.clientY;
       }
@@ -1067,6 +1096,34 @@ window.MOBILE = (() => {
     tap('btnSpecOut', G.stopSpec);
     $('btnMFs').hidden = !fsReq || standalone;
 
+    $('btnKnife').addEventListener('touchstart', () => layer.classList.remove('more'), { passive: true });
+    const hint = () => { $('hint').textContent = OPT.simple ? 'esquerda: mover · direita: apontar' + (OPT.fire ? ' · mira no inimigo: dispara' : '') : 'esquerda: mover · direita: olhar'; };
+    options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { input.auto = false; slow = 1; last = ''; hint(); }); hint();
+
+    // controlos simples: só decide por ti quando a pé; o dano, a imprecisão e o calor são os mesmos de toda a gente
+    let hitT = 0, cool = false, jumpT = 0, t0 = 0;
+    function assist() {
+      const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+      input.auto = false; slow = 1;
+      if (!OPT.simple || P.inPlane || P.chute || P.hp <= 0) { hitT = 0; return; }
+      const mag = Math.hypot(input.mx, input.mz);
+      if (OPT.jump && P.ground && !input.crouch && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
+      const a = (OPT.fire || OPT.aim) && !P.knife ? G.target(0.105) : null; // cone de ~6°
+      if (OPT.aim && a && a.near) {
+        const w = a.peer ? 0.5 : 1; // contra jogadores: metade da ajuda
+        slow = 1 - 0.45 * w;
+        const looking = now - lookT < 300, away = now - lookT < 90 && lookDx * a.dy > 0.2 * Math.abs(a.dy); // arrastar para longe do alvo manda sempre
+        if ((looking || mag > 0.1) && !away && !P.scope) {
+          const k = Math.min(1, dt * 3.5 * w), m = dt * 0.9 * w, c = (v) => Math.max(-m, Math.min(m, v * k));
+          P.yaw += c(a.dy); P.pitch += c(a.dp);
+        }
+      }
+      if (P.heat > 0.9 || P.overheat) cool = true; else if (P.heat < 0.45) cool = false; // pára antes de sobreaquecer
+      hitT = a && a.hit ? hitT + dt : 0;
+      input.auto = OPT.fire && hitT > 0.12 && !cool && !P.shield && !P.awp && !P.knife && !(P.inv > 0);
+      input.sprint = run && !input.auto; // a disparar não se corre: a correr não se acerta
+    }
+
     let last = '', shown = false, menu = true;
     return { // uma vez por frame
       tick() {
@@ -1076,10 +1133,11 @@ window.MOBILE = (() => {
         const show = G.on && st === 'play' && !P.afk;
         if (show !== shown) { shown = show; layer.hidden = !show; if (!show) reset(); }
         if (!show) return;
+        assist();
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
-        const mic = G.mic, key = [fly, input.crouch, G.board, mic].join();
+        const mic = G.mic, key = [fly, input.crouch, G.board, mic, P.shield, OPT.simple].join();
         if (key === last) return; last = key;
-        layer.classList.toggle('fly', fly); $('btnCrouch').classList.toggle('on', input.crouch); $('btnMBoard').classList.toggle('on', G.board);
+        layer.classList.toggle('fly', fly); layer.classList.toggle('simple', OPT.simple); $('btnShield').classList.toggle('on', !!P.shield); $('btnMore').classList.toggle('on', input.crouch); $('btnCrouch').classList.toggle('on', input.crouch); $('btnMBoard').classList.toggle('on', G.board);
         const mb = $('btnMMic'); mb.hidden = !mic; mb.classList.toggle('off', mic === 'off'); mb.classList.toggle('on', mic === 'talk');
       }
     };
@@ -2461,7 +2519,7 @@ function moveBody(b, dt) {
 // ================= INPUT =================
 const keys = {};
 const KH = { off: false, txt: '' }; try { KH.off = localStorage.getItem('dr_keys') === '0'; } catch (e) { /* ignora */ }
-const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -2654,7 +2712,7 @@ $('btnQuit').addEventListener('click', () => { // sai da sala (e da voz) e volta
   if (NET.on) netRaw({ t: 'leave' });
   leaveRoomLocal(); musicStart();
 });
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: sprint) · direito aponta · FOGO e ESCUDO: manter premido, arrastar também aponta · AGACHAR liga/desliga · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: sprint) · direito aponta · controlos simples: dispara e salta sozinho, ESCUDO liga/desliga, ⋯ agachar e faca (muda em Definições) · FOGO: manter premido, arrastar também aponta · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'ON' : 'OFF');
@@ -5076,7 +5134,7 @@ function addPeer(d) {
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
     hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false };
   p.tag.visible = false; p.tag.material.depthTest = true; // o nome não se vê através das paredes
-  p.sk = cleanSk(d.sk); setKitSkins(mesh, p.sk);
+  p.sk = cleanSk(d.sk); setKitSkins(mesh, p.sk); p.dv = cleanDev(d.dv);
   NET.peers.set(id, p); return p;
 }
 function peerLabel(id, name) { return (CHAMP.ids.has(id) ? '👑 ' : '') + name; }
@@ -5372,7 +5430,7 @@ const TABB = { on: false, iv: 0 };
 function tabBoard(on) { // TAB premido: quadro ao vivo por cima do jogo
   if (on === TABB.on) return; TABB.on = on; clearInterval(TABB.iv);
   $('tabB').hidden = !on; if (!on) return;
-  const ask = () => { if (NET.on) netRaw({ t: 'board' }); else fillBoard($('tabBody'), [[NET.name, NET.color, P.kills, 0, 0, 0, shotsFired ? Math.round(100 * shotsHit / shotsFired) : 0, NET.id, 0]]); };
+  const ask = () => { if (NET.on) netRaw({ t: 'board' }); else fillBoard($('tabBody'), [[NET.name, NET.color, P.kills, 0, 0, 0, shotsFired ? Math.round(100 * shotsHit / shotsFired) : 0, NET.id, 0, -1, null, myDev()]]); };
   ask(); TABB.iv = setInterval(ask, 1000);
 }
 function fillBoard(tb, list) {
@@ -5381,7 +5439,7 @@ function fillBoard(tb, list) {
     if (!Array.isArray(r)) continue;
     const tr = document.createElement('tr'); if ((r[7] | 0) === NET.id) tr.className = 'me';
     const td0 = document.createElement('td'), i = document.createElement('i'); i.style.background = safeColor(r[1]);
-    td0.append(i, cleanName(r[0]));
+    td0.append(i, cleanName(r[0]), ' ', devIcon(r[11]));
     if (CHAMP.ids.has(r[7] | 0)) { const c = document.createElement('span'); c.className = 'crown'; c.textContent = '👑'; c.title = 'mais vitórias nesta sala'; td0.appendChild(c); }
     tr.appendChild(td0);
     const tk = document.createElement('td'); tk.className = 'rk'; const ri = rkIdx(r[9]);
@@ -5605,13 +5663,14 @@ function netOn(m) {
     case 'outfit': { const p = NET.peers.get(m.id | 0); if (p) wear(p.mesh, m.o); break; }
     case 'acct': acctIn(m); break;
     case 'sk': { const p = NET.peers.get(m.id | 0); if (p) { p.sk = cleanSk(m.sk); setKitSkins(p.mesh, p.sk); } break; }
+    case 'dev': { const p = NET.peers.get(m.id | 0); if (p) { p.dv = cleanDev(m.dv); renderLobby(); } break; }
     case 'inv': invIn(m); break;
     case 'opened': openedIn(m); break;
     case 'trades': tradesIn(m); break;
     case 'invOf': invOfIn(m); break;
     case 'auth': authNeeded(m); break;
     case 'acctErr': acctMsg(cleanTxt(m.msg, 120), true); break;
-    case 'users': USERS.list = Array.isArray(m.list) ? m.list.filter(Array.isArray).slice(0, 300).map((u) => [cleanName(u[0]), Math.max(0, Math.min(4, u[1] | 0)), Math.max(0, +u[2] || 0)]) : []; USERS.at = performance.now(); renderUsers(); break;
+    case 'users': USERS.list = Array.isArray(m.list) ? m.list.filter(Array.isArray).slice(0, 300).map((u) => [cleanName(u[0]), Math.max(0, Math.min(4, u[1] | 0)), Math.max(0, +u[2] || 0), cleanDev(u[3])]) : []; USERS.at = performance.now(); renderUsers(); break;
     case 'invite': inviteIn(m); break;
     case 'invited': inviteSent(m); break;
     case 'toast': if (m.bad) NET.auto = false; toast(cleanTxt(m.msg, 120), m.bad ? 'bad' : ''); break;
@@ -5629,7 +5688,7 @@ function netOn(m) {
     case 'chipType': chipType(m.ct | 0); break;
     case 'wins': setWins(m); break;
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
-    case 'lb': if (Array.isArray(m.list)) fillLb(m.list); break;
+    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev)); break;
     case 'feats': renderFeats(m); break;
     case 'prof': renderProf(m); break;
     case 'coopRec': coopRec(m); break;
@@ -5662,7 +5721,7 @@ function netConnect() {
   let ws;
   try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch (e) { return; }
   NET.ws = ws; renderLobby();
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', vis: !document.hidden, o: ACC.outfit, ...(ACC.saved ? { acct: ACC.saved.name, token: ACC.saved.token } : {}) }));
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', dev: myDev(), vis: !document.hidden, o: ACC.outfit, ...(ACC.saved ? { acct: ACC.saved.name, token: ACC.saved.token } : {}) }));
   ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && typeof m === 'object') netOn(m); };
   ws.onclose = () => {
     const was = NET.on; NET.conn = false; NET.ws = null; NET.rooms = []; ACC.me = null; ACC.ready = false;
@@ -5674,6 +5733,9 @@ let lobbySig = '';
 const MODE_TXT = { coop: 'CO-OP', ffa: 'DEATHMATCH', air: 'DOGFIGHT' };
 const ST_TXT = ['NO MENU', 'A JOGAR', 'ABATIDO', 'A VER'];
 const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const DEV = { m: ['📱', 'telemóvel'], p: ['💻', 'PC'], x: ['📱💻', 'telemóvel e PC'] }, cleanDev = (v) => (typeof v === 'string' && Object.hasOwn(DEV, v) ? v : '');
+const myDev = () => (IS_TOUCH_ACTIVE ? 'm' : 'p');
+function devIcon(v) { const d = DEV[cleanDev(v)]; if (!d) return document.createTextNode(''); const e = el('span', 'dev', d[0]); e.title = 'joga no ' + d[1]; e.setAttribute('role', 'img'); e.setAttribute('aria-label', d[1]); return e; }
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function renderLobby() {
   const gate = NET.want && !ACC.me; // no site é preciso conta; o ficheiro aberto com duplo clique (sem servidor) joga sozinho
@@ -5698,15 +5760,15 @@ function renderLobby() {
     $('lbRoom').style.setProperty('--m', mc); $('roomBadge').style.setProperty('--m', mc); $('roomBadge').textContent = MODE_TXT[m] || m;
     $('roomName').textContent = NET.room ? NET.room.name : ''; roomClock();
     const R = $('roomPlayers'); R.textContent = '';
-    const add = (id, name, color, st, me, rp) => {
+    const add = (id, name, color, st, me, rp, dv) => {
       const d = el('div', 'pl' + (me ? ' me' : '')), i = el('i'); i.style.background = color; d.appendChild(i);
       const ri = rkIdx(rp); if (ri >= 0) d.appendChild(RANKS.canvas(ri, 12)); // posto
       const tags = (id === NET.hostId ? ' ⚑' : '') + (CHIP.by && id === CHIP.by ? ' ✈' : '') + (CHAMP.ids.has(id) ? ' 👑' : '');
       const sp = el('span', '', (ri >= 0 ? RANKS.LIST[ri].short + ' ' : '') + name + (me ? ' (tu)' : '') + tags); if (ri >= 0) sp.title = RANKS.LIST[ri].name;
-      d.append(sp, el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
+      d.append(sp, devIcon(dv), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
     };
-    add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true, myRp());
-    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false, p.rp);
+    add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true, myRp(), myDev());
+    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false, p.rp, p.dv);
     return;
   }
   if (!home) return;
@@ -6041,13 +6103,13 @@ function ago(s) { return s < 60 ? 'há instantes' : s < 3600 ? 'há ' + Math.flo
 function renderUsers() {
   if (!ACC.me || $('ovStart').hidden) return;
   const plus = Math.round((performance.now() - USERS.at) / 1000), mine = ACC.me.name.toLowerCase();
-  const rows = USERS.list.map(([n, s, t]) => [n, s, s ? USER_ST[s] : 'Offline (' + ago(t + plus) + ')']), sig = JSON.stringify(rows);
+  const rows = USERS.list.map(([n, s, t, dv]) => [n, s, s ? USER_ST[s] : 'Offline (' + ago(t + plus) + ')', dv]), sig = JSON.stringify(rows);
   if (sig === USERS.sig) return;
   USERS.sig = sig;
   const on = rows.filter((r) => r[1]).length; $('usersN').textContent = on + ' online · ' + rows.length + (rows.length === 1 ? ' conta' : ' contas');
   const L = $('userList'), top = L.scrollTop; L.textContent = '';
-  for (const [n, s, txt] of rows) {
-    const me = n.toLowerCase() === mine, d = el('div', 'us' + (s ? ' on' : '')), t = el('div', '', n + (me ? ' (tu)' : '')); t.appendChild(el('small', '', txt)); d.append(el('i'), t);
+  for (const [n, s, txt, dv] of rows) {
+    const me = n.toLowerCase() === mine, d = el('div', 'us' + (s ? ' on' : '')), t = el('div', '', n + (me ? ' (tu) ' : ' ')); t.append(devIcon(dv), el('small', '', txt)); d.append(el('i'), t);
     t.className = 'nm'; t.title = 'Ver perfil de ' + n; t.addEventListener('click', () => netRaw({ t: 'prof', name: n })); // perfil completo
     if (!me) { const b = el('button', '', 'Convidar'); b.setAttribute('aria-label', 'Convidar ' + n); b.addEventListener('click', () => netRaw({ t: 'invite', name: n })); d.appendChild(b); }
     L.appendChild(d);
@@ -6058,7 +6120,7 @@ setInterval(renderUsers, 5000);
 // ---------------- feitos do dia, perfil de jogador e dev notes ----------------
 const nf = (v) => Math.round(+v || 0).toLocaleString('pt-PT');
 function frase(arr, salt) { let h = 0; for (const ch of salt) h = (h * 31 + ch.charCodeAt(0)) | 0; return arr[Math.abs(h) % arr.length]; } // fixa durante o dia
-function featCard(G, cls, title, txt) { const d = el('div', cls); d.appendChild(el('b', '', title)); d.appendChild(el('span', '', txt)); G.appendChild(d); }
+function featCard(G, cls, title, txt, dv) { const d = el('div', cls), s = el('span', '', txt + (dv ? ' ' : '')); d.append(el('b', '', title), s); s.appendChild(devIcon(dv)); G.appendChild(d); }
 function renderFeats(m) {
   const T = m.top || {}, day = cleanTxt(m.day, 10), G = $('ftGrid'), R = $('ftRec'); G.textContent = R.textContent = '';
   const nm = (a) => cleanName(a[0]), v = (a) => nf(a[1]), rar = (r) => (SKINS.RARITY[r | 0] || SKINS.RARITY[0]).name;
@@ -6079,7 +6141,7 @@ function renderFeats(m) {
   for (const [k, cls, title, arr] of F) {
     const a = Array.isArray(T[k]) && T[k]; if (!a) continue; any = true;
     const r = k === 'luck' ? rar(a[1]) : '', x = k === 'luck' ? cleanTxt(a[2], 40) : k === 'unlucky' ? nf(a[2]) : '';
-    featCard(G, cls, title, frase(arr, day + k + nm(a)).replace('{n}', nm(a)).replace('{v}', v(a)).replace('{x}', x).replace('{r}', r));
+    featCard(G, cls, title, frase(arr, day + k + nm(a)).replace('{n}', nm(a)).replace('{v}', v(a)).replace('{x}', x).replace('{r}', r), a[k === 'luck' || k === 'unlucky' ? 3 : 2]);
   }
   $('ftNote').textContent = any ? (m.players | 0) + ' jogador' + ((m.players | 0) === 1 ? '' : 'es') + ' em ação hoje (' + day.split('-').reverse().join('/') + '). Recomeça à meia-noite.' : 'Ainda não aconteceu nada hoje. Vai jogar e fica aqui escrito.';
   const RC = [['streak', '🔥 Maior série de abates', 'abates seguidos'], ['dayKills', '💀 Mais abates num dia', 'abates'], ['dayDmg', '💥 Mais dano num dia', 'de dano'],
@@ -6087,7 +6149,7 @@ function renderFeats(m) {
   for (const [k, title, unit] of RC) {
     const a = m.rec && Array.isArray(m.rec[k]) && m.rec[k]; if (!a) continue;
     const when = cleanTxt(a[2], 10).split('-').reverse().join('/');
-    featCard(R, k === 'dayDeaths' ? 'bad' : '', title, cleanName(a[0]) + ': ' + (k === 'crate' ? cleanTxt(a[3], 40) + ' (' + rar(a[1]) + ')' : nf(a[1]) + ' ' + unit) + ' · ' + when);
+    featCard(R, k === 'dayDeaths' ? 'bad' : '', title, cleanName(a[0]) + ': ' + (k === 'crate' ? cleanTxt(a[3], 40) + ' (' + rar(a[1]) + ')' : nf(a[1]) + ' ' + unit) + ' · ' + when, a[4]);
   }
   if (!R.children.length) featCard(R, '', 'Sem recordes', 'O primeiro a jogar fica com todos.');
   $('ovFeats').hidden = false;
@@ -6097,14 +6159,15 @@ function renderProf(m) {
   $('pfName').textContent = cleanName(m.name); thumb(RUFA.valid(cleanTxt(m.outfit, 24)), $('pfThumb'));
   const sub = $('pfSub'); sub.textContent = ''; sub.append(RANKS.canvas(rk, 24), el('span', '', RANKS.LIST[rk].name + ' · ' + nf(rp) + ' pts · ' + (st ? USER_ST[st] : 'Offline (' + ago(Math.max(0, (Date.now() - (+m.seen || 0)) / 1000)) + ')') + ' · desde ' + cleanTxt(m.since, 10).split('-').reverse().join('/')));
   const G = $('pfGrid'); G.textContent = '';
-  const c = (t, txt, cls) => featCard(G, cls || '', t, txt);
+  const c = (t, txt, cls, dv) => featCard(G, cls || '', t, txt, dv);
   c('CARREIRA', nf(k) + ' abates · ' + nf(d) + ' mortes · ' + nf(S.totalAssists) + ' assist.');
   c('K/D', d ? (k / d).toFixed(2) : k ? '∞' : '0.00', k >= d ? 'good' : 'bad');
   c('DANO TOTAL', nf(S.totalDamage));
   c('RONDAS', nf(S.roundsPlayed) + ' jogadas · ' + nf(S.wins) + ' vitórias (' + (S.roundsPlayed ? Math.round(100 * S.wins / S.roundsPlayed) : 0) + '%)');
+  const dr = m.devRounds || {}; c('JOGA EM', dr.m || dr.p ? '📱 ' + nf(dr.m) + ' · 💻 ' + nf(dr.p) + ' rondas' : m.dev ? DEV[cleanDev(m.dev) || 'p'].join(' ') : 'Ainda não se sabe.');
   c('POSTO', 'Máximo ' + nf(m.rpPeak) + ' pts · ' + nf(m.rpGames) + ' deathmatches');
   c('MELHOR SÉRIE', nf(m.bestStreak) + ' abates seguidos', 'good');
-  if (m.coop && m.coop.t) c('RECORDE CO-OP', (+m.coop.t).toFixed(1) + ' s · ' + (m.coop.acc | 0) + '% precisão · ' + nf(m.coopRuns) + ' rondas ganhas');
+  if (m.coop && m.coop.t) c('RECORDE CO-OP', (+m.coop.t).toFixed(1) + ' s · ' + (m.coop.acc | 0) + '% precisão · ' + nf(m.coopRuns) + ' rondas ganhas', '', m.coop.dev);
   const T = m.today; c('HOJE', T ? nf(T.k) + ' abates · ' + nf(T.d) + ' mortes · ' + nf(T.dmg) + ' dano · série ' + nf(T.bs) : 'Ainda não jogou hoje.');
   const bs = Array.isArray(m.bestSkin) && m.bestSkin;
   c('ARSENAL', nf(m.items) + ' itens' + (bs ? ' · melhor: ' + cleanTxt(bs[0], 40) + ' (' + (SKINS.RARITY[bs[1] | 0] || SKINS.RARITY[0]).name + ')' : ''));
@@ -6156,19 +6219,24 @@ function followLink() { // ?join=coop | ffa | air | <nº da sala>, com &from=<qu
 function fmtT(t) { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m ? m + ':' + (s < 10 ? '0' : '') + s.toFixed(1) : s.toFixed(1) + ' s'; }
 function openLb() {
   $('lbBody').textContent = ''; $('lbMine').textContent = NET.conn ? 'a carregar…' : 'Sem ligação ao servidor: os recordes só existem online.';
-  netRaw({ t: 'lb' }); $('ovLb').hidden = false;
+  for (const b of $('lbDev').children) { const on = b.dataset.d === LB_DEV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  netRaw({ t: 'lb', dev: LB_DEV }); $('ovLb').hidden = false;
 }
-function fillLb(list) {
+let LB_DEV = ''; // filtro: '' todos, 'm' telemóvel, 'p' PC
+for (const b of $('lbDev').children) b.addEventListener('click', () => { LB_DEV = b.dataset.d; openLb(); });
+function fillLb(list, dev) {
+  if ((dev || '') !== LB_DEV) return; // resposta a um filtro já trocado
   const tb = $('lbBody'), me = ACC.me ? ACC.me.name.toLowerCase() : ''; tb.textContent = ''; let mine = 0;
   list.slice(0, 25).forEach((r, i) => {
     if (!Array.isArray(r)) return;
     const tr = document.createElement('tr'), name = cleanName(r[0]); if (me && name.toLowerCase() === me) { tr.className = 'me'; mine = i + 1; }
     for (const v of [i + 1, name, fmtT(r[1]), (r[2] | 0) + '%', (r[3] | 0) === 1 ? 'solo' : (r[3] | 0), r[4] | 0, cleanTxt(r[5], 10)]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+    const tdv = el('td', '', cleanDev(r[6]) ? null : '—'); tdv.appendChild(devIcon(r[6])); if (!cleanDev(r[6])) tdv.title = 'recorde anterior a este registo'; tr.insertBefore(tdv, tr.children[2]);
     tb.appendChild(tr);
   });
-  $('lbMine').textContent = !list.length ? 'Ainda não há recordes: limpa o quarto numa sala co-op (com conta) para seres o primeiro.'
+  $('lbMine').textContent = !list.length && dev ? 'Ainda não há recordes feitos no ' + DEV[dev][1] + '.' : !list.length ? 'Ainda não há recordes: limpa o quarto numa sala co-op (com conta) para seres o primeiro.'
     : !ACC.me ? 'Entra numa conta (Nome + PIN) para os teus tempos contarem.'
-    : mine ? 'Estás em #' + mine + '.' : ACC.me.coop ? 'O teu recorde: ' + fmtT(ACC.me.coop.t) + ' · ' + (ACC.me.coop.acc | 0) + '% (fora do top 25).' : 'Ainda não tens recorde: ganha uma ronda co-op.';
+    : mine ? 'Estás em #' + mine + '.' : dev ? 'O teu recorde não está neste filtro.' : ACC.me.coop ? 'O teu recorde: ' + fmtT(ACC.me.coop.t) + ' · ' + (ACC.me.coop.acc | 0) + '% (fora do top 25).' : 'Ainda não tens recorde: ganha uma ronda co-op.';
 }
 function coopRec(m) { // o servidor contou a ronda ganha
   const t = fmtT(m.time), acc = (m.acc | 0) + '%';
@@ -6211,7 +6279,7 @@ function acctInit() {
     if (!NET.conn) return acctMsg('Ainda sem ligação ao servidor.', true);
     if (name.length < 2) { ni.focus(); return acctMsg('Escreve um nome com pelo menos 2 letras.', true); }
     if (!/^\d{4,6}$/.test(pin.value)) { pin.focus(); return acctMsg('O PIN tem de ter 4 a 6 dígitos.', true); }
-    acctMsg('a entrar…'); netRaw({ t: 'login', name, pin: pin.value, create: ACC.create });
+    acctMsg('a entrar…'); netRaw({ t: 'login', dev: myDev(), name, pin: pin.value, create: ACC.create });
   };
   for (const i of [ni, pin, $('roomIn'), $('ntfyIn')]) i.addEventListener('keydown', (e) => e.stopPropagation()); // escrever não mexe no jogo
   pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, ''); });
@@ -6460,7 +6528,7 @@ function walk(dt) {
   camera.updateMatrixWorld();
   // disparo
   P.fireCd -= dt;
-  if (input.fire && P.fireCd <= 0 && !P.chute && !P.afk) playerFire();
+  if ((input.fire || input.auto) && P.fireCd <= 0 && !P.chute && !P.afk) playerFire();
 }
 function updateFX(dt) {
   for (const b of beams) if (b.visible) { b.life -= dt; b.material.opacity = Math.max(0, b.life / 0.07); if (b.life <= 0) b.visible = false; }
@@ -6512,9 +6580,35 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
     if (highT >= 6 && resScale < 1) { resScale = Math.min(1, resScale + 0.1); resize(); highT = 0; }
   }
 }
-const touchUI = MOBILE.init({ P, input, canvas, toggleShield, tabBoard, toggleMic, pause, stopSpec,
+// ---- ajudas do telemóvel (controlos simples): o que está na mira e degraus que pedem salto ----
+const _tgt = new T.Vector3(), wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio até ao inimigo visível mais próximo do centro
+  const R = { hit: false, near: false, peer: false, dy: 0, dp: 0 };
+  aimRay(); const r = rayBots(rayWorld(O, Dv, 5), true), pr = NET.on ? rayPeers(r.t) : null;
+  if (pr && pr.p) R.hit = isFFA() && !pr.p.inv; else R.hit = !!r.bot; // colegas do co-op e jogadores protegidos: não dispara
+  let best = cone;
+  const test = (x, y, z, peer) => {
+    _tgt.set(x, y, z).sub(_o); const L = _tgt.length(); if (L < 0.05 || L > 5) return;
+    const dy = wrapA(Math.atan2(-_tgt.x, -_tgt.z) - P.yaw), dp = Math.asin(_tgt.y / L) - P.pitch, a = Math.hypot(dy * Math.cos(P.pitch), dp);
+    if (a >= best) return;
+    Dv[0] = _tgt.x / L; Dv[1] = _tgt.y / L; Dv[2] = _tgt.z / L; if (rayWorld(O, Dv, L) < L - 1e-3) return; // atrás de um móvel
+    best = a; R.near = true; R.peer = peer; R.dy = dy; R.dp = dp;
+  };
+  for (const b of bots) if (b.alive) test(b.pos.x, b.pos.y + b.hh * 0.6, b.pos.z, false);
+  if (isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !p.inv) { if (p.fly) test(p.fly[0], p.fly[1], p.fly[2], true); else test(p.pos.x, p.pos.y + 0.06, p.pos.z, true); }
+  return R;
+}
+function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo, mas ao alcance de um salto e com espaço em cima
+  const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy, d = P.r + 0.02, x = P.pos.x + dx * d, z = P.pos.z + dz * d, UP = 0.33;
+  if (x < P.r || x > W - P.r || z < P.r || z > D - P.r) return false;
+  _tgt.set(x, P.pos.y + UP, z); if (pointInSolid(_tgt)) return false; // parede
+  const top = groundBelow(x, P.pos.y + UP, z); if (top - P.pos.y <= CFG.step + 0.002) return false;
+  const free = (px, py, pz, h) => { A0[0] = px - P.r; A0[1] = py; A0[2] = pz - P.r; A1[0] = px + P.r; A1[1] = py + h; A1[2] = pz + P.r; return !SOLIDS.some((s) => boxHit(A0, A1, s)); };
+  return free(P.pos.x, P.pos.y + 0.002, P.pos.z, top - P.pos.y + P.h) && free(P.pos.x + dx * 0.03, top + 0.002, P.pos.z + dz * 0.03, P.h);
+}
+const touchUI = MOBILE.init({ target: touchTarget, ledge: ledgeAhead, P, input, canvas, toggleShield, tabBoard, toggleMic, pause, stopSpec,
   get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
-  get on() { return IS_TOUCH_ACTIVE; }, set on(v) { IS_TOUCH_ACTIVE = v; },
+  get on() { return IS_TOUCH_ACTIVE; }, set on(v) { if (v !== IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = v; netRaw({ t: 'dev', dev: myDev() }); } },
   get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });
 function frame() {
   requestAnimationFrame(frame); touchUI.tick();

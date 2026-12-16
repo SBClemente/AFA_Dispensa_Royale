@@ -67,7 +67,9 @@ sudo ufw allow 8080/tcp
 
 ### Telemóvel
 
-- Joga deitado. Polegar esquerdo move (até à borda: sprint), direito aponta. FOGO e ESCUDO são de manter premido (arrastar também aponta); AGACHAR liga/desliga. No avião: joystick acelera e vira, SOBE/DESCE, SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
+- Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: sprint), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ESCUDO liga/desliga com um toque; ⋯ abre AGACHAR e FACA. FOGO e SALTO continuam a funcionar à mão.
+- Cada ajuda desliga-se em **Definições** ou na **Pausa**. Sem "Controlos simples" tudo é manual (ESCUDO e FOGO: manter premido).
+- No avião: joystick acelera e vira, SOBE/DESCE, FOGO (manual), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
 - Sem barra de endereços: no menu do browser (iPhone: Partilhar) escolhe **Adicionar ao Ecrã Principal** e abre o jogo pelo ícone. No iPhone é a forma mais segura de ter ecrã inteiro.
 - Código: `client/mobile.js` (embutido no `index.html` por `node src/build.js`).
 - H mostra/esconde o bloco de controlos (canto inferior direito; muda sozinho a pé / no avião)
@@ -116,6 +118,7 @@ sudo ufw allow 8080/tcp
 - O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo na ronda e pára quando a ronda é ganha (todos os bots abatidos). Conta para todos os que jogaram essa ronda, cada um com a sua precisão.
 - No fim da ronda aparece o teu tempo e se foi **novo recorde pessoal** (com a posição na tabela).
 - Fica em `data/profiles.json` (campo `coop` de cada conta). Também em `http://<ip>:8080/leaderboard.json`.
+- **Aparelho**: 📱 telemóvel, 💻 PC, 📱💻 os dois na mesma ronda. Aparece nos recordes (com filtro), feitos do dia, perfis, salas e quadros. É o que o próprio jogo indica. Recordes anteriores a este registo mostram "—".
 
 ## Voz (Proximity Chat)
 - Voz por proximidade entre jogadores da mesma sala (direto P2P; se não ligar, passa pelo servidor).
