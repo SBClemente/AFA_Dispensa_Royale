@@ -4447,6 +4447,39 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   wa('cloth', 1.12, 0.28, 10.65, 1.32, 0.36, 10.85, 0xe8e6dc, NS);
   wa('plain', 1.04, 0, 11.12, 1.07, 1.3, 11.15, 0xb02020); wa('plain', 1.05, 0, 11.05, 1.22, 0.07, 11.25, 0xe8c020); // vassoura
   wa('plain', 2.58, 1.05, 12.6, 2.6, 1.15, 12.68, 0xf8f8f8, NS); wa('plain', 1.0, 1.05, 5.5, 1.02, 1.15, 5.58, 0xf8f8f8, NS); // interruptores
+  // ---- obstáculos no chão do corredor (cobertura para os bonecos de 10 cm) ----
+  // Só junto às paredes: o meio (x 1,405–2,245) fica livre para a aeronave-bomba do payload (x = 1,825, asas ±0,29, raio de captura 0,45) e para o Chipmunk.
+  const CARD = 0xb88a52, TAPE = 0xd9c79c, OLIVE = 0x4a5236, OLV2 = 0x3c432c;
+  wa('plain', 1.05, 0, 5.45, 1.38, 0.24, 5.9, CARD, { ts: 0.5 });                  // caixa de cartão com outra mais pequena por cima (sobe-se em 2 saltos)
+  wa('plain', 1.1, 0.24, 5.52, 1.33, 0.38, 5.8, 0xc49a62, { ts: 0.5 });
+  for (const [y0, y1, z0, z1] of [[0.24, 0.243, 5.45, 5.52], [0.24, 0.243, 5.8, 5.9], [0.38, 0.383, 5.52, 5.8]]) wa('plain', 1.2, y0, z0, 1.24, y1, z1, TAPE, NS); // fita-cola
+  wa('plain', 1.38, 0.08, 5.56, 1.383, 0.17, 5.74, 0xf2eee2, NS); wa('plain', 1.383, 0.11, 5.6, 1.385, 0.14, 5.7, 0x2a2a2a, NS); // etiqueta
+  wa('cloth', 2.28, 0, 6.6, 2.56, 0.3, 6.92, OLIVE);                                // mochila militar encostada à parede dos quartos
+  wa('cloth', 2.27, 0.25, 6.58, 2.57, 0.33, 6.8, OLV2, NS);                         // aba
+  wa('cloth', 2.31, 0.03, 6.92, 2.53, 0.19, 7.0, OLV2);                             // bolso lateral
+  for (const zz of [6.65, 6.84]) { wa('plain', 2.274, 0.04, zz, 2.28, 0.27, zz + 0.03, 0x262a1e, NS); wa('plain', 2.27, 0.2, zz - 0.004, 2.276, 0.225, zz + 0.034, METAL, NS); } // correias e fivelas
+  wa('plain', 2.274, 0.1, 6.72, 2.276, 0.14, 6.8, 0x1c2440, NS);                    // fita com o nome
+  for (const [x0, y0, x1, y1, z0, z1, c, ry] of [[2.3, 0, 2.56, 0.035, 7.58, 7.92, 0x1a3a7a, 0], [2.32, 0.035, 2.55, 0.065, 7.6, 7.9, 0x8a1c1c, 0.12], [2.31, 0.065, 2.53, 0.09, 7.63, 7.88, 0x2a5a2a, -0.08]]) {
+    wa('plain', x0, y0, z0, x1, y1, z1, c, { ry, ts: 0.4 });                         // pilha de manuais de voo (cobertura baixa: agachado)
+    wa('plain', x0 - 0.002, y0 + 0.004, z0 + 0.01, x0, y1 - 0.004, z1 - 0.01, 0xf2ecd8, NS); // folhas
+  }
+  wa('plain', 2.27, 0, 9.95, 2.57, 0.34, 10.4, 0x2a6ab0, { ts: 0.4 });             // cesto da roupa de plástico (cobertura alta)
+  wa('plain', 2.26, 0.34, 9.94, 2.58, 0.37, 10.41, 0x2f74c0, NS);                   // rebordo
+  for (let y = 0.06; y < 0.31; y += 0.06) for (const [z0, z1] of [[9.99, 10.15], [10.2, 10.36]]) wa('plain', 2.267, y, z0, 2.27, y + 0.025, z1, 0x163a66, NS); // ranhuras
+  wa('cloth', 2.3, 0.33, 9.98, 2.52, 0.41, 10.22, 0xe8e4d8, NS); wa('cloth', 2.32, 0.33, 10.18, 2.55, 0.39, 10.38, 0x5a6a3a, NS); wa('cloth', 2.2, 0, 10.2, 2.27, 0.012, 10.42, 0x2a2e3a, NS); // roupa e uma meia caída
+  for (const [x, z] of [[1.105, 12.11], [1.195, 12.11], [1.105, 12.2], [1.195, 12.2], [1.105, 12.29], [1.195, 12.29]]) { // pack de 6 garrafas de água de 1,5 L
+    GW.plain.cyl('y', x, 0.15, z, 0.044, 0.3, 0xb6dcef, 12); GW.plain.cyl('y', x, 0.17, z, 0.0455, 0.08, 0x1a5ab8, 12);
+    GW.plain.cyl('y', x, 0.31, z, 0.016, 0.03, 0x2a6ad0, 8);
+  }
+  so(1.06, 0, 12.065, 1.24, 0.325, 12.335);
+  wa('plain', 1.14, 0.325, 12.12, 1.16, 0.33, 12.28, 0xe8e8e8, NS);                 // pega de plástico
+  GW.plain.cyl('z', 1.32, 0.045, 12.68, 0.044, 0.3, 0xb6dcef, 12); GW.plain.cyl('z', 1.32, 0.045, 12.66, 0.0455, 0.08, 0x1a5ab8, 12); // uma garrafa caída
+  so(1.275, 0, 12.53, 1.365, 0.09, 12.83);
+  wa('plain', 2.3, 0, 12.15, 2.58, 0.17, 12.43, 0x4e5a34, { ts: 0.4 });            // caixa de munições verde-oliva
+  wa('plain', 2.295, 0.17, 12.145, 2.585, 0.19, 12.435, 0x434e2c, NS);              // tampa
+  wa('plain', 2.43, 0.19, 12.22, 2.45, 0.21, 12.36, 0x2a2e22, NS);                  // pega
+  wa('plain', 2.296, 0.07, 12.2, 2.3, 0.1, 12.38, 0xe8c020, NS);                    // marcação amarela
+  wa('plain', 2.29, 0.12, 12.27, 2.296, 0.17, 12.31, METAL, NS);                    // fecho
   for (const zz of [6.7, 9.2, 11.8]) { GW.glow.cyl('y', 1.8, YH - 0.004, zz, 0.07, 0.006, 0xfffbec, 16); GW.plain.cyl('y', 1.8, YH - 0.002, zz, 0.085, 0.004, 0xdedede, 16); }
   // parede da porta das sanitas (pintada no corredor, vermelha por dentro)
   for (const [z0, z1, m, c] of [[13.0, 13.08, 'wall', PAINT], [13.08, 13.15, 'tR', WHT]]) {
