@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-QpS7sBtXtXzVpL23J2bButy95MTBUruwGU7Q7y6/ohs=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-OHIVmVWel4PhnrRg8MsEKh8jofMgp5lX3/kOvTIyd24='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-QpS7sBtXtXzVpL23J2bButy95MTBUruwGU7Q7y6/ohs=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-7dLCcWuT8DbqMyDzGnQcRWWfl5ZTT9hO+Hbn65EevRk='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
@@ -486,6 +486,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Animações e gráficos · 16/12</h3><ul><li>Os bonecos mexem as pernas e os braços: passada com os pés assentes, braços a balançar, inclinação ao acelerar, respiração, salto e agachar.</li><li>Quedas em ragdoll: quem é abatido tomba para onde o tiro o empurra, bate no chão e fica com os membros soltos; quem leva um tiro recua.</li><li>Movimento com peso: arranque e travagem suaves, pouco controlo no ar, câmara com balanço, passos e mola ao aterrar, arma com inércia.</li><li>Luz do sol pela janela com sombras reais dos móveis e dos bonecos (no PC) e imagem mais cinematográfica.</li></ul></article>
   <article><h3>Menu principal · 15/12</h3><ul><li>Novo: <b>Feitos do dia</b> com os melhores e os piores de hoje e os recordes de sempre do servidor.</li><li>Clica num nome em JOGADORES para abrir o perfil completo (carreira, hoje, posto, arsenal).</li><li>Música do menu nova: tema de guerra em Ré menor com cordas, metais e taikos.</li></ul></article>
   <article><h3>Arsenal · 15/12</h3><ul><li>Caixas Esquadra e Delírio com skins de arma, escudo, AWP e faca (tecla 3).</li><li>Créditos por abate e por ronda, uma caixa a cada 3 rondas e propostas de troca entre jogadores.</li><li>Facada e mísseis também no PvP.</li></ul></article>
   <article><h3>Frota da FAP · 15/12</h3><ul><li>9 aeronaves com modelos, física e armas por classe; escolhe a tua antes de descolar.</li><li>Áudio 3D com Doppler e controlos táteis no telemóvel.</li></ul></article>
@@ -1332,7 +1333,7 @@ renderer.setPixelRatio(1);
 renderer.autoClear = false;
 renderer.setClearColor(0x1a1c22);
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.8;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = IS_TOUCH ? T.PCFShadowMap : T.PCFSoftShadowMap; // telemóvel: filtro mais barato renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 
 const scene = new T.Scene();
 scene.fog = new T.Fog(0xf0e9de, 3.5, 12);
@@ -1343,29 +1344,34 @@ camera.rotation.order = 'YXZ';
 const gunScene = new T.Scene();
 const gunCam = new T.PerspectiveCamera(60, 1, 0.01, 2);
 
-// pós-processamento leve: brilho (bloom barato) + filtro de cor quente + vinheta
+// pós-processamento: nitidez, brilho largo (bloom em 2 anéis), aberração de lente nas bordas, cor cinematográfica
+// (menos saturada, sombras frias e luzes âmbar, contraste filmico), vinheta e grão de filme
 const rt = new T.WebGLRenderTarget(4, 4, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true });
 const postMat = new T.ShaderMaterial({
-  uniforms: { tDiff: { value: rt.texture }, px: { value: new T.Vector2(1, 1) } },
+  uniforms: { tDiff: { value: rt.texture }, px: { value: new T.Vector2(1, 1) }, time: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiff; uniform vec2 px; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiff; uniform vec2 px; uniform float time; varying vec2 vUv;
     void main(){
-      vec3 c = texture2D(tDiff, vUv).rgb;
+      vec2 d = vUv - 0.5, ca = d * dot(d, d) * 0.01;
+      vec3 c = vec3(texture2D(tDiff, vUv + ca).r, texture2D(tDiff, vUv).g, texture2D(tDiff, vUv - ca).b);
       vec3 n4 = texture2D(tDiff, vUv + vec2(px.x, 0.0)).rgb + texture2D(tDiff, vUv - vec2(px.x, 0.0)).rgb
               + texture2D(tDiff, vUv + vec2(0.0, px.y)).rgb + texture2D(tDiff, vUv - vec2(0.0, px.y)).rgb;
-      c += (c - n4 * 0.25) * 0.35; // nitidez leve (contornos low-poly mais limpos, mesmas cores)
+      c += (c - n4 * 0.25) * 0.3; // nitidez leve (contornos low-poly mais limpos, mesmas cores)
       vec3 b = vec3(0.0);
       for (int i = 0; i < 8; i++) {
-        float a = float(i) * 0.785398;
-        vec2 o = vec2(cos(a), sin(a)) * px * 4.0;
-        b += max(texture2D(tDiff, vUv + o).rgb - 0.8, 0.0);
+        float a = float(i) * 0.785398 + 0.39;
+        vec2 o = vec2(cos(a), sin(a)) * px;
+        b += max(texture2D(tDiff, vUv + o * 4.0).rgb - 0.74, 0.0) + max(texture2D(tDiff, vUv + o * 11.0).rgb - 0.7, 0.0) * 0.8;
       }
-      c += b * 0.14;
+      c += b * 0.13 * vec3(1.0, 0.94, 0.82); // o brilho puxa a âmbar
       float l = dot(c, vec3(0.299, 0.587, 0.114));
-      c = mix(vec3(l), c, 1.12);
-      c *= vec3(1.025, 1.0, 0.97);
-      c = (c - 0.42) * 1.16 + 0.45; // contraste
-      vec2 d = vUv - 0.5; c *= 1.0 - dot(d, d) * 0.45;
+      c = mix(vec3(l), c, 0.9);
+      c *= mix(vec3(0.95, 0.99, 1.03), vec3(1.05, 1.0, 0.9), smoothstep(0.15, 0.85, l)); // sombras frias, luzes quentes
+      c = (c - 0.42) * 1.2 + 0.44; // contraste
+      c = mix(c, c * c * (3.0 - 2.0 * c), 0.25); // curva em S (pretos densos, brancos suaves)
+      c *= 1.0 - dot(d, d) * 0.7; // vinheta
+      float n = fract(sin(dot(floor(vUv / px) + floor(time * 24.0) * 7.31, vec2(12.9898, 78.233))) * 43758.5453);
+      c += (n - 0.5) * 0.03; // grão de filme
       gl_FragColor = vec4(c, 1.0);
     }`,
   depthTest: false, depthWrite: false
@@ -1645,6 +1651,154 @@ class Geo {
   }
 }
 
+// ================= ANIMAÇÃO DOS BONECOS: esqueleto procedural + ragdoll =================
+// Cada boneco é uma SkinnedMesh com 8 ossos: raiz, bacia, tronco, cabeça, 2 braços e 2 pernas. As peças (caixas) da malha
+// são ligadas a um osso pela posição. A pose sai do movimento real de cada frame, sem animações gravadas: passada com os
+// pés assentes (a bacia desce quando as pernas abrem), braços a balançar ao contrário das pernas, corpo inclinado com a
+// aceleração, respiração, salto, aterragem, agachar, recuo ao levar um tiro e queda em ragdoll (tomba para onde o tiro o
+// empurra, ressalta no chão e os membros ficam soltos). Quem tem arma (bots e jogadores) segura-a firme com os dois braços.
+const RIG = { // alturas na malha (m, antes da escala): anca, ombro, pescoço; armX = a partir daqui é braço; depth = meia espessura deitado
+  soldier: { hip: 0.046, legX: 0.0065, sh: 0.075, shX: 0.0165, armX: 0.0135, neck: 0.078, h: 0.099, depth: 0.009, armed: true },
+  robot:   { hip: 0.04,  legX: 0.007,  sh: 0.069, shX: 0.018,  armX: 0.0155, neck: 0.075, h: 0.1,   depth: 0.01,  armed: true },
+  berts:   { hip: 0.046, legX: 0.0075, sh: 0.091, shX: 0.02,   armX: 0.0175, neck: 0.095, h: 0.12,  depth: 0.016 },
+  human:   { hip: 0.055, legX: 0.008,  sh: 0.094, shX: 0.021,  armX: 0.0175, neck: 0.098, h: 0.123, depth: 0.01 },
+  rufa:    { hip: 0.056, legX: 0.008,  sh: 0.096, shX: 0.0212, armX: 0.0166, neck: 0.097, h: 0.125, depth: 0.01,  armed: true },
+};
+// ossos: 0 raiz (base de plástico), 1 bacia, 2 tronco, 3 cabeça, 4/5 braço +x/-x, 6/7 perna +x/-x
+function rigGeo(geo, R) { // liga cada peça da malha a um osso (uma vez por malha; a malha continua a servir a Mesh normais)
+  if (geo.userData.rig) return geo;
+  const p = geo.attributes.position.array, n = p.length / 3, ix = geo.index ? geo.index.array : null;
+  const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+  const find = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+  if (ix) for (let i = 0; i < ix.length; i += 3) { join(ix[i], ix[i + 1]); join(ix[i], ix[i + 2]); }
+  const at = new Map(); // vértices no mesmo sítio = mesma peça (as faces de uma caixa não partilham vértices)
+  for (let i = 0; i < n; i++) {
+    const k = Math.round(p[i * 3] * 1e6) + ',' + Math.round(p[i * 3 + 1] * 1e6) + ',' + Math.round(p[i * 3 + 2] * 1e6), j = at.get(k);
+    if (j === undefined) at.set(k, i); else join(i, j);
+  }
+  const box = new Map();
+  for (let i = 0; i < n; i++) {
+    const r = find(i); let b = box.get(r); if (!b) box.set(r, (b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]));
+    for (let a = 0; a < 3; a++) { const v = p[i * 3 + a]; if (v < b[a]) b[a] = v; if (v > b[a + 3]) b[a + 3] = v; }
+  }
+  const bone = new Map();
+  for (const [r, b] of box) {
+    const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, both = b[0] < -0.003 && b[3] > 0.003;
+    bone.set(r, cy < R.hip ? (both ? (b[4] <= 0.0045 ? 0 : 1) : cx > 0 ? 6 : 7)
+      : Math.abs(cx) >= R.armX && cy < R.neck + 0.003 ? (cx > 0 ? 4 : 5) : cy >= R.neck ? 3 : 2);
+  }
+  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { si[i * 4] = bone.get(find(i)); sw[i * 4] = 1; }
+  geo.setAttribute('skinIndex', new T.Uint16BufferAttribute(si, 4));
+  geo.setAttribute('skinWeight', new T.Float32BufferAttribute(sw, 4));
+  geo.boundingSphere = new T.Sphere(new T.Vector3(0, R.h * 0.5, 0), R.h * 1.2); // cabe deitado em qualquer direção
+  geo.userData.rig = R; return geo;
+}
+function rigMesh(geo, mat, R) { // SkinnedMesh com o esqueleto ligado na pose de origem
+  const m = new T.SkinnedMesh(geo ? rigGeo(geo, R) : undefined, mat), B = [];
+  for (let i = 0; i < 8; i++) B.push(new T.Bone());
+  const [root, pel, spi, head, aA, aB, lA, lB] = B;
+  root.add(pel); pel.position.y = R.hip; pel.add(spi, lA, lB); lA.position.x = R.legX; lB.position.x = -R.legX;
+  spi.add(head, aA, aB); head.position.y = R.neck - R.hip; aA.position.set(R.shX, R.sh - R.hip, 0); aB.position.set(-R.shX, R.sh - R.hip, 0);
+  m.add(root); m.bind(new T.Skeleton(B));
+  m.rig = { R, root, pel, spi, head, aA, aB, lA, lB, kit: null, init: false, lx: 0, ly: 0, lz: 0, yaw: 0, vf: 0, vs: 0, vy: 0, yr: 0,
+    amp: 0, ph: Math.random() * 6.28, air: 0, fall: 0, lean: 0, land: 0, hit: 0, hbx: 0, hbz: 0, cr: 0, seed: Math.random() * 20, rag: null };
+  m.castShadow = true; return m;
+}
+function rigKit(m) { // grupo preso ao tronco para as armas na mão (acompanham o corpo a andar, a inclinar e a cair)
+  const r = m.rig; if (!r) return m;
+  if (!r.kit) { r.kit = new T.Group(); r.kit.position.y = -r.R.hip; r.spi.add(r.kit); }
+  return r.kit;
+}
+function rigReset(m) { const r = m.rig; if (!r) return; r.rag = null; r.init = false; r.root.position.set(0, 0, 0); r.root.quaternion.identity(); }
+const _rq = new T.Vector3();
+function rigLocal(m, dx, dz, out) { const y = m.rotation.y, c = Math.cos(y), s = Math.sin(y); return out.set(dx * c - dz * s, 0, dx * s + dz * c); }
+function rigHit(m, dx, dz, f = 1) { // recuo: (dx, dz) = para onde o tiro empurra (mundo)
+  const r = m.rig; if (!r || r.rag) return; rigLocal(m, dx, dz, _rq); const l = Math.hypot(_rq.x, _rq.z) || 1;
+  r.hbx = _rq.x / l; r.hbz = _rq.z / l; r.hit = Math.min(1, r.hit + f);
+}
+function rigFall(m, dx, dz, w) { // começa o ragdoll: tomba no sentido (dx, dz) do mundo
+  const r = m.rig; if (!r || r.rag) return; rigLocal(m, dx, dz, _rq);
+  let l = Math.hypot(_rq.x, _rq.z); if (l < 1e-4) { _rq.set(0, 0, -1); l = 1; }
+  const x = _rq.x / l, z = _rq.z / l, rnd = (a, b) => a + Math.random() * (b - a);
+  // repouso de cada membro deitado: ra = levanta do chão (eixo da queda), rd = abre ao longo do chão
+  const q = (b, ra, rd) => [b, b.rotation.x, b.rotation.z, 0, 0, ra * z + rd * x, -ra * x + rd * z];
+  r.rag = { th: 0, w: w != null ? w : rnd(2.5, 4.5), ax: z, az: -x, rest: false, up: false, t: 0, L: [ // [osso, ângulo x, z, vel x, z, repouso x, z]
+    q(r.aA, rnd(0, 0.25), rnd(-1.5, 1.5)), q(r.aB, rnd(0, 0.25), rnd(-1.5, 1.5)), q(r.lA, rnd(0, 0.12), rnd(-0.4, 0.4)),
+    q(r.lB, rnd(0, 0.12), rnd(-0.4, 0.4)), q(r.head, rnd(-0.1, 0.2), rnd(-0.5, 0.5)), q(r.spi, rnd(-0.05, 0.1), rnd(-0.2, 0.2))] };
+  r.pel.position.set(0, r.R.hip, 0); r.pel.rotation.set(0, 0, 0); r.head.rotation.y = rnd(-0.8, 0.8); r.spi.rotation.y = 0;
+}
+function rigRise(m) { const g = m.rig && m.rig.rag; if (g && !g.up) { g.up = true; g.rest = true; for (const q of g.L) q[5] = q[6] = 0; } }
+function rigRag(m, dt) { // pêndulo invertido sobre os pés: acelera a cair, bate no chão, ressalta e assenta; membros em molas soltas
+  const r = m.rig, g = r.rag, w0 = g.w; g.t += dt;
+  if (g.up) { g.th = Math.max(0, g.th - dt * 3.2); if (g.th === 0 && g.t > 0.1) { rigReset(m); return; } }
+  else if (!g.rest) {
+    g.w += 34 * Math.sin(g.th + 0.08) * dt; g.th += g.w * dt;
+    if (g.th >= Math.PI / 2) {
+      g.th = Math.PI / 2; const v = g.w; g.w = -g.w * 0.3;
+      if (v > 2.5 && SFX.ctx && camera.position.distanceTo(m.position) < 2.5) { SFX.at(m.position); SFX.thud(Math.min(0.35, v * 0.04) * m.scale.x); SFX.at(null); }
+      if (Math.abs(g.w) < 0.7) { g.w = 0; g.rest = true; }
+    }
+  }
+  const dw = g.w - w0;
+  for (const q of g.L) {
+    q[3] += ((q[5] - q[1]) * 70 - q[3] * 7.5) * dt - dw * g.ax * 0.8;
+    q[4] += ((q[6] - q[2]) * 70 - q[4] * 7.5) * dt - dw * g.az * 0.8;
+    q[1] += q[3] * dt; q[2] += q[4] * dt; q[0].rotation.x = q[1]; q[0].rotation.z = q[2];
+  }
+  r.root.quaternion.setFromAxisAngle(_rq.set(g.ax, 0, g.az), g.th);
+  r.root.position.set(0, Math.sin(g.th) * r.R.depth, 0); // deitado, as costas assentam no chão
+}
+// pose a partir do movimento: (x, y, z) = pés no mundo, yaw = rotação da malha. o: { ground, crouch (0..1), armed, pitch }
+function rigAnim(m, dt, x, y, z, yaw, o) {
+  const r = m.rig; if (!r || !(dt > 0)) return; const R = r.R;
+  if (!r.init || Math.hypot(x - r.lx, z - r.lz) > 0.3 || Math.abs(y - r.ly) > 0.4) { r.init = true; r.lx = x; r.ly = y; r.lz = z; r.yaw = yaw; r.vf = r.vs = r.vy = r.yr = 0; }
+  const vx = (x - r.lx) / dt, vy = (y - r.ly) / dt, vz = (z - r.lz) / dt, yr = Math.atan2(Math.sin(yaw - r.yaw), Math.cos(yaw - r.yaw)) / dt;
+  r.lx = x; r.ly = y; r.lz = z; r.yaw = yaw;
+  if (r.rag) { rigRag(m, dt); return; }
+  o = o || {};
+  const sy = Math.sin(yaw), cy = Math.cos(yaw), k = 1 - Math.exp(-dt * 12), pvf = r.vf;
+  r.vf += (vx * sy + vz * cy - r.vf) * k; r.vs += (vx * cy - vz * sy - r.vs) * k; r.vy += (vy - r.vy) * k; r.yr += (yr - r.yr) * k;
+  const acc = (r.vf - pvf) / dt, sc = m.scale.x, hW = R.h * sc, L = R.hip * sc, sp = Math.hypot(r.vf, r.vs), vb = sp / hW;
+  // no ar: quem tem chão diz; os outros (bots, jogadores na rede) pela velocidade vertical
+  const air = o.ground != null ? !o.ground : Math.abs(r.vy) > 0.45;
+  if (air) r.fall = Math.min(r.fall, vy); else if (r.air > 0.5) { r.land = Math.min(1, Math.max(0.25, -r.fall / 4)); r.fall = 0; }
+  r.air += ((air ? 1 : 0) - r.air) * Math.min(1, dt * 10);
+  r.cr += ((o.crouch || 0) - r.cr) * Math.min(1, dt * 12);
+  // passada: amplitude com a velocidade (andar -> correr); a fase avança com a distância, por isso os pés não escorregam
+  let ampT = vb > 0.12 && !air ? Math.min(0.85, 0.26 + vb * 0.07) : 0;
+  if (!ampT && !air && Math.abs(r.yr) > 1.2) ampT = 0.2; // passinhos a rodar no sítio
+  ampT *= 1 - 0.45 * r.cr;
+  r.amp += (ampT - r.amp) * Math.min(1, dt * 8);
+  r.ph += (sp > 0.02 ? sp / (4 * L * Math.sin(Math.max(0.18, r.amp))) : r.amp > 0.05 ? 1.6 : 0) * dt * 6.2832;
+  const s = Math.sin(r.ph), a = r.amp, fx = sp > 0.02 ? r.vf / sp : 1, fz = sp > 0.02 ? r.vs / sp : 0, ar = r.air;
+  const armed = o.armed != null ? o.armed : !!R.armed, t = elapsed + r.seed, idle = 1 - Math.min(1, a / 0.35);
+  r.land = Math.max(0, r.land - dt * 2.8); r.hit = Math.max(0, r.hit - dt * 3.5);
+  // pernas: passada + agachar (base larga, uma à frente) + no ar (uma encolhida à frente, outra atrás)
+  const spl = 0.72 * r.cr;
+  let ax = s * a * fx - spl, bx = -s * a * fx + spl * 0.8;
+  const az = -s * a * fz + 0.05 * r.cr, bz = s * a * fz - 0.05 * r.cr;
+  ax += (-0.6 - ax) * ar * 0.85; bx += (0.32 - bx) * ar * 0.85;
+  r.lA.rotation.set(ax, 0, az); r.lB.rotation.set(bx, 0, bz);
+  // bacia: a perna mais vertical é a que está no chão (pés assentes); roda e inclina com a passada; balança parada
+  const hy = Math.max(Math.cos(ax) * Math.cos(az), Math.cos(bx) * Math.cos(bz));
+  const pyaw = s * 0.13 * a * fx, proll = s * 0.06 * a + Math.sin(t * 0.8) * 0.02 * idle;
+  r.pel.position.set(0, R.hip * (hy + (1 - hy) * ar), 0); r.pel.rotation.set(0, pyaw, proll);
+  // tronco: inclina para a frente a acelerar e a correr, para trás a travar; respira; dobra ao aterrar; recua com tiros
+  r.lean += (Math.max(-0.22, Math.min(0.22, acc * 0.01)) + Math.max(-0.1, Math.min(0.2, r.vf / hW * 0.018)) - r.lean) * Math.min(1, dt * 6);
+  const br = Math.sin(t * 2.3) * 0.016;
+  const tx = r.lean + 0.28 * r.cr + r.land * 0.38 + r.hit * 0.5 * r.hbz + br, tz = -proll * 0.8 - r.hit * 0.45 * r.hbx;
+  r.spi.rotation.set(tx, -pyaw * (armed ? 1 : 1.8), tz);
+  r.head.rotation.set(-tx * 0.55 - (o.pitch || 0) * 0.45, pyaw * 0.5 + (armed ? 0 : Math.sin(t * 0.37) * 0.15 * idle), -tz * 0.4);
+  if (armed) { // arma firme nas mãos: só respira e sobe um pouco no ar
+    r.aA.rotation.set(br * 0.6 - ar * 0.12, 0, 0); r.aB.rotation.set(br * 0.6 - ar * 0.12, 0, 0);
+  } else { // braços soltos: balançam ao contrário das pernas e abrem no ar
+    const sw = 0.95 * a * fx, out = 0.07 + ar * 0.85 + r.land * 0.2;
+    r.aA.rotation.set(-s * sw - r.land * 0.3 + br, 0, out); r.aB.rotation.set(s * sw - r.land * 0.3 + br, 0, -out);
+  }
+}
+
 // ================= MUNDO: QUARTO =================
 const G = { wall: new Geo(), plain: new Geo(true), wood: new Geo(true), floor: new Geo(), cloth: new Geo(true), glow: new Geo(), view: new Geo(), ramp: new Geo(true), sun: new Geo() };
 const SOLIDS = []; // AABB: {a:[x,y,z], b:[x,y,z]}
@@ -1902,13 +2056,16 @@ for (const k in G) {
   put(barrel, std(new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.4, roughness: 0.5 })), [[3.2, 6.86, 0], [3.25, 6.8, 0], [2.4, 0.12, 0], [0.12, 6.0, 0], [0.13, 5.95, 0]]);
 }
 
-// Luz simples, sem sombras
-scene.add(new T.HemisphereLight(0xfff2dc, 0x8c7a60, 0.5)); // ambiente removida (já há hemisférica)
-const sun = new T.DirectionalLight(0xffdcae, 1.1); sun.target.position.set(W / 2, 0, D / 2);
-sun.position.set(W / 2 - 3 * 2.4, 1.7 * 2.4, D / 2 + 1.4 * 2.4); // menos vertical: sombras mais longas scene.add(sun, sun.target); // vem da janela
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.01; sun.shadow.radius = 3;
-Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 20 }); sun.shadow.camera.updateProjectionMatrix();
-for (const o of scene.children) if (o.isMesh && o.material && MAT_SH[o.material.uuid] != null) { o.castShadow = MAT_SH[o.material.uuid]; o.receiveShadow = true; }
+// Luz: céu (hemisférica) + sol a entrar pela janela, com sombras reais dos móveis e dos bonecos.
+// No PC as sombras seguem os bonecos a cada frame; no telemóvel (ou com o FPS em baixo) ficam as dos móveis, calculadas uma vez.
+const hemi = new T.HemisphereLight(0xfff2dc, 0x8c7a60, 0.5); scene.add(hemi);
+const sun = new T.DirectionalLight(0xffdcae, 0.75); sun.target.position.set(W / 2, 0, D / 2);
+sun.position.set(W / 2 - 3 * 2.4, 1.7 * 2.4, D / 2 + 1.4 * 2.4); // menos vertical: sombras mais longas
+scene.add(sun, sun.target); // vem da janela
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.003;
+Object.assign(sun.shadow.camera, { left: -4.4, right: 4.4, top: 4.4, bottom: -4.4, near: 0.5, far: 20 }); sun.shadow.camera.updateProjectionMatrix();
+for (const o of ROOMG.children) if (o.isMesh && o.material && MAT_SH[o.material.uuid] != null) { o.castShadow = MAT_SH[o.material.uuid]; o.receiveShadow = true; }
+const SHADOWS = { live: !IS_TOUCH, n: 0 };
 
 // ================= MATEMÁTICA DE COLISÃO =================
 function boxHit(a0, a1, b) { // sobreposição estrita AABB
@@ -2028,6 +2185,7 @@ const SFX = {
   hitBot() { this.tone('square', 420, 90, 0.07, 0.15); this.noise(0.03, 0.12, 5000, 0, 'highpass'); },
   kill() { this.noise(0.3, 0.35, 1600); this.tone('square', 900, 50, 0.35, 0.15); this.tone('sine', 110, 40, 0.3, 0.25); },
   hurt() { this.noise(0.14, 0.4, 700); this.tone('triangle', 200, 60, 0.18, 0.3); },
+  step(v = 1) { this.noise(0.045, 0.05 * v, 900 + Math.random() * 500); this.tone('sine', 95, 50, 0.05, 0.035 * v); }, // passo (bota no chão)
   jump() { this.tone('triangle', 260, 620, 0.09, 0.1); },
   whoosh(v) { this.noise(0.12, 0.12 * v, 2500); this.tone('triangle', 320, 120, 0.12, 0.08 * v); },
   clang(v) { this.tone('square', 1250, 1180, 0.28, 0.1 * v); this.tone('square', 1870, 1800, 0.22, 0.07 * v); },
@@ -2382,6 +2540,7 @@ function robotGeo() {
     .build();
 }
 const BOT_GEOS = [soldierGeo(0x5a7a2e, 0x3f5a1f, 0xff3030), soldierGeo(0xbda065, 0x8f7444, 0xff3030), robotGeo()];
+const BOT_RIGS = [RIG.soldier, RIG.soldier, RIG.robot];
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const flashMat = new T.MeshBasicMaterial({ color: 0xffffff });
 
@@ -2406,7 +2565,7 @@ const SPAWNS = [
 ];
 const BOT_NAMES = ['SOLDADO VERDE', 'SOLDADO DO DESERTO', 'ROBÔ'];
 const bots = SPAWNS.map((s, i) => {
-  const mesh = new T.Mesh(BOT_GEOS[i % 3], botMat);
+  const mesh = rigMesh(BOT_GEOS[i % 3], botMat, BOT_RIGS[i % 3]);
   scene.add(mesh);
   return { kind: 'soldier', maxHp: CFG.bot.hp, hr: 0.022, hh: 0.105, br: 0.018, idx: i, label: BOT_NAMES[i % 3], npos: new T.Vector3(), nyaw: 0,
     mesh, s, pos: new T.Vector3(), tgt: new T.Vector3(), yaw: 0, hp: 0, alive: false, cd: 0, alert: 0, look: 0, flash: 0, dead: 0 };
@@ -2428,7 +2587,7 @@ function bertsGeo() {
     .build();
 }
 {
-  const mesh = new T.Mesh(bertsGeo(), botMat); mesh.scale.setScalar(3); scene.add(mesh); // 3x maior
+  const mesh = rigMesh(bertsGeo(), botMat, RIG.berts); mesh.scale.setScalar(3); scene.add(mesh); // 3x maior
   bots.push({ kind: 'berts', maxHp: 60, speed: 0.18, hr: 0.075, hh: 0.37, br: 0.06, tag: null, hunt: 0, idx: bots.length, label: 'BERTS', npos: new T.Vector3(), nyaw: 0,
     mesh, s: [2.2, 0, 1.6, 0.8, 0.8, 3.4, 4.0], pos: new T.Vector3(), tgt: new T.Vector3(), yaw: 0, hp: 0, alive: false, cd: 0, alert: 0, look: 0, flash: 0, dead: 0 });
 }
@@ -2437,7 +2596,7 @@ function resetBot(b) {
   b.pos.set(s[0], s[1], s[2]); b.tgt.copy(b.pos);
   b.yaw = Math.random() * Math.PI * 2; b.hp = b.maxHp; b.alive = true; b.npos.copy(b.pos); b.nyaw = b.yaw; b.tp = null; b.sees = false; b.off = false; b.pk = 0;
   b.cd = 1.5 + Math.random() * 2; b.alert = 0; b.look = Math.random() * 0.2; b.flash = 0; b.dead = 0;
-  b.mesh.visible = true; b.mesh.material = botMat; b.mesh.rotation.set(0, b.yaw, 0, 'YXZ'); b.mesh.position.copy(b.pos);
+  b.mesh.visible = true; b.mesh.material = botMat; b.mesh.rotation.set(0, b.yaw, 0, 'YXZ'); b.mesh.position.copy(b.pos); rigReset(b.mesh);
 }
 function botBlocked(b, x, z) {
   const r = b.br, y = b.pos.y;
@@ -2463,7 +2622,8 @@ for (let i = 0; i < 40; i++) {
 }
 
 // ================= JOGADOR =================
-const P = { heat: 0, heatIdle: 9, overheat: false, cy: 0, cp: 0, r: CFG.pr, h: CFG.ph, pos: new T.Vector3(), vel: new T.Vector3(), yaw: 0, pitch: 0, hp: 100, ground: false, fireCd: 0, recoil: 0, bob: 0, hurt: 0, shake: 0, chute: false, chuteT: 0, shield: false, swap: 0, afk: false, lastHit: null, kills: 0, t0: 0, played: false, out: false, sta: 1, staT: 1, staLock: false, sprint: false, spread: 0, bloom: 0, gb: 0, inv: 0, crouch: false, cr: 0, inPlane: false };
+const P = { heat: 0, heatIdle: 9, overheat: false, cy: 0, cp: 0, r: CFG.pr, h: CFG.ph, pos: new T.Vector3(), vel: new T.Vector3(), yaw: 0, pitch: 0, hp: 100, ground: false, fireCd: 0, recoil: 0, bob: 0, hurt: 0, shake: 0, chute: false, chuteT: 0, shield: false, swap: 0, afk: false, lastHit: null, kills: 0, t0: 0, played: false, out: false, sta: 1, staT: 1, staLock: false, sprint: false, spread: 0, bloom: 0, gb: 0, inv: 0, crouch: false, cr: 0, inPlane: false,
+  bobA: 0, ldy: 0, ldv: 0, roll: 0, swx: 0, swy: 0, swY: 0, swP: 0, spk: 0 }; // câmara e arma com peso (balanço, aterragem, inércia)
 const SPAWN = [1.5, 0, 6.4];
 function sfxVol(p) { return Math.max(0.15, Math.min(1, 1 - p.distanceTo(P.pos) / 4)); }
 function bodyBox(b, a0, a1) {
@@ -2631,7 +2791,7 @@ function resetPlayer() {
   P.pos.set(sp[0], sp[1], sp[2]); P.vel.set(0, 0, 0); P.yaw = 0.15; P.pitch = 0.05; P.cy = P.yaw; P.cp = P.pitch;
   P.hp = CFG.hp; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
   P.afk = false; P.lastHit = null; P.t0 = elapsed; P.ground = false; P.out = false;
-  P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; P.crouch = false; P.cr = 0;
+  P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; P.crouch = false; P.cr = 0; P.ldy = P.ldv = P.roll = 0;
   if (isFFA()) { FFA.sf0 += shotsFired; FFA.sh0 += shotsHit; }
   P.inv = isFFA() ? 1.5 : 0; FFA.dmgBy.clear(); // proteção de spawn
   if (!isFFA() || P.inPlane || CHIP.state === 'flying' || isAir()) resetChip(); // deathmatch: renascer não esconde o avião dos outros
@@ -2858,12 +3018,15 @@ function botShoot(b, tp) {
   spawnShot(mz.x, mz.y, mz.z, _pc.x, _pc.y, _pc.z, b.idx);
   if (NET.on) netEv({ e: 'shot', p: [r3(mz.x), r3(mz.y), r3(mz.z)], v: [r3(_pc.x), r3(_pc.y), r3(_pc.z)], bi: b.idx });
 }
-function botDeadAnim(b, dt) { // tomba para trás
-  if (b.dead > 0 && b.dead < 1) {
-    b.dead = Math.min(1, b.dead + dt * 3.5);
-    b.mesh.rotation.set(-b.dead * Math.PI / 2, b.yaw, 0, 'YXZ');
-    b.mesh.material = botMat;
+function botDeadAnim(b, dt) { // ragdoll: tomba para onde o tiro o empurra (ou para longe de quem olha), ressalta e assenta
+  if (!(b.dead > 0) || b.dead > 4) return;
+  const m = b.mesh;
+  if (!m.rig.rag) {
+    const own = b.hT && elapsed - b.hT < 0.6;
+    m.position.copy(b.pos); m.rotation.set(0, b.yaw, 0, 'YXZ'); m.material = botMat;
+    rigFall(m, own ? b.hx : b.pos.x - camera.position.x, own ? b.hz : b.pos.z - camera.position.z, own ? 3 + Math.random() * 2.5 : undefined);
   }
+  b.dead += dt; rigAnim(m, dt, b.pos.x, b.pos.y, b.pos.z, b.yaw);
 }
 function updateBots(dt) {
   const B = CFG.bot;
@@ -2928,8 +3091,10 @@ function botPose(b, dt) {
   b.arrow.visible = few && b.alive;
   if (few) b.arrow.position.set(b.pos.x, b.pos.y + b.hh + 0.06 + Math.sin(elapsed * 6) * 0.015, b.pos.z);
   m.position.copy(b.pos);
-  m.position.y += b.flash > 0 ? 0.004 : Math.abs(Math.sin(elapsed * 14 + b.s[0] * 9)) * 0.003; // passo saltitante
   m.rotation.set(0, b.yaw, 0, 'YXZ');
+  if (b.flash > 0 && !b.fl0) { const own = b.hT && elapsed - b.hT < 0.3; rigHit(m, own ? b.hx : b.pos.x - camera.position.x, own ? b.hz : b.pos.z - camera.position.z); } // recuo com o tiro
+  b.fl0 = b.flash > 0;
+  rigAnim(m, dt, b.pos.x, b.pos.y, b.pos.z, b.yaw, { pitch: b.sees ? -0.1 : 0 });
   if (b.flash > 0) { b.flash -= dt; m.material = flashMat; } else m.material = botMat;
 }
 function updateShots(dt) {
@@ -3000,7 +3165,7 @@ function aura(css) {
 }
 const ALLY_SPAWN = [[1.25, 6.65], [1.75, 6.65], [1.2, 6.15], [1.8, 6.15]];
 const allies = ALLY_DEFS.map((d, i) => {
-  const mesh = new T.Mesh(d.geo, allyMat); mesh.scale.setScalar(d.scale); scene.add(mesh);
+  const mesh = rigMesh(d.geo, allyMat, RIG.human); mesh.scale.setScalar(d.scale); scene.add(mesh);
   return { def: d, mesh, tag: label(d.name, d.css), zzz: label('zZz KO', '#9cf'), aura: aura(d.css), i,
     pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028, h: 0.123 * d.scale, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
@@ -3009,14 +3174,16 @@ function resetAllies() {
   for (const a of allies) {
     const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], 0, s[1]); a.vel.set(0, 0, 0);
     a.yaw = Math.PI; a.ko = 0; a.dead = false; a.wander = null; a.cd = 1 + a.i * 0.3; a.target = null; a.spot = null; a.retarget = 0; a.stuck = 0; a.detour = 0; a.leap = false;
-    placeAlly(a);
+    rigReset(a.mesh); placeAlly(a);
   }
 }
-function placeAlly(a) {
+function placeAlly(a, dt = 0) {
   const m = a.mesh;
-  m.position.copy(a.pos);
-  if (a.ko > 0 || a.dead) { m.rotation.set(-Math.PI / 2, a.yaw, 0, 'YXZ'); m.position.y += 0.012; }
-  else { m.rotation.set(0, a.yaw, 0, 'YXZ'); m.position.y += a.ground && Math.hypot(a.vel.x, a.vel.z) > 0.1 ? Math.abs(Math.sin(a.bob)) * 0.004 : 0; }
+  m.position.copy(a.pos); m.rotation.set(0, a.yaw, 0, 'YXZ');
+  if (a.ko > 0 || a.dead) { // KO ou abatido: cai em ragdoll (para longe de quem bateu, ou para trás)
+    if (!m.rig.rag) { const h = a.hT && elapsed - a.hT < 0.6; rigFall(m, h ? a.hx : -Math.sin(a.yaw), h ? a.hz : -Math.cos(a.yaw), a.dead ? 5 : undefined); }
+  } else if (m.rig.rag) rigRise(m); // acorda e levanta-se
+  rigAnim(m, dt, a.pos.x, a.pos.y, a.pos.z, a.yaw, { ground: a.ground });
   a.tag.position.set(a.pos.x, a.pos.y + (a.ko > 0 || a.dead ? 0.05 : a.h + 0.025), a.pos.z);
   a.zzz.visible = a.ko > 0 && !a.dead;
   a.aura.visible = !a.dead && a.ko <= 0; // brilho (aura) à volta dos aliados
@@ -3041,6 +3208,7 @@ function nearestEnemy(p) {
 }
 function damageBot(b, dmg, by, aw) { // acertos feitos por ti (arma, Chipmunk, AWP)
   if (!b.alive) return;
+  b.hT = elapsed; b.hx = b.pos.x - camera.position.x; b.hz = b.pos.z - camera.position.z; // para onde o tiro empurra (recuo / queda)
   if (isAuth()) return damageBotAuth(b, dmg, by);
   b.flash = 0.08; SFX.hitBot();
   b.hp -= dmg; // previsão: o bot cai logo no teu ecrã, o anfitrião confirma
@@ -3106,11 +3274,11 @@ function updateAllies(dt) {
   for (const a of allies) {
     a.vel.y = Math.max(-6, a.vel.y - CFG.gravity * dt);
     a.cd -= dt;
-    if (a.dead) { a.vel.x *= 0.9; a.vel.z *= 0.9; moveBody(a, dt); placeAlly(a); continue; } // morto pelo avião
+    if (a.dead) { a.vel.x *= 0.9; a.vel.z *= 0.9; moveBody(a, dt); placeAlly(a, dt); continue; } // morto pelo avião
     if (a.ko > 0) { // inconsciente
       a.ko -= dt; a.vel.x = a.vel.z = 0; moveBody(a, dt);
       if (a.ko <= 0) { a.ko = 0; a.retarget = 0; SFX.wake(sfxVol(a.pos)); }
-      placeAlly(a); continue;
+      placeAlly(a, dt); continue;
     }
     a.retarget -= dt;
     if (a.ground && (a.retarget <= 0 || (a.target && !a.target.alive))) { a.retarget = 1.2 + Math.random() * 0.4; a.target = chooseTarget(a); }
@@ -3163,7 +3331,7 @@ function updateAllies(dt) {
       if (a.stuck > 0.35 && a.ground && a.stuck < 0.5) { a.vel.y = 3.0; a.ground = false; }
       if (a.stuck > 1.4) { a.stuck = 0; startDetour(a, 0.8); a.retarget = 1.2; }
     }
-    placeAlly(a);
+    placeAlly(a, dt);
   }
 }
 
@@ -3215,6 +3383,7 @@ function updateThrows(dt) {
         if (a.ko > 0 || a.dead) continue;
         if (Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z) < 0.055) {
           th.m.visible = false; if (isAuth()) { a.ko = 15; a.vel.set(0, 0, 0); a.leap = false; a.target = null; }
+          a.hT = elapsed; a.hx = th.v.x; a.hz = th.v.z; // cai para onde a conta o empurrou
           sparks(p, 0xffffff, 12, 0.7); SFX.ko(sfxVol(p)); break;
         }
       }
@@ -3409,6 +3578,7 @@ function explode(p) {
     if (a.dead) continue;
     const d = Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z);
     const cov = !lineClear(p.x, p.y + 0.06, p.z, a.pos.x, a.pos.y + 0.06, a.pos.z);
+    if (d < R && !cov) { a.hT = elapsed; a.hx = a.pos.x - p.x; a.hz = a.pos.z - p.z; } // o sopro atira-o para longe
     if (d < 0.35 && !cov) { feedAll(a.def.name + ' foi abatido pelo avião'); a.dead = true; a.ko = 0; a.vel.set((a.pos.x - p.x) * 6, 2.5, (a.pos.z - p.z) * 6); a.leap = false; SFX.ko(1); }
     else if (d < R && !cov) { a.ko = Math.max(a.ko, 6); a.target = null; }
   }
@@ -4757,6 +4927,9 @@ function setMap(id) {
   scene.fog.near = sala ? 9 : 3.5; scene.fog.far = sala ? 26 : 12; camera.far = sala ? 26 : 12; camera.updateProjectionMatrix();
   sun.target.position.set(W / 2, 0, D / 2); sun.target.updateMatrixWorld();
   if (sala) sun.position.set(W / 2 + 7.2, 4.1, D / 2 + 3.4); else sun.position.copy(SUN_Q); // a luz entra pelas janelas
+  if (sala && !SALAG.sh) { SALAG.sh = true; SALAG.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = MAT_SH[o.material.uuid] !== false && o.material !== MAT_S.vinyl && o.material !== MAT_S.ceil; } }); }
+  const e = sala ? 9 : 4.4; Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); sun.shadow.camera.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate = true; // sombras dos móveis do mapa novo
   if (!sala) chipUse(SPEC_Q);
 }
 function airPads(dt) { if (CHIP.grace > 0) CHIP.grace -= dt; for (const p of PADS) { if (p.hideT > 0) p.hideT -= dt; p.mesh.visible = p.hideT <= 0; } }
@@ -4920,7 +5093,7 @@ function roundRestart() { if (state === 'menu' || (state === 'spec' && !P.played
 
 // --- bonecos dos jogadores ---
 function wear(mesh, id) { // veste um uniforme RUFA (client/uniforms.js); malha e textura são partilhadas entre jogadores
-  const o = RUFA.build(T, id); mesh.geometry = o.geo; mesh.material = o.mat;
+  const o = RUFA.build(T, id); mesh.geometry = mesh.rig ? rigGeo(o.geo, RIG.rufa) : o.geo; mesh.material = o.mat;
 }
 // peças na mão dos bonecos (filhos da malha): arma laser, G3 dourada, escudo antimotim, escudo medieval + aura do campeão
 const kitGunGeo = new Geo()
@@ -4955,7 +5128,7 @@ function addKit(mesh) {
     aura: new T.Sprite(new T.SpriteMaterial({ map: auraTex, color: 0xffc830, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })) };
   k.med.scale.setScalar(0.046); k.med.position.set(0.014, 0.074, 0.03);
   k.aura.scale.set(0.24, 0.32, 1); k.aura.position.set(0, 0.062, 0);
-  mesh.add(k.gun, k.g3, k.awp, k.sh, k.med, k.aura); mesh.kit = k; setKit(mesh, false, false); return k;
+  rigKit(mesh).add(k.gun, k.g3, k.awp, k.sh, k.med); mesh.add(k.aura); mesh.kit = k; setKit(mesh, false, false); return k;
 }
 function setKit(mesh, champ, shield, awp, knife) { // mostra a arma (laser, G3 dourada ou AWP), a faca ou o escudo (normal ou dourado) e a aura do campeão
   const k = mesh.kit; if (!k) return; if (knife) shield = false;
@@ -5062,8 +5235,8 @@ function setKitSkins(mesh, sk) { // skins nas peças em 3.ª pessoa
   k.awp.material = skinMat(SKINS.get(sk.a) ? sk.a : '', 40, false) || allyMat;
   k.sh.material = skinMat(SKINS.get(sk.s) ? sk.s : '', 30, false) || kitMats.shield;
   if (!k.knife || k.knife.skin !== kid) {
-    if (k.knife) mesh.remove(k.knife);
-    k.knife = makeKnife(kid); k.knife.scale.setScalar(0.55); k.knife.rotation.y = Math.PI; k.knife.position.set(0.0175, 0.07, 0.03); k.knife.visible = false; mesh.add(k.knife);
+    if (k.knife && k.knife.parent) k.knife.parent.remove(k.knife);
+    k.knife = makeKnife(kid); k.knife.scale.setScalar(0.55); k.knife.rotation.y = Math.PI; k.knife.position.set(0.0175, 0.07, 0.03); k.knife.visible = false; rigKit(mesh).add(k.knife);
   }
 }
 // ---- a faca: tecla 3 (1 volta à arma), clique para atacar; facada nas costas de um jogador mata ----
@@ -5143,14 +5316,14 @@ function nameTag(text, css, rp) {
   s.scale.set(0.09, 0.014, 1); s.renderOrder = 5; scene.add(s); return s;
 }
 function dropTag(s) { scene.remove(s); s.material.map.dispose(); s.material.dispose(); }
-const meBody = new T.Mesh(); wear(meBody, RUFA.DEFAULT); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody); addKit(meBody);
+const meBody = rigMesh(null, undefined, RIG.rufa); wear(meBody, RUFA.DEFAULT); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody); addKit(meBody);
 const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
 
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
   let p = NET.peers.get(id); if (p) return p;
   const color = safeColor(d.color), name = cleanName(d.name);
-  const mesh = new T.Mesh(); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
+  const mesh = rigMesh(null, undefined, RIG.rufa); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
   const rp = typeof d.rp === 'number' ? d.rp : -1;
   p = { id, name, color, rp, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color, rp), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
@@ -5211,8 +5384,10 @@ function updatePeers(dt) {
     if (p.mesh.visible) {
       const m = p.mesh; m.position.copy(p.pos);
       setKit(m, CHAMP.ids.has(p.id), p.sd && p.st === 'play', p.aw && p.st === 'play', p.kn && p.st === 'play');
-      if (p.st === 'dead') { p.fall = Math.min(1, p.fall + dt * 3); m.rotation.set(-p.fall * Math.PI / 2, p.yaw + Math.PI, 0, 'YXZ'); m.position.y += p.fall * 0.01; }
-      else m.rotation.set(0, p.yaw + Math.PI, 0, 'YXZ');
+      m.rotation.set(0, p.yaw + Math.PI, 0, 'YXZ');
+      if (p.st === 'dead') { if (!m.rig.rag) rigFall(m, Math.sin(p.yaw) + (Math.random() - 0.5) * 0.8, Math.cos(p.yaw) + (Math.random() - 0.5) * 0.8); } // cai de costas
+      else if (m.rig.rag) rigReset(m);
+      rigAnim(m, dt, p.pos.x, p.pos.y, p.pos.z, p.yaw + Math.PI, { crouch: p.cr ? 1 : 0, armed: true });
     }
     p.tag.visible = show;
     if (show) { const tp = flying ? p.plane.position : p.pos; p.tag.position.set(tp.x, tp.y + (flying ? 0.12 : p.st === 'dead' ? 0.05 : 0.125), tp.z); }
@@ -5260,7 +5435,7 @@ function netInterp(dt) { // convidado: anima o mundo a partir do último estado 
   for (const a of allies) {
     a.vel.set((a.npos.x - a.pos.x) * 8, 0, (a.npos.z - a.pos.z) * 8); a.ground = true;
     if (a.pos.distanceTo(a.npos) > 0.6) a.pos.copy(a.npos); else a.pos.lerp(a.npos, k);
-    a.bob += dt * 18; placeAlly(a);
+    a.bob += dt * 18; placeAlly(a, dt);
   }
 }
 function setHost(id) {
@@ -6369,6 +6544,7 @@ function startDeathCam(src) {
   DC.body.copy(P.pos); DC.yaw0 = P.cy;
   DC.cam.copy(camera.position); camera.getWorldDirection(_sv3); DC.look.copy(camera.position).addScaledVector(_sv3, 0.3);
   meBody.position.copy(P.pos); meBody.rotation.set(0, DC.yaw0 + Math.PI, 0, 'YXZ'); meBody.visible = true;
+  { const K = killerPoint(DC.src, DC.k); rigReset(meBody); rigFall(meBody, P.pos.x - K.x, P.pos.z - K.z, 3 + Math.random() * 2); } // o tiro atira-te para trás
   $('hud').classList.add('nobody'); $('ovPause').hidden = true;
   killEl.hidden = false; $('kcHint').hidden = true;
   $('kcBig').textContent = ('ABATIDO ' + por(DC.src.name)).toUpperCase();
@@ -6383,8 +6559,7 @@ function startDeathCam(src) {
 }
 function updateDeathCam(dt) {
   DC.t += dt; const t = DC.t, B = DC.body;
-  const f = ease(Math.min(1, t * 2.5)); // o teu boneco tomba
-  meBody.rotation.set(-f * Math.PI / 2, DC.yaw0 + Math.PI, 0, 'YXZ'); meBody.position.set(B.x, B.y + f * 0.01, B.z);
+  meBody.position.copy(B); rigAnim(meBody, dt, B.x, B.y, B.z, DC.yaw0 + Math.PI); // o teu boneco tomba em ragdoll
   const K = killerPoint(DC.src, DC.k);
   // 1) a câmara sai do corpo e roda por trás dele
   const u = ease(Math.min(1, t / 1.3)), a = DC.yaw0 + t * 0.5, rA = 0.05 + 0.27 * u;
@@ -6526,27 +6701,42 @@ function walk(dt) {
   const sp0 = !P.ground ? 0.035 : P.sprint ? 0.07 : P.crouch ? (il > 0.1 ? 0.01 : 0.0015) : il > 0.1 ? 0.022 : 0.004;
   P.spread += (Math.min(0.07, sp0 + P.bloom) - P.spread) * Math.min(1, dt * 12);
   const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * (P.crouch ? 0.5 : 1);
-  P.vel.x = (ix * cy + iz * sy) * spd;
-  P.vel.z = (-ix * sy + iz * cy) * spd;
-  if (P.chute) { P.vel.x *= 0.3; P.vel.z *= 0.3; input.jump = false; } // paraquedas: deriva lenta
+  let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;
+  if (P.chute) { wx *= 0.3; wz *= 0.3; input.jump = false; } // paraquedas: deriva lenta
+  // peso: a velocidade chega à pretendida com aceleração (arranque e travagem curtos no chão, pouco controlo no ar)
+  const kA = 1 - Math.exp(-dt * (P.chute ? 4 : !P.ground ? 3.5 : il > 0.1 ? 11 : 14));
+  P.vel.x += (wx - P.vel.x) * kA; P.vel.z += (wz - P.vel.z) * kA;
   if (input.jump && P.ground) { P.vel.y = CFG.jumpV; P.ground = false; SFX.jump(); }
   input.jump = false;
   P.vel.y = Math.max(-6, P.vel.y - CFG.gravity * dt);
   if (P.chute && P.chuteT > 0.25) P.vel.y = Math.max(P.vel.y, -0.33);
+  const air0 = !P.ground, vy0 = P.vel.y;
   moveBody(P, dt);
+  if (air0 && P.ground && vy0 < -1) { P.ldv += vy0 * 0.06; SFX.step(Math.min(2, -vy0 / 3)); } // aterragem: as pernas amortecem
   edgeLook(dt);
   P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch));
   P.yaw = Math.atan2(Math.sin(P.yaw), Math.cos(P.yaw));
-  // câmara
-  const moving = il > 0.1 && P.ground;
-  P.bob += moving ? dt * 14 : 0;
+  // câmara: passos ao ritmo da velocidade real, balanço lateral, inclina para o lado para onde vais, mola ao aterrar
+  const hs = Math.hypot(P.vel.x, P.vel.z), moving = hs > 0.08 && P.ground, b0 = P.bob;
+  P.bobA += ((moving ? Math.min(1.7, hs / CFG.speed) : 0) - P.bobA) * Math.min(1, dt * 8);
+  P.bob += moving ? dt * 14 * Math.min(1.7, hs / CFG.speed) : 0;
+  if (moving && Math.floor((P.bob + 1.5708) / 6.2832) !== Math.floor((b0 + 1.5708) / 6.2832)) SFX.step(0.4 + 0.4 * P.bobA * (P.crouch ? 0.4 : 1)); // passo
+  P.ldv += (-P.ldy * 300 - P.ldv * 30) * dt; P.ldy += P.ldv * dt;
+  const vr = P.vel.x * cy - P.vel.z * sy;
+  P.roll += (-vr / CFG.speed * 0.022 + Math.sin(P.bob * 0.5) * 0.0035 * P.bobA - P.roll) * Math.min(1, dt * 8);
   P.shake = Math.max(0, P.shake - dt);
-  camera.position.set(P.pos.x, P.pos.y + CFG.eye * (1 - 0.35 * P.cr) + (moving ? Math.sin(P.bob) * 0.002 : 0), P.pos.z);
+  camera.position.set(P.pos.x - Math.cos(P.yaw) * Math.sin(P.bob * 0.5) * 0.0012 * P.bobA, P.pos.y + CFG.eye * (1 - 0.35 * P.cr) + Math.sin(P.bob) * 0.002 * P.bobA + P.ldy,
+    P.pos.z + Math.sin(P.yaw) * Math.sin(P.bob * 0.5) * 0.0012 * P.bobA);
   // suavização leve da câmara (sem atraso perceptível) para movimento de rato mais fluido
   const kS = 1 - Math.exp(-dt * 35);
   P.cy += Math.atan2(Math.sin(P.yaw - P.cy), Math.cos(P.yaw - P.cy)) * kS; P.cp += (P.pitch - P.cp) * kS;
   const sh = Math.min(P.shake, 1.5) * 0.1;
-  camera.rotation.set(P.cp + (Math.random() - 0.5) * sh, P.cy + (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh * 0.5);
+  camera.rotation.set(P.cp + (Math.random() - 0.5) * sh, P.cy + (Math.random() - 0.5) * sh, P.roll + (Math.random() - 0.5) * sh * 0.5);
+  // arma com inércia: atrasa-se um pouco quando rodas a vista e baixa a correr
+  const lyv = Math.atan2(Math.sin(P.cy - P.swY), Math.cos(P.cy - P.swY)) / dt, lpv = (P.cp - P.swP) / dt; P.swY = P.cy; P.swP = P.cp;
+  const kw = Math.min(1, dt * 10);
+  P.swx += (Math.max(-0.012, Math.min(0.012, lyv * 0.0016)) - P.swx) * kw; P.swy += (Math.max(-0.01, Math.min(0.01, -lpv * 0.0016)) - P.swy) * kw;
+  P.spk += ((P.sprint && P.fireCd < -0.15 ? 1 : 0) - P.spk) * Math.min(1, dt * 9);
   camera.updateMatrixWorld();
   // disparo
   P.fireCd -= dt;
@@ -6567,8 +6757,8 @@ function updateFX(dt) {
     sm.opacity += (0.22 - sm.opacity) * Math.min(1, dt * 6);
   }
   const bx = Math.sin(P.bob * 0.5) * 0.004, by = Math.abs(Math.cos(P.bob * 0.5)) * 0.004;
-  gun.position.set(gunBase.x + bx, gunBase.y + by + P.recoil * 0.006 - P.swap * 0.14, gunBase.z + P.recoil * 0.025);
-  gun.rotation.x = P.recoil * 0.15;
+  gun.position.set(gunBase.x + bx * P.bobA + P.swx + P.spk * 0.012, gunBase.y + by * P.bobA + P.swy + P.ldy * 0.7 + P.recoil * 0.006 - P.swap * 0.14 - P.spk * 0.018, gunBase.z + P.recoil * 0.025);
+  gun.rotation.set(P.recoil * 0.15 - P.spk * 0.25, P.swx * 6 + P.spk * 0.7, P.swx * 4 + P.spk * 0.35);
   gun.visible = P.swap < 0.97 && !P.scope && !P.knife; updateKnifeVM(dt);
   const gk = P.awp ? 'awp' : CHAMP.me ? 'g3' : 'laser'; // a AWP substitui a arma principal (também a G3 do campeão)
   if (gun.kind !== gk) {
@@ -6650,6 +6840,8 @@ function frame() {
   if (state !== 'pause') updateFX(dt);
   if (state !== 'play') { lockHint.hidden = true; if (KH.txt) { KH.txt = ''; keysEl.hidden = true; } }
   updateShadows();
+  if (SHADOWS.live && (resScale > 0.65 || SHADOWS.n++ % 3 === 0)) renderer.shadowMap.needsUpdate = true; // sombras dos bonecos (com o FPS em baixo, 1 em cada 3 frames)
+  postMat.uniforms.time.value = elapsed % 60;
   renderer.setRenderTarget(rt);
   renderer.clear();
   renderer.render(scene, camera);
