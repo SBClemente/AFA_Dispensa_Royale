@@ -5014,6 +5014,7 @@ function netOn(m) {
     case 'trades': tradesIn(m); break;
     case 'invOf': invOfIn(m); break;
     case 'auth': authNeeded(m); break;
+    case 'sec': secIn(m); break;
     case 'acctErr': acctMsg(cleanTxt(m.msg, 120), true); break;
     case 'users': USERS.list = Array.isArray(m.list) ? m.list.filter(Array.isArray).slice(0, 300).map((u) => [cleanName(u[0]), Math.max(0, Math.min(4, u[1] | 0)), Math.max(0, +u[2] || 0), cleanDev(u[3])]) : []; USERS.at = performance.now(); renderUsers(); break;
     case 'invite': inviteIn(m); break;
@@ -5171,15 +5172,59 @@ function setOutfit(id) {
 function acctIn(m) { // conta validada pelo servidor: abre o menu
   $('pinIn').value = '';
   if (!m.name) return;
-  ACC.me = { name: cleanName(m.name), stats: m.stats || {}, coop: m.coop && typeof m.coop === 'object' ? m.coop : null, rp: Math.max(0, +m.rp || 0), rpPeak: +m.rpPeak || 0, rpGames: +m.rpGames || 0 }; $('ntfyIn').value = cleanTxt(m.ntfy, 64);
+  ACC.me = { name: cleanName(m.name), stats: m.stats || {}, coop: m.coop && typeof m.coop === 'object' ? m.coop : null, rp: Math.max(0, +m.rp || 0), rpPeak: +m.rpPeak || 0, rpGames: +m.rpGames || 0, sec: m.sec || { code: true } }; $('recIn').value = ''; $('ntfyIn').value = cleanTxt(m.ntfy, 64);
   if (typeof m.token === 'string') acctStore({ name: ACC.me.name, token: m.token });
   setOutfit(m.outfit);
   const p = m.prefs || {}; ACC.quiet = true; // aplica as preferências guardadas pelos próprios sliders
   for (const [el, v] of [[document.querySelector('.sensIn'), p.sens], [$('volSfx'), p.sfx], [$('volChat'), p.chat]]) if (typeof v === 'number') { el.value = String(v); el.dispatchEvent(new Event('input')); }
   ACC.quiet = false; if (m.created) prefsChanged();
   acctMsg(''); $('nameIn').value = ACC.me.name; try { localStorage.setItem('dr_name', ACC.me.name); } catch (e) { /* ignora */ }
-  if (m.created) toast('Conta criada. Guarda bem o teu PIN.');
-  renderLobby(); followLink();
+  if (m.created) toast('Conta criada.'); else if (m.recovered) toast('Conta recuperada. O código antigo já não serve.');
+  gateMode(false); renderLobby(); secBar();
+  if (typeof m.code === 'string') showCode(m.code, followLink); else followLink();
+}
+// ---------------- segurança da conta: código de recuperação, mudar o PIN, outras sessões ----------------
+function secBar() { $('secBar').hidden = !ACC.me || !!ACC.me.sec.code; }
+function showCode(code, then) { $('codeTxt').textContent = cleanTxt(code, 24); ACC.then = then || null; $('ovCode').hidden = false; }
+function secMsg(txt, bad) { $('secMsg').textContent = txt; $('secMsg').className = bad ? 'err' : ''; }
+function secNote() {
+  const s = ACC.me && ACC.me.sec; if (!s) return;
+  $('secNote').textContent = s.weak ? 'O teu PIN é curto. Muda-o para um com 6 ou mais caracteres.' : s.code ? 'Tens um código de recuperação. Pedir outro anula o anterior.' : 'Ainda não tens código de recuperação.';
+}
+function secIn(m) {
+  if (!ACC.me) return;
+  if (m.sec) ACC.me.sec = m.sec;
+  if (typeof m.token === 'string') acctStore({ name: ACC.me.name, token: m.token });
+  secBar(); secNote();
+  if (m.err) { if ($('ovSet').hidden) toast(cleanTxt(m.err, 120), 'bad'); return secMsg(cleanTxt(m.err, 120), true); }
+  $('secPin').value = $('secNew').value = '';
+  secMsg(m.do === 'pin' ? 'PIN mudado. As outras sessões foram fechadas.' : m.do === 'out' ? 'Só este aparelho continua com sessão.' : 'Código novo criado.');
+  if (typeof m.code === 'string') showCode(m.code);
+}
+function secInit() {
+  const pin = $('secPin'), nw = $('secNew'), ask = (o) => { if (!NET.conn) return secMsg('Ainda sem ligação ao servidor.', true); secMsg('a tratar…'); netRaw({ t: 'sec', ...o }); };
+  for (const i of [pin, nw, $('recIn')]) i.addEventListener('keydown', (e) => { if (e.code !== 'Escape') e.stopPropagation(); });
+  $('btnSecBar').addEventListener('click', () => ask({ do: 'code' }));
+  $('btnCode').addEventListener('click', () => {
+    if (ACC.me && ACC.me.sec.code && !pin.value) { pin.focus(); return secMsg('Escreve o PIN atual para pedires outro código.', true); }
+    ask({ do: 'code', pin: pin.value });
+  });
+  $('btnPin').addEventListener('click', () => {
+    if (!pin.value) { pin.focus(); return secMsg('Escreve o PIN atual.', true); }
+    if (nw.value.length < 6) { nw.focus(); return secMsg('O novo precisa de 6 ou mais caracteres.', true); }
+    ask({ do: 'pin', pin: pin.value, npin: nw.value });
+  });
+  $('btnOut').addEventListener('click', () => ask({ do: 'out' }));
+  $('btnCodeCopy').addEventListener('click', () => {
+    const ok = () => { $('btnCodeCopy').textContent = 'COPIADO'; setTimeout(() => { $('btnCodeCopy').textContent = 'COPIAR'; }, 1500); };
+    const no = () => { getSelection().selectAllChildren($('codeTxt')); toast('Não consegui copiar: seleciona o código e copia à mão.', 'bad'); };
+    if (navigator.clipboard) navigator.clipboard.writeText($('codeTxt').textContent).then(ok, no); else no();
+  });
+  $('btnCodeFile').addEventListener('click', () => {
+    const a = el('a'), u = URL.createObjectURL(new Blob(['Dispensa Royale\nConta: ' + ACC.me.name + '\nCódigo de recuperação: ' + $('codeTxt').textContent + '\n'], { type: 'text/plain' }));
+    a.href = u; a.download = 'dispensa-royale-codigo.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  });
+  $('btnCodeOk').addEventListener('click', () => { $('ovCode').hidden = true; $('codeTxt').textContent = ''; const f = ACC.then; ACC.then = null; if (f) f(); });
 }
 function prefsChanged() { // junta as alterações dos sliders e manda uma vez
   if (ACC.quiet || !ACC.me) return;
@@ -5432,14 +5477,18 @@ function onRank(m) { // fim de um deathmatch: pontos novos de um jogador
   renderAcct(); renderLobby();
 }
 // ---------------- ecrã de entrada: sem conta não há menu ----------------
-function gateMode(create) {
-  ACC.create = create;
+function gateMode(create, rec) { // rec = esqueci-me do PIN
+  ACC.create = create; ACC.rec = !!rec;
+  $('recLab').hidden = !rec; $('gateTabs').hidden = ACC.rec; $('btnForgot').textContent = rec ? 'Voltar a Entrar' : 'Esqueci-me do PIN'; $('btnForgot').hidden = create;
+  $('pinLab').textContent = rec ? 'PIN ou palavra-passe nova (6 ou mais caracteres)' : create ? 'PIN ou palavra-passe (6 ou mais caracteres)' : 'PIN ou palavra-passe'; $('pinIn').value = '';
   for (const [id, on] of [['tabLogin', !create], ['tabNew', create]]) { $(id).className = on ? 'on' : ''; $(id).setAttribute('aria-pressed', on); }
-  $('btnLogin').textContent = create ? 'Criar conta' : 'Entrar'; $('pinIn').autocomplete = create ? 'new-password' : 'current-password'; acctMsg('');
+  $('btnLogin').textContent = rec ? 'Recuperar conta' : create ? 'Criar conta' : 'Entrar'; $('pinIn').autocomplete = create || rec ? 'new-password' : 'current-password'; acctMsg('');
 }
 function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da conta
   ACC.me = null; ACC.ready = true; acctStore(null); USERS.list = []; NET.conn = true;
   $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = $('ovRanks').hidden = $('ovArs').hidden = $('ovFeats').hidden = $('ovProf').hidden = true;
+  if (!$('ovCode').hidden) { $('ovCode').hidden = true; ACC.then = null; }
+  if (ACC.rec || ACC.create) gateMode(false);
   acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
 }
 // ---------------- jogadores registados, convites e avisos ----------------
@@ -5623,13 +5672,18 @@ function acctInit() {
     const name = cleanTxt(ni.value, 12).trim();
     if (!NET.conn) return acctMsg('Ainda sem ligação ao servidor.', true);
     if (name.length < 2) { ni.focus(); return acctMsg('Escreve um nome com pelo menos 2 letras.', true); }
-    if (!/^\d{4,6}$/.test(pin.value)) { pin.focus(); return acctMsg('O PIN tem de ter 4 a 6 dígitos.', true); }
+    if (ACC.rec && $('recIn').value.replace(/[^0-9a-z]/gi, '').length !== 16) { $('recIn').focus(); return acctMsg('O código tem 16 letras e números.', true); }
+    const min = ACC.create || ACC.rec ? 6 : 4;
+    if (pin.value.length < min) { pin.focus(); return acctMsg(min === 6 ? 'Usa 6 ou mais caracteres (números, letras ou ambos).' : 'Escreve o teu PIN.', true); }
+    if (ACC.rec) { acctMsg('a recuperar…'); return netRaw({ t: 'rec', dev: myDev(), name, code: $('recIn').value, pin: pin.value }); }
     acctMsg('a entrar…'); netRaw({ t: 'login', dev: myDev(), name, pin: pin.value, create: ACC.create });
   };
   for (const i of [ni, pin, $('roomIn'), $('ntfyIn')]) i.addEventListener('keydown', (e) => e.stopPropagation()); // escrever não mexe no jogo
-  pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, ''); });
+  $('recIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') pin.focus(); });
+  $('btnForgot').addEventListener('click', () => { gateMode(false, !ACC.rec); if (ACC.rec) $(ni.value ? 'recIn' : 'nameIn').focus(); });
+  secInit();
   pin.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-  ni.addEventListener('keydown', (e) => { if (e.key === 'Enter') pin.focus(); });
+  ni.addEventListener('keydown', (e) => { if (e.key === 'Enter') (ACC.rec ? $('recIn') : pin).focus(); });
   $('btnLogin').addEventListener('click', go); $('tabLogin').addEventListener('click', () => gateMode(false)); $('tabNew').addEventListener('click', () => gateMode(true));
   $('btnLogout').addEventListener('click', () => netRaw({ t: 'logout', token: ACC.saved ? ACC.saved.token : '' }));
   $('btnLb').addEventListener('click', openLb); $('btnWard').addEventListener('click', openWard);
@@ -5641,7 +5695,7 @@ function acctInit() {
   $('btnArs').addEventListener('click', () => openArsenal()); $('btnArsClose').addEventListener('click', () => { if (!ARSU.reel) $('ovArs').hidden = true; });
   for (const b of $('arsTabs').children) b.addEventListener('click', () => { ARSU.tab = b.dataset.t; if (b.dataset.t === 'trades') { netRaw({ t: 'trades' }); $('arsBadge').style.background = ''; } renderArsenal(); });
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && !ARSU.reel) $('ovArs').hidden = true; });
-  $('btnSet').addEventListener('click', () => { $('ovSet').hidden = false; $('ntfyBox').hidden = !ACC.me; });
+  $('btnSet').addEventListener('click', () => { $('ovSet').hidden = false; $('ntfyBox').hidden = $('secBox').hidden = !ACC.me; secMsg(''); $('secPin').value = $('secNew').value = ''; secNote(); });
   for (const [b, o] of [['btnLbClose', 'ovLb'], ['btnWardClose', 'ovWard'], ['btnSetClose', 'ovSet']]) $(b).addEventListener('click', () => { $(o).hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = $('ovWard').hidden = $('ovSet').hidden = true; });
   $('sexM').addEventListener('click', () => pickOutfit(ACC.outfit.split(':')[0])); $('sexF').addEventListener('click', () => pickOutfit(ACC.outfit.split(':')[0] + ':F'));

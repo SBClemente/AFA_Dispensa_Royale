@@ -67,6 +67,7 @@ const sysHtml = () => { const s = TM.stats, b = (v, t) => `<b style="color:${v >
  · RAM jogo ${s.mem.rss} MB (heap ${s.mem.heap}) · RAM PC ${b(100 * s.mem.used / (s.mem.total || 1), s.mem.used + ' / ' + s.mem.total + ' MB')}
  · temp ${s.temp == null ? 'N/A' : b(s.temp, s.temp + ' °C')}<br>rede: ${s.net.clients} ligados · ${s.net.msgInS}/${s.net.msgOutS} msg/s (in/out) · ${s.net.kbInS}/${s.net.kbOutS} KB/s · lag ${b(s.lag.max * 2, s.lag.mean + ' ms (máx ' + s.lag.max + ')')}</p>`; };
 
+const isLocal = (a) => /^(::ffff:)?127\.|^::1$/.test(String(a || ''));
 // ---------------- HTTP ----------------
 const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
@@ -74,7 +75,7 @@ const server = http.createServer((req, res) => {
   if (url === '/' || url === '/index.html') {
     return fs.readFile(GAME, (err, data) => {
       if (err) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Falta client/index.html'); }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Referrer-Policy': 'same-origin' });
       res.end(data);
     });
   }
@@ -94,9 +95,10 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify({ coop: lbList(100).map(([name, t, acc, n, runs, at, dev]) => ({ name, t, acc, n, runs, at, dev })) }));
   }
   if (url === '/status') {
-    const tables = [...rooms.values()].map((r) => `<h2>sala "${esc(r.name)}" · ${pvp(r) ? MODE_NAME[r.mode] + (r.over ? ' (acabou)' : ' · faltam ' + Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) + ' s') : 'co-op'} · ronda ${r.round}</h2><table><tr><th>jogador</th><th>estado</th><th>vida</th><th>abates</th><th>mortes</th><th>IP</th><th>ligado há</th></tr>` +
+    const loc = !req.headers['x-forwarded-for'] && isLocal(req.socket.remoteAddress); // os IPs só aparecem a quem abre a página no próprio servidor
+    const tables = [...rooms.values()].map((r) => `<h2>sala "${esc(r.name)}" · ${pvp(r) ? MODE_NAME[r.mode] + (r.over ? ' (acabou)' : ' · faltam ' + Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) + ' s') : 'co-op'} · ronda ${r.round}</h2><table><tr><th>jogador</th><th>estado</th><th>vida</th><th>abates</th><th>mortes</th>${loc ? '<th>IP</th>' : ''}<th>ligado há</th></tr>` +
       [...r.clients.values()].map((c) => `<tr><td><span style="background:${esc(c.color)}"></span>${esc(c.name)}${DEV_TXT[c.dev] || ''}${c.id === r.hostId ? ' ⚑' : ''}</td>` +
-        `<td>${esc(STATE[c.s] || '?')}</td><td>${c.s === 1 ? c.hp : '-'}</td><td>${c.kills}</td><td>${c.deaths}</td><td>${esc(c.ip)}</td><td>${mins(c.joined)}</td></tr>`).join('') + '</table>').join('');
+        `<td>${esc(STATE[c.s] || '?')}</td><td>${c.s === 1 ? c.hp : '-'}</td><td>${c.kills}</td><td>${c.deaths}</td>${loc ? `<td>${esc(c.ip)}</td>` : ''}<td>${mins(c.joined)}</td></tr>`).join('') + '</table>').join('');
     const lobby = [...clients.values()].filter((c) => c.ready && !c.room).map((c) => esc(c.name)).join(', ');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(`<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta http-equiv="refresh" content="2"><title>Dispensa Royale · salas</title>
@@ -115,7 +117,8 @@ server.on('upgrade', (req, sock) => {
   const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
   sock.setNoDelay(true);
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().replace(/^::ffff:/, '');
+  const fwd = isLocal(req.socket.remoteAddress) ? String(req.headers['x-forwarded-for'] || '').split(',').pop() : ''; // só o proxy deste PC pode dizer o IP; vale o último, que é o que ele acrescenta
+  const ip = String(fwd || req.socket.remoteAddress || '').trim().replace(/^::ffff:/, '');
   const c = { id: nextId++, sock, name: 'Soldado', color: COLORS[colorI++ % COLORS.length], ip, room: null,
     base: baseUrl(req), joined: Date.now(), ready: false, // ready = com conta autenticada
     acct: null, dev: '', rdev: '', outfit: PF.validOutfit(), // dev = aparelho agora; rdev = aparelho(s) usados nesta ronda
@@ -217,11 +220,38 @@ function coopRecords(r) { // fim de uma ronda co-op ganha: tempo da ronda + prec
   }
   return out;
 }
+function signOut(c, msg) { // volta ao ecrã de entrada
+  if (c.room) leaveRoom(c);
+  PF.touch(c.acct); c.acct = null; c.rp = null; c.ready = false; usersDirty = true; send(c, { t: 'auth', msg });
+}
+function kick(key, but, msg) { for (const o of [...clients.values()]) if (o !== but && o.ready && o.acct === key) signOut(o, msg); } // as outras sessões desta conta
+function authDone(c, p, how) { // login e recuperação são assíncronos: um pedido de cada vez por ligação
+  c.busy = true;
+  p.then((a) => {
+    c.busy = false; if (c.dead || c.ready) return;
+    if (a.err) return send(c, { t: 'acctErr', msg: a.err });
+    if (a.recovered) kick(a.key, c, 'O PIN desta conta foi mudado. Entra com o novo.');
+    enter(c, a); L.info('NET', `+ ${c.name} ${a.created ? 'criou conta' : how} (${c.ip}) · ${clients.size} online`);
+  }).catch((e) => { c.busy = false; L.err('NET', 'entrada: ' + e.message); });
+}
+function security(c, m) { // Definições > Conta: código de recuperação, mudar o PIN, fechar as outras sessões
+  if (c.busy) return;
+  const key = c.acct, p = m.do === 'code' ? PF.recNew(key, m.pin, c.ip) : m.do === 'pin' ? PF.changePin(key, m.pin, m.npin, c.ip) : m.do === 'out' ? Promise.resolve(PF.outOthers(key)) : null;
+  if (!p) return;
+  c.busy = true;
+  p.then((a) => {
+    c.busy = false;
+    if (a.token) kick(key, c, m.do === 'pin' ? 'O PIN desta conta foi mudado. Entra com o novo.' : 'A sessão foi terminada noutro aparelho.');
+    if (c.dead || c.acct !== key) return;
+    send(c, { t: 'sec', do: m.do, err: a.err, code: a.code, token: a.token, sec: PF.view(key).sec });
+    if (!a.err) L.info('NET', `🔒 ${c.name}: ${{ code: 'código de recuperação novo', pin: 'mudou o PIN', out: 'fechou as outras sessões' }[m.do]}`);
+  }).catch((e) => { c.busy = false; L.err('NET', 'conta: ' + e.message); });
+}
 function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume): só agora entra no menu
   const v = PF.view(a.key); c.acct = a.key; c.outfit = v.outfit; c.rp = v.rp; c.name = uniqueName(v.name, c); c.ready = true; PF.touch(a.key); PF.setDev(a.key, c.dev);
   send(c, { t: 'hi', id: c.id, name: c.name, color: c.color });
   send(c, { t: 'rooms', list: roomList() }); send(c, userList());
-  send(c, { t: 'acct', ...v, token: a.token, created: a.created });
+  send(c, { t: 'acct', ...v, token: a.token, created: a.created, code: a.code, recovered: a.recovered });
   c.sk = INV.skinsOf(a.key); send(c, INV.view(a.key)); send(c, INV.tradesOf(a.key)); // arsenal: skins, caixas e trocas
   for (const i of takeInvites(a.key)) send(c, i);
   usersDirty = true;
@@ -365,6 +395,7 @@ function onMsg(c, txt) {
   let m; try { m = JSON.parse(txt); } catch (e) { return; }
   if (!m || typeof m !== 'object' || Array.isArray(m)) return;
   if (!c.ready) {
+    if (c.busy) return;
     if (m.dev) c.dev = devOf(m);
     let a = null; // sem conta só se aceita o auto-login (hello) e o ecrã ENTRAR / CRIAR CONTA (login)
     if (m.t === 'hello') {
@@ -372,17 +403,17 @@ function onMsg(c, txt) {
       a = m.token ? PF.resume(clean(m.acct), m.token) : null;
       if (!a) return send(c, { t: 'auth', msg: m.token ? 'A sessão expirou. Entra outra vez com o PIN.' : '' });
     } else if (m.t === 'login') {
-      a = PF.login(clean(m.name, 12, ''), m.pin, c.ip, c.outfit, m.create === true);
-      if (a.err) return send(c, { t: 'acctErr', msg: a.err });
+      return authDone(c, PF.login(clean(m.name, 12, ''), m.pin, c.ip, c.outfit, m.create === true), 'entrou');
+    } else if (m.t === 'rec') { // esqueci-me do PIN
+      return authDone(c, PF.recover(clean(m.name, 12, ''), m.code, m.pin, c.ip), 'recuperou a conta');
     } else return;
-    enter(c, a); L.info('NET', `+ ${c.name} ${a.created ? 'criou conta' : 'entrou'} (${c.ip}) · ${clients.size} online`);
+    enter(c, a); L.info('NET', `+ ${c.name} entrou (${c.ip}) · ${clients.size} online`);
     return;
   }
+  if (m.t === 'sec') return security(c, m);
   if (m.t === 'logout') {
-    if (c.room) leaveRoom(c);
     L.info('NET', `- ${c.name} saiu da conta`);
-    PF.touch(c.acct); PF.logout(c.acct, m.token); c.acct = null; c.rp = null; c.ready = false; usersDirty = true;
-    return send(c, { t: 'auth', msg: '' });
+    PF.logout(c.acct, m.token); return signOut(c, '');
   }
   if (m.t === 'invite') return invite(c, clean(m.name, 12, ''));
   if (m.t === 'ntfy') return PF.setNtfy(c.acct, m.topic) ? toast(c, PF.ntfyOf(c.acct) ? 'Avisos no telemóvel ligados.' : 'Avisos no telemóvel desligados.') : toast(c, 'Tópico inválido: usa letras, números, - e _ (até 64).', 1);
