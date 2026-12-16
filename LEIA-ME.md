@@ -61,7 +61,8 @@ sudo ufw allow 8080/tcp
 
 ## Controlos
 - WASD mover · rato olhar · clique disparar · espaço saltar · R / botão direito escudo (gasta stamina; a 0 = GUARD BREAK)
-- Shift correr (stamina) · C ou Ctrl agachar (só a câmara desce; mais lento e mais preciso, sem sprint) · F entrar/sair do Chipmunk
+- Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F entrar/sair do Chipmunk
+- **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora
 - Nas outras aeronaves (Dogfight e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16) e **botão direito / R** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 ou 2 volta à arma) · no telemóvel, botão FACA
@@ -69,7 +70,7 @@ sudo ufw allow 8080/tcp
 
 ### Telemóvel
 
-- Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: sprint), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ESCUDO liga/desliga com um toque; ⋯ abre AGACHAR e FACA. FOGO e SALTO continuam a funcionar à mão.
+- Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: sprint), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ESCUDO liga/desliga com um toque; ⋯ abre AGACHAR, DEITAR e FACA. FOGO e SALTO continuam a funcionar à mão.
 - Cada ajuda desliga-se em **Definições** ou na **Pausa**. Sem "Controlos simples" tudo é manual (ESCUDO e FOGO: manter premido).
 - No avião: joystick acelera e vira, SOBE/DESCE, FOGO (manual), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
 - Sem barra de endereços: no menu do browser (iPhone: Partilhar) escolhe **Adicionar ao Ecrã Principal** e abre o jogo pelo ícone. No iPhone é a forma mais segura de ter ecrã inteiro.
@@ -80,6 +81,7 @@ sudo ufw allow 8080/tcp
 ## Modos (salas separadas)
 - **CO-OP**: todos contra os bots e a Berts. Zero fogo amigo (cliente e servidor). Ataques aéreos de 20 em 20 s.
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
+  No cartão CO-OP escolhes **1, 2 ou 3 jogadores**: o servidor não deixa entrar mais. A equipa ganha ao eliminar todos os inimigos e perde quando todos os jogadores forem abatidos.
 - **DEATHMATCH (FFA)**: só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
@@ -109,7 +111,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Cimo do roupeiro**: só lá se chega de Chipmunk. Tem pista marcada (aterra no sentido do comprimento), uma mala e uma caixa como cobertura e uma estação de cura.
 
 ## Vitórias e campeão da sala
-- O quadro (Tab e fim da partida) tem a coluna **V**: vitórias de cada jogador nesta sala (CO-OP: ganhar a ronda; DEATHMATCH: acabar em 1.º com pelo menos 1 abate). Sair da sala põe a contagem a zero.
+- O quadro (Tab e fim da partida) tem a coluna **V**: vitórias de cada jogador nesta sala (CO-OP: a equipa toda, quando limpa o quarto; DEATHMATCH: acabar em 1.º com pelo menos 1 abate). Sair da sala põe a contagem a zero.
 - Quem tem mais vitórias é o **campeão** 👑 (coroa no quadro e no nome; em empate, todos os empatados): aura dourada, **G3 dourada** com disparo cintilante e **escudo medieval dourado**.
 - Nos outros jogadores vê-se o que têm na mão: a arma ou o escudo erguido.
 - Cada inimigo abatido mostra uma caveira vermelha por cima durante 4 s, que depois desvanece.

@@ -9,7 +9,7 @@ const http = require('http'), https = require('https'), fs = require('fs'), path
 const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
 const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SK = require('../client/skins.js'), DY = require('./daily');
-const MAX_CLIENTS = 64, ROOM_MAX = 14, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
+const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 3, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
 // eventos do mundo que só o anfitrião da sala pode mandar
@@ -27,6 +27,13 @@ const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : 'COOP')
 // deathmatch: a aeronave da secretária é uma das 9 da frota, sorteada (nunca a mesma 2 vezes seguidas) e trocada de tempos a tempos
 const FLEET_N = 9, CT_MS = 45000;
 function newCt(r) { let k; do k = Math.floor(Math.random() * FLEET_N); while (k === r.ct); r.ct = k; r.ctAt = Date.now() + CT_MS; return k; }
+const coopMax = (m) => ([1, 2, 3].includes(m.max) ? m.max : 0); // lotação pedida no co-op (0 = tanto faz)
+// altura do boneco por postura (0 de pé, 1 agachado, 2 deitado), igual a STANCE em src/game.html; folga para o arredondamento
+const STANCE_H = [0.105, 0.0651, 0.0315], STANCE_MS = 300;
+function hitOk(t, y) { // o tiro acertou a uma altura onde o alvo tem corpo? (a postura anterior ainda vale 300 ms, pelo atraso da rede)
+  const top = Math.max(STANCE_H[t.cr], Date.now() - t.crAt < STANCE_MS ? STANCE_H[t.cr0] : 0);
+  return typeof y === 'number' && y >= -0.01 && y <= top + 0.002;
+}
 const clean = (s, n = 12, def = 'Soldado') => String(s || '').normalize('NFC').replace(/[^\p{L}\p{N} _.\-]|[\u115f\u1160\u3164\uffa0]/gu, '').replace(/ +/g, ' ').trim().slice(0, n).trim() || def;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const por = (n) => String(n).slice(0, 40).replace(/^a /, 'pela ').replace(/^o /, 'pelo ').replace(/^(?!pel)/, 'por ');
@@ -42,7 +49,7 @@ const info = (c) => ({ id: c.id, name: c.name, color: c.color, o: c.outfit, s: c
 const devOf = (m) => (m.dev === 'm' || m.dev === 'p' ? m.dev : ''); // aparelho dito pelo jogo: telemóvel (m) ou PC (p)
 const DEV_TXT = { m: ' 📱', p: ' 💻', x: ' 📱💻' };
 const roomList = () => [...rooms.values()].map((r) => { const cl = [...r.clients.values()]; // lobby: modo, lotação, quem está a jogar e tempo que falta
-  return { id: r.id, name: r.name, mode: r.mode, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, max: ROOM_MAX, round: r.round,
+  return { id: r.id, name: r.name, mode: r.mode, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, max: r.max, round: r.round,
     play: cl.filter((c) => c.s === 1).length, cols: cl.map((c) => c.color), rk: cl.map(rpOf), over: !!r.over, left: pvp(r) && !r.over ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0 }; });
 
 function statusJson() { // tudo o que o monitor e o /status precisam
@@ -112,7 +119,7 @@ server.on('upgrade', (req, sock) => {
   const c = { id: nextId++, sock, name: 'Soldado', color: COLORS[colorI++ % COLORS.length], ip, room: null,
     base: baseUrl(req), joined: Date.now(), ready: false, // ready = com conta autenticada
     acct: null, dev: '', rdev: '', outfit: PF.validOutfit(), // dev = aparelho agora; rdev = aparelho(s) usados nesta ronda
-    vis: true, s: 0, hp: 100, kills: 0, deaths: 0, buf: Buffer.alloc(0), frag: [], fragLen: 0, last: Date.now(), dead: false };
+    vis: true, s: 0, cr: 0, cr0: 0, crAt: 0, fly: false, hp: 100, kills: 0, deaths: 0, buf: Buffer.alloc(0), frag: [], fragLen: 0, last: Date.now(), dead: false };
   clients.set(c.id, c);
   sock.on('data', (d) => { try { onData(c, d); } catch (e) { L.warn('NET', `erro na mensagem de ${c.name}: ${e.message}`); drop(c); } });
   sock.on('close', () => drop(c));
@@ -186,9 +193,10 @@ const career = (c, d) => { if (c && c.acct) { PF.add(c.acct, d); DY.add(c.acct, 
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
 function roundDone(r, winner) { // fim de ronda: conta para quem jogou
   for (const c of r.clients.values()) {
-    if (c.played || c === winner) {
-      career(c, { roundsPlayed: 1, wins: c === winner ? 1 : 0 }); if (c.acct) PF.devRound(c.acct, c.dev);
-      const g = c.acct && INV.round(c.acct, c === winner); // créditos e caixas do arsenal
+    const won = winner === c || (winner === 'team' && c.played); // co-op: ganha a equipa toda
+    if (c.played || won) {
+      career(c, { roundsPlayed: 1, wins: won ? 1 : 0 }); if (c.acct) PF.devRound(c.acct, c.dev);
+      const g = c.acct && INV.round(c.acct, won); // créditos e caixas do arsenal
       if (g) toast(c, `+${g.coins} créditos` + (g.crate ? ` · ganhaste uma ${SK.CRATES[g.crate].name}!` : ''));
     }
     c.played = false; sendStats(c);
@@ -259,6 +267,7 @@ function invite(c, name) {
   if (c.inv.length >= 10 || c.inv.some((i) => i.key === key && now - i.t < 10000)) return toast(c, 'Espera um pouco antes de convidar outra vez.', 1);
   if (!c.room) createRoom(c, 'coop'); // convidar a partir do menu abre logo uma sala co-op
   const r = c.room; if (!r) return toast(c, 'Não há lugar para mais salas agora.', 1);
+  if (r.clients.size >= r.max) return toast(c, `A tua sala está cheia (${r.clients.size}/${r.max}).`, 1);
   const to = [...clients.values()].filter((o) => o.ready && o.acct === key), who = PF.view(key).name, from = PF.view(c.acct).name;
   if (to.some((o) => o.room === r)) return toast(c, who + ' já está na tua sala.');
   c.inv.push({ key, t: now });
@@ -269,9 +278,10 @@ function invite(c, name) {
   const push = ntfy(key, `${from} convidou-te para jogar ${MODE_NAME[r.mode]}. O convite dura 15 minutos.`, link);
   send(c, { t: 'invited', name: who, on: 0, q, push: push ? 1 : 0 });
 }
-function createRoom(c, mode, mins, name) {
+function createRoom(c, mode, mins, name, max) {
   if (rooms.size >= MAX_ROOMS) return toast(c, 'Não há lugar para mais salas agora.', 1);
   const r = { id: nextRoom++, name: clean(name, 16, c.name), clients: new Map(), hostId: 0, round: 1, t0: 0, mode: isMode(mode) ? mode : 'coop', endAt: 0, over: false };
+  r.max = r.mode === 'coop' ? max || COOP_MAX : ROOM_MAX;
   r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
   rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]})`);
   if (pvp(r)) { r.round = 0; startFfa(r); }
@@ -328,7 +338,8 @@ function rankMatch(r) {
 }
 function joinRoom(c, r) {
   if (!c.ready || !PF.view(c.acct)) return; // sem conta válida ninguém entra numa sala
-  if (r.clients.size >= ROOM_MAX) return toast(c, 'A sala está cheia.', 1);
+  if (r === c.room) return;
+  if (r.clients.size >= r.max) return toast(c, `A sala está cheia (${r.clients.size}/${r.max}).`, 1);
   if (c.room) leaveRoom(c, true);
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
@@ -394,11 +405,11 @@ function onMsg(c, txt) {
     c.outfit = o; if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c);
     return;
   }
-  if (m.t === 'create') return createRoom(c, m.mode, m.mins, m.name);
+  if (m.t === 'create') return createRoom(c, m.mode, m.mins, m.name, coopMax(m));
   if (m.t === 'quick') { // JOGAR: a sala desse modo onde está quem convidou, senão a que tem mais gente e lugar; se não houver, cria
-    const mode = isMode(m.mode) ? m.mode : 'coop', f = roomOf(m.from);
-    const r = f && f.mode === mode && f.clients.size < ROOM_MAX ? f : [...rooms.values()].filter((x) => x.mode === mode && x.clients.size < ROOM_MAX).sort((a, b) => b.clients.size - a.clients.size)[0];
-    if (!r) return createRoom(c, mode, m.mins, m.name);
+    const mode = isMode(m.mode) ? m.mode : 'coop', f = roomOf(m.from), mx = mode === 'coop' ? coopMax(m) : 0;
+    const r = f && f.mode === mode && f.clients.size < f.max ? f : [...rooms.values()].filter((x) => x.mode === mode && (!mx || x.max === mx) && x.clients.size < x.max).sort((a, b) => b.clients.size - a.clients.size)[0];
+    if (!r) return createRoom(c, mode, m.mins, m.name, mx);
     if (r !== c.room) joinRoom(c, r); return;
   }
   if (m.t === 'join') { // convite: se essa sala já fechou, vale a sala onde está agora quem convidou
@@ -417,6 +428,8 @@ function onMsg(c, txt) {
       if (s === 1 && !r.over && !r.wonRound) { c.rdev = PF.mixDev(c.played ? c.rdev : '', c.dev); c.played = true; if (!pvp(r) && !r.t0) r.t0 = Date.now(); } // conta para rondas jogadas; o relógio do recorde co-op começa com o 1.º a jogar
       c.s = s; c.hp = Math.max(0, Math.min(100, m.hp | 0));
       if (m.f && r.mode !== 'air' && r.chipBy !== c.id) delete m.f; // dogfight: todos voam // só o piloto (pilotId) manda a posição do Chipmunk
+      c.fly = s === 1 && !!m.f; const cr = s === 1 && !c.fly && (m.cr === 1 || m.cr === 2) ? m.cr : 0;
+      if (cr !== c.cr) { c.cr0 = c.cr; c.cr = cr; c.crAt = Date.now(); }
       if (m.sf != null) { if (!pvp(r) || !r.over) { c.sf = Math.max(0, m.sf | 0); c.sh = Math.min(c.sf, Math.max(0, m.sh | 0)); } delete m.sf; delete m.sh; }
       toRoom(r, m, c); break;
     }
@@ -436,10 +449,10 @@ function onMsg(c, txt) {
         const k = [...r.clients.values()].find((o) => m.txt.startsWith(o.name + ' ')); if (k) { k.kills++; career(k, { totalKills: 1 }); }
       }
       if (m.e === 'win' && !r.wonRound) { // uma vitória por ronda
-        r.wonRound = true; const w = r.clients.get(m.w | 0); if (w) w.wins++;
-        L.info('COOP', `★★ [${r.name}] ronda ${r.round}: ${w ? 'ganhou ' + w.name + ' (' + w.wins + ' vitória' + (w.wins === 1 ? '' : 's') + ')' : 'ganharam os bots'}`);
-        const recs = w ? coopRecords(r) : []; // quarto limpo (há um vencedor): conta para os recordes
-        roundDone(r, w); toRoom(r, m, c); pushWins(r);
+        const ok = m.ok === 1; r.wonRound = true; if (ok) for (const o of r.clients.values()) if (o.played) o.wins++;
+        L.info('COOP', `★★ [${r.name}] ronda ${r.round}: ${ok ? 'vitória da equipa' : 'derrota (equipa abatida)'}`);
+        const recs = ok ? coopRecords(r) : []; // quarto limpo (equipa ganhou): conta para os recordes
+        roundDone(r, ok ? 'team' : null); toRoom(r, m, c); pushWins(r);
         for (const [o, msg] of recs) if (!o.dead) send(o, msg);
         break;
       }
@@ -486,6 +499,7 @@ function onMsg(c, txt) {
     }
     case 'pvp': { // tiro num jogador: só para esse jogador
       const t = r.clients.get(m.to | 0), d = +m.d;
+      if (t && !m.k && !t.fly && !hitOk(t, m.y)) break; // tiro/facada por cima de quem está agachado ou deitado
       if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn ? 100 : m.k ? 50 : 25)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0 }); // AWP e facada nas costas: até 100; k: míssil/rocket
       break;
     }
