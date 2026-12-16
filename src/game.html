@@ -3554,7 +3554,7 @@ function projKill(p, at, hitWorld) {
   if (!isFFA()) return;
   const R = p.kind === 'msl' ? 0.38 : 0.28; let any = false;
   for (const q of NET.peers.values()) { // dano por área, mais forte no centro (o alvo direto leva tudo)
-    if (q.st !== 'play' || q.hp <= 0 || !projTarget(q.id, _pt)) continue;
+    if (q.st !== 'play' || q.hp <= 0 || mate(q) || !projTarget(q.id, _pt)) continue;
     const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb : 0.05, dd = Math.max(0, _pt.distanceTo(at) - hb * 0.6);
     if (dd > R) continue;
     if (q.inv) { sparks(_pt, 0x8fe8ff, 6, 0.5); continue; }
@@ -3588,7 +3588,7 @@ function updateProj(dt) {
     if (p.own && isFFA()) { // espoleta de proximidade ao longo de todo o percurso deste frame (a mais de 5 m/s, só ver o ponto final deixava passar o míssil "através" do alvo)
       let best = Infinity;
       for (const q of NET.peers.values()) {
-        if (q.st !== 'play' || q.hp <= 0 || !projTarget(q.id, _pt)) continue;
+        if (q.st !== 'play' || q.hp <= 0 || mate(q) || !projTarget(q.id, _pt)) continue;
         const [dd, t] = segDist(p.pos, p.dir, len, _pt);
         if (dd < projFuseR(q, p) && t < best) best = t;
       }
@@ -3692,6 +3692,7 @@ function updateChip(dt) {
   if (C.state !== 'flying') { if (!lockEl.hidden) lockEl.hidden = true; SFX.seeker(0); if (!P.scope && camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); } }
   if (IS_TOUCH_ACTIVE) secBtn();
   if (isAir()) { airPads(dt); promptEl.hidden = true; btnPlane.style.display = 'none'; return; }
+  if (isPay()) { if (C.state === 'parked') { C.state = 'hidden'; chip.visible = false; chipTag.visible = false; } C.next = 20; promptEl.hidden = true; btnPlane.style.display = 'none'; return; } // payload: o avião é a bomba
   if (C.state === 'hidden' || C.state === 'gone') { if ((C.next -= dt) <= 0) parkChip(); }
   else if (C.state === 'parked') {
     chipTag.visible = true; chipTag.position.set(chip.position.x, chip.position.y + CHIP.spec.bb.max.y + 0.06 + Math.sin(elapsed * 4) * 0.01, chip.position.z);
@@ -4081,13 +4082,13 @@ const MAT_W = {
   fl: tileMat(tileTex('#5e6064', '#47494d', 2, 305), 0.55), // mosaico cinzento do chão (33 cm)
   wall: MAT.wall, plain: MAT.plain, wood: MAT.wood, glow: MAT.glow, cloth: MAT.cloth, floor: MAT.floor, ramp: MAT.ramp,
 };
-const HEALS_W = [[1.0, 0.03, 0.7], [1.35, 0, 8.4], [2.75, 0, 17.0], [0.6, 0.86, 14.7]].map(healPad);
+const HEALS_W = [[1.0, 0.03, 0.7], [1.35, 0, 8.4], [2.75, 0, 17.0], [0.6, 0.86, 15.3]].map(healPad);
 for (const h of HEALS_W) h.g.visible = false;
 const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (setMap troca-os pelos do quarto)
-  ffa: [[1.8, 0, 6.0], [1.8, 0, 12.4], [1.0, 0.03, 0.6], [2.25, 0.03, 0.6], [1.6, 0, 3.0], [2.5, 0, 4.4], [0.55, 0.86, 2.3],
-    [1.6, 0, 14.3], [0.6, 0.86, 15.45], [0.7, 0, 17.4], [1.58, 0, 17.05], [1.35, 0, 10.0], [2.85, 0, 11.3]],
+  ffa: [[1.8, 0, 6.0], [1.8, 0, 12.4], [1.0, 0.03, 0.6], [2.25, 0.03, 0.6], [1.6, 0, 3.0], [2.5, 0, 3.9], [0.55, 0.86, 2.3],
+    [1.6, 0, 14.3], [0.6, 0.86, 16.3], [2.2, 0, 17.0], [1.58, 0, 17.05], [1.35, 0, 10.0], [2.3, 0, 11.3]],
   chip: [1.8, 0, 6.25, 'no corredor'],
-  cargo: [[0.58, 3.2, 'no LAVATÓRIO dos chuveiros'], [1.8, 9.6, 'no CORREDOR'], [0.58, 14.7, 'no LAVATÓRIO das sanitas']],
+  cargo: [[0.58, 3.2, 'no LAVATÓRIO dos chuveiros'], [1.8, 9.6, 'no CORREDOR'], [0.58, 14.95, 'no LAVATÓRIO das sanitas']],
 };
 {
   const GW = {}; for (const k in MAT_W) GW[k] = new Geo(k === 'plain' || k === 'wood' || k === 'cloth' || k === 'ramp');
@@ -4112,19 +4113,15 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   so(0, 0, 5.0, DX0, YH, 5.15); so(DX1, 0, 5.0, XW, YH, 5.15); so(DX0, DH, 5.0, DX1, YH, 5.15);
   // corredor: x 1,0–2,6 · z 5,15–13,0
   wa('wall', 0, 0, 5.15, 1.0, YH, 13.0, PAINT, { ts: 1 });                  // oeste (portas escuras)
-  const ROOMS = [[5.35, 6.2], [10.9, 11.75]];                               // este: portas dos quartos (abertas)
-  let z = 5.15;
-  for (const [a, b] of ROOMS) {
-    wa('wall', 2.6, 0, z, XW, YH, a, PAINT, { ts: 1 }); wa('wall', 2.6, DH + 0.05, a, XW, YH, b, PAINT, { ts: 1 }); z = b;
-    wa('floor', 2.6, -0.02, a, 3.05, 0.001, b, 0xd2c8b4, { solid: false, ts: 0.6 });         // granilite do quarto
-    wa('plain', 2.6, 0, a, 2.64, 0.004, b, 0x8c8a86, NS);                                     // soleira
-    wa('plain', 3.05, 0, a, XW, YH, b, 0x5c6070);                                             // penumbra do quarto
-    for (const [p, q] of [[a - 0.05, a], [b, b + 0.05]]) wa('wood', 2.57, 0, p, 2.62, DH + 0.07, q, OAK, { ts: 0.6 }); // aros
-    wa('wood', 2.57, DH, a - 0.05, 2.62, DH + 0.07, b + 0.05, OAK, NS);
-    wa('wood', 2.62, 0, b - 0.04, 3.05, DH, b, OAK, { ts: 0.6 });                            // folha aberta para dentro
-    wa('plain', 2.9, 0.98, b - 0.06, 2.96, 1.0, b - 0.04, METAL, NS);
+  wa('wall', 2.6, 0, 5.15, XW, YH, 13.0, PAINT, { ts: 1 });                // este: quartos (portas fechadas)
+  for (const [a, b] of [[5.35, 6.2], [10.9, 11.75]]) {
+    wa('wood', 2.585, 0, a, 2.6, DH, b, OAK, { solid: false, ts: 0.6 });                     // folha fechada
+    for (const [p, q] of [[a - 0.05, a], [b, b + 0.05]]) wa('wood', 2.57, 0, p, 2.6, DH + 0.07, q, OAK, { ts: 0.6 }); // aros
+    wa('wood', 2.57, DH, a - 0.05, 2.6, DH + 0.07, b + 0.05, OAK, NS);
+    wa('plain', 2.56, 0.98, a + 0.06, 2.585, 1.0, a + 0.17, METAL, NS); wa('plain', 2.575, 0.94, a + 0.08, 2.585, 1.04, a + 0.12, METAL, NS); // puxador e espelho
+    wa('plain', 2.582, 1.55, (a + b) / 2 - 0.05, 2.585, 1.65, (a + b) / 2 + 0.05, 0x8a6a3a, NS); // número do quarto
+    wa('plain', 2.5, 0, a + 0.1, 2.57, 0.012, b - 0.1, 0x3a5a8a);                            // tapete à porta
   }
-  wa('wall', 2.6, 0, z, XW, YH, 13.0, PAINT, { ts: 1 });
   wa('wall', 2.3, 0, 8.7, 2.6, YH, 9.15, PAINT, { ts: 1 });                // pilar
   wa('plain', 2.25, 0, 9.2, 2.55, 0.18, 9.5, 0xf2f2f2);                    // caixote branco do lixo
   wa('cloth', 2.23, 0.16, 9.18, 2.57, 0.33, 9.52, 0x1c1c20);               // saco preto
@@ -4163,7 +4160,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   wa('tR', 0, 0, 13.15, 0.3, YH, ZD - 0.15, WHT); wa('tR', 2.9, 0, 13.15, XW, YH, ZD - 0.15, WHT);
   wa('tW', 0, 0, ZD - 0.15, XW, YH, ZD, WHT);
   wa('tY', 2.896, 0, 15.95, 2.9, YH, 16.3, WHT, NS);                        // risca amarela
-  wa('tW', 2.896, 0, 16.6, 2.9, YH, ZD - 0.15, WHT, NS);                     // dentro da cabine: branco
+  wa('tW', 2.896, 0, 16.5, 2.9, YH, ZD - 0.15, WHT, NS);                     // dentro da cabine: branco
   // ---- portas de entrada (abertas contra a parede, como nas fotos) ----
   wa('wood', DX1 - 0.04, 0, 4.17, DX1, 2.03, 5.0, OAK, { ts: 0.6 }); wa('plain', DX1 - 0.07, 0.98, 4.3, DX1 - 0.04, 1.0, 4.42, METAL, NS);
   wa('wood', DX1 - 0.04, 0, 13.15, DX1, 2.03, 13.98, OAK, { ts: 0.6 }); wa('plain', DX1 - 0.07, 0.98, 13.73, DX1 - 0.04, 1.0, 13.85, METAL, NS);
@@ -4193,10 +4190,18 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   for (let i = 0; i < 5; i++) wa('cloth', 0.36 + i * 0.08, 0.15, 1.13 + (i % 2) * 0.05, 0.44 + i * 0.08, 1.97, 1.17 + (i % 2) * 0.05, 0xf2f0e8); // cortina 1 (corrida a um lado)
   for (let i = 0; i < 6; i++) wa('cloth', 2.37 + i * 0.08, 0.2, 1.13 + (i % 2) * 0.05, 2.45 + i * 0.08, 1.97, 1.17 + (i % 2) * 0.05, 0xf2f0e8);
   wa('tY', 0.3, 0, 1.37, 2.9, 0.005, 1.7, WHT, { solid: false, ts: 0.2 });   // faixa amarela no chão
+  // champôs na prateleira, chinelos à porta dos chuveiros, toalha por cima da porta, saco da roupa
+  for (const [x, h, c] of [[1.3, 0.2, 0x3a8ad0], [1.38, 0.16, 0xf0f0f0], [2.62, 0.18, 0xe07a20], [2.7, 0.22, 0x20a060]]) wa('plain', x, 1.12, 0.17, x + 0.06, 1.12 + h, 0.23, c, NS);
+  for (const [x, z, c] of [[0.62, 1.8, 0x1a3a8a], [0.75, 1.82, 0x1a3a8a], [2.0, 1.95, 0x202020], [2.12, 1.9, 0x202020]]) wa('plain', x, 0, z, x + 0.1, 0.025, z + 0.27, c);
+  wa('cloth', 2.0, 1.72, 1.38, 2.27, 2.03, 1.42, 0xe8e4d8, NS);                // toalha por cima da porta 2
+  wa('cloth', 2.35, 0, 4.4, 2.78, 0.42, 4.85, 0x5a6a3a);                       // saco da roupa (cobertura junto à porta)
+  wa('cloth', 2.4, 0.42, 4.45, 2.72, 0.48, 4.8, 0x4a5a30);
   // sanitas (fundo da casa de banho): frente em z = 16,6
-  const ZF = 16.6;
-  part(1.13, ZF, 1.17, ZD - 0.15); part(2.0, ZF, 2.04, ZD - 0.15); part(1.17, ZF - 0.02, 1.3, ZF + 0.02); part(2.73, ZF - 0.02, 2.9, ZF + 0.02);
-  for (const x of [1.15, 2.02, 2.8]) foot(x, ZF);
+  const ZF = 16.5;
+  wa('tW', 0, 0, ZF, 1.13, YH, ZD - 0.15, WHT);                             // as cabines encostam à parede do lavatório (não há espaço ao lado)
+  wa('tR', 1.126, 0, ZF + 0.5, 1.13, YH, ZF + 0.68, WHT, NS);                // risca vermelha dentro da cabine
+  part(2.0, ZF, 2.04, ZD - 0.15); part(1.13, ZF - 0.02, 1.3, ZF + 0.02); part(2.73, ZF - 0.02, 2.9, ZF + 0.02);
+  for (const x of [2.02, 2.8]) foot(x, ZF);
   leaf(1.3, ZF - 0.02, 1, -1.35, 0x2c3c86); leaf(2.73, ZF - 0.02, -1, -0.5, 0x2c3c86);
   GW.plain.cyl('x', 2.02, 2.02, ZF, 0.016, 1.8, METAL, 8);
   for (const xc of [1.585, 2.46]) {
@@ -4208,9 +4213,9 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
     GW.plain.cyl('x', xc - 0.32, 0.7, ZD - 0.55, 0.055, 0.11, 0xfafafa, 12); so(xc - 0.38, 0.645, ZD - 0.61, xc - 0.27, 0.755, ZD - 0.49); // rolo de papel
     GW.plain.cyl('y', xc + 0.32, 0.18, ZD - 0.3, 0.07, 0.36, 0xeeeeee, 12); so(xc + 0.25, 0, ZD - 0.37, xc + 0.39, 0.36, ZD - 0.23); // piaçaba / balde: degrau para a sanita
   }
-  wa('tY', 1.15, 0, ZF - 0.35, 2.9, 0.005, ZF, WHT, { solid: false, ts: 0.2 });
+  wa('tY', 0.88, 0, ZF - 0.35, 2.9, 0.005, ZF, WHT, { solid: false, ts: 0.2 });
   // ---- lavatórios: armários, tampo de granito, 2 lavatórios, espelho com luz, tijolo de vidro ----
-  const sinks = (z0, z1, cab, items) => {
+  const sinks = (z0, z1, cab, items, mEnd = z1) => {
     wa('wood', 0.3, 0, z0, 0.84, 0.82, z1, cab, { ts: 0.6 });
     for (let zz = z0 + 0.5; zz < z1 - 0.1; zz += 0.5) wa('plain', 0.84, 0.05, zz - 0.004, 0.845, 0.78, zz + 0.004, 0x1a1a1a, NS); // juntas das portas
     wa('plain', 0.3, 0.82, z0 - 0.02, 0.88, 0.86, z1 + 0.02, GRAN, { ts: 0.4 });
@@ -4218,12 +4223,14 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
       GW.plain.cyl('y', 0.57, 0.862, zz, 0.19, 0.006, 0xf8f8f8, 18); GW.plain.cyl('y', 0.57, 0.864, zz, 0.15, 0.003, 0xd8dcdc, 18);
       wa('plain', 0.33, 0.86, zz - 0.02, 0.37, 0.97, zz + 0.02, METAL); wa('plain', 0.33, 0.95, zz - 0.012, 0.44, 0.97, zz + 0.012, METAL, NS); // torneira
     }
-    wa('plain', 0.3, 1.0, z0 + 0.05, 0.31, 1.86, z1 - 0.05, 0x8d9ca8, NS);   // espelho
-    wa('plain', 0.31, 1.88, z0 + 0.15, 0.39, 1.97, z1 - 0.15, 0xe6e6e6); wa('glow', 0.39, 1.9, z0 + 0.17, 0.392, 1.95, z1 - 0.17, 0xfff6dc, NS);
+    wa('plain', 0.3, 1.0, z0 + 0.05, 0.31, 1.86, mEnd - 0.05, 0x8d9ca8, NS);   // espelho
+    wa('plain', 0.31, 1.88, z0 + 0.15, 0.39, 1.97, mEnd - 0.15, 0xe6e6e6); wa('glow', 0.39, 1.9, z0 + 0.17, 0.392, 1.95, mEnd - 0.17, 0xfff6dc, NS);
     for (const [zz, w, h, c] of items) wa('plain', 0.45, 0.86, zz, 0.45 + w, 0.86 + h, zz + w, c); // frascos (cobertura)
   };
   sinks(2.0, 4.35, 0x6a1424, [[2.15, 0.06, 0.18, 0xe8a8c4], [2.25, 0.05, 0.14, 0xf4f4f4], [3.15, 0.07, 0.12, 0x7a3fa0], [3.3, 0.16, 0.08, 0xc02838], [4.05, 0.05, 0.2, 0x5aa040]]);
-  sinks(13.7, 15.75, 0x1d2444, [[13.85, 0.06, 0.22, 0xd02020], [13.95, 0.05, 0.16, 0xe87a20], [14.6, 0.05, 0.12, 0x3fb0a0], [15.45, 0.06, 0.2, 0xf4f4f4]]);
+  sinks(13.7, ZF, 0x1d2444, [[13.85, 0.06, 0.22, 0xd02020], [13.95, 0.05, 0.16, 0xe87a20], [14.15, 0.05, 0.12, 0x3fb0a0], [16.05, 0.06, 0.2, 0xf4f4f4]], 15.95);
+  wa('tW', 0.3, 0.86, 15.95, 0.305, YH, ZF, WHT, NS); wa('tR', 0.3, 0.86, 16.18, 0.306, YH, 16.3, WHT, NS); // fim do lavatório: azulejo branco com risca vermelha
+  for (const [a, b, c] of [[16.0, 16.17, 0xe8e4d8], [16.31, 16.46, 0x9ab8d8]]) { wa('plain', 0.3, 1.62, a - 0.02, 0.36, 1.64, b + 0.02, METAL, NS); wa('cloth', 0.31, 0.95, a, 0.37, 1.63, b, c); } // toalhas penduradas
   wa('plain', 0.3, 0.86, 4.0, 0.45, YH, 4.35, 0xcfe2e4, { ts: 0.2 });       // tijolo de vidro (balneário)
   wa('plain', 0.3, 0.86, 13.15, 0.45, YH, 13.55, 0xcfe2e4, { ts: 0.2 });    // tijolo de vidro (sanitas)
   // ---- toalheiros (radiadores de barras): sobem-se barra a barra ----
@@ -4235,7 +4242,6 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   rad(2.0, 2.66, [[2.02, 2.32, 0.7, 1.45, 0xe9e5da]]);
   rad(13.6, 14.24, [[13.62, 13.9, 0.55, 1.2, 0xe0ddd2]]);
   for (const zz of [13.4, 13.48]) wa('plain', 2.84, 0, zz, 2.88, YH, zz + 0.04, 0xf4f4f4);            // canos brancos
-  wa('cloth', 0.3, 0.9, 16.2, 0.36, 1.5, 16.6, 0xd8d4c8);                                                // toalha pendurada
   // ---- luzes fluorescentes no teto ----
   for (const zz of [2.4, 4.2, 14.3, 16.0]) {
     wa('plain', 0.9, YH - 0.1, zz - 0.05, 2.3, YH - 0.04, zz + 0.05, 0xd8dadc, NS);
@@ -4251,7 +4257,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
       .quad(B0, B3, T3, T0, color, 0.4).quad(B1, T1, T2, B2, color, 0.4);
   };
   wramp(0.88, 3.05, 2.35, 3.3, 0.86, 0, 0xe0c090);    // chão -> lavatório do balneário
-  wramp(0.88, 15.3, 2.2, 15.55, 0.86, 0, 0xe0c090);   // chão -> lavatório das sanitas
+  wramp(0.88, 14.85, 1.55, 15.1, 0.9, 0, 0xe0c090);   // chão -> lavatório das sanitas (curta: não corta o caminho da aeronave-bomba)
   for (const k in GW) { const m = new T.Mesh(GW[k].build(), MAT_W[k]); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = !['fl', 'wall', 'tW', 'tN', 'tR', 'tY', 'floor', 'glow'].includes(k); WCG.add(m); }
 }
 const SUN_Q = sun.position.clone();
@@ -4610,7 +4616,7 @@ function knifeAttack() {
   const reach = rayWorld(O, Dv, KNIFE.reach), r = rayBots(reach, false), pr = NET.on ? rayPeers(r.t) : null;
   if (pr && pr.p) {
     _hit.copy(_d).multiplyScalar(pr.t).add(_o);
-    if (!isFFA()) return; // co-op: sem fogo amigo
+    if (!isFFA() || mate(pr.p)) return; // co-op e colegas do payload: sem fogo amigo
     const p = pr.p, back = (-Math.sin(P.yaw)) * (-Math.sin(p.yaw)) + (-Math.cos(P.yaw)) * (-Math.cos(p.yaw)) > 0.45; // pelas costas
     if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); return; }
     sparks(_hit, 0xff3030, back ? 18 : 10, 0.8); hitm.className = back ? 'head' : ''; hitmT = 0.15; hitm.style.opacity = '1';
@@ -4849,7 +4855,7 @@ function swordAttack() {
     n++; _hit.set(b.pos.x, b.pos.y + b.hh * 0.6, b.pos.z); sparks(_hit, 0xff3030, 12, 0.8); damageBot(b, W.botDmg, 'TU');
   }
   if (NET.on && isFFA()) for (const p of NET.peers.values()) {
-    if (p.st !== 'play' || p.hp <= 0 || p.fly || !swordReach(p.pos.x, p.pos.y, p.h, p.pos.z, 0.03)) continue;
+    if (p.st !== 'play' || p.hp <= 0 || p.fly || mate(p) || !swordReach(p.pos.x, p.pos.y, p.h, p.pos.z, 0.03)) continue;
     _hit.set(p.pos.x, p.pos.y + p.h * 0.6, p.pos.z);
     if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); continue; }
     const back = Math.sin(P.yaw) * Math.sin(p.yaw) + Math.cos(P.yaw) * Math.cos(p.yaw) > 0.45; // pelas costas: mata
@@ -5004,10 +5010,10 @@ const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
   let p = NET.peers.get(id); if (p) return p;
-  const color = safeColor(d.color), name = cleanName(d.name);
+  const color = safeColor(d.color), name = cleanName(d.name), tm = d.tm === 1 ? 1 : d.tm === 0 ? 0 : -1;
   const mesh = rigMesh(null, undefined, RIG.rufa); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
   const rp = typeof d.rp === 'number' ? d.rp : -1;
-  p = { id, name, color, rp, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color, rp), plane: null,
+  p = { id, name, color, rp, tm, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), tagCss({ tm, color }), rp), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
     hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false, stance: 'stand', lie: 0 };
   p.tag.visible = false; p.tag.material.depthTest = true; // o nome não se vê através das paredes
@@ -5015,7 +5021,8 @@ function addPeer(d) {
   NET.peers.set(id, p); return p;
 }
 function peerLabel(id, name) { return (CHAMP.ids.has(id) ? '👑 ' : '') + name; }
-function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), p.color, p.rp); p.tag.visible = false; p.tag.material.depthTest = true; }
+function tagCss(p) { return NET.mode === 'pay' && p.tm >= 0 ? TEAM_CSS[p.tm] : p.color; } // payload: o nome tem a cor da equipa
+function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), tagCss(p), p.rp); p.tag.visible = false; p.tag.material.depthTest = true; }
 function dropPeer(p) {
   voiceDrop(p.id);
   scene.remove(p.mesh); dropTag(p.tag);
@@ -5246,7 +5253,7 @@ function rayPeers(maxT) {
   return { t: best, p: hit };
 }
 function pvpHit(p, dist, mult, aw, fs) { // o dano é aplicado no PC do jogador atingido (fs: queda de dano da arma)
-  if (!isFFA()) return; // co-op: zero fogo amigo
+  if (!isFFA() || mate(p)) return; // co-op e colegas do payload: zero fogo amigo
   if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); return; } // proteção de spawn
   const fall = fallOf(dist, fs);
   const head = !p.fly && (p.stance === 'prone' ? (p.pos.x - _hit.x) * Math.sin(p.yaw) + (p.pos.z - _hit.z) * Math.cos(p.yaw) > 0.027 : _hit.y - p.pos.y > (p.stance === 'crouch' ? 0.041 : 0.078));
@@ -5289,16 +5296,81 @@ function leaveRoomLocal() {
 }
 // ---- DEATHMATCH (FFA): só jogadores, 5:00, renascer em 2 s, quadro final ----
 const FFA = { over: false, endAt: 0, join: false, sf0: 0, sh0: 0, deaths: 0, dmgBy: new Map() };
-function isFFA() { return NET.on && (NET.mode === 'ffa' || NET.mode === 'air' || NET.mode === 'gun'); } // deathmatch, dogfight e gun race
+function isFFA() { return NET.on && (NET.mode === 'ffa' || NET.mode === 'air' || NET.mode === 'gun' || NET.mode === 'pay'); } // deathmatch, dogfight, gun race e payload (jogadores contra jogadores)
 function isGun() { return NET.on && NET.mode === 'gun'; }
+// ================= PAYLOAD (escolta) nas casas de banho =================
+// 2 equipas: DUCHES (0, atacam) empurram a aeronave-bomba do balneário pelo corredor até às sanitas; SANITAS (1) defendem.
+// O servidor decide quem está ao pé dela e onde está (PL em server/server.js); aqui só se desenha e se mostra no HUD.
+function mate(p) { return isPay() && p && p.tm === (NET.tm | 0); } // colega de equipa no payload
+function isPay() { return NET.on && NET.mode === 'pay'; }
+const PAY = { x: 1.825, z0: 3.7, z1: 16.0, r: 0.45, cps: [5.1, 13.1], z: 3.7, zt: 3.7, st: 0, a: 0, d: 0, cp: 0, boom: false, blink: 0 };
+const TEAM_CSS = ['#4aa8ff', '#ff5a48'], TEAM_TXT = ['DUCHES', 'SANITAS'];
+const PAY_SPAWNS = [ // cada equipa nasce na sua casa de banho
+  [[1.0, 0.03, 0.6], [2.25, 0.03, 0.6], [1.6, 0, 2.0], [2.5, 0, 3.0], [1.2, 0, 4.4], [0.55, 0.86, 2.3], [2.0, 0, 3.9]],
+  [[1.6, 0, 14.0], [2.3, 0, 14.8], [1.4, 0, 15.8], [0.6, 0.86, 16.3], [1.58, 0, 17.05], [2.2, 0, 17.0], [2.4, 0, 15.6]]];
+const PAYG = new T.Group(); PAYG.visible = false; scene.add(PAYG);
+{
+  const g = new Geo(true), HZ = 0xe8c020, DK = 0x2a2e26;
+  g.box(-0.15, 0.04, -0.3, 0.15, 0.075, 0.3, 0x3a4232, 0.3);                       // carrinho de armamento
+  for (const z of [-0.3, 0.27]) for (let x = -0.15; x < 0.14; x += 0.06) g.box(x, 0.075, z, x + 0.03, 0.08, z + 0.03, HZ, 0.1); // riscas de perigo
+  for (const x of [-0.165, 0.165]) for (const z of [-0.22, 0.22]) g.cyl('x', x, 0.035, z, 0.035, 0.03, 0x161616, 10); // rodas
+  g.box(-0.012, 0.05, 0.3, 0.012, 0.065, 0.48, DK, 0.2);                             // lança de reboque
+  g.cyl('z', 0, 0.14, 0.0, 0.065, 0.44, 0x4d5a3a, 14);                               // a bomba
+  g.cyl('z', 0, 0.14, 0.26, 0.045, 0.08, 0x4d5a3a, 12).cyl('z', 0, 0.14, 0.31, 0.022, 0.04, 0x3c4630, 8); // ogiva
+  for (const z of [-0.12, 0.1]) g.cyl('z', 0, 0.14, z, 0.067, 0.025, HZ, 14);         // anéis amarelos
+  g.box(-0.1, 0.135, -0.24, 0.1, 0.145, -0.2, 0x3c4630, 0.2).box(-0.005, 0.05, -0.24, 0.005, 0.23, -0.2, 0x3c4630, 0.2); // estabilizadores
+  for (const x of [-0.05, 0.05]) g.box(x - 0.01, 0.075, -0.02, x + 0.01, 0.1, 0.02, DK, 0.1); // berços
+  const base = new T.Mesh(g.build(), MAT.plain); base.castShadow = true; PAYG.add(base);
+  const V = FLEET[0].V.quarto, jet = new T.Mesh(V.parked, std(new T.MeshLambertMaterial({ vertexColors: true }))); // o F-16 vai por cima, carregado com a bomba
+  jet.position.y = 0.2 + V.gear; jet.castShadow = true; PAYG.add(jet); PAY.jetY = jet.position.y;
+  PAY.lamp = new T.Mesh(new T.SphereGeometry(0.018, 10, 8), new T.MeshBasicMaterial({ color: 0xff2020, fog: false })); PAY.lamp.position.set(0, 0.215, 0.12); PAYG.add(PAY.lamp);
+  PAY.ring = new T.Mesh(new T.RingGeometry(PAY.r - 0.025, PAY.r, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+  PAY.ring.position.y = 0.008; PAYG.add(PAY.ring);
+  // marcas fixas no chão: checkpoints (portas) e o alvo em frente às sanitas
+  const marks = new T.Group(); marks.visible = false; scene.add(marks); PAY.marks = marks;
+  const mm = (w, d, c, x, z, ry) => { const m = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8, depthWrite: false })); m.position.set(x, 0.007, z); m.rotation.y = ry || 0; marks.add(m); };
+  for (const z of PAY.cps) mm(0.85, 0.04, 0xffd23a, PAY.x, z);
+  for (const ry of [Math.PI / 4, -Math.PI / 4]) mm(0.5, 0.05, 0xff3030, PAY.x, PAY.z1 + 0.25, ry);
+  const line = new T.Mesh(new T.PlaneGeometry(0.012, PAY.z1 - PAY.z0).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false }));
+  line.position.set(PAY.x, 0.006, (PAY.z0 + PAY.z1) / 2); marks.add(line);
+}
+const payEl = $('payHud');
+function plSet(m) { // estado vindo do servidor
+  const z = +m.z; if (Number.isFinite(z)) PAY.zt = Math.max(PAY.z0, Math.min(PAY.z1, z));
+  PAY.st = m.st | 0; PAY.a = m.a | 0; PAY.d = m.d | 0;
+  if ((m.cp | 0) > PAY.cp) PAY.cp = m.cp | 0;
+  if (m.boom && !PAY.boom) payBoom();
+}
+function payReset() { PAY.z = PAY.zt = PAY.z0; PAY.st = PAY.a = PAY.d = PAY.cp = 0; PAY.boom = false; PAYG.children.forEach((o) => { o.visible = true; }); }
+function payBoom() { // chegou às sanitas
+  PAY.boom = true; PAY.z = PAY.zt = PAY.z1;
+  _tmp.set(PAY.x, 0.2, PAY.z1); blast(_tmp, 0.9, { fuel: true }); blast(_tmp.set(PAY.x, 0.5, PAY.z1 + 0.6), 0.6, { air: true });
+  P.shake = Math.max(P.shake, 0.4);
+  PAYG.children.forEach((o) => { if (o !== PAY.ring) o.visible = false; }); PAY.ring.visible = false;
+  addFeed('💥 A AERONAVE-BOMBA REBENTOU NAS SANITAS!');
+}
+function updatePay(dt) {
+  const on = isPay(); PAYG.visible = on; PAY.marks.visible = on; payEl.hidden = !on || state === 'menu';
+  if (!on) return;
+  PAY.z += (PAY.zt - PAY.z) * Math.min(1, dt * 5);
+  PAYG.position.set(PAY.x, 0, PAY.z);
+  PAY.blink += dt; PAY.lamp.visible = !PAY.boom && (PAY.st === 1 ? PAY.blink % 0.3 < 0.15 : PAY.blink % 1 < 0.2);
+  PAY.ring.material.color.set(PAY.st === 1 ? 0x4aa8ff : PAY.st === 2 ? 0xffd23a : PAY.st === 3 ? 0xff5a48 : 0xffffff);
+  const f = (PAY.z - PAY.z0) / (PAY.z1 - PAY.z0), pct = Math.round(f * 100) + '%';
+  $('payFill').style.width = pct; $('payCart').style.left = pct; payEl.className = PAY.st > 1 ? 'st' + PAY.st : '';
+  const me = NET.tm | 0, tt = $('payTeam');
+  tt.textContent = (me ? '🛡 SANITAS · defende' : '✈ DUCHES · escolta') + ' · ' + pct; tt.style.color = TEAM_CSS[me];
+  $('paySt').textContent = PAY.boom ? 'REBENTOU!' : PAY.st === 1 ? 'A AVANÇAR (' + PAY.a + ')' : PAY.st === 2 ? 'CONTESTADA ' + PAY.a + '×' + PAY.d : PAY.st === 3 ? 'A RECUAR' : 'PARADA';
+}
 function isAir() { return NET.on && NET.mode === 'air'; }
 const invEl = $('invTxt'), staEl = $('sta'), staBar = $('staBar'), ffaEl = $('ffaTimer');
 // deathmatch: spawns próprios dos jogadores (chão, camas, secretária), não os dos bots do co-op
 const FFA_SPAWNS = [SPAWN, [2.0, 0, 1.1], [2.0, 0, 3.6], [3.0, 0, 6.5], [1.3, 0, 4.8], [2.6, 0, 4.9], [1.0, 0, 1.9],
   [3.2, 0.46, 2.5], [3.2, 0.46, 5.7], [0.38, 0.76, 2.85], [2.9, 0, 3.2]];
-function ffaSpawnPoint() { // o ponto mais afastado dos outros jogadores
-  let best = SPAWN, bd = -1;
-  for (const s of FFA_SPAWNS) {
+function ffaSpawnPoint() { // o ponto mais afastado dos outros jogadores (payload: na casa de banho da tua equipa)
+  const list = isPay() ? PAY_SPAWNS[NET.tm | 0] : FFA_SPAWNS;
+  let best = list[0], bd = -1;
+  for (const s of list) {
     let d = 9;
     for (const p of NET.peers.values()) if (p.st === 'play') d = Math.min(d, Math.hypot(p.pos.x - s[0], p.pos.y - s[1], p.pos.z - s[2]));
     d += Math.random() * 0.3; // um pouco de sorte para não nascer sempre no mesmo sítio
@@ -5314,7 +5386,9 @@ function ffaStart(left) {
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
   if (go) { if (isAir()) { airPickOpen(() => { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); }, 12); } else { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); } }
   if (isGun()) { GR.lv.clear(); GR.me = 0; grApply(); }
-  addFeed((isAir() ? 'DOGFIGHT · ' : isGun() ? 'GUN RACE · ' : 'DEATHMATCH · ') + Math.round(left / 60000) + ':00 · boa sorte'); updateHUD(); ffaClock();
+  if (isPay()) payReset();
+  addFeed((isAir() ? 'DOGFIGHT · ' : isGun() ? 'GUN RACE · ' : isPay() ? 'PAYLOAD · ' : 'DEATHMATCH · ') + Math.round(left / 60000) + ':00 · boa sorte');
+  if (isPay()) addFeed(NET.tm ? '🛡 És das SANITAS (vermelho): não deixes a aeronave-bomba chegar cá!' : '✈ És dos DUCHES (azul): fica ao pé da aeronave-bomba para a levar até às sanitas!'); updateHUD(); ffaClock();
 }
 function ffaClock() {
   ffaEl.hidden = !isFFA(); if (!isFFA()) return;
@@ -5537,7 +5611,7 @@ function netOn(m) {
     case 'rooms': NET.rooms = Array.isArray(m.list) ? m.list.filter((r) => r && typeof r === 'object').slice(0, 50) : []; renderLobby(); break;
     case 'welcome': { // entraste numa sala
       NET.on = true; NET.hostId = m.host | 0; NET.room = { id: m.room | 0, name: cleanTxt(m.roomName, 16) };
-      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = m.mode === 'ffa' || m.mode === 'air' || m.mode === 'gun' ? m.mode : 'coop'; GR.lv.clear(); GR.me = 0; setMap(NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
+      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = m.mode === 'ffa' || m.mode === 'air' || m.mode === 'gun' || m.mode === 'pay' ? m.mode : 'coop'; NET.tm = m.tm === 1 ? 1 : 0; payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
       for (const p of NET.peers.values()) dropPeer(p);
       NET.peers.clear();
       if (Array.isArray(m.players)) for (const d of m.players) if (d && typeof d === 'object') addPeer(d);
@@ -5593,11 +5667,13 @@ function netOn(m) {
     case 'coopRec': coopRec(m); break;
     case 'rank': onRank(m); break;
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
-    case 'ffaEnd': FFA.over = true; ffaClock(); if (m.win) { addFeed('🏆 ' + cleanName(m.win) + ' ganhou o GUN RACE com a faca!'); grHud(); } showBoard(Array.isArray(m.board) ? m.board : []); break;
+    case 'pl': plSet(m); break;
+    case 'plCp': { const n = m.n | 0; PAY.cp = Math.max(PAY.cp, n); FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); ffaClock(); addFeed('🚩 CHECKPOINT ' + n + ' · +1:00 no relógio'); SFX.bugle(); break; }
+    case 'ffaEnd': FFA.over = true; ffaClock(); if (m.tw === 0 || m.tw === 1) addFeed('🏆 ' + (m.tw ? 'As SANITAS aguentaram: a defesa ganhou!' : 'Os DUCHES rebentaram as sanitas: o ataque ganhou!')); if (m.win) { addFeed('🏆 ' + cleanName(m.win) + ' ganhou o GUN RACE com a faca!'); grHud(); } showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'gr': grSet(m); break;
     case 'pvp': { // levaste um tiro de outro jogador
       const p = NET.peers.get(m.from | 0), d = Math.min(m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 35, +m.d || 0); // AWP, facada nas costas e espada: até 100; k: míssil/rocket (explosão)
-      if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || !isFFA()) break;
+      if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || !isFFA() || mate(p)) break;
       if (shieldBlocks(p.pos.x - P.pos.x, p.pos.z - P.pos.z)) { blockFX(_tmp.set(P.pos.x, P.pos.y + 0.06, P.pos.z), m.aw ? 1.5 : m.kn ? 0.3 : m.sw ? 0.6 : 0.1 + d * 0.012); break; } // AWP no escudo = guard break
       P.lastKn = m.kn ? p.id : 0; // gun race: morrer à facada custa um nível
       FFA.dmgBy.set(p.id, elapsed); netRaw({ t: 'took', by: p.id, d: Math.round(Math.min(d, Math.max(0, P.hp)) * 10) / 10 });
@@ -5649,7 +5725,7 @@ function verTry() {
   location.reload();
 }
 let lobbySig = '';
-const MODE_TXT = { coop: 'CO-OP', ffa: 'DEATHMATCH', air: 'DOGFIGHT', gun: 'GUN RACE' };
+const MODE_TXT = { coop: 'CO-OP', ffa: 'DEATHMATCH', air: 'DOGFIGHT', gun: 'GUN RACE', pay: 'PAYLOAD' };
 const ST_TXT = ['NO MENU', 'A JOGAR', 'ABATIDO', 'A VER'];
 const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const DEV = { m: ['📱', 'telemóvel'], p: ['💻', 'PC'], x: ['📱💻', 'telemóvel e PC'] }, cleanDev = (v) => (typeof v === 'string' && Object.hasOwn(DEV, v) ? v : '');
@@ -6065,7 +6141,7 @@ function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da 
   acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
 }
 // ---------------- jogadores registados, convites e avisos ----------------
-const USERS = { list: [], at: 0, sig: '' }, USER_ST = ['Offline', 'No Menu', 'Em Co-op', 'Em FFA', 'Em Dogfight', 'Em Gun Race'];
+const USERS = { list: [], at: 0, sig: '' }, USER_ST = ['Offline', 'No Menu', 'Em Co-op', 'Em FFA', 'Em Dogfight', 'Em Gun Race', 'Em Payload'];
 function ago(s) { return s < 60 ? 'há instantes' : s < 3600 ? 'há ' + Math.floor(s / 60) + ' min' : s < 86400 ? 'há ' + Math.floor(s / 3600) + ' h' : 'há ' + Math.floor(s / 86400) + ' d'; }
 function renderUsers() {
   if (!ACC.me || $('ovStart').hidden) return;
@@ -6179,7 +6255,7 @@ function notifBtn() { $('btnNotif').hidden = !(window.Notification && window.isS
 function followLink() { // ?join=coop | ffa | air | <nº da sala>, com &from=<quem convidou>; só depois de haver conta
   const q = new URLSearchParams(location.search), j = q.get('join'), from = cleanTxt(q.get('from') || '', 12); if (!j) return;
   history.replaceState(null, '', location.pathname);
-  if (['coop', 'ffa', 'air'].includes(j)) { NET.auto = true; netRaw({ t: 'quick', mode: j, mins: 5, from }); }
+  if (['coop', 'ffa', 'air', 'gun', 'pay'].includes(j)) { NET.auto = true; netRaw({ t: 'quick', mode: j, mins: 5, from }); }
   else if (/^\d{1,9}$/.test(j)) { NET.auto = true; netRaw({ t: 'join', room: +j, from }); }
 }
 // ---------------- recordes co-op (tabela vem do servidor, por conta) ----------------
@@ -6605,7 +6681,7 @@ function worldUpdate(dt) {
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);
   if (!isFFA()) updateRaid(dt);
-  if (!isAir()) { updateCargo(dt); updateHeals(dt); } updateAWP(); armTick(dt);
+  if (!isAir()) { updateCargo(dt); updateHeals(dt); } updateAWP(); updatePay(dt); armTick(dt);
   tickFeed(dt);
   updateShock(dt);
   if (!bots[bots.length - 1].alive) screamEl.hidden = true;

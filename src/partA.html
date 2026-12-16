@@ -33,6 +33,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #micTxt.off{color:#999}
 #micTxt.talk{color:#7dff7d;text-shadow:0 0 8px #7dff7d,1px 1px 0 #000}
 #dcTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:18px;font-weight:bold;color:#ff4a3a;background:rgba(0,0,0,.6);padding:4px 12px;border:2px solid #ff4a3a;white-space:nowrap}
+#payHud{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:min(340px,70vw);font:bold 12px monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}#payHud .pt{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}#payHud .pb{position:relative;height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:5px}#payHud .pb i{position:absolute;left:0;top:0;bottom:0;background:#4aa8ff;border-radius:5px}#payHud .pb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffd23a}#payHud .pb em{position:absolute;top:-9px;font-style:normal;font-size:16px;transform:translateX(-50%)}#payHud.st2 .pb i{background:#ffd23a}#payHud.st3 .pb i{background:#ff5a48}
 #ffaTimer{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:24px;font-weight:bold;letter-spacing:2px;text-shadow:2px 2px 0 #000;color:#fff}
 #grHud{position:absolute;left:50%;top:38px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #grHud.knife{color:#ff6a4a;animation:blink .5s steps(2) infinite}
@@ -180,15 +181,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #home{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
 #side{display:flex;flex-direction:column;gap:14px;min-width:0}
 #modeTiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.mode.coop,.rm.coop{--m:#3a8a41}.mode.ffa,.rm.ffa{--m:#c8352a}.mode.air,.rm.air{--m:#2a74b8}.mode.gun,.rm.gun{--m:#c8741a}
+.mode.coop,.rm.coop{--m:#3a8a41}.mode.ffa,.rm.ffa{--m:#c8352a}.mode.air,.rm.air{--m:#2a74b8}.mode.gun,.rm.gun{--m:#c8741a}.mode.pay,.rm.pay{--m:#8a4ad0}
 .mode{background:var(--bg2);border:1px solid var(--ln);border-top:5px solid var(--m);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .mode b{font-size:22px;letter-spacing:.5px}.mode p{font-size:13px;line-height:1.35;color:var(--mut);max-width:none}
 .mode .cnt{font-size:13px;font-weight:600}.mode .cnt.on{color:#8fe08a}
 .mode .act{display:flex;gap:8px;margin-top:auto;align-items:center;flex-wrap:wrap}
 #ovStart .mode .go{background:var(--m);border-color:var(--m);color:#fff;flex:1;padding:12px;font-size:16px}
 .dur{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}#ovStart .dur select{padding:5px 8px;font-size:13px}
-.mode.air,.mode.gun{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;border-top-width:1px;border-left:5px solid var(--m);padding:10px 14px}
-.mode.air b,.mode.gun b{font-size:16px}.mode.air p,.mode.gun p{flex:1;min-width:150px}.mode.air .act,.mode.gun .act{margin:0}#ovStart .mode.air .go,#ovStart .mode.gun .go{flex:none;padding:8px 18px;font-size:14px}
+.mode.air,.mode.gun,.mode.pay{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;border-top-width:1px;border-left:5px solid var(--m);padding:10px 14px}
+.mode.air b,.mode.gun b,.mode.pay b{font-size:16px}.mode.air p,.mode.gun p,.mode.pay p{flex:1;min-width:150px}.mode.air .act,.mode.gun .act,.mode.pay .act{margin:0}#ovStart .mode.air .go,#ovStart .mode.gun .go,#ovStart .mode.pay .go{flex:none;padding:8px 18px;font-size:14px}
 #roomsHead{margin:18px 0 8px}#ovStart #roomIn{font-size:13px;padding:5px 9px;width:200px;min-width:0}
 #lobbyList{display:flex;flex-direction:column;gap:6px}
 .rm{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border:1px solid var(--ln);border-left:4px solid var(--m);border-radius:8px}
@@ -279,7 +280,7 @@ html,body{overscroll-behavior:none}
 #ovStart,.ov{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
 #hpWrap,#hpTxt,#feed,#allies,#micTxt{margin-left:var(--sl)}
 #radar,#fps,#keysHud,#count,#players{margin-right:var(--sr)}
-#hpWrap,#hpTxt,#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
+#hpWrap,#hpTxt,#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
 #fps,#keysHud,#micTxt,#lockHint,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
@@ -381,6 +382,7 @@ html,body{overscroll-behavior:none}
   <canvas id="radar" width="176" height="176"></canvas>
   <div id="fps">FPS --</div>
   <div id="ffaTimer" hidden>5:00</div>
+  <div id="payHud" hidden><div class="pt"><b id="payTeam"></b><span id="paySt"></span></div><div class="pb"><i id="payFill"></i><u style="left:11.4%"></u><u style="left:76.4%"></u><em id="payCart">✈</em></div></div>
   <div id="grHud" hidden></div>
   <div id="keysHud" hidden></div><div id="micTxt" hidden>🎙 MICRO (M)</div>
   <div id="dcTxt" hidden></div>
@@ -467,6 +469,7 @@ html,body{overscroll-behavior:none}
           <div class="mode coop" data-mode="coop"><b>CO-OP</b><p>Em equipa contra os bots e a Berts.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>DEATHMATCH</b><p>Todos contra todos. Ganha quem tiver mais abates.</p><span class="cnt"></span><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode pay" data-mode="pay"><b>PAYLOAD</b><p>Casas de banho, 2 equipas: os DUCHES escoltam a aeronave-bomba pelo corredor até às sanitas; as SANITAS defendem. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode air" data-mode="air"><b>DOGFIGHT</b><p>Aviões da FAP na Sala 1. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
         </div>
         <h2 id="roomsHead">SALAS ABERTAS <input id="roomIn" class="r" type="text" maxlength="16" placeholder="nome da sala nova (opcional)" aria-label="Nome da sala nova (opcional)" autocomplete="off" spellcheck="false"></h2>
