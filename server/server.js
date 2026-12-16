@@ -23,6 +23,7 @@ const started = Date.now();
 const pvp = (r) => r.mode === 'ffa' || r.mode === 'air'; // deathmatch e dogfight: jogadores contra jogadores, com relógio
 const MODE_NAME = { coop: 'co-op', ffa: 'deathmatch', air: 'dogfight' };
 const isMode = (x) => ['coop', 'ffa', 'air'].includes(x);
+const mapOf = (mode, m) => (mode === 'ffa' && m === 'wc' ? 'wc' : ''); // mapa a pé do deathmatch: '' = quarto, 'wc' = casas de banho e corredor
 const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : 'COOP'); // categoria do log de uma sala
 // deathmatch: a aeronave da secretária é uma das 9 da frota, sorteada (nunca a mesma 2 vezes seguidas) e trocada de tempos a tempos
 const FLEET_N = 9, CT_MS = 45000;
@@ -49,7 +50,7 @@ const info = (c) => ({ id: c.id, name: c.name, color: c.color, o: c.outfit, s: c
 const devOf = (m) => (m.dev === 'm' || m.dev === 'p' ? m.dev : ''); // aparelho dito pelo jogo: telemóvel (m) ou PC (p)
 const DEV_TXT = { m: ' 📱', p: ' 💻', x: ' 📱💻' };
 const roomList = () => [...rooms.values()].map((r) => { const cl = [...r.clients.values()]; // lobby: modo, lotação, quem está a jogar e tempo que falta
-  return { id: r.id, name: r.name, mode: r.mode, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, max: r.max, round: r.round,
+  return { id: r.id, name: r.name, mode: r.mode, map: r.map || undefined, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, max: r.max, round: r.round,
     play: cl.filter((c) => c.s === 1).length, cols: cl.map((c) => c.color), rk: cl.map(rpOf), over: !!r.over, left: pvp(r) && !r.over ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0 }; });
 
 function statusJson() { // tudo o que o monitor e o /status precisam
@@ -308,12 +309,12 @@ function invite(c, name) {
   const push = ntfy(key, `${from} convidou-te para jogar ${MODE_NAME[r.mode]}. O convite dura 15 minutos.`, link);
   send(c, { t: 'invited', name: who, on: 0, q, push: push ? 1 : 0 });
 }
-function createRoom(c, mode, mins, name, max) {
+function createRoom(c, mode, mins, name, max, map) {
   if (rooms.size >= MAX_ROOMS) return toast(c, 'Não há lugar para mais salas agora.', 1);
   const r = { id: nextRoom++, name: clean(name, 16, c.name), clients: new Map(), hostId: 0, round: 1, t0: 0, mode: isMode(mode) ? mode : 'coop', endAt: 0, over: false };
-  r.max = r.mode === 'coop' ? max || COOP_MAX : ROOM_MAX;
+  r.max = r.mode === 'coop' ? max || COOP_MAX : ROOM_MAX; r.map = mapOf(r.mode, map);
   r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
-  rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]})`);
+  rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]}${r.map ? ' · casas de banho' : ''})`);
   if (pvp(r)) { r.round = 0; startFfa(r); }
   if (r.mode === 'ffa') { r.ct = -1; newCt(r); }
   joinRoom(c, r);
@@ -373,7 +374,7 @@ function joinRoom(c, r) {
   if (c.room) leaveRoom(c, true);
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
-  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, left: pvp(r) ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, ct: r.mode === 'ffa' ? r.ct : undefined, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
+  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, left: pvp(r) ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, ct: r.mode === 'ffa' ? r.ct : undefined, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c), sk: c.sk, dv: c.dev }, c);
   pushWins(r);
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
@@ -436,11 +437,11 @@ function onMsg(c, txt) {
     c.outfit = o; if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c);
     return;
   }
-  if (m.t === 'create') return createRoom(c, m.mode, m.mins, m.name, coopMax(m));
+  if (m.t === 'create') return createRoom(c, m.mode, m.mins, m.name, coopMax(m), m.map);
   if (m.t === 'quick') { // JOGAR: a sala desse modo onde está quem convidou, senão a que tem mais gente e lugar; se não houver, cria
-    const mode = isMode(m.mode) ? m.mode : 'coop', f = roomOf(m.from), mx = mode === 'coop' ? coopMax(m) : 0;
-    const r = f && f.mode === mode && f.clients.size < f.max ? f : [...rooms.values()].filter((x) => x.mode === mode && (!mx || x.max === mx) && x.clients.size < x.max).sort((a, b) => b.clients.size - a.clients.size)[0];
-    if (!r) return createRoom(c, mode, m.mins, m.name, mx);
+    const mode = isMode(m.mode) ? m.mode : 'coop', f = roomOf(m.from), mx = mode === 'coop' ? coopMax(m) : 0, map = mapOf(mode, m.map);
+    const r = f && f.mode === mode && f.clients.size < f.max ? f : [...rooms.values()].filter((x) => x.mode === mode && (x.map || '') === map && (!mx || x.max === mx) && x.clients.size < x.max).sort((a, b) => b.clients.size - a.clients.size)[0];
+    if (!r) return createRoom(c, mode, m.mins, m.name, mx, map);
     if (r !== c.room) joinRoom(c, r); return;
   }
   if (m.t === 'join') { // convite: se essa sala já fechou, vale a sala onde está agora quem convidou
