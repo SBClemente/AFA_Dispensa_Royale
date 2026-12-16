@@ -306,6 +306,7 @@ html,body{overscroll-behavior:none}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch,#touch.fly #btnProne{display:none}
 #touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
 #btnGear{display:none;right:264px;bottom:92px;width:60px;height:60px;background:rgba(110,120,140,.6);font-size:10px}#touch.fly.gear #btnGear{display:flex} /* no avião: trem de aterragem */
+#btnAbil{display:none;right:264px;bottom:160px;width:60px;height:60px;background:rgba(255,140,40,.65);font-size:10px}#touch.fly.abil #btnAbil{display:flex} /* no avião: flares / Rajada Ás (Q) */
 #mTop{position:absolute;right:calc(150px + var(--sr));top:calc(8px + var(--st));display:flex;gap:5px;pointer-events:auto}
 #mTop button,#btnExit{font:bold 16px/1 system-ui,sans-serif;width:34px;height:36px;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.4);color:#fff;touch-action:manipulation}
 #mTop button.on{border-color:#7dff7d;color:#7dff7d}#btnMMic.off{opacity:.55;text-decoration:line-through}
@@ -424,6 +425,7 @@ html,body{overscroll-behavior:none}
   <div id="btnReload" class="tbtn">RECAR&shy;REGAR</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnGear" class="tbtn">TREM ▲</div>
+  <div id="btnAbil" class="tbtn">FLARES</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
   <div id="btnProne" class="tbtn">DEITAR</div>
   <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
@@ -516,6 +518,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Dogfight 2.0 e frota FAP · 16/12</h3><ul><li><b>Sala 1 sem frustração</b>: raspões desviam o nariz sem parar o avião, já não se fica preso nas cadeiras, rasar uma mesa só faz faíscas e há uma almofada junto às paredes e ao teto. Curvas mais apertadas.</li><li>Sala mais bonita: tampos de faia, painéis LED com halo, reflexos no chão e quadros com apontamentos.</li><li>Frota: canopies de vidro com piloto, luzes de navegação, pós-combustão com núcleo azul, rastos de vapor nas curvas e fumo que piora com o dano. Cada avião tem o seu som; explosões mais graves.</li><li><b>Armas-torre explosivas</b>: as balas seguem a mira até 60° do nariz e rebentam.</li><li><b>Q</b>: flares nos pesados (despistam mísseis) e <b>Rajada Ás</b> no Chipmunk (15 s). <b>B</b>: bombas nos aviões grandes, com círculo de impacto. F-16 tranca mais depressa.</li><li>CO-OP e deathmatch: o avião aguenta o dobro e faz mais 60% de dano.</li></ul></article>
   <article><h3>Atualizações automáticas · 16/12</h3><ul><li>Quando sai uma versão nova, o jogo recarrega sozinho no menu. Nunca a meio de uma partida ou dentro de uma sala.</li></ul></article>
   <article><h3>Recarregar e AWP na roda · 16/12</h3><ul><li><b>R recarrega</b> a qualquer momento com uma arma de fogo na mão (como no CS); o escudo fica no botão direito. No telemóvel, botão RECARREGAR; no comando, RB/R1 ou D-pad ←.</li><li>A <b>AWP</b> está na roda das armas (2 ou roda do rato) e volta contigo quando renasces. A caixa do C-130 continua a dar uma.</li></ul></article>
   <article><h3>Armas novas e GUN RACE · 16/12</h3><ul><li>Seis armas de fogo novas com modelo, som e comportamento próprios: HK416, HK G36, HK G3, CZ Scorpion Evo 3, HK USP e Mauser C96. Carregador, recarga, queda de dano com a distância e pistolas semiautomáticas.</li><li>Espada longa: corte horizontal com dano em área, acerta em todos os que estão no arco à tua frente; pelas costas mata.</li><li>Tecla 2 ou roda do rato para trocar de arma (no telemóvel, botão ARMA ⇄); a escolha fica guardada.</li><li>Modo novo GUN RACE: cada abate dá a arma seguinte e o último abate tem de ser com a faca, como no Arms Race do CS. Uma facada rouba um nível.</li></ul></article>
