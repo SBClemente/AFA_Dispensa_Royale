@@ -8,6 +8,7 @@ const http = require('http'), https = require('https'), fs = require('fs'), path
 
 const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
+const BUILD = (() => { try { return (/<meta name="dr-build" content="([0-9a-f]{12})">/.exec(fs.readFileSync(GAME, 'utf8')) || [])[1] || ''; } catch (e) { return ''; } })(); // versão da página no arranque
 const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SK = require('../client/skins.js'), DY = require('./daily');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 3, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
@@ -20,11 +21,13 @@ const rooms = new Map();   // id -> { id, name, clients: Map, hostId, round }
 let nextId = 1, nextRoom = 1, colorI = 0;
 const started = Date.now();
 
-const pvp = (r) => r.mode === 'ffa' || r.mode === 'air'; // deathmatch e dogfight: jogadores contra jogadores, com relógio
-const MODE_NAME = { coop: 'co-op', ffa: 'deathmatch', air: 'dogfight' };
-const isMode = (x) => ['coop', 'ffa', 'air'].includes(x);
-const mapOf = (mode, m) => (mode === 'ffa' && m === 'wc' ? 'wc' : ''); // mapa a pé do deathmatch: '' = quarto, 'wc' = casas de banho e corredor
-const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : 'COOP'); // categoria do log de uma sala
+const pvp = (r) => r.mode === 'ffa' || r.mode === 'air' || r.mode === 'gun'; // deathmatch, dogfight e gun race: jogadores contra jogadores, com relógio
+const MODE_NAME = { coop: 'co-op', ffa: 'deathmatch', air: 'dogfight', gun: 'gun race' };
+const isMode = (x) => ['coop', 'ffa', 'air', 'gun'].includes(x);
+const mapOf = (mode, m) => ((mode === 'ffa' || mode === 'gun') && m === 'wc' ? 'wc' : ''); // mapa a pé (deathmatch e gun race): '' = quarto, 'wc' = casas de banho e corredor
+const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'gun' ? 'GUN' : 'COOP'); // categoria do log de uma sala
+// gun race: cada abate passa para a arma seguinte (RACE em src/game.html); o último nível é a faca e quem abate com ela ganha
+const GUN_N = 9;
 // deathmatch: a aeronave da secretária é uma das 9 da frota, sorteada (nunca a mesma 2 vezes seguidas) e trocada de tempos a tempos
 const FLEET_N = 9, CT_MS = 45000;
 function newCt(r) { let k; do k = Math.floor(Math.random() * FLEET_N); while (k === r.ct); r.ct = k; r.ctAt = Date.now() + CT_MS; return k; }
@@ -191,7 +194,7 @@ function pickHost(r) { // anfitrião = quem já é (com a janela visível) ou o 
 }
 // ---- deathmatch (FFA): 5 min, estatísticas por jogador ----
 const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para testes
-function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = 0; c.played = false; c.rd = null; }
+function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.gl = 0; c.played = false; c.rd = null; }
 // ---- contas: login, uniforme e carreira ----
 const career = (c, d) => { if (c && c.acct) { PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
@@ -258,7 +261,7 @@ function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume)
   usersDirty = true;
 }
 // ---- jogadores registados e convites ----
-const MODE_N = { coop: 2, ffa: 3, air: 4 };
+const MODE_N = { coop: 2, ffa: 3, air: 4, gun: 5 };
 function userList() { // [nome, estado (0 offline, 1 menu, 2 co-op, 3 ffa, 4 dogfight), segundos desde o último acesso, último aparelho]: online primeiro, depois o mais recente
   const on = new Map(); for (const c of clients.values()) if (c.ready) on.set(c.acct, Math.max(on.get(c.acct) || 0, c.room ? MODE_N[c.room.mode] : 1));
   const now = Date.now(), all = PF.list().map((p) => ({ n: p.name, s: on.get(p.key) || 0, seen: p.seen, dev: p.dev }));
@@ -323,12 +326,28 @@ const roomOf = (from) => { const o = from && [...clients.values()].find((x) => x
 function startFfa(r) {
   r.endAt = Date.now() + r.dur; r.over = false; r.round++;
   for (const c of r.clients.values()) zeroStats(c);
-  toRoom(r, { t: 'ffaStart', left: r.dur });
+  toRoom(r, { t: 'ffaStart', left: r.dur }); if (r.mode === 'gun') sendGr(r, {});
   L.info(rc(r), `⚔ [${r.name}] ${MODE_NAME[r.mode]}: ronda ${r.round} (${Math.round(r.dur / 60000)} min)`);
 }
-function board(r) { // ordena por abates, depois menos mortes, depois assistências
-  return [...r.clients.values()].sort((a, b) => b.fk - a.fk || a.fd - b.fd || b.fa - a.fa)
-    .map((c) => [c.name, c.color, c.fk, c.fd, c.fa, Math.round(c.fdmg), c.sf ? Math.round(100 * c.sh / c.sf) : 0, c.id, c.wins || 0, rpOf(c), c.rd, c.dev]);
+function board(r) { // ordena por abates, depois menos mortes, depois assistências (gun race: primeiro o nível da arma)
+  const gun = r.mode === 'gun';
+  return [...r.clients.values()].sort((a, b) => (gun ? b.gl - a.gl : 0) || b.fk - a.fk || a.fd - b.fd || b.fa - a.fa)
+    .map((c) => [c.name, c.color, c.fk, c.fd, c.fa, Math.round(c.fdmg), c.sf ? Math.round(100 * c.sh / c.sf) : 0, c.id, c.wins || 0, rpOf(c), c.rd, c.dev, ...(gun ? [c.gl + 1] : [])]);
+}
+// ---- gun race ----
+function sendGr(r, ev) { toRoom(r, { ...ev, t: 'gr', l: [...r.clients.values()].map((c) => [c.id, c.gl | 0]) }); } // níveis de todos + o que mudou
+function gunKill(r, k, v, kn) { // k abateu v: sobe um nível; facada rouba um nível a quem morreu (como no CS)
+  if (k.gl >= GUN_N - 1) { sendGr(r, { up: k.id, win: k.id }); return endPvp(r, k); } // abate final com a faca
+  k.gl++; const ev = { up: k.id };
+  if (kn && v.gl > 0) { v.gl--; ev.dn = v.id; }
+  sendGr(r, ev);
+  if (k.gl === GUN_N - 1) L.info('GUN', `🔪 [${r.name}] ${k.name} chegou à faca`);
+}
+function endPvp(r, wc) { // fim da ronda (relógio ou abate final do gun race): vitória para wc
+  r.over = true; if (wc) wc.wins++;
+  if (r.mode === 'ffa') rankMatch(r); // postos: só o deathmatch a pé
+  roundDone(r, wc); pushWins(r); roomsDirty = true; const b = board(r); toRoom(r, { t: 'ffaEnd', board: b, ...(r.mode === 'gun' && wc && wc.gl >= GUN_N - 1 ? { win: wc.name } : {}) }); // coroa antes do quadro final
+  L.info(rc(r), `★★ [${r.name}] fim do ${MODE_NAME[r.mode]}: ${wc ? 'ganhou ' + wc.name + ' (' + wc.fk + ' abates' + (r.mode === 'gun' ? ', nível ' + (wc.gl + 1) : '') + ')' : b.length ? 'sem vencedor' : 'sala vazia'}`);
 }
 // vitórias nesta sala: campeão(ões) = quem tem mais (pelo menos 1); empate -> todos os empatados
 function champIds(r) {
@@ -345,11 +364,7 @@ setInterval(() => {
   const now = Date.now();
   for (const r of rooms.values()) if (r.mode === 'ffa' && !r.chipBy && r.ctAt && now >= r.ctAt) toRoom(r, { t: 'chipType', ct: newCt(r) }); // aeronave parada: troca
   for (const r of rooms.values()) if (pvp(r) && !r.over && now >= r.endAt) {
-    r.over = true;
-    const top = board(r)[0], wc = top && top[2] > 0 ? r.clients.get(top[7]) : null; if (wc) wc.wins++; // vitória para quem acabou em 1.º (com abates)
-    if (r.mode === 'ffa') rankMatch(r); // postos: só o deathmatch a pé
-    roundDone(r, wc); pushWins(r); roomsDirty = true; const b = board(r); toRoom(r, { t: 'ffaEnd', board: b }); // coroa antes do quadro final
-    L.info(rc(r), `★★ [${r.name}] fim do ${MODE_NAME[r.mode]}: ${b.length ? 'ganhou ' + b[0][0] + ' (' + b[0][2] + ' abates)' : 'sala vazia'}`);
+    const top = board(r)[0]; endPvp(r, top && top[2] > 0 ? r.clients.get(top[7]) : null); // vitória para quem acabou em 1.º (com abates)
   }
 }, 250).unref();
 // fim de um deathmatch: pontos de posto (Elo) para quem jogou a ronda. Convidados contam como adversários com 0 pontos.
@@ -376,7 +391,7 @@ function joinRoom(c, r) {
   pickHost(r);
   send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, left: pvp(r) ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, chip: r.chipBy || 0, ct: r.mode === 'ffa' ? r.ct : undefined, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c), sk: c.sk, dv: c.dev }, c);
-  pushWins(r);
+  pushWins(r); if (r.mode === 'gun') sendGr(r, {});
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
   pushRooms();
 }
@@ -400,6 +415,7 @@ function onMsg(c, txt) {
     if (m.dev) c.dev = devOf(m);
     let a = null; // sem conta só se aceita o auto-login (hello) e o ecrã ENTRAR / CRIAR CONTA (login)
     if (m.t === 'hello') {
+      if (BUILD) send(c, { t: 'ver', v: BUILD }); // um separador antigo recarrega quando estiver parado no menu
       c.vis = m.vis !== false; c.outfit = PF.validOutfit(m.o);
       a = m.token ? PF.resume(clean(m.acct), m.token) : null;
       if (!a) return send(c, { t: 'auth', msg: m.token ? 'A sessão expirou. Entra outra vez com o PIN.' : '' });
@@ -473,6 +489,7 @@ function onMsg(c, txt) {
         const k = r.clients.get(m.kp | 0); if (k && k !== c) k.kills++;
         if (pvp(r) && !r.over) {
           c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; career(k, { totalKills: 1 }); }
+          if (r.mode === 'gun' && k && k !== c) gunKill(r, k, c, m.kn === 1);
           if (Array.isArray(m.as)) for (const id of new Set(m.as.slice(0, 8))) { const a = r.clients.get(id | 0); if (a && a !== c && a !== k) { a.fa++; career(a, { totalAssists: 1 }); } }
         } else if (!pvp(r)) career(c, { totalDeaths: 1 });
         L.info(rc(r), `✝ [${r.name}] ${c.name} foi abatido ${por(m.by)}`);
@@ -532,7 +549,7 @@ function onMsg(c, txt) {
     case 'pvp': { // tiro num jogador: só para esse jogador
       const t = r.clients.get(m.to | 0), d = +m.d;
       if (t && !m.k && !t.fly && !hitOk(t, m.y)) break; // tiro/facada por cima de quem está agachado ou deitado
-      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn ? 100 : m.k ? 50 : 25)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0 }); // AWP e facada nas costas: até 100; k: míssil/rocket
+      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 35)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 35 (C96 na cabeça)
       break;
     }
   }

@@ -14,6 +14,9 @@ html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
 });
 const csp = `default-src 'none'; script-src ${hashes.join(' ')}; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
 html = html.replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/, `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
+// versão da página = hash do conteúdo: o servidor anuncia-a e os separadores antigos recarregam (ver verIn em game.html)
+const ver = crypto.createHash('sha256').update(html.replace(/\r\n/g, '\n'), 'utf8').digest('hex').slice(0, 12);
+html = html.replace('<meta name="dr-build" content="">', `<meta name="dr-build" content="${ver}">`);
 const out = process.argv[2] || path.join(__dirname, '..', 'client', 'index.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);

@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/icon.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-+8v78j7eCe46N5MmTu6c7dK5hYRl3cTV7CFON5ciySY='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="dr-build" content="">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -33,6 +34,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #micTxt.talk{color:#7dff7d;text-shadow:0 0 8px #7dff7d,1px 1px 0 #000}
 #dcTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:18px;font-weight:bold;color:#ff4a3a;background:rgba(0,0,0,.6);padding:4px 12px;border:2px solid #ff4a3a;white-space:nowrap}
 #ffaTimer{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:24px;font-weight:bold;letter-spacing:2px;text-shadow:2px 2px 0 #000;color:#fff}
+#grHud{position:absolute;left:50%;top:38px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px;text-shadow:1px 1px 0 #000;white-space:nowrap}
+#grHud.knife{color:#ff6a4a;animation:blink .5s steps(2) infinite}
+#wpnTxt{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;text-shadow:1px 1px 0 #000;white-space:pre}
+#boardBody small.gl{color:#ffd27a;font-size:.8em;white-space:nowrap}
 #sta{position:absolute;left:50%;top:calc(50% + 30px);width:70px;height:3px;margin-left:-35px;background:rgba(0,0,0,.45);transition:opacity .3s}
 #sta.full{opacity:.25}
 #staBar{height:100%;width:100%;background:#ffe9a0}
@@ -122,6 +127,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #shieldTxt{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#6fe8b0;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #btnScope{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:102px;width:64px;height:64px;background:rgba(230,190,40,.55);font-size:12px;display:none}
 #btnKnife{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:174px;width:54px;height:54px;background:rgba(180,180,200,.45);font-size:11px}
+#btnWpn{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:236px;width:54px;height:54px;background:rgba(220,170,80,.45);font-size:11px}
 #scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 33vmin,rgba(0,0,0,.55) 33.3vmin,#000 34.2vmin)}
 #scope:before,#scope:after{content:"";position:absolute;background:rgba(0,0,0,.85)}
 #scope:before{left:0;right:0;top:50%;height:1px}
@@ -130,7 +136,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #healTxt{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#6dff8e;text-shadow:0 0 8px #2f9a48,1px 1px 0 #000}
 #hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;opacity:.6}
 #players{position:absolute;right:14px;top:242px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
-#hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt{display:none}
+#hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt,#hud.nobody #wpnTxt{display:none}
 #hud.nobody #hpWrap,#hud.nobody #hpTxt,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
 #hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
@@ -173,15 +179,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #home{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
 #side{display:flex;flex-direction:column;gap:14px;min-width:0}
 #modeTiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.mode.coop,.rm.coop{--m:#3a8a41}.mode.ffa,.rm.ffa{--m:#c8352a}.mode.air,.rm.air{--m:#2a74b8}
+.mode.coop,.rm.coop{--m:#3a8a41}.mode.ffa,.rm.ffa{--m:#c8352a}.mode.air,.rm.air{--m:#2a74b8}.mode.gun,.rm.gun{--m:#c8741a}
 .mode{background:var(--bg2);border:1px solid var(--ln);border-top:5px solid var(--m);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .mode b{font-size:22px;letter-spacing:.5px}.mode p{font-size:13px;line-height:1.35;color:var(--mut);max-width:none}
 .mode .cnt{font-size:13px;font-weight:600}.mode .cnt.on{color:#8fe08a}
 .mode .act{display:flex;gap:8px;margin-top:auto;align-items:center;flex-wrap:wrap}
 #ovStart .mode .go{background:var(--m);border-color:var(--m);color:#fff;flex:1;padding:12px;font-size:16px}
 .dur{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}#ovStart .dur select{padding:5px 8px;font-size:13px}
-.mode.air{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;border-top-width:1px;border-left:5px solid var(--m);padding:10px 14px}
-.mode.air b{font-size:16px}.mode.air p{flex:1;min-width:150px}.mode.air .act{margin:0}#ovStart .mode.air .go{flex:none;padding:8px 18px;font-size:14px}
+.mode.air,.mode.gun{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;border-top-width:1px;border-left:5px solid var(--m);padding:10px 14px}
+.mode.air b,.mode.gun b{font-size:16px}.mode.air p,.mode.gun p{flex:1;min-width:150px}.mode.air .act,.mode.gun .act{margin:0}#ovStart .mode.air .go,#ovStart .mode.gun .go{flex:none;padding:8px 18px;font-size:14px}
 #roomsHead{margin:18px 0 8px}#ovStart #roomIn{font-size:13px;padding:5px 9px;width:200px;min-width:0}
 #lobbyList{display:flex;flex-direction:column;gap:6px}
 .rm{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border:1px solid var(--ln);border-left:4px solid var(--m);border-radius:8px}
@@ -272,7 +278,7 @@ html,body{overscroll-behavior:none}
 #ovStart,.ov{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
 #hpWrap,#hpTxt,#feed,#allies,#micTxt{margin-left:var(--sl)}
 #radar,#fps,#keysHud,#count,#players{margin-right:var(--sr)}
-#hpWrap,#hpTxt,#feed,#allies,#radar,#count,#players,#ffaTimer,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
+#hpWrap,#hpTxt,#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
 #fps,#keysHud,#micTxt,#lockHint,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
@@ -285,7 +291,8 @@ html,body{overscroll-behavior:none}
 #btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
 #btnScope{right:36px;bottom:146px;width:58px;height:58px}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
-#touch.fly #btnKnife{display:none}
+#btnWpn{right:198px;bottom:218px;width:52px;height:52px;font-size:10px}
+#touch.fly #btnKnife,#touch.fly #btnWpn{display:none}
 #btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
 #hint{white-space:nowrap}
 #btnMore{right:202px;bottom:24px;width:50px;height:50px;background:rgba(0,0,0,.4);font-size:24px}
@@ -307,7 +314,7 @@ html,body{overscroll-behavior:none}
 @media (max-height:500px),(max-width:900px){
   .ov table,#tabB#tabB table{font-size:12px;margin:4px auto 8px}#board td,#board th,#tabB td,#tabB th,#lbTab td,#lbTab th{padding:3px 7px}
   .touch #radar{width:104px;height:104px;top:54px}.touch #players{top:162px;font-size:11px}.touch #count{font-size:15px}
-  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpWrap{width:30vw}.touch #ffaTimer{font-size:18px;letter-spacing:1px}
+  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpWrap{width:30vw}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
   .touch #chipHud{width:min(34vw,240px);font-size:11px;top:78px}
 }
 @media (max-height:500px){
@@ -373,6 +380,7 @@ html,body{overscroll-behavior:none}
   <canvas id="radar" width="176" height="176"></canvas>
   <div id="fps">FPS --</div>
   <div id="ffaTimer" hidden>5:00</div>
+  <div id="grHud" hidden></div>
   <div id="keysHud" hidden></div><div id="micTxt" hidden>🎙 MICRO (M)</div>
   <div id="dcTxt" hidden></div>
   <div id="boss">BERTS<div id="bossWrap"><div id="bossBar"></div></div></div>
@@ -383,6 +391,7 @@ html,body{overscroll-behavior:none}
   <div id="heatTxt" hidden>SOBREAQUECIDO!</div>
   <div id="shieldTxt" hidden>ESCUDO ERGUIDO</div>
   <div id="awpTxt" hidden>AWP</div>
+  <div id="wpnTxt" hidden></div>
   <div id="healTxt" hidden>✚ A CURAR +10/s</div>
   <div id="sta" class="full"><div id="staBar"></div></div>
   <div id="invTxt" hidden>PROTEGIDO</div>
@@ -408,6 +417,7 @@ html,body{overscroll-behavior:none}
   <div id="btnShield" class="tbtn">ESCUDO</div>
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnKnife" class="tbtn">FACA</div>
+  <div id="btnWpn" class="tbtn">ARMA ⇄</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnGear" class="tbtn">TREM ▲</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
@@ -454,6 +464,7 @@ html,body{overscroll-behavior:none}
         <div id="modeTiles">
           <div class="mode coop" data-mode="coop"><b>CO-OP</b><p>Em equipa contra os bots e a Berts.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>DEATHMATCH</b><p>Todos contra todos. Ganha quem tiver mais abates.</p><span class="cnt"></span><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode air" data-mode="air"><b>DOGFIGHT</b><p>Aviões da FAP na Sala 1. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
         </div>
         <h2 id="roomsHead">SALAS ABERTAS <input id="roomIn" class="r" type="text" maxlength="16" placeholder="nome da sala nova (opcional)" aria-label="Nome da sala nova (opcional)" autocomplete="off" spellcheck="false"></h2>
@@ -484,6 +495,8 @@ html,body{overscroll-behavior:none}
     <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no deathmatch). Dá para aterrar em cima do roupeiro</div>
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
     <div><b>DOGFIGHT</b>Deathmatch aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
+    <div><b>GUN RACE</b>Cada abate passa-te para a arma seguinte (HK416, G36, G3, Scorpion Evo 3, AWP, USP, C96, espada longa, faca). Quem fizer o último abate com a faca ganha. A faca (3) está sempre à mão: uma facada rouba um nível a quem morre. Sem avião nem caixa da AWP. Se o tempo acabar, ganha quem estiver mais à frente</div>
+    <div><b>ARMAS</b>2 ou roda do rato troca a arma: laser, HK416, G36, G3, Scorpion Evo 3, USP, C96 e espada longa (golpe em área: acerta em todos à tua frente). As armas de fogo têm carregador e recarregam sozinhas quando esvaziam; 1 com a arma na mão recarrega antes. USP e C96 disparam um tiro por clique</div>
     <div><b>POSTOS</b>Com conta, o DEATHMATCH dá pontos de posto (tipo Elo): ganhar a postos mais altos vale muito. De Soldado a Marechal, como na Força Aérea</div>
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. DEATHMATCH: só jogadores, 5 minutos, renasces em 2 s, ganha quem tiver mais abates. Bloquear com o escudo gasta stamina: a zero, GUARD BREAK. ESPECTAR segue os jogadores em 3ª pessoa</div>
@@ -498,6 +511,8 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Atualizações automáticas · 16/12</h3><ul><li>Quando sai uma versão nova, o jogo recarrega sozinho no menu. Nunca a meio de uma partida ou dentro de uma sala.</li></ul></article>
+  <article><h3>Armas novas e GUN RACE · 16/12</h3><ul><li>Seis armas de fogo novas com modelo, som e comportamento próprios: HK416, HK G36, HK G3, CZ Scorpion Evo 3, HK USP e Mauser C96. Carregador, recarga, queda de dano com a distância e pistolas semiautomáticas.</li><li>Espada longa: corte horizontal com dano em área, acerta em todos os que estão no arco à tua frente; pelas costas mata.</li><li>Tecla 2 ou roda do rato para trocar de arma (no telemóvel, botão ARMA ⇄); a escolha fica guardada.</li><li>Modo novo GUN RACE: cada abate dá a arma seguinte e o último abate tem de ser com a faca, como no Arms Race do CS. Uma facada rouba um nível.</li></ul></article>
   <article><h3>Contas mais seguras · 16/12</h3><ul><li><b>Código de recuperação</b>: perdeste o PIN? Em Entrar, carrega em <b>Esqueci-me do PIN</b>, usa o código e escolhe um novo. Quem já tem conta cria o código no menu.</li><li>O PIN pode ser uma palavra-passe. Os novos têm 6 ou mais caracteres; os antigos continuam a funcionar.</li><li>Em Definições: mudar o PIN, pedir outro código e sair dos outros aparelhos.</li></ul></article>
   <article><h3>Frota mais realista · 16/12</h3><ul><li><b>R recolhe o trem</b>: o avião fica mais rápido e acelera melhor. Aterrar de barriga dá dano; há aviso de trem perto do chão. O Chipmunk e o Koala têm trem fixo.</li><li>S no mínimo trava no chão e abre o aerofreio no ar; arma secundária passa para o botão direito ou E.</li><li>Pós-combustão do F-16 limitada (~8 s), armas que aquecem com fogo contínuo e motor mais fraco quando o avião está muito danificado.</li><li>Helicópteros com efeito de solo. Equilíbrio: F-16 80 de vida, Chipmunk 100 e mais ágil, Koala mais rápido.</li></ul></article>
   <article><h3>Explosões, mísseis e som · 16/12</h3><ul><li>Explosões novas: clarão que ilumina a sala, bola de fogo que arrefece de branco para vermelho, fumo que sobe e fica no ar, onda de choque, poeira, cratera e destroços a arder.</li><li>Aeronaves abatidas rebentam com combustível (fumo negro); danificadas deitam fumo e, quase a cair, chamas. No dogfight vês o fumo de quem está mal.</li><li>Mísseis com rasto de fumo contínuo, chama do motor que apaga ao fim de ~2 s, rotação e faixas da ogiva. A guia e a precisão não mudaram.</li><li>Som: o canhão do F-16 faz o BRRRT contínuo do M61 (sobe de rotação, ao largar ecoa), granadas de 20 mm rebentam onde batem, .50 e metralhadoras com mais corpo e sem tiros iguais.</li><li>Explosões ouvem-se depois do clarão (consoante a distância), com eco; muito perto ficas atordoado com um apito nos ouvidos. Balas que te passam rente estalam e assobiam; a pós-combustão acende com um "whump".</li></ul></article>
