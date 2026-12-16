@@ -10,7 +10,7 @@ const T = THREE;
 let W = 4.6, D = 7.0, H = 2.9;              // mudam com o mapa (quarto / Sala 1 do dogfight) · largura (janela->camas), profundidade (armário->parede sul), pé-direito
 const CFG = {
   pr: 0.03, ph: 0.10, eye: 0.088,           // jogador: miniatura 1:18 (~10 cm)
-  speed: 0.82, jumpV: 2.95, gravity: 12, step: 0.035,
+  speed: 0.72, jumpV: 2.95, gravity: 12, step: 0.035,
   hp: 100, fireRate: 0.16, heatShots: 30, // sobreaquece ao fim de 30 tiros seguidos
   bot: { hp: 3, range: 2.4, speed: 0.5, dmg: 8, shotSpeed: 4.0, cdMin: 0.9, cdMax: 1.7, spread: 0.035, fov: Math.cos(1.35), hear: 1.5 },
   resH: 720                                  // resolução vertical interna máxima (ajusta-se sozinha para manter 60 FPS; era 540)
@@ -30,7 +30,7 @@ renderer.setPixelRatio(1);
 renderer.autoClear = false;
 renderer.setClearColor(0x1a1c22);
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.8;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = IS_TOUCH ? T.PCFShadowMap : T.PCFSoftShadowMap; // telemóvel: filtro mais barato renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 
 const scene = new T.Scene();
 scene.fog = new T.Fog(0xf0e9de, 3.5, 12);
@@ -41,29 +41,34 @@ camera.rotation.order = 'YXZ';
 const gunScene = new T.Scene();
 const gunCam = new T.PerspectiveCamera(60, 1, 0.01, 2);
 
-// pós-processamento leve: brilho (bloom barato) + filtro de cor quente + vinheta
+// pós-processamento: nitidez, brilho largo (bloom em 2 anéis), aberração de lente nas bordas, cor cinematográfica
+// (menos saturada, sombras frias e luzes âmbar, contraste filmico), vinheta e grão de filme
 const rt = new T.WebGLRenderTarget(4, 4, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true });
 const postMat = new T.ShaderMaterial({
-  uniforms: { tDiff: { value: rt.texture }, px: { value: new T.Vector2(1, 1) } },
+  uniforms: { tDiff: { value: rt.texture }, px: { value: new T.Vector2(1, 1) }, time: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiff; uniform vec2 px; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiff; uniform vec2 px; uniform float time; varying vec2 vUv;
     void main(){
-      vec3 c = texture2D(tDiff, vUv).rgb;
+      vec2 d = vUv - 0.5, ca = d * dot(d, d) * 0.01;
+      vec3 c = vec3(texture2D(tDiff, vUv + ca).r, texture2D(tDiff, vUv).g, texture2D(tDiff, vUv - ca).b);
       vec3 n4 = texture2D(tDiff, vUv + vec2(px.x, 0.0)).rgb + texture2D(tDiff, vUv - vec2(px.x, 0.0)).rgb
               + texture2D(tDiff, vUv + vec2(0.0, px.y)).rgb + texture2D(tDiff, vUv - vec2(0.0, px.y)).rgb;
-      c += (c - n4 * 0.25) * 0.35; // nitidez leve (contornos low-poly mais limpos, mesmas cores)
+      c += (c - n4 * 0.25) * 0.3; // nitidez leve (contornos low-poly mais limpos, mesmas cores)
       vec3 b = vec3(0.0);
       for (int i = 0; i < 8; i++) {
-        float a = float(i) * 0.785398;
-        vec2 o = vec2(cos(a), sin(a)) * px * 4.0;
-        b += max(texture2D(tDiff, vUv + o).rgb - 0.8, 0.0);
+        float a = float(i) * 0.785398 + 0.39;
+        vec2 o = vec2(cos(a), sin(a)) * px;
+        b += max(texture2D(tDiff, vUv + o * 4.0).rgb - 0.74, 0.0) + max(texture2D(tDiff, vUv + o * 11.0).rgb - 0.7, 0.0) * 0.8;
       }
-      c += b * 0.14;
+      c += b * 0.13 * vec3(1.0, 0.94, 0.82); // o brilho puxa a âmbar
       float l = dot(c, vec3(0.299, 0.587, 0.114));
-      c = mix(vec3(l), c, 1.12);
-      c *= vec3(1.025, 1.0, 0.97);
-      c = (c - 0.42) * 1.16 + 0.45; // contraste
-      vec2 d = vUv - 0.5; c *= 1.0 - dot(d, d) * 0.45;
+      c = mix(vec3(l), c, 0.9);
+      c *= mix(vec3(0.95, 0.99, 1.03), vec3(1.05, 1.0, 0.9), smoothstep(0.15, 0.85, l)); // sombras frias, luzes quentes
+      c = (c - 0.42) * 1.2 + 0.44; // contraste
+      c = mix(c, c * c * (3.0 - 2.0 * c), 0.25); // curva em S (pretos densos, brancos suaves)
+      c *= 1.0 - dot(d, d) * 0.7; // vinheta
+      float n = fract(sin(dot(floor(vUv / px) + floor(time * 24.0) * 7.31, vec2(12.9898, 78.233))) * 43758.5453);
+      c += (n - 0.5) * 0.03; // grão de filme
       gl_FragColor = vec4(c, 1.0);
     }`,
   depthTest: false, depthWrite: false
@@ -343,6 +348,154 @@ class Geo {
   }
 }
 
+// ================= ANIMAÇÃO DOS BONECOS: esqueleto procedural + ragdoll =================
+// Cada boneco é uma SkinnedMesh com 8 ossos: raiz, bacia, tronco, cabeça, 2 braços e 2 pernas. As peças (caixas) da malha
+// são ligadas a um osso pela posição. A pose sai do movimento real de cada frame, sem animações gravadas: passada com os
+// pés assentes (a bacia desce quando as pernas abrem), braços a balançar ao contrário das pernas, corpo inclinado com a
+// aceleração, respiração, salto, aterragem, agachar, recuo ao levar um tiro e queda em ragdoll (tomba para onde o tiro o
+// empurra, ressalta no chão e os membros ficam soltos). Quem tem arma (bots e jogadores) segura-a firme com os dois braços.
+const RIG = { // alturas na malha (m, antes da escala): anca, ombro, pescoço; armX = a partir daqui é braço; depth = meia espessura deitado
+  soldier: { hip: 0.046, legX: 0.0065, sh: 0.075, shX: 0.0165, armX: 0.0135, neck: 0.078, h: 0.099, depth: 0.009, armed: true },
+  robot:   { hip: 0.04,  legX: 0.007,  sh: 0.069, shX: 0.018,  armX: 0.0155, neck: 0.075, h: 0.1,   depth: 0.01,  armed: true },
+  berts:   { hip: 0.046, legX: 0.0075, sh: 0.091, shX: 0.02,   armX: 0.0175, neck: 0.095, h: 0.12,  depth: 0.016 },
+  human:   { hip: 0.055, legX: 0.008,  sh: 0.094, shX: 0.021,  armX: 0.0175, neck: 0.098, h: 0.123, depth: 0.01 },
+  rufa:    { hip: 0.056, legX: 0.008,  sh: 0.096, shX: 0.0212, armX: 0.0166, neck: 0.097, h: 0.125, depth: 0.01,  armed: true },
+};
+// ossos: 0 raiz (base de plástico), 1 bacia, 2 tronco, 3 cabeça, 4/5 braço +x/-x, 6/7 perna +x/-x
+function rigGeo(geo, R) { // liga cada peça da malha a um osso (uma vez por malha; a malha continua a servir a Mesh normais)
+  if (geo.userData.rig) return geo;
+  const p = geo.attributes.position.array, n = p.length / 3, ix = geo.index ? geo.index.array : null;
+  const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+  const find = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+  if (ix) for (let i = 0; i < ix.length; i += 3) { join(ix[i], ix[i + 1]); join(ix[i], ix[i + 2]); }
+  const at = new Map(); // vértices no mesmo sítio = mesma peça (as faces de uma caixa não partilham vértices)
+  for (let i = 0; i < n; i++) {
+    const k = Math.round(p[i * 3] * 1e6) + ',' + Math.round(p[i * 3 + 1] * 1e6) + ',' + Math.round(p[i * 3 + 2] * 1e6), j = at.get(k);
+    if (j === undefined) at.set(k, i); else join(i, j);
+  }
+  const box = new Map();
+  for (let i = 0; i < n; i++) {
+    const r = find(i); let b = box.get(r); if (!b) box.set(r, (b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]));
+    for (let a = 0; a < 3; a++) { const v = p[i * 3 + a]; if (v < b[a]) b[a] = v; if (v > b[a + 3]) b[a + 3] = v; }
+  }
+  const bone = new Map();
+  for (const [r, b] of box) {
+    const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, both = b[0] < -0.003 && b[3] > 0.003;
+    bone.set(r, cy < R.hip ? (both ? (b[4] <= 0.0045 ? 0 : 1) : cx > 0 ? 6 : 7)
+      : Math.abs(cx) >= R.armX && cy < R.neck + 0.003 ? (cx > 0 ? 4 : 5) : cy >= R.neck ? 3 : 2);
+  }
+  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { si[i * 4] = bone.get(find(i)); sw[i * 4] = 1; }
+  geo.setAttribute('skinIndex', new T.Uint16BufferAttribute(si, 4));
+  geo.setAttribute('skinWeight', new T.Float32BufferAttribute(sw, 4));
+  geo.boundingSphere = new T.Sphere(new T.Vector3(0, R.h * 0.5, 0), R.h * 1.2); // cabe deitado em qualquer direção
+  geo.userData.rig = R; return geo;
+}
+function rigMesh(geo, mat, R) { // SkinnedMesh com o esqueleto ligado na pose de origem
+  const m = new T.SkinnedMesh(geo ? rigGeo(geo, R) : undefined, mat), B = [];
+  for (let i = 0; i < 8; i++) B.push(new T.Bone());
+  const [root, pel, spi, head, aA, aB, lA, lB] = B;
+  root.add(pel); pel.position.y = R.hip; pel.add(spi, lA, lB); lA.position.x = R.legX; lB.position.x = -R.legX;
+  spi.add(head, aA, aB); head.position.y = R.neck - R.hip; aA.position.set(R.shX, R.sh - R.hip, 0); aB.position.set(-R.shX, R.sh - R.hip, 0);
+  m.add(root); m.bind(new T.Skeleton(B));
+  m.rig = { R, root, pel, spi, head, aA, aB, lA, lB, kit: null, init: false, lx: 0, ly: 0, lz: 0, yaw: 0, vf: 0, vs: 0, vy: 0, yr: 0,
+    amp: 0, ph: Math.random() * 6.28, air: 0, fall: 0, lean: 0, land: 0, hit: 0, hbx: 0, hbz: 0, cr: 0, seed: Math.random() * 20, rag: null };
+  m.castShadow = true; return m;
+}
+function rigKit(m) { // grupo preso ao tronco para as armas na mão (acompanham o corpo a andar, a inclinar e a cair)
+  const r = m.rig; if (!r) return m;
+  if (!r.kit) { r.kit = new T.Group(); r.kit.position.y = -r.R.hip; r.spi.add(r.kit); }
+  return r.kit;
+}
+function rigReset(m) { const r = m.rig; if (!r) return; r.rag = null; r.init = false; r.root.position.set(0, 0, 0); r.root.quaternion.identity(); }
+const _rq = new T.Vector3();
+function rigLocal(m, dx, dz, out) { const y = m.rotation.y, c = Math.cos(y), s = Math.sin(y); return out.set(dx * c - dz * s, 0, dx * s + dz * c); }
+function rigHit(m, dx, dz, f = 1) { // recuo: (dx, dz) = para onde o tiro empurra (mundo)
+  const r = m.rig; if (!r || r.rag) return; rigLocal(m, dx, dz, _rq); const l = Math.hypot(_rq.x, _rq.z) || 1;
+  r.hbx = _rq.x / l; r.hbz = _rq.z / l; r.hit = Math.min(1, r.hit + f);
+}
+function rigFall(m, dx, dz, w) { // começa o ragdoll: tomba no sentido (dx, dz) do mundo
+  const r = m.rig; if (!r || r.rag) return; rigLocal(m, dx, dz, _rq);
+  let l = Math.hypot(_rq.x, _rq.z); if (l < 1e-4) { _rq.set(0, 0, -1); l = 1; }
+  const x = _rq.x / l, z = _rq.z / l, rnd = (a, b) => a + Math.random() * (b - a);
+  // repouso de cada membro deitado: ra = levanta do chão (eixo da queda), rd = abre ao longo do chão
+  const q = (b, ra, rd) => [b, b.rotation.x, b.rotation.z, 0, 0, ra * z + rd * x, -ra * x + rd * z];
+  r.rag = { th: 0, w: w != null ? w : rnd(2.5, 4.5), ax: z, az: -x, rest: false, up: false, t: 0, L: [ // [osso, ângulo x, z, vel x, z, repouso x, z]
+    q(r.aA, rnd(0, 0.25), rnd(-1.5, 1.5)), q(r.aB, rnd(0, 0.25), rnd(-1.5, 1.5)), q(r.lA, rnd(0, 0.12), rnd(-0.4, 0.4)),
+    q(r.lB, rnd(0, 0.12), rnd(-0.4, 0.4)), q(r.head, rnd(-0.1, 0.2), rnd(-0.5, 0.5)), q(r.spi, rnd(-0.05, 0.1), rnd(-0.2, 0.2))] };
+  r.pel.position.set(0, r.R.hip, 0); r.pel.rotation.set(0, 0, 0); r.head.rotation.y = rnd(-0.8, 0.8); r.spi.rotation.y = 0;
+}
+function rigRise(m) { const g = m.rig && m.rig.rag; if (g && !g.up) { g.up = true; g.rest = true; for (const q of g.L) q[5] = q[6] = 0; } }
+function rigRag(m, dt) { // pêndulo invertido sobre os pés: acelera a cair, bate no chão, ressalta e assenta; membros em molas soltas
+  const r = m.rig, g = r.rag, w0 = g.w; g.t += dt;
+  if (g.up) { g.th = Math.max(0, g.th - dt * 3.2); if (g.th === 0 && g.t > 0.1) { rigReset(m); return; } }
+  else if (!g.rest) {
+    g.w += 34 * Math.sin(g.th + 0.08) * dt; g.th += g.w * dt;
+    if (g.th >= Math.PI / 2) {
+      g.th = Math.PI / 2; const v = g.w; g.w = -g.w * 0.3;
+      if (v > 2.5 && SFX.ctx && camera.position.distanceTo(m.position) < 2.5) { SFX.at(m.position); SFX.thud(Math.min(0.35, v * 0.04) * m.scale.x); SFX.at(null); }
+      if (Math.abs(g.w) < 0.7) { g.w = 0; g.rest = true; }
+    }
+  }
+  const dw = g.w - w0;
+  for (const q of g.L) {
+    q[3] += ((q[5] - q[1]) * 70 - q[3] * 7.5) * dt - dw * g.ax * 0.8;
+    q[4] += ((q[6] - q[2]) * 70 - q[4] * 7.5) * dt - dw * g.az * 0.8;
+    q[1] += q[3] * dt; q[2] += q[4] * dt; q[0].rotation.x = q[1]; q[0].rotation.z = q[2];
+  }
+  r.root.quaternion.setFromAxisAngle(_rq.set(g.ax, 0, g.az), g.th);
+  r.root.position.set(0, Math.sin(g.th) * r.R.depth, 0); // deitado, as costas assentam no chão
+}
+// pose a partir do movimento: (x, y, z) = pés no mundo, yaw = rotação da malha. o: { ground, crouch (0..1), armed, pitch }
+function rigAnim(m, dt, x, y, z, yaw, o) {
+  const r = m.rig; if (!r || !(dt > 0)) return; const R = r.R;
+  if (!r.init || Math.hypot(x - r.lx, z - r.lz) > 0.3 || Math.abs(y - r.ly) > 0.4) { r.init = true; r.lx = x; r.ly = y; r.lz = z; r.yaw = yaw; r.vf = r.vs = r.vy = r.yr = 0; }
+  const vx = (x - r.lx) / dt, vy = (y - r.ly) / dt, vz = (z - r.lz) / dt, yr = Math.atan2(Math.sin(yaw - r.yaw), Math.cos(yaw - r.yaw)) / dt;
+  r.lx = x; r.ly = y; r.lz = z; r.yaw = yaw;
+  if (r.rag) { rigRag(m, dt); return; }
+  o = o || {};
+  const sy = Math.sin(yaw), cy = Math.cos(yaw), k = 1 - Math.exp(-dt * 12), pvf = r.vf;
+  r.vf += (vx * sy + vz * cy - r.vf) * k; r.vs += (vx * cy - vz * sy - r.vs) * k; r.vy += (vy - r.vy) * k; r.yr += (yr - r.yr) * k;
+  const acc = (r.vf - pvf) / dt, sc = m.scale.x, hW = R.h * sc, L = R.hip * sc, sp = Math.hypot(r.vf, r.vs), vb = sp / hW;
+  // no ar: quem tem chão diz; os outros (bots, jogadores na rede) pela velocidade vertical
+  const air = o.ground != null ? !o.ground : Math.abs(r.vy) > 0.45;
+  if (air) r.fall = Math.min(r.fall, vy); else if (r.air > 0.5) { r.land = Math.min(1, Math.max(0.25, -r.fall / 4)); r.fall = 0; }
+  r.air += ((air ? 1 : 0) - r.air) * Math.min(1, dt * 10);
+  r.cr += ((o.crouch || 0) - r.cr) * Math.min(1, dt * 12);
+  // passada: amplitude com a velocidade (andar -> correr); a fase avança com a distância, por isso os pés não escorregam
+  let ampT = vb > 0.12 && !air ? Math.min(0.85, 0.26 + vb * 0.07) : 0;
+  if (!ampT && !air && Math.abs(r.yr) > 1.2) ampT = 0.2; // passinhos a rodar no sítio
+  ampT *= 1 - 0.45 * r.cr;
+  r.amp += (ampT - r.amp) * Math.min(1, dt * 8);
+  r.ph += (sp > 0.02 ? sp / (4 * L * Math.sin(Math.max(0.18, r.amp))) : r.amp > 0.05 ? 1.6 : 0) * dt * 6.2832;
+  const s = Math.sin(r.ph), a = r.amp, fx = sp > 0.02 ? r.vf / sp : 1, fz = sp > 0.02 ? r.vs / sp : 0, ar = r.air;
+  const armed = o.armed != null ? o.armed : !!R.armed, t = elapsed + r.seed, idle = 1 - Math.min(1, a / 0.35);
+  r.land = Math.max(0, r.land - dt * 2.8); r.hit = Math.max(0, r.hit - dt * 3.5);
+  // pernas: passada + agachar (base larga, uma à frente) + no ar (uma encolhida à frente, outra atrás)
+  const spl = 0.72 * r.cr;
+  let ax = s * a * fx - spl, bx = -s * a * fx + spl * 0.8;
+  const az = -s * a * fz + 0.05 * r.cr, bz = s * a * fz - 0.05 * r.cr;
+  ax += (-0.6 - ax) * ar * 0.85; bx += (0.32 - bx) * ar * 0.85;
+  r.lA.rotation.set(ax, 0, az); r.lB.rotation.set(bx, 0, bz);
+  // bacia: a perna mais vertical é a que está no chão (pés assentes); roda e inclina com a passada; balança parada
+  const hy = Math.max(Math.cos(ax) * Math.cos(az), Math.cos(bx) * Math.cos(bz));
+  const pyaw = s * 0.13 * a * fx, proll = s * 0.06 * a + Math.sin(t * 0.8) * 0.02 * idle;
+  r.pel.position.set(0, R.hip * (hy + (1 - hy) * ar), 0); r.pel.rotation.set(0, pyaw, proll);
+  // tronco: inclina para a frente a acelerar e a correr, para trás a travar; respira; dobra ao aterrar; recua com tiros
+  r.lean += (Math.max(-0.22, Math.min(0.22, acc * 0.01)) + Math.max(-0.1, Math.min(0.2, r.vf / hW * 0.018)) - r.lean) * Math.min(1, dt * 6);
+  const br = Math.sin(t * 2.3) * 0.016;
+  const tx = r.lean + 0.28 * r.cr + r.land * 0.38 + r.hit * 0.5 * r.hbz + br, tz = -proll * 0.8 - r.hit * 0.45 * r.hbx;
+  r.spi.rotation.set(tx, -pyaw * (armed ? 1 : 1.8), tz);
+  r.head.rotation.set(-tx * 0.55 - (o.pitch || 0) * 0.45, pyaw * 0.5 + (armed ? 0 : Math.sin(t * 0.37) * 0.15 * idle), -tz * 0.4);
+  if (armed) { // arma firme nas mãos: só respira e sobe um pouco no ar
+    r.aA.rotation.set(br * 0.6 - ar * 0.12, 0, 0); r.aB.rotation.set(br * 0.6 - ar * 0.12, 0, 0);
+  } else { // braços soltos: balançam ao contrário das pernas e abrem no ar
+    const sw = 0.95 * a * fx, out = 0.07 + ar * 0.85 + r.land * 0.2;
+    r.aA.rotation.set(-s * sw - r.land * 0.3 + br, 0, out); r.aB.rotation.set(s * sw - r.land * 0.3 + br, 0, -out);
+  }
+}
+
 // ================= MUNDO: QUARTO =================
 const G = { wall: new Geo(), plain: new Geo(true), wood: new Geo(true), floor: new Geo(), cloth: new Geo(true), glow: new Geo(), view: new Geo(), ramp: new Geo(true), sun: new Geo() };
 const SOLIDS = []; // AABB: {a:[x,y,z], b:[x,y,z]}
@@ -601,13 +754,16 @@ for (const k in G) {
   put(barrel, std(new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.4, roughness: 0.5 })), box(0.017, 0.054, [[3.2, 6.86, 0], [3.25, 6.8, 0], [2.4, 0.12, 0], [0.12, 6.0, 0], [0.13, 5.95, 0]]));
 }
 
-// Luz simples, sem sombras
-scene.add(new T.HemisphereLight(0xfff2dc, 0x8c7a60, 0.5)); // ambiente removida (já há hemisférica)
-const sun = new T.DirectionalLight(0xffdcae, 1.1); sun.target.position.set(W / 2, 0, D / 2);
-sun.position.set(W / 2 - 3 * 2.4, 1.7 * 2.4, D / 2 + 1.4 * 2.4); // menos vertical: sombras mais longas scene.add(sun, sun.target); // vem da janela
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.01; sun.shadow.radius = 3;
-Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 20 }); sun.shadow.camera.updateProjectionMatrix();
-for (const o of scene.children) if (o.isMesh && o.material && MAT_SH[o.material.uuid] != null) { o.castShadow = MAT_SH[o.material.uuid]; o.receiveShadow = true; }
+// Luz: céu (hemisférica) + sol a entrar pela janela, com sombras reais dos móveis e dos bonecos.
+// No PC as sombras seguem os bonecos a cada frame; no telemóvel (ou com o FPS em baixo) ficam as dos móveis, calculadas uma vez.
+const hemi = new T.HemisphereLight(0xfff2dc, 0x8c7a60, 0.5); scene.add(hemi);
+const sun = new T.DirectionalLight(0xffdcae, 0.75); sun.target.position.set(W / 2, 0, D / 2);
+sun.position.set(W / 2 - 3 * 2.4, 1.7 * 2.4, D / 2 + 1.4 * 2.4); // menos vertical: sombras mais longas
+scene.add(sun, sun.target); // vem da janela
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.003;
+Object.assign(sun.shadow.camera, { left: -4.4, right: 4.4, top: 4.4, bottom: -4.4, near: 0.5, far: 20 }); sun.shadow.camera.updateProjectionMatrix();
+for (const o of ROOMG.children) if (o.isMesh && o.material && MAT_SH[o.material.uuid] != null) { o.castShadow = MAT_SH[o.material.uuid]; o.receiveShadow = true; }
+const SHADOWS = { live: !IS_TOUCH, n: 0 };
 
 // ================= MATEMÁTICA DE COLISÃO =================
 function boxHit(a0, a1, b) { // sobreposição estrita AABB
@@ -740,6 +896,7 @@ const SFX = {
   hitBot() { this.tone('square', 420, 90, 0.07, 0.15); this.noise(0.03, 0.12, 5000, 0, 'highpass'); },
   kill() { this.noise(0.3, 0.35, 1600); this.tone('square', 900, 50, 0.35, 0.15); this.tone('sine', 110, 40, 0.3, 0.25); },
   hurt() { this.noise(0.14, 0.4, 700); this.tone('triangle', 200, 60, 0.18, 0.3); },
+  step(v = 1) { this.noise(0.045, 0.05 * v, 900 + Math.random() * 500); this.tone('sine', 95, 50, 0.05, 0.035 * v); }, // passo (bota no chão)
   jump() { this.tone('triangle', 260, 620, 0.09, 0.1); },
   whoosh(v) { this.noise(0.12, 0.12 * v, 2500); this.tone('triangle', 320, 120, 0.12, 0.08 * v); },
   clang(v) { this.tone('square', 1250, 1180, 0.28, 0.1 * v); this.tone('square', 1870, 1800, 0.22, 0.07 * v); },
@@ -1094,6 +1251,7 @@ function robotGeo() {
     .build();
 }
 const BOT_GEOS = [soldierGeo(0x5a7a2e, 0x3f5a1f, 0xff3030), soldierGeo(0xbda065, 0x8f7444, 0xff3030), robotGeo()];
+const BOT_RIGS = [RIG.soldier, RIG.soldier, RIG.robot];
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const flashMat = new T.MeshBasicMaterial({ color: 0xffffff });
 
@@ -1118,7 +1276,7 @@ const SPAWNS = [
 ];
 const BOT_NAMES = ['SOLDADO VERDE', 'SOLDADO DO DESERTO', 'ROBÔ'];
 const bots = SPAWNS.map((s, i) => {
-  const mesh = new T.Mesh(BOT_GEOS[i % 3], botMat);
+  const mesh = rigMesh(BOT_GEOS[i % 3], botMat, BOT_RIGS[i % 3]);
   scene.add(mesh);
   return { kind: 'soldier', maxHp: CFG.bot.hp, hr: 0.022, hh: 0.105, br: 0.018, idx: i, label: BOT_NAMES[i % 3], npos: new T.Vector3(), nyaw: 0,
     mesh, s, pos: new T.Vector3(), tgt: new T.Vector3(), yaw: 0, hp: 0, alive: false, cd: 0, alert: 0, look: 0, flash: 0, dead: 0 };
@@ -1140,7 +1298,7 @@ function bertsGeo() {
     .build();
 }
 {
-  const mesh = new T.Mesh(bertsGeo(), botMat); mesh.scale.setScalar(3); scene.add(mesh); // 3x maior
+  const mesh = rigMesh(bertsGeo(), botMat, RIG.berts); mesh.scale.setScalar(3); scene.add(mesh); // 3x maior
   bots.push({ kind: 'berts', maxHp: 60, speed: 0.18, hr: 0.075, hh: 0.37, br: 0.06, tag: null, hunt: 0, idx: bots.length, label: 'BERTS', npos: new T.Vector3(), nyaw: 0,
     mesh, s: [2.2, 0, 1.6, 0.8, 0.8, 3.4, 4.0], pos: new T.Vector3(), tgt: new T.Vector3(), yaw: 0, hp: 0, alive: false, cd: 0, alert: 0, look: 0, flash: 0, dead: 0 });
 }
@@ -1149,7 +1307,7 @@ function resetBot(b) {
   b.pos.set(s[0], s[1], s[2]); b.tgt.copy(b.pos);
   b.yaw = Math.random() * Math.PI * 2; b.hp = b.maxHp; b.alive = true; b.npos.copy(b.pos); b.nyaw = b.yaw; b.tp = null; b.sees = false; b.off = false; b.pk = 0;
   b.cd = 1.5 + Math.random() * 2; b.alert = 0; b.look = Math.random() * 0.2; b.flash = 0; b.dead = 0;
-  b.mesh.visible = true; b.mesh.material = botMat; b.mesh.rotation.set(0, b.yaw, 0, 'YXZ'); b.mesh.position.copy(b.pos);
+  b.mesh.visible = true; b.mesh.material = botMat; b.mesh.rotation.set(0, b.yaw, 0, 'YXZ'); b.mesh.position.copy(b.pos); rigReset(b.mesh);
 }
 function botBlocked(b, x, z) {
   const r = b.br, y = b.pos.y;
@@ -1175,7 +1333,8 @@ for (let i = 0; i < 40; i++) {
 }
 
 // ================= JOGADOR =================
-const P = { heat: 0, heatIdle: 9, overheat: false, cy: 0, cp: 0, r: CFG.pr, h: CFG.ph, pos: new T.Vector3(), vel: new T.Vector3(), yaw: 0, pitch: 0, hp: 100, ground: false, fireCd: 0, recoil: 0, bob: 0, hurt: 0, shake: 0, chute: false, chuteT: 0, shield: false, swap: 0, afk: false, lastHit: null, kills: 0, t0: 0, played: false, out: false, sta: 1, staT: 1, staLock: false, sprint: false, spread: 0, bloom: 0, gb: 0, inv: 0, stance: 'stand', prone: false, eye: 1, inPlane: false };
+const P = { heat: 0, heatIdle: 9, overheat: false, cy: 0, cp: 0, r: CFG.pr, h: CFG.ph, pos: new T.Vector3(), vel: new T.Vector3(), yaw: 0, pitch: 0, hp: 100, ground: false, fireCd: 0, recoil: 0, bob: 0, hurt: 0, shake: 0, chute: false, chuteT: 0, shield: false, swap: 0, afk: false, lastHit: null, kills: 0, t0: 0, played: false, out: false, sta: 1, staT: 1, staLock: false, sprint: false, spread: 0, bloom: 0, gb: 0, inv: 0, stance: 'stand', prone: false, eye: 1, inPlane: false,
+  bobA: 0, ldy: 0, ldv: 0, roll: 0, swx: 0, swy: 0, swY: 0, swP: 0, spk: 0 }; // câmara e arma com peso (balanço, aterragem, inércia)
 function standUp() { P.stance = 'stand'; P.prone = false; P.eye = 1; P.h = CFG.ph; }
 const SPAWN = [1.5, 0, 6.4];
 function sfxVol(p) { return Math.max(0.15, Math.min(1, 1 - p.distanceTo(P.pos) / 4)); }
@@ -1350,7 +1509,7 @@ function resetPlayer() {
   P.pos.set(sp[0], sp[1], sp[2]); P.vel.set(0, 0, 0); P.yaw = 0.15; P.pitch = 0.05; P.cy = P.yaw; P.cp = P.pitch;
   P.hp = CFG.hp; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
   P.afk = false; P.lastHit = null; P.t0 = elapsed; P.ground = false; P.out = false;
-  P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; standUp();
+  P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; standUp(); P.ldy = P.ldv = P.roll = 0;
   if (isFFA()) { FFA.sf0 += shotsFired; FFA.sh0 += shotsHit; }
   P.inv = isFFA() ? 1.5 : 0; FFA.dmgBy.clear(); // proteção de spawn
   if (!isFFA() || P.inPlane || CHIP.state === 'flying' || isAir()) resetChip(); // deathmatch: renascer não esconde o avião dos outros
@@ -1591,12 +1750,15 @@ function botShoot(b, pl) { const tp = pl.pos;
   spawnShot(mz.x, mz.y, mz.z, _pc.x, _pc.y, _pc.z, b.idx);
   if (NET.on) netEv({ e: 'shot', p: [r3(mz.x), r3(mz.y), r3(mz.z)], v: [r3(_pc.x), r3(_pc.y), r3(_pc.z)], bi: b.idx });
 }
-function botDeadAnim(b, dt) { // tomba para trás
-  if (b.dead > 0 && b.dead < 1) {
-    b.dead = Math.min(1, b.dead + dt * 3.5);
-    b.mesh.rotation.set(-b.dead * Math.PI / 2, b.yaw, 0, 'YXZ');
-    b.mesh.material = botMat;
+function botDeadAnim(b, dt) { // ragdoll: tomba para onde o tiro o empurra (ou para longe de quem olha), ressalta e assenta
+  if (!(b.dead > 0) || b.dead > 4) return;
+  const m = b.mesh;
+  if (!m.rig.rag) {
+    const own = b.hT && elapsed - b.hT < 0.6;
+    m.position.copy(b.pos); m.rotation.set(0, b.yaw, 0, 'YXZ'); m.material = botMat;
+    rigFall(m, own ? b.hx : b.pos.x - camera.position.x, own ? b.hz : b.pos.z - camera.position.z, own ? 3 + Math.random() * 2.5 : undefined);
   }
+  b.dead += dt; rigAnim(m, dt, b.pos.x, b.pos.y, b.pos.z, b.yaw);
 }
 function updateBots(dt) {
   const B = CFG.bot;
@@ -1661,8 +1823,10 @@ function botPose(b, dt) {
   b.arrow.visible = few && b.alive;
   if (few) b.arrow.position.set(b.pos.x, b.pos.y + b.hh + 0.06 + Math.sin(elapsed * 6) * 0.015, b.pos.z);
   m.position.copy(b.pos);
-  m.position.y += b.flash > 0 ? 0.004 : Math.abs(Math.sin(elapsed * 14 + b.s[0] * 9)) * 0.003; // passo saltitante
   m.rotation.set(0, b.yaw, 0, 'YXZ');
+  if (b.flash > 0 && !b.fl0) { const own = b.hT && elapsed - b.hT < 0.3; rigHit(m, own ? b.hx : b.pos.x - camera.position.x, own ? b.hz : b.pos.z - camera.position.z); } // recuo com o tiro
+  b.fl0 = b.flash > 0;
+  rigAnim(m, dt, b.pos.x, b.pos.y, b.pos.z, b.yaw, { pitch: b.sees ? -0.1 : 0 });
   if (b.flash > 0) { b.flash -= dt; m.material = flashMat; } else m.material = botMat;
 }
 function sweep(p, v, L) { // distância livre de p na direção v, até L
@@ -1715,15 +1879,15 @@ function humanGeo(shirt, pants, hair, extra) {
   return g.build();
 }
 const ALLY_DEFS = [
-  { name: 'TEXAS', css: '#ff7a6a', type: 'throw', proj: 'dumbbell', dmg: 2, range: 2.3, cd: 3.2, speed: 0.9, scale: 1.18,
+  { name: 'TEXAS', css: '#ff7a6a', type: 'throw', proj: 'dumbbell', dmg: 2, range: 2.3, cd: 3.2, speed: 0.62, scale: 1.18,
     geo: humanGeo(0xc0392b, 0x2c2c34, 0x1a1a1a, (g) => g.box(-0.024, 0.08, -0.012, 0.024, 0.098, 0.012, 0xc0392b)        // ombros largos
       .box(0.02, 0.056, 0.004, 0.024, 0.06, 0.03, 0x777777).box(0.016, 0.05, 0.026, 0.028, 0.066, 0.032, 0x222222)) },  // haltere
-  { name: 'CLEMS', css: '#6ab8ff', type: 'ram', dmg: 2, speed: 2.4, scale: 1.0,
+  { name: 'CLEMS', css: '#6ab8ff', type: 'ram', dmg: 2, speed: 1.65, scale: 1.0,
     geo: humanGeo(0x2e86de, 0x1b4f8a, 0x6a4020, (g) => g.box(-0.0095, 0.108, -0.0095, 0.0095, 0.112, 0.0095, 0xffffff)) }, // fita
-  { name: 'MATS', css: '#ffffff', type: 'throw', proj: 'pan', dmg: 1, range: 2.0, cd: 1.8, speed: 1.0, scale: 1.05,
+  { name: 'MATS', css: '#ffffff', type: 'throw', proj: 'pan', dmg: 1, range: 2.0, cd: 1.8, speed: 0.68, scale: 1.05,
     geo: humanGeo(0xf2f2f2, 0x333333, 0x2a1a10, (g) => g.box(-0.008, 0.123, -0.008, 0.008, 0.14, 0.008, 0xffffff)        // chapéu de chef
       .box(0.012, 0.07, 0.006, 0.04, 0.073, 0.034, 0x2a2a2a)) },                                                         // panela
-  { name: 'CARMS', css: '#ffd23a', type: 'kick', dmg: 2, speed: 1.4, scale: 1.08,
+  { name: 'CARMS', css: '#ffd23a', type: 'kick', dmg: 2, speed: 0.95, scale: 1.08,
     geo: humanGeo(0xf1c40f, 0x6b4a2a, 0x8a5a2a, (g) => g.box(-0.003, 0.1, -0.02, 0.003, 0.12, -0.009, 0x8a5a2a)) },     // rabo-de-cavalo
 ];
 const allyMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
@@ -1736,7 +1900,7 @@ function aura(css) {
 }
 const ALLY_SPAWN = [[1.25, 6.65], [1.75, 6.65], [1.2, 6.15], [1.8, 6.15]];
 const allies = ALLY_DEFS.map((d, i) => {
-  const mesh = new T.Mesh(d.geo, allyMat); mesh.scale.setScalar(d.scale); scene.add(mesh);
+  const mesh = rigMesh(d.geo, allyMat, RIG.human); mesh.scale.setScalar(d.scale); scene.add(mesh);
   return { def: d, mesh, tag: label(d.name, d.css), zzz: label('zZz KO', '#9cf'), aura: aura(d.css), i,
     pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028, h: 0.123 * d.scale, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
@@ -1745,14 +1909,16 @@ function resetAllies() {
   for (const a of allies) {
     const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], 0, s[1]); a.vel.set(0, 0, 0);
     a.yaw = Math.PI; a.ko = 0; a.dead = false; a.wander = null; a.cd = 1 + a.i * 0.3; a.target = null; a.spot = null; a.retarget = 0; a.stuck = 0; a.detour = 0; a.leap = false;
-    placeAlly(a);
+    rigReset(a.mesh); placeAlly(a);
   }
 }
-function placeAlly(a) {
+function placeAlly(a, dt = 0) {
   const m = a.mesh;
-  m.position.copy(a.pos);
-  if (a.ko > 0 || a.dead) { m.rotation.set(-Math.PI / 2, a.yaw, 0, 'YXZ'); m.position.y += 0.012; }
-  else { m.rotation.set(0, a.yaw, 0, 'YXZ'); m.position.y += a.ground && Math.hypot(a.vel.x, a.vel.z) > 0.1 ? Math.abs(Math.sin(a.bob)) * 0.004 : 0; }
+  m.position.copy(a.pos); m.rotation.set(0, a.yaw, 0, 'YXZ');
+  if (a.ko > 0 || a.dead) { // KO ou abatido: cai em ragdoll (para longe de quem bateu, ou para trás)
+    if (!m.rig.rag) { const h = a.hT && elapsed - a.hT < 0.6; rigFall(m, h ? a.hx : -Math.sin(a.yaw), h ? a.hz : -Math.cos(a.yaw), a.dead ? 5 : undefined); }
+  } else if (m.rig.rag) rigRise(m); // acorda e levanta-se
+  rigAnim(m, dt, a.pos.x, a.pos.y, a.pos.z, a.yaw, { ground: a.ground });
   a.tag.position.set(a.pos.x, a.pos.y + (a.ko > 0 || a.dead ? 0.05 : a.h + 0.025), a.pos.z);
   a.zzz.visible = a.ko > 0 && !a.dead;
   a.aura.visible = !a.dead && a.ko <= 0; // brilho (aura) à volta dos aliados
@@ -1777,6 +1943,7 @@ function nearestEnemy(p) {
 }
 function damageBot(b, dmg, by, aw) { // acertos feitos por ti (arma, Chipmunk, AWP)
   if (!b.alive) return;
+  b.hT = elapsed; b.hx = b.pos.x - camera.position.x; b.hz = b.pos.z - camera.position.z; // para onde o tiro empurra (recuo / queda)
   if (isAuth()) return damageBotAuth(b, dmg, by);
   b.flash = 0.08; SFX.hitBot();
   b.hp -= dmg; // previsão: o bot cai logo no teu ecrã, o anfitrião confirma
@@ -1842,11 +2009,11 @@ function updateAllies(dt) {
   for (const a of allies) {
     a.vel.y = Math.max(-6, a.vel.y - CFG.gravity * dt);
     a.cd -= dt;
-    if (a.dead) { a.vel.x *= 0.9; a.vel.z *= 0.9; moveBody(a, dt); placeAlly(a); continue; } // morto pelo avião
+    if (a.dead) { a.vel.x *= 0.9; a.vel.z *= 0.9; moveBody(a, dt); placeAlly(a, dt); continue; } // morto pelo avião
     if (a.ko > 0) { // inconsciente
       a.ko -= dt; a.vel.x = a.vel.z = 0; moveBody(a, dt);
       if (a.ko <= 0) { a.ko = 0; a.retarget = 0; SFX.wake(sfxVol(a.pos)); }
-      placeAlly(a); continue;
+      placeAlly(a, dt); continue;
     }
     a.retarget -= dt;
     if (a.ground && (a.retarget <= 0 || (a.target && !a.target.alive))) { a.retarget = 1.2 + Math.random() * 0.4; a.target = chooseTarget(a); }
@@ -1899,7 +2066,7 @@ function updateAllies(dt) {
       if (a.stuck > 0.35 && a.ground && a.stuck < 0.5) { a.vel.y = 3.0; a.ground = false; }
       if (a.stuck > 1.4) { a.stuck = 0; startDetour(a, 0.8); a.retarget = 1.2; }
     }
-    placeAlly(a);
+    placeAlly(a, dt);
   }
 }
 
@@ -1951,6 +2118,7 @@ function updateThrows(dt) {
         if (a.ko > 0 || a.dead) continue;
         if (Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z) < 0.055) {
           th.m.visible = false; if (isAuth()) { a.ko = 15; a.vel.set(0, 0, 0); a.leap = false; a.target = null; }
+          a.hT = elapsed; a.hx = th.v.x; a.hz = th.v.z; // cai para onde a conta o empurrou
           sparks(p, 0xffffff, 12, 0.7); SFX.ko(sfxVol(p)); break;
         }
       }
@@ -2145,19 +2313,23 @@ function explode(p) {
     if (a.dead) continue;
     const d = Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z);
     const cov = !lineClear(p.x, p.y + 0.06, p.z, a.pos.x, a.pos.y + 0.06, a.pos.z);
+    if (d < R && !cov) { a.hT = elapsed; a.hx = a.pos.x - p.x; a.hz = a.pos.z - p.z; } // o sopro atira-o para longe
     if (d < 0.35 && !cov) { feedAll(a.def.name + ' foi abatido pelo avião'); a.dead = true; a.ko = 0; a.vel.set((a.pos.x - p.x) * 6, 2.5, (a.pos.z - p.z) * 6); a.leap = false; SFX.ko(1); }
     else if (d < R && !cov) { a.ko = Math.max(a.ko, 6); a.target = null; }
   }
   if (isAuth()) for (const b of bots) if (b.alive && Math.hypot(p.x - b.pos.x, p.y - b.pos.y, p.z - b.pos.z) < 0.6) damageBotAuth(b, b.kind === 'berts' ? 6 : 3, 'O AVIÃO');
 }
 const raidEl = $('raid');
-function updateRaid(dt) {
+const BOOM_T = 0.32; // duração da bola de fogo (s)
+function updateBooms(dt) { // corre em todos os modos (antes só no co-op: no deathmatch e no dogfight a bola de fogo ficava no ar)
   for (const b of booms) if (b.m.visible) {
-    b.t += dt; const k = b.t / 0.45;
+    b.t += dt; const k = b.t / BOOM_T;
     b.m.scale.setScalar(0.04 + RAID_R * 0.8 * Math.sqrt(Math.min(1, k)));
-    b.m.material.opacity = Math.max(0, 1 - k); b.m.material.color.setHSL(0.08 - k * 0.06, 1, 0.55);
+    b.m.material.opacity = Math.max(0, 1 - k) ** 2; b.m.material.color.setHSL(0.08 - k * 0.06, 1, 0.55);
     if (k >= 1) b.m.visible = false;
   }
+}
+function updateRaid(dt) {
   for (const r of rockets) if (r.on) {
     r.t += dt; const k = Math.min(1, r.t / r.dur);
     r.m.position.lerpVectors(r.from, r.to, k);
@@ -2502,7 +2674,7 @@ const GUN = { // c = tipo de traçador na rede; dmg = × (10 de dano por bala a 
   hmgL: { rate: 0.09, dmg: 0.62, spread: 0.026, col: 0xffb040, w: 0.005, c: 4, snd: 'hmg', txt: 'metralhadora 12,7 mm' },
 };
 const SEC = {
-  msl: { kind: 'msl', n: 2, reload: 6, dmg: 38, txt: '2 mísseis AIM-9 (guiados)' },
+  msl: { kind: 'msl', n: 2, reload: 6, dmg: 45, txt: '2 mísseis AIM-9 (guiados)' },
   rkt: { kind: 'rkt', n: 4, reload: 4, dmg: 22, txt: '4 rockets' },
   rkt6: { kind: 'rkt', n: 6, reload: 5, dmg: 20, txt: '6 rockets' },
 };
@@ -2641,7 +2813,7 @@ function chipDamage(d, src) {
 }
 function chipBoom(p, big) {
   const b = booms.find((x) => !x.m.visible) || booms[0];
-  b.m.position.copy(p); b.t = big ? 0 : 0.2; b.m.visible = true;
+  b.m.position.copy(p); b.t = big ? 0 : 0.14; b.m.visible = true;
   sparks(p, 0xff8a20, big ? 36 : 20, 2.4); sparks(p, 0x444444, 16, 1.4);
   SFX.boom(sfxVol(p));
 }
@@ -2955,7 +3127,7 @@ const mslGeo = new Geo().cyl('z', 0, 0, 0, 0.0055, 0.12, 0xf2f2ee, 8).cyl('z', 0
 const rktGeo = new Geo().cyl('z', 0, 0, 0, 0.004, 0.075, 0x8a8e92, 8).cyl('z', 0, 0, 0.042, 0.0028, 0.01, 0xd0c060, 8)
   .box(-0.008, -0.0005, -0.038, 0.008, 0.0005, -0.028, 0x5a5e62).box(-0.0005, -0.008, -0.038, 0.0005, 0.008, -0.028, 0x5a5e62).build();
 const projFlameGeo = new T.ConeGeometry(0.008, 0.05, 8, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -0.085);
-const _pq = new T.Quaternion(), _pqI = new T.Quaternion(), _pz = new T.Vector3(0, 0, 1), _pd = new T.Vector3(), _pt = new T.Vector3();
+const _pq = new T.Quaternion(), _pqI = new T.Quaternion(), _pz = new T.Vector3(0, 0, 1), _pd = new T.Vector3(), _pt = new T.Vector3(), _pv = new T.Vector3(), _pa = new T.Vector3();
 let projN = 0;
 function projSpawn(kind, a, d, spd, tg, own, n, dmg) {
   let p = PROJ.find((q) => !q.on);
@@ -2970,10 +3142,25 @@ function projSpawn(kind, a, d, spd, tg, own, n, dmg) {
   p.snd = SFX.projVoice(kind, a);
   return p;
 }
-function projTarget(id, out) { // onde está o alvo (como este PC o vê)
-  if (id === NET.id) { if (state !== 'play') return null; return CHIP.state === 'flying' ? out.copy(chip.position) : out.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z); }
+function projTarget(id, out, vel) { // onde está o alvo (como este PC o vê, igual ao que aparece no ecrã); vel: para onde vai (m/s)
+  if (vel) vel.set(0, 0, 0);
+  if (id === NET.id) {
+    if (state !== 'play') return null;
+    if (CHIP.state !== 'flying') return out.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z);
+    if (vel) chipForward(vel).multiplyScalar(CHIP.spd);
+    return out.copy(chip.position);
+  }
   const q = NET.peers.get(id); if (!q || q.st !== 'play' || q.hp <= 0) return null;
-  return q.fly ? out.set(q.fly[0], q.fly[1], q.fly[2]) : out.set(q.pos.x, q.pos.y + q.h * 0.6, q.pos.z);
+  if (!q.fly) return out.set(q.pos.x, q.pos.y + q.h * 0.6, q.pos.z);
+  if (q.plane && q.plane.visible) { if (vel) vel.copy(q.plane.vel); return out.copy(q.plane.position); } // posição suavizada (a que vês)
+  return out.set(q.fly[0], q.fly[1], q.fly[2]);
+}
+function projFuseR(q, p) { // raio da espoleta de proximidade: aeronaves grandes são alvos maiores; o alvo trancado tem folga extra
+  return (q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05) + (q.id === p.tg ? 0.09 : 0.05);
+}
+function segDist(a, dir, len, c) { // distância do ponto c ao segmento a -> a + dir*len; devolve [distância, t]
+  _pa.copy(c).sub(a); const t = Math.max(0, Math.min(len, _pa.dot(dir)));
+  return [_pa.addScaledVector(dir, -t).length(), t];
 }
 function projKill(p, at, hitWorld) {
   p.on = false; p.m.visible = false; if (p.snd) { p.snd.stop(); p.snd = null; }
@@ -2981,7 +3168,7 @@ function projKill(p, at, hitWorld) {
   if (!p.own) { PXSEEN.push(p.n); if (PXSEEN.length > 16) PXSEEN.shift(); return; }
   netEv({ e: 'px', n: p.n, k: p.kind === 'msl' ? 1 : 2, p: [r3(at.x), r3(at.y), r3(at.z)] });
   if (!isFFA()) return;
-  const R = p.kind === 'msl' ? 0.32 : 0.26; let any = false;
+  const R = p.kind === 'msl' ? 0.38 : 0.28; let any = false;
   for (const q of NET.peers.values()) { // dano por área, mais forte no centro (o alvo direto leva tudo)
     if (q.st !== 'play' || q.hp <= 0 || !projTarget(q.id, _pt)) continue;
     const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb : 0.05, dd = Math.max(0, _pt.distanceTo(at) - hb * 0.6);
@@ -2994,7 +3181,7 @@ function projKill(p, at, hitWorld) {
 }
 function projBoom(at, big, hitWorld) {
   const b = booms.find((x) => !x.m.visible) || booms[0];
-  b.m.position.copy(at); b.t = big ? 0.12 : 0.28; b.m.visible = true;
+  b.m.position.copy(at); b.t = big ? 0.08 : 0.2; b.m.visible = true;
   sparks(at, 0xffa030, big ? 26 : 16, 1.8); sparks(at, 0x555555, big ? 14 : 8, 1.0); if (hitWorld) sparks(at, 0xc8b89a, 8, 0.8);
   SFX.explode(at, big ? 0.9 : 0.6);
   const dp = at.distanceTo(camera.position); P.shake = Math.max(P.shake, Math.max(0, (big ? 0.5 : 0.35) * (1 - dp / 3)));
@@ -3005,24 +3192,28 @@ function updateProj(dt) {
     p.t += dt;
     if (p.kind === 'msl') {
       p.spd = Math.min(5.5, p.spd + dt * 7);
-      if (p.tg && p.t > 0.15 && projTarget(p.tg, _pt)) { // guia: vira para o alvo com viragem limitada (dá para fugir com curvas apertadas)
+      if (p.tg && p.t > 0.12 && projTarget(p.tg, _pt, _pv)) { // guia: aponta para onde o alvo VAI estar (avanço), com viragem limitada (foge-se escondendo atrás de móveis)
         _pd.copy(_pt).sub(p.pos); const dist = _pd.length(); _pd.multiplyScalar(1 / (dist || 1));
-        const ang = Math.acos(Math.max(-1, Math.min(1, p.dir.dot(_pd)))), mx = 2.8 * dt;
-        if (ang < 1.9) { if (ang > mx) { _pq.setFromUnitVectors(p.dir, _pd); _pq.slerp(_pqI, 1 - mx / ang); p.dir.applyQuaternion(_pq).normalize(); } else p.dir.copy(_pd); }
-        const tq = NET.peers.get(p.tg);
-        if (p.own && dist < 0.07 + (tq && tq.fly ? acV(FLEET[tq.ft] || FLEET[1]).hb * 0.55 : 0)) { projKill(p, p.pos, false); continue; }
+        const tgo = Math.min(1.2, dist / Math.max(1, p.spd - _pv.dot(_pd))); // tempo até ao encontro
+        _pd.copy(_pt).addScaledVector(_pv, tgo).sub(p.pos).normalize();
+        const ang = Math.acos(Math.max(-1, Math.min(1, p.dir.dot(_pd)))), mx = (dist < 0.8 ? 4.0 : 3.3) * dt;
+        if (ang < 2.6) { if (ang > mx) { _pq.setFromUnitVectors(p.dir, _pd); _pq.slerp(_pqI, 1 - mx / ang); p.dir.applyQuaternion(_pq).normalize(); } else p.dir.copy(_pd); }
       }
     }
     // avança e bate no mundo
     const step = p.spd * dt; O[0] = p.pos.x; O[1] = p.pos.y; O[2] = p.pos.z; Dv[0] = p.dir.x; Dv[1] = p.dir.y; Dv[2] = p.dir.z;
-    const tw = rayWorld(O, Dv, step + 0.01);
+    const tw = rayWorld(O, Dv, step + 0.01), len = Math.min(step, tw);
+    if (p.own && isFFA()) { // espoleta de proximidade ao longo de todo o percurso deste frame (a mais de 5 m/s, só ver o ponto final deixava passar o míssil "através" do alvo)
+      let best = Infinity;
+      for (const q of NET.peers.values()) {
+        if (q.st !== 'play' || q.hp <= 0 || !projTarget(q.id, _pt)) continue;
+        const [dd, t] = segDist(p.pos, p.dir, len, _pt);
+        if (dd < projFuseR(q, p) && t < best) best = t;
+      }
+      if (best < Infinity) { p.pos.addScaledVector(p.dir, best); projKill(p, p.pos, false); continue; }
+    }
     if (tw <= step) { p.pos.addScaledVector(p.dir, Math.max(0, tw - 0.01)); projKill(p, p.pos, true); continue; }
     p.pos.addScaledVector(p.dir, step);
-    if (p.own && isFFA()) { // espoleta de proximidade: qualquer jogador perto
-      let hit = false;
-      for (const q of NET.peers.values()) { if (q.st === 'play' && q.hp > 0 && projTarget(q.id, _pt) && _pt.distanceTo(p.pos) < (q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05) + 0.03) { hit = true; break; } }
-      if (hit) { projKill(p, p.pos, false); continue; }
-    }
     if (p.t > (p.kind === 'msl' ? 3.6 : 2.4)) { projKill(p, p.pos, false); continue; }
     p.m.position.copy(p.pos); p.m.quaternion.setFromUnitVectors(_pz, p.dir);
     p.fl.scale.z = 0.8 + Math.random() * 0.5;
@@ -3038,7 +3229,7 @@ function mwarnTick(dt) { // aviso de míssil (RWR): bips enquanto um míssil te 
   if (on && (MWARN.beep -= dt) <= 0) { let d = 9; for (const q of PROJ) if (q.on && !q.own && q.tg === NET.id) d = Math.min(d, q.pos.distanceTo(P.pos)); MWARN.beep = Math.max(0.08, Math.min(0.4, d / 12)); SFX.rwr(); }
 }
 function projClear() { for (const p of PROJ) if (p.on) { p.on = false; p.m.visible = false; if (p.snd) { p.snd.stop(); p.snd = null; } } }
-// trancar o alvo (F-16): mantém alguém dentro do círculo durante 0,7 s
+// trancar o alvo (F-16): mantém alguém dentro do círculo durante 0,45 s
 const lockEl = $('lockBox'), mslWarnEl = $('mslWarn'), MWARN = { t: 0, beep: 0 };
 function lockTick(dt) {
   const C = CHIP, S = C.spec;
@@ -3055,7 +3246,7 @@ function lockTick(dt) {
     }
   }
   if (best && best.id === C.lockId) C.lockT += dt; else { C.lockId = best ? best.id : 0; C.lockT = 0; }
-  const locked = !!best && C.lockT >= 0.7;
+  const locked = !!best && C.lockT >= 0.45;
   SFX.seeker(best ? (locked ? 2 : 1) : 0);
   lockEl.hidden = !best;
   if (best) {
@@ -3471,6 +3662,9 @@ function setMap(id) {
   scene.fog.near = sala ? 9 : 3.5; scene.fog.far = sala ? 26 : 12; camera.far = sala ? 26 : 12; camera.updateProjectionMatrix();
   sun.target.position.set(W / 2, 0, D / 2); sun.target.updateMatrixWorld();
   if (sala) sun.position.set(W / 2 + 7.2, 4.1, D / 2 + 3.4); else sun.position.copy(SUN_Q); // a luz entra pelas janelas
+  if (sala && !SALAG.sh) { SALAG.sh = true; SALAG.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = MAT_SH[o.material.uuid] !== false && o.material !== MAT_S.vinyl && o.material !== MAT_S.ceil; } }); }
+  const e = sala ? 9 : 4.4; Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); sun.shadow.camera.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate = true; // sombras dos móveis do mapa novo
   if (!sala) chipUse(SPEC_Q);
 }
 function airPads(dt) { if (CHIP.grace > 0) CHIP.grace -= dt; for (const p of PADS) { if (p.hideT > 0) p.hideT -= dt; p.mesh.visible = p.hideT <= 0; } }
@@ -3634,26 +3828,8 @@ function roundRestart() { if (state === 'menu' || (state === 'spec' && !P.played
 
 // --- bonecos dos jogadores ---
 function wear(mesh, id) { // veste um uniforme RUFA (client/uniforms.js); malha e textura são partilhadas entre jogadores
-  const o = RUFA.build(T, id); mesh.geometry = mesh.geo0 = o.geo; mesh.material = o.mat;
+  const o = RUFA.build(T, id); mesh.geometry = mesh.rig ? rigGeo(o.geo, RIG.rufa) : o.geo; mesh.material = o.mat;
 }
-// agachado: pernas dobradas e tronco/cabeça 4,5 mm mais baixos (só posições dos vértices; as malhas de origem são partilhadas)
-const CR_DROP = 0.045, CR_HIP = 0.055, crGeos = new WeakMap();
-function crouchGeo(g) {
-  if (crGeos.has(g)) return crGeos.get(g);
-  const c = g.clone(), a = c.attributes.position;
-  for (let i = 0; i < a.count; i++) { const y = a.getY(i); a.setY(i, y < CR_HIP ? y * (CR_HIP - CR_DROP) / CR_HIP : y - CR_DROP); }
-  c.computeBoundingSphere(); c.computeBoundingBox(); crGeos.set(g, c); return c;
-}
-function poseKit(mesh, k) { // peças na mão: 1 descem com o tronco; 2 ficam apontadas em frente, à altura da cabeça de quem está deitado
-  if (!k && !mesh.pose) return; mesh.pose = k;
-  for (const c of mesh.children) {
-    if (!c.p0) { c.p0 = c.position.clone(); c.q0 = c.quaternion.clone(); }
-    c.position.copy(c.p0); c.quaternion.copy(c.q0);
-    if (k === 1) c.position.y -= CR_DROP;
-    else if (k === 2) { c.position.set(c.p0.x, c.p0.z + 0.085, 0.055 - c.p0.y); c.quaternion.premultiply(LIE_Q); }
-  }
-}
-const LIE_Q = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2);
 // peças na mão dos bonecos (filhos da malha): arma laser, G3 dourada, escudo antimotim, escudo medieval + aura do campeão
 const kitGunGeo = new Geo()
   .box(0.014, 0.066, 0.006, 0.02, 0.074, 0.05, 0x3a3d46)            // arma laser
@@ -3687,7 +3863,7 @@ function addKit(mesh) {
     aura: new T.Sprite(new T.SpriteMaterial({ map: auraTex, color: 0xffc830, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })) };
   k.med.scale.setScalar(0.046); k.med.position.set(0.014, 0.074, 0.03);
   k.aura.scale.set(0.24, 0.32, 1); k.aura.position.set(0, 0.062, 0);
-  mesh.add(k.gun, k.g3, k.awp, k.sh, k.med, k.aura); mesh.kit = k; setKit(mesh, false, false); return k;
+  rigKit(mesh).add(k.gun, k.g3, k.awp, k.sh, k.med); mesh.add(k.aura); mesh.kit = k; setKit(mesh, false, false); return k;
 }
 function setKit(mesh, champ, shield, awp, knife) { // mostra a arma (laser, G3 dourada ou AWP), a faca ou o escudo (normal ou dourado) e a aura do campeão
   const k = mesh.kit; if (!k) return; if (knife) shield = false;
@@ -3794,8 +3970,8 @@ function setKitSkins(mesh, sk) { // skins nas peças em 3.ª pessoa
   k.awp.material = skinMat(SKINS.get(sk.a) ? sk.a : '', 40, false) || allyMat;
   k.sh.material = skinMat(SKINS.get(sk.s) ? sk.s : '', 30, false) || kitMats.shield;
   if (!k.knife || k.knife.skin !== kid) {
-    if (k.knife) mesh.remove(k.knife);
-    k.knife = makeKnife(kid); k.knife.scale.setScalar(0.55); k.knife.rotation.y = Math.PI; k.knife.position.set(0.0175, 0.07, 0.03); k.knife.visible = false; mesh.add(k.knife);
+    if (k.knife && k.knife.parent) k.knife.parent.remove(k.knife);
+    k.knife = makeKnife(kid); k.knife.scale.setScalar(0.55); k.knife.rotation.y = Math.PI; k.knife.position.set(0.0175, 0.07, 0.03); k.knife.visible = false; rigKit(mesh).add(k.knife);
   }
 }
 // ---- a faca: tecla 3 (1 volta à arma), clique para atacar; facada nas costas de um jogador mata ----
@@ -3875,14 +4051,14 @@ function nameTag(text, css, rp) {
   s.scale.set(0.09, 0.014, 1); s.renderOrder = 5; scene.add(s); return s;
 }
 function dropTag(s) { scene.remove(s); s.material.map.dispose(); s.material.dispose(); }
-const meBody = new T.Mesh(); wear(meBody, RUFA.DEFAULT); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody); addKit(meBody);
+const meBody = rigMesh(null, undefined, RIG.rufa); wear(meBody, RUFA.DEFAULT); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody); addKit(meBody);
 const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
 
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
   let p = NET.peers.get(id); if (p) return p;
   const color = safeColor(d.color), name = cleanName(d.name);
-  const mesh = new T.Mesh(); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
+  const mesh = rigMesh(null, undefined, RIG.rufa); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
   const rp = typeof d.rp === 'number' ? d.rp : -1;
   p = { id, name, color, rp, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), color, rp), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
@@ -3943,13 +4119,12 @@ function updatePeers(dt) {
     if (p.mesh.visible) {
       const m = p.mesh; m.position.copy(p.pos);
       setKit(m, CHAMP.ids.has(p.id), p.sd && p.st === 'play', p.aw && p.st === 'play', p.kn && p.st === 'play');
-      if (p.st === 'dead') { p.fall = Math.min(1, p.fall + dt * 3); m.rotation.set(-p.fall * Math.PI / 2, p.yaw + Math.PI, 0, 'YXZ'); m.position.y += p.fall * 0.01; }
-      else { // de pé / agachado / deitado de barriga para baixo, com o corpo centrado na posição
-        p.lie += ((p.stance === 'prone' ? 1 : 0) - p.lie) * (1 - Math.exp(-dt * 12));
-        m.rotation.set(p.lie * Math.PI / 2, p.yaw + Math.PI, 0, 'YXZ');
-        m.position.x += Math.sin(p.yaw) * 0.05 * p.lie; m.position.z += Math.cos(p.yaw) * 0.05 * p.lie; m.position.y += 0.016 * p.lie;
-      }
-      const cr = p.stance === 'crouch' && p.st === 'play'; m.geometry = cr ? crouchGeo(m.geo0) : m.geo0; poseKit(m, cr ? 1 : p.lie > 0.5 && p.st === 'play' ? 2 : 0);
+      p.lie += ((p.stance === 'prone' && p.st === 'play' ? 1 : 0) - p.lie) * (1 - Math.exp(-dt * 12)); // deitado de barriga para baixo
+      m.rotation.set(p.lie * Math.PI / 2, p.yaw + Math.PI, 0, 'YXZ');
+      if (p.lie > 0.001) { m.position.x += Math.sin(p.yaw) * 0.05 * p.lie; m.position.z += Math.cos(p.yaw) * 0.05 * p.lie; m.position.y += 0.016 * p.lie; }
+      if (p.st === 'dead') { if (!m.rig.rag) rigFall(m, Math.sin(p.yaw) + (Math.random() - 0.5) * 0.8, Math.cos(p.yaw) + (Math.random() - 0.5) * 0.8); } // cai de costas
+      else if (m.rig.rag) rigReset(m);
+      rigAnim(m, dt, p.pos.x, p.pos.y, p.pos.z, p.yaw + Math.PI, { crouch: p.stance === 'crouch' && p.st === 'play' ? 1 : 0, armed: true });
     }
     p.tag.visible = show;
     if (show) { const tp = flying ? p.plane.position : p.pos; p.tag.position.set(tp.x, tp.y + (flying ? 0.12 : p.st === 'dead' ? 0.05 : p.h + 0.025), tp.z); }
@@ -3997,7 +4172,7 @@ function netInterp(dt) { // convidado: anima o mundo a partir do último estado 
   for (const a of allies) {
     a.vel.set((a.npos.x - a.pos.x) * 8, 0, (a.npos.z - a.pos.z) * 8); a.ground = true;
     if (a.pos.distanceTo(a.npos) > 0.6) a.pos.copy(a.npos); else a.pos.lerp(a.npos, k);
-    a.bob += dt * 18; placeAlly(a);
+    a.bob += dt * 18; placeAlly(a, dt);
   }
 }
 function setHost(id) {
@@ -4073,7 +4248,7 @@ function netEvent(m) {
       const tg = m.tg | 0, k = m.k === 1 ? 'msl' : 'rkt';
       projSpawn(k, _o2.set(a[0], a[1], a[2]), _h2.set(d[0], d[1], d[2]), Math.min(8, Math.max(0.5, +m.s || 3)), tg, false, m.n | 0, 0);
       SFX.at(_o2); SFX.launch(k === 'msl', 0.7); SFX.at(null);
-      if (k === 'msl' && tg === NET.id && state === 'play') { MWARN.t = 4; addFeed('⚠ MÍSSIL! faz curvas apertadas para fugir'); }
+      if (k === 'msl' && tg === NET.id && state === 'play') { MWARN.t = 4; addFeed('⚠ MÍSSIL! esconde-te atrás de um móvel ou faz curvas apertadas'); }
       break;
     }
     case 'px': { // explosão de um míssil/rocket de outro jogador
@@ -5106,6 +5281,7 @@ function startDeathCam(src) {
   DC.body.copy(P.pos); DC.yaw0 = P.cy;
   DC.cam.copy(camera.position); camera.getWorldDirection(_sv3); DC.look.copy(camera.position).addScaledVector(_sv3, 0.3);
   meBody.position.copy(P.pos); meBody.rotation.set(0, DC.yaw0 + Math.PI, 0, 'YXZ'); meBody.visible = true;
+  { const K = killerPoint(DC.src, DC.k); rigReset(meBody); rigFall(meBody, P.pos.x - K.x, P.pos.z - K.z, 3 + Math.random() * 2); } // o tiro atira-te para trás
   $('hud').classList.add('nobody'); $('ovPause').hidden = true;
   killEl.hidden = false; $('kcHint').hidden = true;
   $('kcBig').textContent = ('ABATIDO ' + por(DC.src.name)).toUpperCase();
@@ -5120,8 +5296,7 @@ function startDeathCam(src) {
 }
 function updateDeathCam(dt) {
   DC.t += dt; const t = DC.t, B = DC.body;
-  const f = ease(Math.min(1, t * 2.5)); // o teu boneco tomba
-  meBody.rotation.set(-f * Math.PI / 2, DC.yaw0 + Math.PI, 0, 'YXZ'); meBody.position.set(B.x, B.y + f * 0.01, B.z);
+  meBody.position.copy(B); rigAnim(meBody, dt, B.x, B.y, B.z, DC.yaw0 + Math.PI); // o teu boneco tomba em ragdoll
   const K = killerPoint(DC.src, DC.k);
   // 1) a câmara sai do corpo e roda por trás dele
   const u = ease(Math.min(1, t / 1.3)), a = DC.yaw0 + t * 0.5, rA = 0.05 + 0.27 * u;
@@ -5228,7 +5403,7 @@ function worldUpdate(dt) {
   if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { updateBots(dt); updateAllies(dt); } else netInterp(dt);
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);
-  if (!isFFA()) updateRaid(dt);
+  updateBooms(dt); if (!isFFA()) updateRaid(dt);
   if (!isAir()) { updateCargo(dt); updateHeals(dt); } updateAWP();
   tickFeed(dt);
   updateShock(dt);
@@ -5274,28 +5449,43 @@ function walk(dt) {
   P.bloom = Math.max(0, P.bloom - dt * 0.1);
   const sp0 = !P.ground ? 0.035 : P.sprint ? 0.07 : il > 0.1 ? 0.022 : 0.004;
   P.spread += (Math.min(0.07, sp0 + P.bloom) * (P.ground ? ST.acc : 1) - P.spread) * Math.min(1, dt * 12);
-  const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.6 : 1) * ST.spd;
-  P.vel.x = (ix * cy + iz * sy) * spd;
-  P.vel.z = (-ix * sy + iz * cy) * spd;
-  if (P.chute) { P.vel.x *= 0.3; P.vel.z *= 0.3; input.jump = false; } // paraquedas: deriva lenta
+  const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd;
+  let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;
+  if (P.chute) { wx *= 0.3; wz *= 0.3; input.jump = false; } // paraquedas: deriva lenta
+  // peso: a velocidade chega à pretendida com aceleração (arranque e travagem curtos no chão, pouco controlo no ar)
+  const kA = 1 - Math.exp(-dt * (P.chute ? 4 : !P.ground ? 3.5 : il > 0.1 ? 11 : 14));
+  P.vel.x += (wx - P.vel.x) * kA; P.vel.z += (wz - P.vel.z) * kA;
   if (input.jump && P.ground) { P.vel.y = CFG.jumpV; P.ground = false; SFX.jump(); }
   input.jump = false;
   P.vel.y = Math.max(-6, P.vel.y - CFG.gravity * dt);
   if (P.chute && P.chuteT > 0.25) P.vel.y = Math.max(P.vel.y, -0.33);
+  const air0 = !P.ground, vy0 = P.vel.y;
   moveBody(P, dt);
+  if (air0 && P.ground && vy0 < -1) { P.ldv += vy0 * 0.06; SFX.step(Math.min(2, -vy0 / 3)); } // aterragem: as pernas amortecem
   edgeLook(dt);
   P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch));
   P.yaw = Math.atan2(Math.sin(P.yaw), Math.cos(P.yaw));
-  // câmara
-  const moving = il > 0.1 && P.ground;
-  P.bob += moving ? dt * 14 : 0;
+  // câmara: passos ao ritmo da velocidade real, balanço lateral, inclina para o lado para onde vais, mola ao aterrar
+  const hs = Math.hypot(P.vel.x, P.vel.z), moving = hs > 0.08 && P.ground, b0 = P.bob;
+  P.bobA += ((moving ? Math.min(1.7, hs / CFG.speed) : 0) - P.bobA) * Math.min(1, dt * 8);
+  P.bob += moving ? dt * 14 * Math.min(1.7, hs / CFG.speed) : 0;
+  if (moving && Math.floor((P.bob + 1.5708) / 6.2832) !== Math.floor((b0 + 1.5708) / 6.2832)) SFX.step(0.4 + 0.4 * P.bobA * (P.stance !== 'stand' ? 0.4 : 1)); // passo
+  P.ldv += (-P.ldy * 300 - P.ldv * 30) * dt; P.ldy += P.ldv * dt;
+  const vr = P.vel.x * cy - P.vel.z * sy;
+  P.roll += (-vr / CFG.speed * 0.022 + Math.sin(P.bob * 0.5) * 0.0035 * P.bobA - P.roll) * Math.min(1, dt * 8);
   P.shake = Math.max(0, P.shake - dt);
-  camera.position.set(P.pos.x, P.pos.y + CFG.eye * P.eye + (moving ? Math.sin(P.bob) * 0.002 : 0), P.pos.z);
+  camera.position.set(P.pos.x - Math.cos(P.yaw) * Math.sin(P.bob * 0.5) * 0.0012 * P.bobA, P.pos.y + CFG.eye * P.eye + Math.sin(P.bob) * 0.002 * P.bobA + P.ldy,
+    P.pos.z + Math.sin(P.yaw) * Math.sin(P.bob * 0.5) * 0.0012 * P.bobA);
   // suavização leve da câmara (sem atraso perceptível) para movimento de rato mais fluido
   const kS = 1 - Math.exp(-dt * 35);
   P.cy += Math.atan2(Math.sin(P.yaw - P.cy), Math.cos(P.yaw - P.cy)) * kS; P.cp += (P.pitch - P.cp) * kS;
   const sh = Math.min(P.shake, 1.5) * 0.1;
-  camera.rotation.set(P.cp + (Math.random() - 0.5) * sh, P.cy + (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh * 0.5);
+  camera.rotation.set(P.cp + (Math.random() - 0.5) * sh, P.cy + (Math.random() - 0.5) * sh, P.roll + (Math.random() - 0.5) * sh * 0.5);
+  // arma com inércia: atrasa-se um pouco quando rodas a vista e baixa a correr
+  const lyv = Math.atan2(Math.sin(P.cy - P.swY), Math.cos(P.cy - P.swY)) / dt, lpv = (P.cp - P.swP) / dt; P.swY = P.cy; P.swP = P.cp;
+  const kw = Math.min(1, dt * 10);
+  P.swx += (Math.max(-0.012, Math.min(0.012, lyv * 0.0016)) - P.swx) * kw; P.swy += (Math.max(-0.01, Math.min(0.01, -lpv * 0.0016)) - P.swy) * kw;
+  P.spk += ((P.sprint && P.fireCd < -0.15 ? 1 : 0) - P.spk) * Math.min(1, dt * 9);
   camera.updateMatrixWorld();
   // disparo
   P.fireCd -= dt;
@@ -5316,8 +5506,8 @@ function updateFX(dt) {
     sm.opacity += (0.22 - sm.opacity) * Math.min(1, dt * 6);
   }
   const bx = Math.sin(P.bob * 0.5) * 0.004, by = Math.abs(Math.cos(P.bob * 0.5)) * 0.004;
-  gun.position.set(gunBase.x + bx, gunBase.y + by + P.recoil * 0.006 - P.swap * 0.14, gunBase.z + P.recoil * 0.025);
-  gun.rotation.x = P.recoil * 0.15;
+  gun.position.set(gunBase.x + bx * P.bobA + P.swx + P.spk * 0.012, gunBase.y + by * P.bobA + P.swy + P.ldy * 0.7 + P.recoil * 0.006 - P.swap * 0.14 - P.spk * 0.018, gunBase.z + P.recoil * 0.025);
+  gun.rotation.set(P.recoil * 0.15 - P.spk * 0.25, P.swx * 6 + P.spk * 0.7, P.swx * 4 + P.spk * 0.35);
   gun.visible = P.swap < 0.97 && !P.scope && !P.knife; updateKnifeVM(dt);
   const gk = P.awp ? 'awp' : CHAMP.me ? 'g3' : 'laser'; // a AWP substitui a arma principal (também a G3 do campeão)
   if (gun.kind !== gk) {
@@ -5400,6 +5590,8 @@ function frame() {
   const ex = state !== 'dead' && state !== 'spec'; if (btnExit.hidden !== ex) btnExit.hidden = ex;
   if (state !== 'play') { lockHint.hidden = true; if (KH.txt) { KH.txt = ''; keysEl.hidden = true; } }
   updateShadows();
+  if (SHADOWS.live && (resScale > 0.65 || SHADOWS.n++ % 3 === 0)) renderer.shadowMap.needsUpdate = true; // sombras dos bonecos (com o FPS em baixo, 1 em cada 3 frames)
+  postMat.uniforms.time.value = elapsed % 60;
   renderer.setRenderTarget(rt);
   renderer.clear();
   renderer.render(scene, camera);

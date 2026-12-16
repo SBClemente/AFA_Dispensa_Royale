@@ -51,6 +51,11 @@ O [GitHub Desktop](https://desktop.github.com) faz o mesmo com botões: **Clone*
 Só o servidor e o `node src/build.js` continuam a precisar do terminal.
 
 ## Antes de abrires o Pull Request
+- Corre `npm run check` (ou `node tools/check.js`). Confirma a sintaxe de todos os `.js`, que o `client/index.html` está em dia com `src/`, que os scripts do jogo não têm erros de sintaxe e que o servidor arranca. Tem de acabar em **Tudo certo.**
 - O jogo abre e testaste o que mudaste, sem erros na consola (F12).
 - Se mexeste em `src/`, o `client/index.html` novo vai no commit.
 - Se mudaste controlos ou modos, atualizaste o `LEIA-ME.md`.
+- Se a alteração se vê no jogo, acrescentaste uma entrada nas **Dev notes** (`#devList` em `src/partA.html`).
+
+## Verificação automática
+Cada Pull Request (e cada push para `main`) corre o `tools/check.js` no GitHub Actions. O resultado aparece no fundo do PR: ✔ verde pode ser aceite, ✘ vermelho tem um problema. Carrega em **Details** para ver qual; quase sempre é o `client/index.html` desatualizado (corre `node src/build.js` e faz commit).
