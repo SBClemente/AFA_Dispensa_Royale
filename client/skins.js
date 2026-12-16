@@ -12,8 +12,10 @@ const RARITY = [ // p = probabilidade (%) de cada raridade ao abrir uma caixa
   { name: '★ Faca', color: '#e4ae39', p: 0.3, sell: 1500 },
 ];
 // "gun" é a USP (a pistola com que todos começam): as skins da antiga arma laser passaram para ela; cada arma tem o seu espaço
-const SLOTS = ['gun', 'c96', 'evo', 'hk416', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife'];
-const SLOT_NAME = { gun: 'Pistola (USP)', c96: 'Mauser C96', evo: 'Scorpion Evo 3', hk416: 'HK416', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Sniper (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
+// a Glock e a AK-47 herdaram as skins da Mauser C96 e da HK416 (mesmos ids; o servidor muda o que estava equipado)
+const SLOTS = ['gun', 'glock', 'evo', 'nova', 'ak47', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife'];
+const SLOT_MOVED = { c96: 'glock', hk416: 'ak47' };
+const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Sniper (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
 const CRATES = {
   mil: { name: 'Caixa Esquadra', desc: 'Skins militares a sério: camuflados, carbono, insígnias e ouro de oficial.', color: '#5a7a3a', price: 120 },
   fan: { name: 'Caixa Delírio', desc: 'Skins troll, fantásticas e fascinantes: néon, galáxias, pizza… e a lenda do dragão.', color: '#c03ad0', price: 120 },
@@ -54,18 +56,22 @@ const LIST = [
   { id: 'g_holo', w: 'gun', crate: 'fan', r: 4, name: 'Holograma', p: { t: 'holo', c: [] }, g: 0.45, m: 0.6, r2: 0.2 },
   { id: 'a_dragao', w: 'awp', crate: 'fan', r: 4, name: 'Lenda do Dragão', note: 'inspirada na Dragon Lore', p: { t: 'dragon', c: ['#d8d2b0', '#b8281a', '#e8b030', '#3a6a4a'] }, m: 0.3, r2: 0.35 },
   // ---------- armas novas: 2 skins por caixa para cada uma ----------
-  { id: 'c_bronze', w: 'c96', crate: 'mil', r: 0, name: 'Bronze de 1896', p: { t: 'brushed', c: ['#8a6a3a'] }, m: 0.7, r2: 0.35 },
-  { id: 'c_oficial', w: 'c96', crate: 'mil', r: 3, name: 'Oficial', p: { t: 'ornate', c: ['#1a1410', '#d8b050'] }, m: 0.55, r2: 0.3 },
-  { id: 'c_bolacha', w: 'c96', crate: 'fan', r: 0, name: 'Bolacha Maria', p: { t: 'cardboard', c: ['#e0b878', '#b8894a', '#f0d29a'] }, m: 0, r2: 0.8 },
-  { id: 'c_fantasma', w: 'c96', crate: 'fan', r: 2, name: 'Fantasma', p: { t: 'holo', c: [] }, g: 0.35, m: 0.5, r2: 0.25 },
+  { id: 'c_bronze', w: 'glock', crate: 'mil', r: 0, name: 'Bronze', p: { t: 'brushed', c: ['#8a6a3a'] }, m: 0.7, r2: 0.35 },
+  { id: 'c_oficial', w: 'glock', crate: 'mil', r: 3, name: 'Oficial', p: { t: 'ornate', c: ['#1a1410', '#d8b050'] }, m: 0.55, r2: 0.3 },
+  { id: 'c_bolacha', w: 'glock', crate: 'fan', r: 0, name: 'Bolacha Maria', p: { t: 'cardboard', c: ['#e0b878', '#b8894a', '#f0d29a'] }, m: 0, r2: 0.8 },
+  { id: 'c_fantasma', w: 'glock', crate: 'fan', r: 2, name: 'Fantasma', p: { t: 'holo', c: [] }, g: 0.35, m: 0.5, r2: 0.25 },
   { id: 'e_mata', w: 'evo', crate: 'mil', r: 0, name: 'Mata', p: { t: 'camo', c: ['#3e4a2c', '#5a6a3a', '#2a3020', '#7a7448'] } },
   { id: 'e_noite', w: 'evo', crate: 'mil', r: 2, name: 'Visão Noturna', p: { t: 'digital', c: ['#0e1a10', '#1e3a20', '#3aff6a', '#12261a'] }, g: 0.35 },
   { id: 'e_chiclete', w: 'evo', crate: 'fan', r: 1, name: 'Chiclete de Morango', p: { t: 'spots', c: ['#ff5a8a', '#ffffff', '#ff9ab8'] }, r2: 0.3 },
   { id: 'e_vapor', w: 'evo', crate: 'fan', r: 3, name: 'Vaporwave', p: { t: 'neon', c: ['#2a0a3a', '#ff6ad5', '#6af0ff'] }, g: 0.8 },
-  { id: 'h4_areia', w: 'hk416', crate: 'mil', r: 1, name: 'Areia do Deserto', p: { t: 'digital', c: ['#c8b088', '#a08858', '#e0d0a8', '#7a6a48'] } },
-  { id: 'h4_forcas', w: 'hk416', crate: 'mil', r: 4, name: 'Forças Especiais', p: { t: 'tiger', c: ['#1a1c1e', '#6a7a3a'] }, m: 0.4, r2: 0.3 },
-  { id: 'h4_bd', w: 'hk416', crate: 'fan', r: 0, name: 'Banda Desenhada', p: { t: 'smiley', c: ['#f4f0e0', '#1a1a1a'] } },
-  { id: 'h4_magma', w: 'hk416', crate: 'fan', r: 4, name: 'Magma', p: { t: 'lava', c: ['#140604', '#ff3a10', '#ffb030'] }, g: 1.0 },
+  { id: 'h4_areia', w: 'ak47', crate: 'mil', r: 1, name: 'Areia do Deserto', p: { t: 'digital', c: ['#c8b088', '#a08858', '#e0d0a8', '#7a6a48'] } },
+  { id: 'h4_forcas', w: 'ak47', crate: 'mil', r: 4, name: 'Forças Especiais', p: { t: 'tiger', c: ['#1a1c1e', '#6a7a3a'] }, m: 0.4, r2: 0.3 },
+  { id: 'h4_bd', w: 'ak47', crate: 'fan', r: 0, name: 'Banda Desenhada', p: { t: 'smiley', c: ['#f4f0e0', '#1a1a1a'] } },
+  { id: 'h4_magma', w: 'ak47', crate: 'fan', r: 4, name: 'Magma', p: { t: 'lava', c: ['#140604', '#ff3a10', '#ffb030'] }, g: 1.0 },
+  { id: 'n_caca', w: 'nova', crate: 'mil', r: 0, name: 'Caça ao Javali', p: { t: 'camo', c: ['#5a4a2e', '#3a3220', '#7a6a42', '#2a2418'] } },
+  { id: 'n_guarda', w: 'nova', crate: 'mil', r: 3, name: 'Guarda Republicana', p: { t: 'stripes', c: ['#1a2a1a', '#c8a040', '#1a2a1a', '#c8a040'] }, m: 0.4, r2: 0.35 },
+  { id: 'n_sardinha', w: 'nova', crate: 'fan', r: 1, name: 'Sardinha Assada', p: { t: 'bands', c: ['#9ab0c0', '#e0e8ee', '#5a7080', '#c0d0da'] }, m: 0.5, r2: 0.3 },
+  { id: 'n_trovao', w: 'nova', crate: 'fan', r: 4, name: 'Trovão', p: { t: 'neon', c: ['#0a0a1a', '#ffe23a', '#6ab0ff'] }, g: 0.9 },
   { id: 'g36_alpino', w: 'g36', crate: 'mil', r: 0, name: 'Alpino', p: { t: 'camo', c: ['#d8dde0', '#9aa4aa', '#f4f6f8', '#6a747a'] } },
   { id: 'g36_carbono', w: 'g36', crate: 'mil', r: 2, name: 'Carbono Azul', p: { t: 'carbon', c: ['#141a26', '#2a4a7a'] }, m: 0.4, r2: 0.3 },
   { id: 'g36_gelado', w: 'g36', crate: 'fan', r: 1, name: 'Gelado de Pistácio', p: { t: 'bands', c: ['#b8e0a0', '#f4e8c8', '#f0a8c0', '#b8e0a0'] }, r2: 0.6 },
@@ -112,7 +118,7 @@ function roll(crate, rnd) {
   return pool[Math.floor(rnd() * pool.length)] || LIST.find((s) => s.crate === crate);
 }
 const chance = (crate, s) => RARITY[s.r].p / LIST.filter((o) => o.crate === crate && o.r === s.r).length; // % de sair esta skin
-const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance };
+const api = { RARITY, SLOTS, SLOT_MOVED, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // no servidor pára aqui
 
 // ---------------- padrões (canvas 256x256, sem costuras: tudo o que sai da borda volta do outro lado) ----------------

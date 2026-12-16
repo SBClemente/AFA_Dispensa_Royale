@@ -11,7 +11,11 @@ const rnd = () => crypto.randomInt(0, 2 ** 30) / 2 ** 30; // sorteio com o gerad
 let H = null; // { send(c, o), toast(c, msg, bad), clientsOf(key) -> [c], L }
 const trades = new Map(); let nextTrade = 1;
 
-const A = (key) => PF.arsenal(key);
+const A = (key) => { // arsenal da conta; o que estava equipado na C96 e na HK416 passa para a Glock e a AK-47 (mesmas skins)
+  const I = PF.arsenal(key);
+  if (I && I.eq) for (const [o, n] of Object.entries(SK.SLOT_MOVED)) if (I.eq[o] != null) { if (I.eq[n] == null) I.eq[n] = I.eq[o]; delete I.eq[o]; }
+  return I;
+};
 const crateOk = (k) => Object.prototype.hasOwnProperty.call(SK.CRATES, k);
 const itemOf = (I, u) => I.items.find((it) => it.u === u);
 function view(key) {
