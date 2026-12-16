@@ -500,6 +500,7 @@ function rigAnim(m, dt, x, y, z, yaw, o) {
 // ================= MUNDO: QUARTO =================
 const G = { wall: new Geo(), plain: new Geo(true), wood: new Geo(true), floor: new Geo(), cloth: new Geo(true), glow: new Geo(), view: new Geo(), ramp: new Geo(true), sun: new Geo() };
 const SOLIDS = []; // AABB: {a:[x,y,z], b:[x,y,z]}
+let CH_SOLIDS = SOLIDS; // caixas que o avião sente (na Sala 1: encolhidas e sem pés de mesa/cadeira)
 function solid(x0, y0, z0, x1, y1, z1) { SOLIDS.push({ a: [x0, y0, z0], b: [x1, y1, z1] }); }
 // add(material, caixa, cor, opções)
 function add(m, x0, y0, z0, x1, y1, z1, color, o = {}) {
@@ -3009,6 +3010,10 @@ FLEET.forEach((f, i) => {
     const span = SPAN_AT[m](f.real), A = acMake(f.mdl, f.real, span), bb = A.bb, V = Object.create(f);
     Object.assign(V, A, { span, map: m });
     if (m === 'quarto') V.vmax = f.vmax * 0.85;
+    else { // Sala 1: asas "perdoam" (sondas recolhidas), vira mais apertado, perde menos energia e entra menos em perda
+      const pk = (q) => [q[0] * 0.8, q[1], q[2] * 0.92]; V.probes = A.probes.map(pk); V.probesUp = A.probesUp.map(pk);
+      V.turn = f.turn * 1.15; V.stall = f.stall * 0.9; V.bleedK = 0.7; if (f.cls === 'jet') V.vmax = f.vmax * 0.92;
+    }
     V.gear = Math.max(0.02, -bb.min.y);                                       // do eixo ao fundo (rodas/esquis)
     V.retract = !f.gearFix && !!A.gearG;                                      // trem recolhível (o Chipmunk e o Koala têm trem fixo/esquis)
     V.belly = Math.max(0.01, Math.min(V.gear, A.belly));                      // do eixo à barriga (trem recolhido)
@@ -3172,7 +3177,7 @@ function chipContact() {
     if (x < 0.005) { nx = 1; dep = 0.005 - x; } else if (x > W - 0.005) { nx = -1; dep = x - W + 0.005; }
     else if (z < 0.005) { nz = 1; dep = 0.005 - z; } else if (z > D - 0.005) { nz = -1; dep = z - D + 0.005; }
     else if (y > H - 0.01) { ny = -1; dep = y - H + 0.01; } else if (y < 0.002) { ny = 1; dep = 0.002 - y; }
-    else for (const s of SOLIDS) {
+    else for (const s of CH_SOLIDS) {
       if (!(x > s.a[0] && x < s.b[0] && y > s.a[1] && y < s.b[1] && z > s.a[2] && z < s.b[2])) continue;
       // a face com menor penetração é por onde a sonda entrou
       const pen = [x - s.a[0], s.b[0] - x, y - s.a[1], s.b[1] - y, z - s.a[2], s.b[2] - z];
@@ -3202,12 +3207,18 @@ const _cn = new T.Vector3(), _ct = new T.Vector3(), _cpt = new T.Vector3();
 function chipBounce(c) {
   const C = CHIP, side = c.q[0];
   _cn.set(c.nx, c.ny, c.nz); _cpt.set(c.x, c.y, c.z);
-  chip.position.copy(_cprev);
   chipForward(_cf);
   const vn = _cf.dot(_cn), impact = Math.max(0, -vn) * C.spd;
+  const soft = MAP === 'sala', glance = soft && vn > -0.6; // Sala 1: raspão (ângulo raso) só desvia o nariz e mantém o momento
+  if (soft && vn > -0.08) { // a deslizar ao longo de algo (ex.: rente às costas de uma cadeira): sai pela normal sem travar nem parar
+    chip.position.x += c.nx * (c.depth + 0.003); chip.position.y += c.ny * (c.depth + 0.003); chip.position.z += c.nz * (c.depth + 0.003);
+    chipDepenetrate(); if (Math.random() < 0.5) sparks(_cpt, 0xffe0a0, 3, 0.4); P.shake = Math.max(P.shake, 0.05);
+    return true;
+  }
+  chip.position.copy(_cprev);
   if (vn < 0) {
     _ct.copy(_cf).addScaledVector(_cn, -vn); // componente tangente
-    if (_ct.length() < 0.4) { // quase de frente: desvia para o lado contrário à asa que tocou
+    if (!glance && _ct.length() < 0.4) { // quase de frente: desvia para o lado contrário à asa que tocou
       let sx = _cn.z, sz = -_cn.x;
       if (Math.hypot(sx, sz) < 0.1) { sx = Math.sin(C.yaw); sz = Math.cos(C.yaw); } // chão/teto: segue em frente
       else {
@@ -3218,25 +3229,27 @@ function chipBounce(c) {
       }
       _ct.x += sx * 0.6; _ct.z += sz * 0.6;
     }
-    _ct.addScaledVector(_cn, 0.22).normalize(); // pequeno ressalto para fora
+    _ct.addScaledVector(_cn, glance ? 0.12 : 0.22).normalize(); // pequeno ressalto para fora
     const oy = C.yaw, op = C.pitch;
     C.yaw = Math.atan2(_ct.x, _ct.z);
     C.pitch = Math.max(C.ground ? 0 : -1.1, Math.min(1.1, Math.asin(Math.max(-1, Math.min(1, _ct.y)))));
     chipPose();
     if (chipContact()) { C.yaw = oy; C.pitch = op; chipPose(); } // a nova atitude não cabe: mantém a antiga
     else P.yaw += Math.atan2(Math.sin(C.yaw - oy), Math.cos(C.yaw - oy)) * 0.85; // a câmara acompanha o desvio
-    C.spd *= 1 - 0.6 * Math.min(1, -vn);
+    C.spd *= 1 - (glance ? 0.06 : soft ? 0.3 : 0.6) * Math.min(1, -vn);
   }
   chipDepenetrate();
   sparks(_cpt, 0xffe0a0, (5 + Math.min(20, impact * 25)) | 0, 0.5 + impact);
   P.shake = Math.max(P.shake, 0.1 + impact * 0.55);
   C.flash = Math.max(C.flash, 0.05);
   if (C.bump <= 0) {
-    if (impact > 0.35) {
-      C.bump = 0.3; SFX.thud(1);
-      chipDamage(5 + 24 * (impact - 0.35)); if (C.state !== 'flying') return false;
+    const hard = soft ? 0.55 : 0.35;
+    if (!glance && impact > hard) {
+      C.bump = soft ? 0.7 : 0.3; SFX.thud(1); // na sala o choque de frente dói bem menos e não conta duas vezes seguidas
+      chipDamage(soft ? Math.min(12, 4 + 10 * (impact - hard)) : 5 + 24 * (impact - hard)); if (C.state !== 'flying') return false;
       addFeed('o ' + CHIP.spec.name + ' bateu!');
-    } else if (impact > 0.04 || C.spd > 0.2) { C.bump = 0.15; SFX.kick(0.5); }
+    } else if (glance && impact > 0.25) { C.bump = 0.35; SFX.kick(0.6); chipDamage(1 + 3 * impact); if (C.state !== 'flying') return false; } // raspão: dano simbólico
+    else if (impact > 0.04 || C.spd > 0.2) { C.bump = 0.15; SFX.kick(0.5); }
   }
   return true;
 }
@@ -3345,7 +3358,7 @@ function wingFly(dt, dy) {
   const yrMax = S.turn * eff * (0.5 + 0.5 * perf), want = Math.max(-yrMax, Math.min(yrMax, dy * 3));
   C.yr += (want - C.yr) * Math.min(1, dt * K.resp); // os pesados demoram a entrar e a sair da curva
   C.yaw += C.yr * dt;
-  if (!C.ground) C.spd -= Math.abs(C.yr) / S.turn * dt * K.bleed * C.spd; // curvas apertadas gastam energia
+  if (!C.ground) C.spd -= Math.abs(C.yr) / S.turn * dt * K.bleed * (S.bleedK || 1) * C.spd; // curvas apertadas gastam energia
   C.spd = Math.max(0, Math.min(vmax * 1.45, C.spd));
   const flyable = C.spd > S.stall;
   let wantP = P.pitch;
@@ -3393,15 +3406,44 @@ function heliBounce(c) {
   const C = CHIP; chip.position.copy(_cprev);
   _cn.set(c.nx, c.ny, c.nz); _cpt.set(c.x, c.y, c.z);
   const vn = C.hv.x * _cn.x + C.vy * _cn.y + C.hv.z * _cn.z, impact = Math.max(0, -vn);
-  if (vn < 0) { C.hv.x -= _cn.x * vn * 1.5; C.hv.z -= _cn.z * vn * 1.5; C.vy -= _cn.y * vn * 1.5; }
+  const rb = MAP === 'sala' ? 1.25 : 1.5; // na sala ressalta menos (não é atirado contra a mesa do lado)
+  if (vn < 0) { C.hv.x -= _cn.x * vn * rb; C.hv.z -= _cn.z * vn * rb; C.vy -= _cn.y * vn * rb; }
   chipDepenetrate();
   sparks(_cpt, 0xffe0a0, (6 + Math.min(20, impact * 25)) | 0, 0.6 + impact);
   P.shake = Math.max(P.shake, 0.12 + impact * 0.5); C.flash = Math.max(C.flash, 0.05);
+  const soft = MAP === 'sala', hard = soft ? 0.65 : 0.45;
   if (C.bump <= 0) {
-    if (impact > 0.45) { C.bump = 0.3; SFX.thud(1); chipDamage(6 + 26 * (impact - 0.45)); if (C.state !== 'flying') return false; addFeed('o ' + C.spec.short + ' bateu com o rotor!'); }
+    if (impact > hard) { C.bump = 0.3; SFX.thud(1); chipDamage((6 + 26 * (impact - hard)) * (soft ? 0.6 : 1)); if (C.state !== 'flying') return false; addFeed('o ' + C.spec.short + ' bateu com o rotor!'); }
     else { C.bump = 0.15; SFX.kick(0.5); }
   }
   return true;
+}
+// Sala 1: almofada de ar junto às paredes e ao teto. O nariz desvia-se sozinho para a tangente antes do choque
+// (mais cedo quanto mais depressa) e, se já estiver colado, um empurrão suave tira-o de lá: nunca fica preso.
+function salaAssist(dt, heli) {
+  const C = CHIP, p = chip.position, m = 0.6 + C.spd * 0.45, e = 0.14;
+  let ax = 0, az = 0;
+  if (p.x < m) ax += 1 - p.x / m; else if (p.x > W - m) ax -= 1 - (W - p.x) / m;
+  if (p.z < m) az += 1 - p.z / m; else if (p.z > D - m) az -= 1 - (D - p.z) / m;
+  const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), into = -(fx * ax + fz * az); // > 0: a apontar para a parede
+  if (heli) { // helicóptero: a velocidade contra a parede baixa com a distância (paira encostado sem bater)
+    const r = C.spec.span * 0.4 + 0.06, lim = (d) => Math.max(0, (d - r) * 2.2);
+    C.hv.x = Math.max(-lim(p.x), Math.min(lim(W - p.x), C.hv.x)); C.hv.z = Math.max(-lim(p.z), Math.min(lim(D - p.z), C.hv.z));
+  } else if (into > 0) {
+    const dyaw = (fz * ax - fx * az >= 0 ? 1 : -1) * into * dt * 6;
+    C.yaw += dyaw; P.yaw += dyaw; // a câmara acompanha (senão o avião voltava a apontar à parede)
+  }
+  const hm = 0.35 + C.spd * 0.12, top = H - p.y; // teto: o nariz baixa sozinho
+  if (top < hm) {
+    const k = 1 - top / hm;
+    if (heli) C.vy = Math.min(C.vy, Math.max(0, (top - 0.12) * 2));
+    else if (C.pitch > -0.1) { const d = k * dt * 2.4; C.pitch -= d; P.pitch = Math.max(-1.1, P.pitch - d); }
+  }
+  // empurrão suave nos últimos centímetros (paredes e teto)
+  const k2 = dt * 3;
+  if (p.x < e) p.x += (e - p.x) * k2; else if (p.x > W - e) p.x -= (p.x - W + e) * k2;
+  if (p.z < e) p.z += (e - p.z) * k2; else if (p.z > D - e) p.z -= (p.z - D + e) * k2;
+  if (top < e) p.y -= (e - top) * k2;
 }
 function chipFly(dt) {
   const C = CHIP, S = C.spec, K = S.fm, heli = !!S.heli;
@@ -3415,6 +3457,7 @@ function chipFly(dt) {
   }
   edgeLook(dt);
   P.pitch = Math.max(-1.1, Math.min(1.1, P.pitch)); P.yaw = Math.atan2(Math.sin(P.yaw), Math.cos(P.yaw));
+  if (MAP === 'sala' && !C.ground) salaAssist(dt, heli);
   // o avião persegue a direção da câmara com viragem limitada (cada classe à sua maneira)
   const wantYaw = P.yaw + Math.PI, dy = Math.atan2(Math.sin(wantYaw - C.yaw), Math.cos(wantYaw - C.yaw));
   gearTick(dt);
@@ -3428,7 +3471,12 @@ function chipFly(dt) {
     chip.position.addScaledVector(_vw, dt / steps);
     // chão / tampo por baixo das rodas
     const fl = groundBelow(chip.position.x, _cprev.y, chip.position.z);
-    if (chip.position.y - GEAR < fl) {
+    if (chip.position.y - GEAR < fl && MAP === 'sala' && !C.ground && !heli && C.spd > S.stall && _vw.y > -0.3 && ((S.retract && C.gp < 0.6) || Math.abs(C.roll) > 0.6)) {
+      // Sala 1: rasar um tampo a voar (de barriga ou inclinado) é um raspão: salta por cima com faíscas, sem aterrar nem travar
+      chip.position.y = fl + GEAR + 0.006; if (C.pitch < 0.06) C.pitch = 0.06;
+      _cv.set(0, -GEAR, 0).applyQuaternion(_cq).add(chip.position); sparks(_cv, 0xffd080, 4, 0.5); P.shake = Math.max(P.shake, 0.07);
+      if (C.bump <= 0) { C.bump = 0.4; SFX.kick(0.6); chipDamage(2); if (C.state !== 'flying') return; }
+    } else if (chip.position.y - GEAR < fl) {
       if (!C.ground && (_vw.y < -0.85 || Math.abs(C.roll) > 0.6)) { // aterragem dura
         const d = 12 + 30 * Math.max(0, -_vw.y - 0.85); addFeed('aterragem dura!'); chipDamage(d); if (C.state !== 'flying') return;
         C.spd *= 0.5; C.hv.multiplyScalar(0.5);
@@ -3960,6 +4008,7 @@ function updateHeals(dt) {
 const MAPQ = { W: 4.6, D: 7.0, H: 2.9, solids: SOLIDS.slice(), ramps: RAMPS.slice() };
 const MAPS = { W: 10.2, D: 14.4, H: 3.0, solids: [], ramps: [] };
 const SALAG = new T.Group(); SALAG.visible = false; scene.add(SALAG);
+let SALA_REFL = null;
 // texturas da sala (geradas uma vez, pequenas)
 const texVinyl = canvasTex(128, 128, (g, s) => { // vinil cinzento salpicado e polido
   const r = rng(91), n1 = pnoise(4, 92), im = g.createImageData(s, s), d = im.data;
@@ -3979,13 +4028,55 @@ const texCork = canvasTex(64, 64, (g, s) => {
   const r = rng(95); g.fillStyle = '#d2a668'; g.fillRect(0, 0, s, s);
   for (let i = 0; i < 700; i++) { g.fillStyle = r() < 0.5 ? 'rgba(150,100,50,.5)' : 'rgba(240,205,150,.5)'; g.fillRect(r() * s, r() * s, 1 + r() * 2, 1 + r()); }
 });
+const texBeech = canvasTex(256, 64, (g, w, h) => { // tampo de faia envernizado (1,2 × 0,6 m): veio fino e direito, raios medulares, junta entre mesas
+  const r = rng(97), n1 = pnoise(8, 98), im = g.createImageData(w, h), d = im.data;
+  const lines = new Float32Array(h); for (let y = 0; y < h; y++) lines[y] = r() < 0.3 ? 0.4 + r() * 0.6 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / h, k = 1 - 0.12 * lines[(y + ((n1(u, v) * 6) | 0)) % h] + 0.05 * (n1(u, v) - 0.5), i = (y * w + x) * 4;
+    d[i] = 232 * k; d[i + 1] = 184 * k; d[i + 2] = 122 * k; d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? 'rgba(150,95,45,.22)' : 'rgba(255,235,200,.25)'; g.fillRect(r() * w, r() * h, 1 + r() * 3, 0.6); } // raios medulares (manchinhas)
+  g.fillStyle = 'rgba(90,60,30,.55)'; g.fillRect(0, 0, 1, h); // junta entre mesas
+  keepMean(g, w, h, [213.3, 165, 103.5]);
+});
+const texLed = canvasTex(64, 128, (g, w, h) => { // painel LED 60 × 120: caixilho de alumínio e difusor mais claro ao centro
+  g.fillStyle = '#b4b8bd'; g.fillRect(0, 0, w, h);
+  const gr = g.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, h * 0.62); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.7, '#fbf9f2'); gr.addColorStop(1, '#e2ded2');
+  g.fillStyle = gr; g.fillRect(4, 4, w - 8, h - 8);
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(4, 4, w - 8, 1); g.fillRect(4, 4, 1, h - 8); // aresta iluminada do difusor
+});
+const boardTex = (seed) => canvasTex(256, 128, (g, w, h) => { // quadro branco: sombras de apagador, apontamentos a marcador e o brilho das luzes
+  const r = rng(seed); g.fillStyle = '#f8fafa'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 12; i++) { const x = r() * w, y = r() * h, gr = g.createRadialGradient(x, y, 0, x, y, 18 + r() * 40); gr.addColorStop(0, 'rgba(160,170,182,.16)'); gr.addColorStop(1, 'rgba(160,170,182,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  g.lineCap = 'round'; g.lineWidth = 1.3;
+  for (let l = 0; l < 5; l++) { // linhas de "texto" ilegível
+    g.strokeStyle = ['#2050a8', '#1c1c1e', '#c02a2a'][l % 3]; g.globalAlpha = 0.5 + r() * 0.3;
+    let x = 14 + r() * 30; const y = 20 + l * 19, end = x + 70 + r() * 70; g.beginPath(); g.moveTo(x, y);
+    while (x < end) { x += 2 + r() * 5; if (r() < 0.14) { x += 6; g.moveTo(x, y); } else g.lineTo(x, y + (r() - 0.5) * 7); }
+    g.stroke();
+  }
+  g.globalAlpha = 0.55; g.strokeStyle = '#2050a8'; g.beginPath(); g.arc(w * 0.76, h * 0.45, 20 + r() * 8, 0, 6.28); g.stroke();
+  g.beginPath(); g.moveTo(w * 0.6, h * 0.85); g.lineTo(w * 0.93, h * 0.22); g.stroke(); g.globalAlpha = 1;
+  const sh = g.createLinearGradient(0, 0, w, h); sh.addColorStop(0.38, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,255,.55)'); sh.addColorStop(0.62, 'rgba(255,255,255,0)');
+  g.fillStyle = sh; g.fillRect(0, 0, w, h);
+});
+const texBlob = canvasTex(64, 64, (g, w) => { // mancha de luz suave (reflexos e halos, mistura aditiva)
+  const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#6a6a6a'); gr.addColorStop(1, '#000');
+  g.fillStyle = gr; g.fillRect(0, 0, w, w);
+}); texBlob.wrapS = texBlob.wrapT = T.ClampToEdgeWrapping;
 const MAT_S = {
+  beech: std(new T.MeshStandardMaterial({ vertexColors: true, map: texBeech, roughness: 0.58, metalness: 0 })), // verniz: brilho suave das luzes
+  led: std(new T.MeshBasicMaterial({ vertexColors: true, map: texLed, fog: false })),
+  board1: std(new T.MeshLambertMaterial({ vertexColors: true, map: boardTex(201) })),
+  board2: std(new T.MeshLambertMaterial({ vertexColors: true, map: boardTex(202) })),
   vinyl: std(new T.MeshStandardMaterial({ vertexColors: true, map: texVinyl, roughness: 0.45, metalness: 0 })),
   ceil: std(new T.MeshLambertMaterial({ vertexColors: true, map: texCeil })),
   blind: std(new T.MeshLambertMaterial({ vertexColors: true, map: texBlind, emissive: 0x3a362c })),
   cork: std(new T.MeshLambertMaterial({ vertexColors: true, map: texCork })),
   wall: MAT.wall, plain: MAT.plain, wood: MAT.wood, glow: MAT.glow, view: MAT.view, cloth: MAT.cloth,
 };
+const LEDS = []; // centro (x, z) de cada painel LED do teto (para halos e reflexos)
 const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT }
 {
   const GS = {}; for (const k in MAT_S) GS[k] = new Geo(k === 'plain' || k === 'wood' || k === 'cloth');
@@ -4005,6 +4096,7 @@ const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT
   // painéis bege com caixilho preto (esquerda)
   for (let z = 0; z <= SD; z += 1.2) sa('plain', 0, 0, z - 0.02, 0.012, SH, z + 0.02, BLK, NS);
   for (const y of [1.05, 2.25]) sa('plain', 0, y - 0.02, 0, 0.012, y + 0.02, SD, BLK, NS);
+  sa('plain', 0, 0, 0, 0.016, 0.08, SD, 0x4a4c50, NS); // rodapé
   // janelas com estores (direita): vista lá fora + lâminas meio descidas + montantes pretos
   for (let z = 0.3; z < SD - 0.5; z += 1.7) {
     sa('view', SW - 0.01, 0.85, z, SW, 2.55, z + 1.6, 0xffffff, { solid: false, ts: 1.6, tsv: 1.7 });
@@ -4014,12 +4106,16 @@ const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT
   sa('plain', SW - 0.06, 0.82, 0, SW, 0.86, SD, 0x202224, NS); sa('plain', SW - 0.06, 2.52, 0, SW, 2.56, SD, 0x202224, NS);
   // frente: colunas azuis, quadros brancos, ecrã do projetor, secretária do professor
   for (const x of [1.55, 7.6]) { sa('plain', x, 0, 0, x + 0.16, SH, 0.14, BLU); sa('plain', x - 0.08, 0.9, 0, x - 0.02, SH, 0.03, ORA, NS); }
-  sa('plain', 2.2, 0.95, 0.002, 4.5, 2.05, 0.03, 0xf6f8f8, NS); sa('plain', 2.15, 0.92, 0.002, 4.55, 0.95, 0.06, 0x9a9a9a, NS);   // quadro 1
-  sa('plain', 4.7, 0.95, 0.002, 7.3, 2.05, 0.03, 0xf8f8f6, NS); sa('plain', 4.65, 0.92, 0.002, 7.35, 0.95, 0.06, 0x9a9a9a, NS);   // quadro 2
+  sa('board1', 2.2, 0.95, 0.002, 4.5, 2.05, 0.03, 0xffffff, { solid: false, ts: 2.3, tsv: 1.1 }); sa('plain', 2.15, 0.92, 0.002, 4.55, 0.95, 0.06, 0x9a9a9a, NS);   // quadro 1
+  sa('board2', 4.7, 0.95, 0.002, 7.3, 2.05, 0.03, 0xffffff, { solid: false, ts: 2.6, tsv: 1.1 }); sa('plain', 4.65, 0.92, 0.002, 7.35, 0.95, 0.06, 0x9a9a9a, NS);   // quadro 2
+  for (const [x0, cs] of [[2.6, [0x2050a8, 0xc02a2a, 0x1c1c1e]], [5.3, [0x1c1c1e, 0x2a8a3a]]]) { // marcadores deitados no tabuleiro + apagador
+    cs.forEach((c, i) => sa('plain', x0 + i * 0.16, 0.95, 0.025, x0 + i * 0.16 + 0.12, 0.965, 0.04, c, NS));
+    sa('plain', x0 + 0.62, 0.95, 0.018, x0 + 0.78, 0.975, 0.05, 0x3a3c40, NS); sa('plain', x0 + 0.62, 0.975, 0.018, x0 + 0.78, 0.99, 0.05, 0x1c1c1e, NS);
+  }
   sa('plain', 4.9, 2.1, 0.01, 7.1, 2.7, 0.04, 0xfcfcfc, NS); sa('plain', 4.85, 2.7, 0.0, 7.15, 2.76, 0.08, 0x2a2a2a, NS);        // ecrã
   sa('plain', 5.9, 2.55, 3.6, 6.3, 2.68, 3.95, 0xe6e6e6); sa('plain', 6.07, 2.68, 3.75, 6.13, SH, 3.8, 0x9a9ea2);           // projetor
-  sa('wood', 1.0, 0.72, 0.9, 2.7, 0.76, 1.6, BEECH, { ts: 0.6 }); sa('plain', 1.02, 0.15, 0.92, 2.68, 0.72, 0.96, 0xe9eaea);     // secretária + painel furado
-  sa('wood', 2.75, 0.72, 0.9, 3.95, 0.76, 1.5, BEECH, { ts: 0.6 });
+  sa('beech', 1.0, 0.72, 0.9, 2.7, 0.76, 1.6, BEECH, { ts: 1.2, tsv: 0.6 }); sa('plain', 1.02, 0.15, 0.92, 2.68, 0.72, 0.96, 0xe9eaea);     // secretária + painel furado
+  sa('beech', 2.75, 0.72, 0.9, 3.95, 0.76, 1.5, BEECH, { ts: 1.2, tsv: 0.6 });
   sa('plain', 1.5, 0.76, 1.0, 1.95, 1.08, 1.03, BLK); sa('plain', 1.68, 0.76, 1.03, 1.78, 0.79, 1.15, BLK);                 // monitor
   sa('plain', 0.05, 0, 0.5, 0.7, 1.4, 1.0, 0xf0f0ee);                                                                          // estante
   // fundo: cortiça com moldura laranja, porta branca
@@ -4028,12 +4124,14 @@ const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT
   sa('plain', 8.3, 0, SD - 0.03, 9.3, 2.1, SD - 0.002, 0xf7f7f5, NS); sa('plain', 8.42, 1.0, SD - 0.06, 8.5, 1.06, SD - 0.03, 0xc0c0c0, NS);
   sa('plain', 0.3, 0.97, SD - 0.012, 0.9, 1.6, SD - 0.004, 0xa8d070, NS);                                                        // cartaz
   // luminárias LED (brilham)
-  for (const x of [1.7, 5.1, 8.5]) for (let z = 1.6; z < SD; z += 2.4) sa('glow', x - 0.3, SH - 0.012, z - 0.6, x + 0.3, SH - 0.002, z + 0.6, 0xfffdf4, NS);
+  for (const x of [1.7, 5.1, 8.5]) for (let z = 1.6; z < SD; z += 2.4) { sa('led', x - 0.3, SH - 0.012, z - 0.6, x + 0.3, SH - 0.002, z + 0.6, 0xffffff, { solid: false, ts: 0.6, tsv: 1.2 }); LEDS.push([x, z]); }
   // mesas (1,2 × 0,6 m, tampo de faia, pés brancos) e cadeiras pretas; uma bancada = 3 mesas juntas
   const table = (x0, z0, n) => {
-    sa('wood', x0, 0.73, z0, x0 + 1.2 * n, 0.76, z0 + 0.6, BEECH, { ts: 0.6 });
+    sa('beech', x0, 0.73, z0, x0 + 1.2 * n, 0.76, z0 + 0.6, BEECH, { ts: 1.2, tsv: 0.6 });
+    sa('plain', x0 - 0.003, 0.734, z0 - 0.003, x0 + 1.2 * n + 0.003, 0.757, z0 + 0.603, 0xc89a62, NS); // orla do tampo (mais escura)
     for (let k = 0; k < n; k++) {
       const x = x0 + k * 1.2;
+      for (const z of [z0 + 0.05, z0 + 0.53]) sa('plain', x + 0.07, 0.69, z, x + 1.13, 0.73, z + 0.02, LEG, NS); // travessas brancas por baixo do tampo
       for (const [lx, lz] of [[0.03, 0.03], [1.13, 0.03], [0.03, 0.53], [1.13, 0.53]]) sa('plain', x + lx, 0, z0 + lz, x + lx + 0.04, 0.73, z0 + lz + 0.04, LEG);
       for (const cx of [x + 0.3, x + 0.9]) { // cadeira
         const cz = z0 + 0.72;
@@ -4051,6 +4149,34 @@ const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT
   }
   PADS.push({ x: 1.45, z: 1.25, yaw: Math.PI / 2 }); // secretária do professor
   for (const k in GS) { const m = new T.Mesh(GS[k].build(), MAT_S[k]); m.matrixAutoUpdate = false; SALAG.add(m); }
+  // halos à volta dos painéis LED (teto) e reflexos suaves deles no vinil (seguem a câmara como num chão polido)
+  const nQ = LEDS.length, quadIdx = [], quadUv = [];
+  for (let i = 0; i < nQ; i++) { const b = i * 4; quadIdx.push(b, b + 1, b + 2, b, b + 2, b + 3); quadUv.push(0, 0, 1, 0, 1, 1, 0, 1); }
+  const blobMat = (op) => { const m = new T.MeshBasicMaterial({ map: texBlob, color: 0xfff4dc, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }); MAT_SH[m.uuid] = false; return m; };
+  const hp = []; for (const [x, z] of LEDS) hp.push(x - 0.75, SH - 0.014, z - 1.15, x + 0.75, SH - 0.014, z - 1.15, x + 0.75, SH - 0.014, z + 1.15, x - 0.75, SH - 0.014, z + 1.15);
+  const hg = new T.BufferGeometry(); hg.setAttribute('position', new T.Float32BufferAttribute(hp, 3)); hg.setAttribute('uv', new T.Float32BufferAttribute(quadUv, 2)); hg.setIndex(quadIdx);
+  const halo = new T.Mesh(hg, blobMat(0.22)); halo.renderOrder = 1; SALAG.add(halo);
+  const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(new Float32Array(nQ * 12), 3).setUsage(T.DynamicDrawUsage));
+  rg.setAttribute('uv', new T.Float32BufferAttribute(quadUv, 2)); rg.setIndex(quadIdx);
+  SALA_REFL = new T.Mesh(rg, blobMat(0.13)); SALA_REFL.frustumCulled = false; SALA_REFL.renderOrder = 1; SALAG.add(SALA_REFL);
+  MAT_SH[MAT_S.led.uuid] = false;
+  // voo permissivo: o avião sente caixas 3 cm mais pequenas e ignora pés finos (mesas/cadeiras); o boneco e as balas usam as reais
+  MAPS.fly = S.filter((b) => b.b[0] - b.a[0] > 0.06 || b.b[2] - b.a[2] > 0.06).map((b) => {
+    const m = [0, 1, 2].map((i) => Math.min(0.03, (b.b[i] - b.a[i]) * 0.3));
+    return { a: b.a.map((v, i) => v + m[i]), b: b.b.map((v, i) => v - m[i]) };
+  });
+}
+// reflexo de cada painel no chão: onde a linha câmara → imagem virtual (por baixo do chão) corta o vinil; esticado na direção do olhar
+function salaRefl() {
+  const c = camera.position, a = SALA_REFL.geometry.attributes.position, pa = a.array, k = Math.max(0.02, c.y) / (Math.max(0.02, c.y) + MAPS.H);
+  for (let i = 0; i < LEDS.length; i++) {
+    const [x, z] = LEDS[i], sx = c.x + (x - c.x) * k, sz = c.z + (z - c.z) * k;
+    let dx = sx - c.x, dz = sz - c.z; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    const L = 0.9 * k + 0.04, Wd = 0.42 * k + 0.02, o = i * 12, y = 0.0015; // comprido na direção do olhar, estreito de lado
+    const px = [-Wd * dz - L * dx, Wd * dz - L * dx, Wd * dz + L * dx, -Wd * dz + L * dx], pz = [Wd * dx - L * dz, -Wd * dx - L * dz, -Wd * dx + L * dz, Wd * dx + L * dz];
+    for (let j = 0; j < 4; j++) { pa[o + j * 3] = sx + px[j]; pa[o + j * 3 + 1] = y; pa[o + j * 3 + 2] = sz + pz[j]; }
+  }
+  a.needsUpdate = true;
 }
 // um avião estacionado em cada bancada (tipos variados, sempre os mesmos lugares)
 const padMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
@@ -4269,7 +4395,7 @@ function setMap(id) {
   MAP = id;
   const sala = id === 'sala', wc = id === 'wc', m = sala ? MAPS : wc ? MAPW : MAPQ, sp = wc ? WC_SPOTS : SPOTS_Q;
   W = m.W; D = m.D; H = m.H;
-  SOLIDS.length = 0; for (const s of m.solids) SOLIDS.push(s);
+  SOLIDS.length = 0; for (const s of m.solids) SOLIDS.push(s); CH_SOLIDS = m.fly || SOLIDS;
   RAMPS.length = 0; for (const r of m.ramps) RAMPS.push(r);
   FFA_SPAWNS.length = 0; FFA_SPAWNS.push(...sp.ffa); CARGO_SPOTS.length = 0; CARGO_SPOTS.push(...sp.cargo); CHIP_SPOT.splice(0, 4, ...sp.chip);
   HEALS.length = 0; if (!sala) HEALS.push(...(wc ? HEALS_W : HEALS_Q));
@@ -6869,6 +6995,7 @@ function frame() {
   if (state !== 'play') { lockHint.hidden = true; if (KH.txt) { KH.txt = ''; keysEl.hidden = true; } }
   updateShadows();
   if (SHADOWS.live && (resScale > 0.65 || SHADOWS.n++ % 3 === 0)) renderer.shadowMap.needsUpdate = true; // sombras dos bonecos (com o FPS em baixo, 1 em cada 3 frames)
+  if (SALAG.visible) salaRefl();
   postMat.uniforms.time.value = elapsed % 60;
   renderer.setRenderTarget(rt);
   renderer.clear();
