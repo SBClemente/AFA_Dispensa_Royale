@@ -217,6 +217,9 @@ Depois de aceitares um Pull Request (se houver novidades, reinicia o jogo e desl
 ```bash
 cd ~/dispensa-online && ./deploy/update.sh
 ```
+Os separadores abertos recarregam sozinhos quando a página muda: só no menu, fora de salas, sem janelas abertas e após 10 s sem teclas nem toques.
+O `src/build.js` grava a versão na página (`dr-build`) e o servidor anuncia-a em cada ligação.
+
 Só da primeira vez, ligar a pasta do Lenovo ao GitHub. Substitui os ficheiros do jogo pelos do repositório; os `logs/` ficam:
 ```bash
 cd ~/dispensa-online

@@ -9,8 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-xOzUUHpGWtjxPr/wmnJliow0lHAN//rQTt+E3+scr6M='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-eJ3dqmHIm/XepvrATN9Xy8wbi9eO5GSGaaX2wXspXCA=' 'sha256-UfUA3S5A11XwseTvyOWpLjV/xn1lC/oJkzduKtWC0GI='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="dr-build" content="fe891a33a14a">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -510,6 +511,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Atualizações automáticas · 16/12</h3><ul><li>Quando sai uma versão nova, o jogo recarrega sozinho no menu. Nunca a meio de uma partida ou dentro de uma sala.</li></ul></article>
   <article><h3>Armas novas e GUN RACE · 16/12</h3><ul><li>Seis armas de fogo novas com modelo, som e comportamento próprios: HK416, HK G36, HK G3, CZ Scorpion Evo 3, HK USP e Mauser C96. Carregador, recarga, queda de dano com a distância e pistolas semiautomáticas.</li><li>Espada longa: corte horizontal com dano em área, acerta em todos os que estão no arco à tua frente; pelas costas mata.</li><li>Tecla 2 ou roda do rato para trocar de arma (no telemóvel, botão ARMA ⇄); a escolha fica guardada.</li><li>Modo novo GUN RACE: cada abate dá a arma seguinte e o último abate tem de ser com a faca, como no Arms Race do CS. Uma facada rouba um nível.</li></ul></article>
   <article><h3>Contas mais seguras · 16/12</h3><ul><li><b>Código de recuperação</b>: perdeste o PIN? Em Entrar, carrega em <b>Esqueci-me do PIN</b>, usa o código e escolhe um novo. Quem já tem conta cria o código no menu.</li><li>O PIN pode ser uma palavra-passe. Os novos têm 6 ou mais caracteres; os antigos continuam a funcionar.</li><li>Em Definições: mudar o PIN, pedir outro código e sair dos outros aparelhos.</li></ul></article>
   <article><h3>Frota mais realista · 16/12</h3><ul><li><b>R recolhe o trem</b>: o avião fica mais rápido e acelera melhor. Aterrar de barriga dá dano; há aviso de trem perto do chão. O Chipmunk e o Koala têm trem fixo.</li><li>S no mínimo trava no chão e abre o aerofreio no ar; arma secundária passa para o botão direito ou E.</li><li>Pós-combustão do F-16 limitada (~8 s), armas que aquecem com fogo contínuo e motor mais fraco quando o avião está muito danificado.</li><li>Helicópteros com efeito de solo. Equilíbrio: F-16 80 de vida, Chipmunk 100 e mais ágil, Koala mais rápido.</li></ul></article>
@@ -6690,6 +6692,7 @@ function netOn(m) {
     case 'trades': tradesIn(m); break;
     case 'invOf': invOfIn(m); break;
     case 'auth': authNeeded(m); break;
+    case 'ver': verIn(m.v); break;
     case 'sec': secIn(m); break;
     case 'acctErr': acctMsg(cleanTxt(m.msg, 120), true); break;
     case 'users': USERS.list = Array.isArray(m.list) ? m.list.filter(Array.isArray).slice(0, 300).map((u) => [cleanName(u[0]), Math.max(0, Math.min(4, u[1] | 0)), Math.max(0, +u[2] || 0), cleanDev(u[3])]) : []; USERS.at = performance.now(); renderUsers(); break;
@@ -6752,6 +6755,24 @@ function netConnect() {
     if (was) leaveRoomLocal(); else renderLobby();
     setTimeout(netConnect, 3000);
   };
+}
+// ---------------- VERSÃO NOVA: o separador antigo recarrega sozinho, só parado no menu ----------------
+const VER = { me: (document.querySelector('meta[name="dr-build"]') || {}).content || '', next: '', act: 0, timer: 0 };
+for (const k of ['pointerdown', 'keydown', 'input', 'wheel']) addEventListener(k, () => { VER.act = performance.now(); }, { capture: true, passive: true });
+function verIn(v) {
+  VER.next = VER.me && typeof v === 'string' && /^[0-9a-f]{12}$/.test(v) && v !== VER.me ? v : '';
+  clearInterval(VER.timer); if (VER.next) VER.timer = setInterval(verTry, 1000);
+}
+function verTry() {
+  const idle = state === 'menu' && NET.ws && NET.ws.readyState === 1 && !NET.on && performance.now() - VER.act > 10000 && ![...document.querySelectorAll('.ov')].some((o) => o.id !== 'ovStart' && !o.hidden);
+  if (!idle) return;
+  clearInterval(VER.timer);
+  try { // uma tentativa por versão a cada 10 min: se a página vier igual (cache, servidor por reiniciar), não fica em ciclo
+    const [v, t] = (sessionStorage.getItem('dr_ver') || '').split('|');
+    if (v === VER.next && Date.now() - t < 600000) return;
+    sessionStorage.setItem('dr_ver', VER.next + '|' + Date.now());
+  } catch (e) { return; }
+  location.reload();
 }
 let lobbySig = '';
 const MODE_TXT = { coop: 'CO-OP', ffa: 'DEATHMATCH', air: 'DOGFIGHT', gun: 'GUN RACE' };

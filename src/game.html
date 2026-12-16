@@ -5352,6 +5352,7 @@ function netOn(m) {
     case 'trades': tradesIn(m); break;
     case 'invOf': invOfIn(m); break;
     case 'auth': authNeeded(m); break;
+    case 'ver': verIn(m.v); break;
     case 'sec': secIn(m); break;
     case 'acctErr': acctMsg(cleanTxt(m.msg, 120), true); break;
     case 'users': USERS.list = Array.isArray(m.list) ? m.list.filter(Array.isArray).slice(0, 300).map((u) => [cleanName(u[0]), Math.max(0, Math.min(4, u[1] | 0)), Math.max(0, +u[2] || 0), cleanDev(u[3])]) : []; USERS.at = performance.now(); renderUsers(); break;
@@ -5414,6 +5415,24 @@ function netConnect() {
     if (was) leaveRoomLocal(); else renderLobby();
     setTimeout(netConnect, 3000);
   };
+}
+// ---------------- VERSÃO NOVA: o separador antigo recarrega sozinho, só parado no menu ----------------
+const VER = { me: (document.querySelector('meta[name="dr-build"]') || {}).content || '', next: '', act: 0, timer: 0 };
+for (const k of ['pointerdown', 'keydown', 'input', 'wheel']) addEventListener(k, () => { VER.act = performance.now(); }, { capture: true, passive: true });
+function verIn(v) {
+  VER.next = VER.me && typeof v === 'string' && /^[0-9a-f]{12}$/.test(v) && v !== VER.me ? v : '';
+  clearInterval(VER.timer); if (VER.next) VER.timer = setInterval(verTry, 1000);
+}
+function verTry() {
+  const idle = state === 'menu' && NET.ws && NET.ws.readyState === 1 && !NET.on && performance.now() - VER.act > 10000 && ![...document.querySelectorAll('.ov')].some((o) => o.id !== 'ovStart' && !o.hidden);
+  if (!idle) return;
+  clearInterval(VER.timer);
+  try { // uma tentativa por versão a cada 10 min: se a página vier igual (cache, servidor por reiniciar), não fica em ciclo
+    const [v, t] = (sessionStorage.getItem('dr_ver') || '').split('|');
+    if (v === VER.next && Date.now() - t < 600000) return;
+    sessionStorage.setItem('dr_ver', VER.next + '|' + Date.now());
+  } catch (e) { return; }
+  location.reload();
 }
 let lobbySig = '';
 const MODE_TXT = { coop: 'CO-OP', ffa: 'DEATHMATCH', air: 'DOGFIGHT', gun: 'GUN RACE' };
