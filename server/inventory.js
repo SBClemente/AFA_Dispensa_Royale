@@ -18,9 +18,11 @@ function view(key) {
   const I = A(key); if (!I) return null;
   return { t: 'inv', coins: I.coins, crates: { ...I.crates }, items: I.items.map((it) => [it.u, it.s]), eq: { ...I.eq }, prog: I.prog, every: CRATE_EVERY, price: SK.CRATES.mil.price };
 }
-function skinsOf(key) { // skins equipadas (ids) para os outros verem: g = arma, s = escudo, a = AWP, k = faca
+function skinsOf(key) { // skins equipadas (ids) para os outros verem: g = USP, s = escudo, a = AWP, k = faca; as outras armas pelo nome do espaço (hk416, g36…)
   const I = key && A(key), get = (slot) => { const it = I && I.eq[slot] && itemOf(I, I.eq[slot]); return it ? it.s : ''; };
-  return { g: get('gun'), s: get('shield'), a: get('awp'), k: get('knife') || SK.DEFAULT_KNIFE.id };
+  const o = { g: get('gun'), s: get('shield'), a: get('awp'), k: get('knife') || SK.DEFAULT_KNIFE.id };
+  for (const slot of SK.SLOTS) if (!['gun', 'shield', 'awp', 'knife'].includes(slot)) { const id = get(slot); if (id) o[slot] = id; }
+  return o;
 }
 function push(key, also) { // inventário atualizado para todas as janelas dessa conta (+ skins na sala, se mudaram)
   const v = view(key); if (!v) return;
