@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-B2kZwelMtyLOL/tV8L4R2UIa2lO7/E/9cv1yVY14tcc=' 'sha256-UjxAnhTnukJvqUffdn2Hl5cZBvP0M9UPNBDa7+Tiax0=' 'sha256-CeeRKDC14Vs3bUjuMxN5IfGBut+thq/yBUyc3qKqVcQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-B2kZwelMtyLOL/tV8L4R2UIa2lO7/E/9cv1yVY14tcc=' 'sha256-UjxAnhTnukJvqUffdn2Hl5cZBvP0M9UPNBDa7+Tiax0=' 'sha256-gGzKWSJH5y9CPbyLxQMdRhiDM60RSDwORbfG6BhS5d0='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="9160388e67d2">
+<meta name="dr-build" content="397abbece492">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -1995,22 +1995,25 @@ const C = {
 add('floor', -0.1, -0.1, -0.1, W + 0.1, 0, D + 0.1, 0xd2c8b4, { ts: 0.6 });
 add('wall', -0.1, H, -0.1, W + 0.1, H + 0.1, D + 0.1, C.ceil, { ts: 1 });
 add('wall', -0.2, 0, -0.1, 0, H, D + 0.1, C.wall, { ts: 1 });                 // parede janela (oeste)
-add('wall', W, 0, -0.1, W + 0.2, H, D + 0.1, C.wall, { ts: 1 });              // parede camas (este)
+// porta do quarto (foto "Porta quarto"): na parede das camas, logo a seguir ao roupeiro, que vai até ao canto
+const DZ0 = 0.64, DZ1 = 1.46, DTOP = 2.14;                                    // vão da porta (parede este)
+add('wall', W, 0, -0.1, W + 0.2, H, DZ0, C.wall, { ts: 1 });                  // parede camas (este)
+add('wall', W, 0, DZ1, W + 0.2, H, D + 0.1, C.wall, { ts: 1 });
+add('wall', W, DTOP, DZ0, W + 0.2, H, DZ1, C.wall, { ts: 1 });                // padieira
+solid(W, 0, DZ0, W + 0.2, DTOP, DZ1);                                          // porta: não se sai do quarto
 add('wall', 0, 0, D, W, H, D + 0.2, C.wall, { ts: 1 });                       // parede sul
-add('wall', 0, 0, -0.2, 3.74, H, 0, C.wall, { ts: 1 });                        // parede norte (armário)
-add('wall', 4.58, 0, -0.2, W, H, 0, C.wall, { ts: 1 });
-add('wall', 3.74, 2.14, -0.2, 4.58, H, 0, C.wall, { ts: 1 });                 // padieira
-solid(3.74, 0, -0.2, 4.58, 2.14, 0);                                           // porta: não se sai do quarto
+add('wall', 0, 0, -0.2, W, H, 0, C.wall, { ts: 1 });                           // parede norte (armário)
 const SK = 0xd6d0c4, NS = { solid: false };                                   // rodapés
-add('plain', 0, 0, 0, 0.012, 0.07, D, SK, NS); add('plain', W - 0.012, 0, 0, W, 0.07, D, SK, NS);
-add('plain', 0, 0, D - 0.012, W, 0.07, D, SK, NS); add('plain', 0, 0, 0, 3.74, 0.07, 0.012, SK, NS); add('plain', 4.58, 0, 0, W, 0.07, 0.012, SK, NS);
+add('plain', 0, 0, 0, 0.012, 0.07, D, SK, NS); add('plain', W - 0.012, 0, DZ1, W, 0.07, D, SK, NS);
+add('plain', 0, 0, D - 0.012, W, 0.07, D, SK, NS);
 add('plain', 0, H - 0.06, 0, W, H, 0.03, SK, NS); add('plain', 0, H - 0.06, D - 0.03, W, H, D, SK, NS);        // sanca
 add('plain', 0, H - 0.06, 0, 0.03, H, D, SK, NS); add('plain', W - 0.03, H - 0.06, 0, W, H, D, SK, NS);
-// corredor visto pela porta
-add('floor', 3.74, -0.02, -1.6, 4.58, 0, 0, 0x55524c, { solid: false });
-add('plain', 3.6, 0, -1.6, 3.74, 2.4, 0, 0xdfe4e8, { solid: false });
-add('plain', 4.58, 0, -1.6, 4.7, 2.4, 0, 0xdfe4e8, { solid: false });
-add('plain', 3.6, 0, -1.7, 4.7, 2.4, -1.6, 0x3a3e46, { solid: false });
+// corredor visto pela porta: chão de mosaico cinzento e, do outro lado, o vidro fosco com portas de aro escuro
+add('floor', W, -0.02, DZ0 - 0.6, W + 1.6, 0, DZ1 + 0.6, 0x55524c, { solid: false });
+add('plain', W + 0.2, 0, DZ0 - 0.7, W + 1.6, 2.4, DZ0 - 0.6, 0xdfe4e8, { solid: false });
+add('plain', W + 0.2, 0, DZ1 + 0.6, W + 1.6, 2.4, DZ1 + 0.7, 0xdfe4e8, { solid: false });
+add('plain', W + 1.6, 0, DZ0 - 0.7, W + 1.7, 2.4, DZ1 + 0.7, 0x8e9a90, { solid: false });
+add('plain', W + 1.59, 0, DZ0 - 0.25, W + 1.6, 2.18, DZ0 + 0.15, 0x1c1a18, { solid: false });
 // sanca / teto falso junto à janela + grelha de ventilação
 add('wall', 0, 2.45, 0, 1.0, H, D, C.ceil, { ts: 1 });
 add('plain', 0.25, 2.44, 1.0, 0.75, 2.45, 3.4, 0xd0d0cc, { solid: false });
@@ -2018,7 +2021,7 @@ for (let z = 1.1; z < 3.3; z += 0.18) add('plain', 0.32, 2.438, z, 0.68, 2.44, z
 add('wall', W - 0.25, 2.75, 0, W, H, D, C.ceil, { ts: 1 });
 // rodapés
 add('wood', 0, 0, D - 0.015, W, 0.08, D, C.woodDark, { solid: false });
-add('wood', W - 0.015, 0, 0, W, 0.08, D, C.woodDark, { solid: false });
+add('wood', W - 0.015, 0, DZ1, W, 0.08, D, C.woodDark, { solid: false });
 
 // --- Janelas (parede oeste) ---
 const winZ = [[0.75, 3.75], [3.85, 6.85]];
@@ -2079,7 +2082,7 @@ add('plain', 1.10, 0, 2.88, 1.22, 0.20, 3.00, C.black);
 add('plain', 1.10, 0, 3.00, 1.22, 0.07, 3.14, C.black);
 
 // --- Roupeiro embutido (parede norte) ---
-const WR = 3.6, WD = 0.6, WH = 2.42;
+const WR = W, WD = 0.6, WH = 2.42; // vai de parede a parede: a porta do quarto fica ao lado, na parede das camas
 add('wood', 0, 0, 0, WR, 0.45, WD, C.woodDark, { ts: 0.6 });                  // gavetas
 add('plain', 0.9, 0.22, WD, 1.5, 0.235, WD + 0.01, C.metal, { solid: false });
 add('plain', 2.1, 0.22, WD, 2.7, 0.235, WD + 0.01, C.metal, { solid: false });
@@ -2102,20 +2105,21 @@ add('wood', 0.75, 0.45, 0, 1.55, WH - 0.04, 0.575, 0xffffff, { ts: 0.8 });     /
 add('wood', 1.50, 0.45, 0, 2.30, WH - 0.04, 0.600, 0xf0d0a8, { ts: 0.8 });
 openBay(2.30, 2.75, false);
 add('plain', 2.35, 0.45, 0.1, 2.70, 0.65, 0.55, 0xf0f0f0);                    // caixa branca
-add('wood', 2.75, 0.45, 0, 3.55, WH - 0.04, 0.585, 0xffffff, { ts: 0.8 });
-add('wood', 3.55, 0, 0, WR, WH, WD, C.woodDark);
-// porta do quarto (aberta para dentro)
-add('wood', 3.70, 0, -0.05, 3.76, 2.16, 0.03, C.woodDark);
-add('wood', 4.56, 0, -0.05, 4.62, 2.16, 0.03, C.woodDark);
-add('wood', 3.70, 2.12, -0.05, 4.62, 2.18, 0.03, C.woodDark);
-add('wood', 3.78, 0, 0.03, 3.82, 2.10, 0.82, 0xe9c08a, { ts: 0.8 });
-add('plain', 3.82, 1.0, 0.72, 3.84, 1.02, 0.78, C.metal, { solid: false });
-// interruptores / quadro na parede
-add('plain', W - 0.01, 1.30, 0.95, W, 1.42, 1.05, 0xf8f8f8, { solid: false });
+add('wood', 2.75, 0.45, 0, 3.65, WH - 0.04, 0.585, 0xffffff, { ts: 0.8 });
+add('wood', 3.60, 0.45, 0, WR - 0.05, WH - 0.04, 0.600, 0xf0d0a8, { ts: 0.8 });
+add('wood', WR - 0.05, 0, 0, WR, WH, WD, C.woodDark);                          // lateral, encostada à porta
+// porta do quarto (parede das camas, dobradiças do lado do roupeiro, aberta para dentro contra ele)
+add('wood', W - 0.03, 0, DZ0 - 0.04, W + 0.05, DTOP + 0.02, DZ0, C.woodDark);
+add('wood', W - 0.03, 0, DZ1, W + 0.05, DTOP + 0.02, DZ1 + 0.04, C.woodDark);
+add('wood', W - 0.03, DTOP - 0.02, DZ0 - 0.04, W + 0.05, DTOP + 0.04, DZ1 + 0.04, C.woodDark);
+add('wood', W - 0.05 - (DZ1 - DZ0), 0, DZ0 + 0.005, W - 0.05, DTOP - 0.04, DZ0 + 0.045, 0xe9c08a, { ts: 0.8 });
+add('plain', W - 0.05 - (DZ1 - DZ0) + 0.04, 1.0, DZ0 + 0.045, W - 0.05 - (DZ1 - DZ0) + 0.16, 1.02, DZ0 + 0.065, C.metal, { solid: false });
+// interruptores / quadro na parede (por cima da cabeceira, logo a seguir à porta)
+add('plain', W - 0.01, 1.30, 1.71, W, 1.42, 1.81, 0xf8f8f8, { solid: false });
 
 // --- Zona das camas (parede este) ---
-add('wood', W - 0.03, 0, 1.3, W, 1.0, 6.98, 0xffffff, { ts: 0.8 });           // painel cabeceira
-add('wood', W - 0.16, 1.0, 1.3, W, 1.03, 6.98, C.woodDark, { ts: 0.5 });      // prateleira
+add('wood', W - 0.03, 0, DZ1 + 0.06, W, 1.0, 6.98, 0xffffff, { ts: 0.8 });   // painel cabeceira
+add('wood', W - 0.16, 1.0, DZ1 + 0.06, W, 1.03, 6.98, C.woodDark, { ts: 0.5 }); // prateleira
 function bed(z0) {
   const z1 = z0 + 0.9, x0 = W - 0.03 - 1.95, x1 = W - 0.03;
   for (const [x, z] of [[x0, z0], [x1 - 0.05, z0], [x0, z1 - 0.05], [x1 - 0.05, z1 - 0.05]])
@@ -2250,8 +2254,8 @@ const SHADOWS = { live: !IS_TOUCH, n: 0 };
 // O número de luzes da cena nunca muda (lanterna apagada = intensidade 0): assim os shaders não voltam a compilar a meio do jogo.
 const nvgEl = $('nvg');
 const LIGHT = { on: true, next: 0, flT: 0, key: '', nv: false };
-const SW = { a: [4.54, 1.26, 0.91], b: [4.6, 1.46, 1.09] }; // alvo do interruptor (parede das camas, ao pé da porta)
-const swG = new T.Group(); ROOMG.add(swG); swG.position.set(4.6, 1.36, 1.0);
+const SW = { a: [4.54, 1.26, 1.51], b: [4.6, 1.46, 1.69] }; // alvo do interruptor (parede das camas, logo a seguir à porta)
+const swG = new T.Group(); ROOMG.add(swG); swG.position.set(4.6, 1.36, 1.6);
 const swRing = new T.Mesh(new T.BoxGeometry(0.014, 0.18, 0.16), new T.MeshBasicMaterial({ color: 0x9a958a, fog: false })); // aro: brilha no escuro
 const swPlate = new T.Mesh(new T.BoxGeometry(0.024, 0.164, 0.144), new T.MeshLambertMaterial({ color: 0xf8f8f8 }));
 const swKey = new T.Mesh(new T.BoxGeometry(0.02, 0.1, 0.07), new T.MeshLambertMaterial({ color: 0xe4e2dc })); swKey.position.x = -0.014;
@@ -6989,6 +6993,7 @@ const MAT_W = {
   tY: tileMat(tileTex('#f0c018', '#f4efe0', 2, 304), 0.3),  // amarelo (riscas e faixa no chão)
   fl: tileMat(tileTex('#5e6064', '#47494d', 2, 305), 0.55), // mosaico cinzento do chão (33 cm)
   wall: MAT.wall, plain: MAT.plain, wood: MAT.wood, glow: MAT.glow, cloth: MAT.cloth, floor: MAT.floor, ramp: MAT.ramp,
+  gls: std(new T.MeshLambertMaterial({ vertexColors: true })), // vidro fosco: liso (a textura de reboco fazia riscas vista de lado) e sem projetar sombra
 };
 const HEALS_W = [[1.0, 0.03, 0.7], [1.35, 0, 8.4], [2.75, 0, 17.0], [0.6, 0.86, 15.3]].map(healPad);
 for (const h of HEALS_W) h.g.visible = false;
@@ -6999,7 +7004,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   cargo: [[0.58, 3.2, 'no LAVATÓRIO dos chuveiros'], [1.8, 9.6, 'no CORREDOR'], [0.58, 14.95, 'no LAVATÓRIO das sanitas']],
 };
 {
-  const GW = {}; for (const k in MAT_W) GW[k] = new Geo(k === 'plain' || k === 'wood' || k === 'cloth' || k === 'ramp');
+  const GW = {}; for (const k in MAT_W) GW[k] = new Geo(k === 'plain' || k === 'gls' || k === 'wood' || k === 'cloth' || k === 'ramp');
   const { W: XW, D: ZD, H: YH } = MAPW, S = MAPW.solids, NS = { solid: false };
   const wa = (m, x0, y0, z0, x1, y1, z1, c, o = {}) => { GW[m].box(x0, y0, z0, x1, y1, z1, c, o.ts || 0.3, o.ry || 0, o.tsv || 0); if (o.solid !== false) S.push({ a: [x0, y0, z0], b: [x1, y1, z1] }); };
   const so = (x0, y0, z0, x1, y1, z1) => S.push({ a: [x0, y0, z0], b: [x1, y1, z1] });
@@ -7034,15 +7039,16 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   wa('plain', 2.25, 0, 9.2, 2.55, 0.18, 9.5, 0xf2f2f2);                    // caixote branco do lixo
   wa('cloth', 2.23, 0.16, 9.18, 2.57, 0.33, 9.52, 0x1c1c20);               // saco preto
   for (const [x0, x1] of [[1.0, 1.012], [2.588, 2.6]]) wa('plain', x0, 0, 5.15, x1, 0.1, 13.0, SKIRT, NS); // rodapés escuros
-  // parede oeste do corredor: duas portas de aro escuro e painel de vidro fosco
-  for (const [a, b] of [[6.5, 7.4], [9.6, 10.5]]) {
+  // parede oeste do corredor: duas portas de aro escuro metidas no vidro fosco; a 2.ª fica a ~0,7 m do canto das sanitas,
+  // com vidro dos dois lados (foto "Porta Corredor")
+  for (const [a, b] of [[6.5, 7.4], [11.4, 12.25]]) {
     wa('plain', 1.0, 0, a, 1.02, 2.1, b, 0xd8d6d0, { solid: false });
     for (const [p, q] of [[a - 0.06, a], [b, b + 0.06]]) wa('plain', 1.0, 0, p, 1.05, 2.18, q, BLK);
     wa('plain', 1.0, 2.1, a - 0.06, 1.05, 2.18, b + 0.06, BLK, NS);
     wa('plain', 1.02, 1.0, b - 0.16, 1.05, 1.02, b - 0.06, 0x202020, NS);  // puxador
   }
-  wa('plain', 1.0, 0.1, 7.52, 1.01, 2.3, 9.5, 0xb4c2b6, NS);               // vidro fosco esverdeado
-  for (const zz of [7.52, 8.5, 9.48]) wa('plain', 1.0, 0.1, zz - 0.02, 1.02, 2.3, zz + 0.02, BLK, NS);
+  for (const [a, b] of [[7.46, 11.34], [12.31, 13.0]]) wa('gls', 1.0, 0.1, a, 1.01, 2.3, b, 0xb4c2b6, NS); // vidro fosco esverdeado
+  for (const zz of [7.48, 8.45, 9.42, 10.39, 12.33, 12.98]) wa('plain', 1.0, 0.1, zz - 0.02, 1.02, 2.3, zz + 0.02, BLK, NS);
   // sapatos encostados à parede, balde e esfregona, vassoura
   for (const [zz, c] of [[7.7, BLK], [7.83, BLK], [8.15, 0xe8e8e8], [8.28, 0xe8e8e8], [8.95, 0x2a2a2e], [9.08, 0x2a2a2e]]) {
     wa('plain', 1.04, 0, zz, 1.32, 0.05, zz + 0.1, c); wa('plain', 1.04, 0.05, zz + 0.01, 1.16, 0.1, zz + 0.09, c); // sola + cano
@@ -7052,7 +7058,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   wa('plain', 1.04, 0, 10.98, 1.07, 1.35, 11.01, 0xb02020);                // esfregona (cabo)
   wa('cloth', 1.12, 0.28, 10.65, 1.32, 0.36, 10.85, 0xe8e6dc);
   wa('plain', 1.04, 0, 11.12, 1.07, 1.3, 11.15, 0xb02020); wa('plain', 1.05, 0, 11.05, 1.22, 0.07, 11.25, 0xe8c020); // vassoura
-  wa('plain', 2.58, 1.05, 12.6, 2.6, 1.15, 12.68, 0xf8f8f8, NS); wa('plain', 1.0, 1.05, 5.5, 1.02, 1.15, 5.58, 0xf8f8f8, NS); // interruptores
+  wa('plain', 1.17, 1.05, 12.98, 1.25, 1.15, 13.0, 0xf8f8f8, NS); wa('plain', 1.0, 1.05, 5.5, 1.02, 1.15, 5.58, 0xf8f8f8, NS); // interruptores (o das sanitas entre a porta e o vidro)
   // ---- obstáculos no chão do corredor (cobertura para os bonecos de 12 cm) ----
   // Só junto às paredes: o meio (x 1,405–2,245) fica livre para a aeronave-bomba do payload (x = 1,825, asas ±0,29, raio de captura 0,45) e para o Chipmunk.
   const CARD = 0xb88a52, TAPE = 0xd9c79c, OLIVE = 0x4a5236, OLV2 = 0x3c432c;
@@ -7199,7 +7205,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   };
   wramp(0.88, 3.05, 2.35, 3.3, 0.86, 0, 0xe0c090);    // chão -> lavatório do balneário
   wramp(0.88, 14.85, 1.55, 15.1, 0.9, 0, 0xe0c090);   // chão -> lavatório das sanitas (curta: não corta o caminho da aeronave-bomba)
-  for (const k in GW) { const m = new T.Mesh(GW[k].build(), MAT_W[k]); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = !['fl', 'wall', 'tW', 'tN', 'tR', 'tY', 'floor', 'glow'].includes(k); WCG.add(m); }
+  for (const k in GW) { const m = new T.Mesh(GW[k].build(), MAT_W[k]); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = !['fl', 'wall', 'tW', 'tN', 'tR', 'tY', 'floor', 'glow', 'gls'].includes(k); WCG.add(m); }
 }
 const SUN_Q = sun.position.clone();
 let MAP = 'quarto';
