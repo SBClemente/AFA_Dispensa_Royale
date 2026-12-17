@@ -16,6 +16,7 @@ venv/
 # Segredos
 .env
 .env.*
+!.env.example
 
 # Sistema e editores
 .DS_Store

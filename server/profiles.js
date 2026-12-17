@@ -21,7 +21,7 @@ function load() {
   catch (e) { if (e.code !== 'ENOENT') { readOnly = true; L.err('SYS', `contas: não consigo ler ${FILE} (${e.code}); nada será gravado`); } return; }
   let old = 0;
   try {
-    for (const [k, p] of Object.entries(JSON.parse(txt).profiles)) if (p && p.name && p.pinHash) {
+    for (const [k, p] of Object.entries(JSON.parse(txt).profiles)) if (p && p.name && (p.pinHash || p.googleSub)) {
       if (p.coop !== undefined || p.coopRuns !== undefined) { delete p.coop; delete p.coopRuns; old++; } // recordes do antigo co-op: limpos (só contam os do RAID)
       if (!p.createdAt) { p.createdAt = p.created || new Date().toISOString(); delete p.created; } // contas antigas
       if (!p.lastSeen) p.lastSeen = p.createdAt;
@@ -62,11 +62,14 @@ function queue(fn) { // em fila: tentativas em paralelo não passam à frente do
   queued++; const r = tail.then(fn).catch((e) => { L.err('SYS', 'contas: ' + e.message); return err('Algo falhou no servidor. Tenta outra vez.'); }).then((v) => { queued--; return v; });
   tail = r; return r;
 }
-async function pinOk(p, pin) { const h = inner(p, pin); return same(p.pinHash.startsWith('s1:') ? await scrypt(p, h) : h, p.pinHash); }
-async function setPin(p, pin) { const n = { salt: crypto.randomBytes(16).toString('hex') }; const h = await scrypt(n, inner(n, pin)); p.salt = n.salt; p.pinHash = h; p.weak = false; }
+async function pinOk(p, pin) {
+  if (!p.pinHash) return false; // conta só com Google
+  const h = inner(p, pin); return same(p.pinHash.startsWith('s1:') ? await scrypt(p, h) : h, p.pinHash); }
+async function setPin(p, pin) { const n = { salt: crypto.randomBytes(16).toString('hex') }; const h = await scrypt(n, inner(n, pin)); p.salt = n.salt; p.pinHash = h; p.weak = false; provider(p); }
+function provider(p) { p.authProvider = p.googleSub ? (p.pinHash ? 'both' : 'google') : 'pin'; } // sem o campo (contas antigas) = 'pin'
 async function upgrade() { // contas antigas: reforça o hash já ao arrancar, sem esperar que o jogador entre
   let n = 0;
-  for (const p of profiles.values()) if (!p.pinHash.startsWith('s1:')) await queue(async () => { if (!p.pinHash.startsWith('s1:')) { p.pinHash = await scrypt(p, p.pinHash); n++; } });
+  for (const p of profiles.values()) if (p.pinHash && !p.pinHash.startsWith('s1:')) await queue(async () => { if (!p.pinHash.startsWith('s1:')) { p.pinHash = await scrypt(p, p.pinHash); n++; } });
   if (n) { L.info('SYS', `contas: ${n} PIN(s) com proteção reforçada`); save(); }
 }
 function pinErr(pin, name) { // regras para um PIN novo (os antigos de 4 e 5 dígitos continuam a entrar)
@@ -80,7 +83,7 @@ const pinStr = (x) => (typeof x === 'string' ? x.slice(0, 65).normalize('NFC') :
 // ---------------- limite de tentativas (um PIN de 4 dígitos só tem 10 000 combinações) ----------------
 const fails = new Map(); // 'c:conta' ou 'i:ip' -> { n, until, t }
 const news = new Map();  // ip -> horas a que criou contas
-const FORGET = { c: 24 * 3600000, i: 30 * 60000, r: 24 * 3600000 }; // conta, IP e códigos de recuperação por IP
+const FORGET = { c: 24 * 3600000, i: 30 * 60000, r: 24 * 3600000, g: 30 * 60000, m: 3600000 }; // conta, IP, códigos de recuperação por IP, tokens da Google e pedidos de email por IP
 function blocked(k) { const f = fails.get(k); return f && f.until > Date.now() ? f.until - Date.now() : 0; }
 function fail(k, free) { // depois de `free` falhas, espera 1 min, 2, 4… até 60
   const now = Date.now(), f = fails.get(k) || { n: 0, until: 0, t: 0 };
@@ -118,23 +121,28 @@ async function doLogin(name, pin, ip, outfit, create) {
     return { key, token: newToken(p), created: false };
   }
   const bad = pinErr(pin, name); if (bad) return err(bad);
-  if (readOnly || profiles.size >= MAX_PROFILES) return err('O servidor não consegue criar contas agora.');
-  const recent = (news.get(ip) || []).filter((t) => Date.now() - t < 3600000);
-  if (recent.length >= MAX_NEW_PER_HOUR) return err('Criaste muitas contas. Tenta daqui a uma hora.');
-  news.set(ip, [...recent, Date.now()]);
-  const now = new Date().toISOString(), [outfitId, sex] = norm(outfit).split(':');
-  p = { name: String(name), salt: '', pinHash: '', tokens: [], createdAt: now, lastSeen: now,
-    outfitId, sex: sex || 'M', unlockedOutfits: [...IDS], stats: Object.fromEntries(STATS.map((k) => [k, 0])), prefs: {} };
-  await setPin(p, pin); profiles.set(key, p);
+  const no = canCreate(ip); if (no) return err(no);
+  p = newProfile(name, outfit); await setPin(p, pin); profiles.set(key, p);
   return { key, token: newToken(p), created: true, code: newRec(p) };
 }
-// recuperar: nome + código (o da conta, ou um de 24 h dado pelo administrador) + PIN novo. Fecha todas as sessões e troca o código.
+function canCreate(ip) { // '' = pode
+  if (readOnly || profiles.size >= MAX_PROFILES) return 'O servidor não consegue criar contas agora.';
+  const recent = (news.get(ip) || []).filter((t) => Date.now() - t < 3600000);
+  if (recent.length >= MAX_NEW_PER_HOUR) return 'Criaste muitas contas. Tenta daqui a uma hora.';
+  news.set(ip, [...recent, Date.now()]); return '';
+}
+function newProfile(name, outfit) {
+  const now = new Date().toISOString(), [outfitId, sex] = norm(outfit).split(':');
+  return { name: String(name), salt: '', pinHash: '', tokens: [], createdAt: now, lastSeen: now,
+    outfitId, sex: sex || 'M', unlockedOutfits: [...IDS], stats: Object.fromEntries(STATS.map((k) => [k, 0])), prefs: {} };
+}
+// recuperar: nome (ou email) + código (o da conta, um de 24 h dado pelo administrador, ou os 6 dígitos do email) + PIN novo. Fecha todas as sessões e troca o código.
 const recover = (name, code, pin, ip) => queue(async () => {
-  const key = keyOf(name), p = profiles.get(key), wait = blocked('r:' + ip), np = pinStr(pin); if (wait) return waitMsg(wait);
-  const bad = pinErr(np, name); if (bad) return err(bad);
-  const own = p && p.recHash && same(p.recHash, REC.hashCode(code)), adm = !own && p && REC.tempOk(key, code);
-  if (!own && !adm) { fail('r:' + ip, 10); return err('O nome ou o código não estão certos.'); }
-  await setPin(p, np); REC.tempDrop(key); p.tokens = []; fails.delete('c:' + key); fails.delete('r:' + ip);
+  const key = whoKey(name), p = profiles.get(key), wait = blocked('r:' + ip), np = pinStr(pin), six = /^\s*(\d{6})\s*$/.exec(String(code)); if (wait) return waitMsg(wait);
+  const bad = pinErr(np, p ? p.name : name); if (bad) return err(bad);
+  const own = !six && p && p.recHash && same(p.recHash, REC.hashCode(code)), adm = !six && !own && p && REC.tempOk(key, code), mail = six && p && codeOk('rec:' + key, six[1]);
+  if (!own && !adm && !mail) { fail('r:' + ip, 10); return err(six ? 'O código não está certo ou já passou do prazo.' : 'O nome ou o código não estão certos.'); }
+  await setPin(p, np); REC.tempDrop(key); codes.delete('rec:' + key); p.tokens = []; fails.delete('c:' + key); fails.delete('r:' + ip);
   return { key, token: newToken(p), created: false, code: newRec(p), recovered: true };
 });
 // código novo. O primeiro não pede PIN (quem já tem sessão mas se esqueceu do PIN fica protegido); trocar um que já existe pede
@@ -147,13 +155,92 @@ const changePin = (key, pin, npin, ip) => queue(async () => { // fecha as outras
   const p = profiles.get(key); if (!p) return err('Conta inválida.');
   const np = pinStr(npin), bad = pinErr(np, p.name); if (bad) return err(bad);
   const e = await confirm(key, p, pin, ip); if (e) return e;
-  await setPin(p, np); REC.tempDrop(key); p.tokens = []; return { token: newToken(p) };
+  await setPin(p, np); REC.tempDrop(key); codes.delete('rec:' + key); p.tokens = []; return { token: newToken(p) };
 });
-async function confirm(key, p, pin, ip) { // PIN atual, com o mesmo limite de tentativas do ENTRAR
+async function confirm(key, p, pin, ip) { // PIN atual, com o mesmo limite de tentativas do ENTRAR (conta só com Google: ainda não há PIN para pedir)
+  if (!p.pinHash) return null;
   const wait = Math.max(blocked('c:' + key), blocked('i:' + ip)); if (wait) return waitMsg(wait);
   if (await pinOk(p, pinStr(pin))) { fails.delete('c:' + key); return null; }
   fail('c:' + key, 5); fail('i:' + ip, 15); return err('O PIN atual está errado.');
 }
+// ---------------- email: códigos de 6 dígitos (só o hash, em memória) para recuperar o PIN ('rec:conta') ou confirmar um email ('add:conta') ----------------
+// Um email só fica no perfil depois de confirmado (código ou Google): assim ninguém prende o email de outra pessoa à sua conta.
+const codes = new Map(), sent = new Map(); // id -> { h, exp, n, email } / id -> horas a que se pediram códigos
+const CODE_MS = 10 * 60000, CODE_TRIES = 5, RESEND_MS = 60000, MAX_CODES_DAY = 10;
+const EMAIL = /^[^\s@<>()[\]\\,;:"']{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+const mailStr = (x) => { const e = String(x || '').trim().toLowerCase(); return e.length <= 254 && EMAIL.test(e) ? e : ''; };
+const byEmail = (e) => { if (e) for (const [k, p] of profiles) if (p.email === e) return k; return ''; };
+const bySub = (s) => { if (s) for (const [k, p] of profiles) if (p.googleSub === s) return k; return ''; };
+const whoKey = (who) => (String(who).includes('@') ? byEmail(mailStr(who)) : keyOf(who));
+const codeHash = (id, code) => sha('mail:' + id + ':' + code);
+function newMailCode(id, email) { // null = ainda não passou 1 min, ou já chega por hoje
+  const now = Date.now(), a = (sent.get(id) || []).filter((t) => now - t < 86400000);
+  if (a.length >= MAX_CODES_DAY || (a.length && now - a[a.length - 1] < RESEND_MS)) return null;
+  sent.set(id, [...a, now]);
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  codes.set(id, { h: codeHash(id, code), exp: now + CODE_MS, n: 0, email }); return code;
+}
+function codeOk(id, code) { // devolve o registo e gasta-o; à 5.ª falha o código deixa de servir
+  const c = codes.get(id); if (!c) return null;
+  if (c.exp < Date.now()) { codes.delete(id); return null; }
+  if (same(c.h, codeHash(id, code))) { codes.delete(id); return c; }
+  if (++c.n >= CODE_TRIES) codes.delete(id);
+  return null;
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, c] of codes) if (c.exp < now) codes.delete(k);
+  for (const [k, a] of sent) if (now - a[a.length - 1] > 86400000) sent.delete(k);
+}, 600000).unref();
+function recAsk(who, ip) { // pedir o código de recuperação: { mail } só se houver o que enviar. Quem pede recebe sempre a mesma resposta
+  const wait = blocked('m:' + ip); if (wait) return waitMsg(wait);
+  fail('m:' + ip, 12);
+  const key = whoKey(who), p = profiles.get(key); if (!p || !p.email) return {};
+  const code = newMailCode('rec:' + key, p.email); return code ? { mail: { to: p.email, code, name: p.name } } : {};
+}
+const mailAsk = (key, email, pin, ip) => queue(async () => { // Definições: ligar, trocar ou (vazio) tirar o email
+  const p = profiles.get(key), e = mailStr(email); if (!p) return err('Conta inválida.');
+  if (String(email || '').trim() && !e) return err('Esse email não parece certo.');
+  const wait = blocked('m:' + ip); if (wait) return waitMsg(wait);
+  const no = await confirm(key, p, pin, ip); if (no) return no;
+  if (!e) { if (!p.pinHash) return err('Cria primeiro um PIN.'); delete p.email; codes.delete('rec:' + key); codes.delete('add:' + key); save(); return { gone: 1 }; }
+  if (e === p.email) return err('Esse já é o email da tua conta.');
+  fail('m:' + ip, 12);
+  if (byEmail(e)) return {}; // já é de outra conta: não se diz, para não revelar emails
+  const code = newMailCode('add:' + key, e); return code ? { mail: { to: e, code, name: p.name } } : err('Espera um minuto antes de pedires outro código.');
+});
+function mailOk(key, code, ip) { // confirmar com o código recebido
+  const p = profiles.get(key), wait = blocked('r:' + ip); if (!p) return err('Conta inválida.'); if (wait) return waitMsg(wait);
+  const c = codeOk('add:' + key, String(code || '').trim());
+  if (!c || byEmail(c.email)) { fail('r:' + ip, 10); return err('O código não está certo ou já passou do prazo.'); }
+  p.email = c.email; codes.delete('rec:' + key); save(); return { mailOk: 1 };
+}
+// ---------------- Google: o token já vem validado por server/auth.js (g = { sub, email }) ----------------
+const googleWait = (ip) => { const w = blocked('g:' + ip); return w ? waitMsg(w) : null; };
+const googleBad = (ip) => { fail('g:' + ip, 15); return err('Não consegui confirmar a tua conta Google. Tenta outra vez.'); };
+const google = (g, o, ip) => queue(async () => { // o = { name, pin, outfit } só para criar uma conta nova
+  let key = bySub(g.sub), p = profiles.get(key);
+  if (!p && (key = byEmail(g.email))) {
+    p = profiles.get(key); if (p.googleSub) return err('Esse email já está ligado a outra conta Google.');
+    p.googleSub = g.sub; provider(p); save(); return { key, name: p.name, token: newToken(p), linked: true };
+  }
+  if (p) return { key, name: p.name, token: newToken(p) };
+  const name = String(o.name || ''), pin = pinStr(o.pin), need = (msg) => ({ needsUsername: true, err: msg });
+  if (!name) return need();
+  if (name.length < 2) return need('O nome precisa de pelo menos 2 letras.');
+  key = keyOf(name); if (profiles.has(key)) return need(`O nome "${profiles.get(key).name}" já existe. Escolhe outro.`);
+  const bad = pin && pinErr(pin, name); if (bad) return need(bad);
+  const no = canCreate(ip); if (no) return need(no);
+  p = newProfile(name, o.outfit); p.googleSub = g.sub; p.email = g.email; if (pin) await setPin(p, pin); else provider(p);
+  profiles.set(key, p); return { key, name: p.name, token: newToken(p), created: true };
+});
+const linkGoogle = (key, g, pin, ip) => queue(async () => { // Definições: ligar a Google a uma conta que já existe
+  const p = profiles.get(key); if (!p) return err('Conta inválida.');
+  const no = await confirm(key, p, pin, ip); if (no) return no;
+  const a = bySub(g.sub), m = byEmail(g.email);
+  if ((a && a !== key) || (m && m !== key)) return err('Essa conta Google já está ligada a outro jogador.');
+  p.googleSub = g.sub; if (!p.email) p.email = g.email; provider(p); save(); return { linked: 1 };
+});
 function outOthers(key) { const p = profiles.get(key); if (!p) return err('Conta inválida.'); p.tokens = []; return { token: newToken(p) }; }
 function resume(name, token) { // auto-login; usar a sessão renova os 90 dias
   const key = keyOf(name), p = profiles.get(key), h = sha(String(token)), s = p && live(p).find((x) => same(x.h, h));
@@ -162,7 +249,7 @@ function resume(name, token) { // auto-login; usar a sessão renova os 90 dias
 function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((x) => x.h !== h); save(); } }
 function view(key) { // o que o próprio jogador pode ver (sem PIN nem tokens)
   const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.raid || null,
-    rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, sec: { code: !!p.recHash, weak: !!p.weak } };
+    rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, sec: { code: !!p.recHash, weak: !!p.weak, pin: !!p.pinHash, email: p.email || '', google: !!p.googleSub } };
 }
 function add(key, delta) { // estatísticas de carreira
   const p = profiles.get(key); if (!p) return;
@@ -238,4 +325,4 @@ function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load(); upgrade();
-module.exports = { recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };

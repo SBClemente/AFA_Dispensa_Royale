@@ -3,7 +3,7 @@
 Só queres reportar um bug ou dar uma ideia? Usa o separador **Issues** no GitHub. Não precisas de mexer em código.
 
 ## 1. Correr o jogo no teu PC
-Precisas de [Git](https://git-scm.com/downloads) e [Node.js](https://nodejs.org). Não há dependências para instalar.
+Precisas de [Git](https://git-scm.com/downloads) e [Node.js](https://nodejs.org). O jogo corre sem instalar nada; `npm install` só é preciso para testar o Google e o email.
 
 Copia o endereço do repositório em **Code → HTTPS** e:
 ```bash

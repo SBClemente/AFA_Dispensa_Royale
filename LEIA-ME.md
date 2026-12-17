@@ -1,7 +1,7 @@
 # Dispensa Royale — online no Lenovo (Linux)
 
 Pastas:
-- `server/` — servidor (`server.js` = entrada, salas, voz/signaling, `/status`; `log.js` logs; `telemetry.js` carga do PC). Não precisa de `npm install`.
+- `server/` — servidor (`server.js` = entrada, salas, voz/signaling, `/status`; `log.js` logs; `telemetry.js` carga do PC). O jogo corre sem `npm install`; só o Google e o email precisam dele (Node 22 ou mais recente).
 - `src/` — código-fonte do jogo. Depois de mexer aqui: `node src/build.js` (ou `npm run build`).
 - `client/uniforms.js` — os 10 uniformes do RUFA e as skins extra (texturas e modelos procedurais); o build mete-o dentro do `index.html`.
 - `data/` — contas dos jogadores (`profiles.json`) e feitos do dia e recordes do servidor (`daily.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
@@ -48,6 +48,10 @@ sudo ufw allow 8080/tcp
 - O nome não distingue maiúsculas e o servidor guarda só o hash do PIN (scrypt com sal). Cada conta tem `createdAt` e `lastSeen` em `data/profiles.json`.
 - Fica guardado: skin, sensibilidade e volumes, e a carreira (abates, mortes, assistências, dano, rondas e vitórias). Assistências e dano só contam no Deathmatch.
 - **Código de recuperação**: aparece uma vez ao criar a conta; quem já tinha conta cria-o no aviso do menu. Perdeste o PIN? **Entrar → Esqueci-me do PIN**, nome + código + PIN novo. Isso fecha todas as sessões e dá um código novo.
+- **Entrar com Google e recuperar o PIN por email (opcional)**: `npm install`, copia `.env.example` para `.env`, preenche e reinicia o servidor. Sem `.env`, fica só nome + PIN.
+  - `GOOGLE_CLIENT_ID`: ID de cliente OAuth (tipo *Aplicação Web*) da Google Cloud, com o endereço do jogo nas *origens JavaScript autorizadas*. O popup da Google só funciona em `https://` ou `localhost`.
+  - `GMAIL_USER` e `GMAIL_APP_PASSWORD`: conta Gmail que envia os códigos e a *palavra-passe de app* dela (precisa da verificação em dois passos).
+  - Contas com PIN ligam o email ou o Google em **Definições → Conta**. O código do email tem 6 dígitos, vale 10 min e 5 tentativas.
 - **Sem PIN nem código**: no servidor, `dispensa recuperar <nome>` mostra um código de uma utilização, válido 24 h. Confirma que é mesmo o dono antes de lho dares.
 - **Definições → Conta**: mudar o PIN, pedir outro código, sair dos outros aparelhos. Uma sessão sem uso durante 90 dias expira.
 - Cinco PIN errados bloqueiam a entrada nessa conta por 1 min (depois 2, 4… até 60). O código de recuperação continua a funcionar durante o bloqueio.

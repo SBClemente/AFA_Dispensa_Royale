@@ -12,7 +12,7 @@ html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
   hashes.push("'sha256-" + crypto.createHash('sha256').update(code, 'utf8').digest('base64') + "'");
   return m;
 });
-const csp = `default-src 'none'; script-src ${hashes.join(' ')}; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
+const csp = `default-src 'none'; script-src ${hashes.join(' ')} https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
 html = html.replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/, `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 // versão da página = hash do conteúdo: o servidor anuncia-a e os separadores antigos recarregam (ver verIn em game.html)
 const ver = crypto.createHash('sha256').update(html.replace(/\r\n/g, '\n'), 'utf8').digest('hex').slice(0, 12);

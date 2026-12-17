@@ -2,12 +2,18 @@
   "name": "dispensa-royale",
   "version": "1.0.0",
   "private": true,
-  "description": "Dispensa Royale: servidor multijogador (sem dependências)",
+  "description": "Dispensa Royale: servidor multijogador (dependências só para o Google e o email)",
   "scripts": {
     "start": "node server/server.js",
     "build": "node src/build.js",
     "monitor": "python3 deploy/monitor",
     "check": "node tools/check.js"
   },
-  "engines": { "node": ">=14" }
+  "engines": {
+    "node": ">=14"
+  },
+  "dependencies": {
+    "google-auth-library": "^11.4.1",
+    "nodemailer": "^10.6.7"
+  }
 }
