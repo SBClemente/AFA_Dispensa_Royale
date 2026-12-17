@@ -64,7 +64,7 @@ sudo ufw allow 8080/tcp
 - `PUBLIC_URL` (variável de ambiente opcional) fixa o endereço usado nos links do ntfy.
 
 ## Controlos
-- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP, G3 e G36) · **R** recarrega · **B** menu de armas · só no RAID: **clique na roda do rato** ou **G** escudo (protege de frente e gasta stamina a bloquear; a 0 = GUARD BREAK)
+- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP, G3 e G36) · **R** recarrega · **B** menu de armas · só no RAID: **Q** ou **clique na roda do rato** escudo (o Q/E já não rodam a câmara a pé; as setas sim) (protege de frente e gasta stamina a bloquear; a 0 = GUARD BREAK)
 - Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F entrar/sair do Chipmunk
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
@@ -76,7 +76,7 @@ sudo ufw allow 8080/tcp
 ### Comando (Xbox / PlayStation)
 
 - Liga o comando por USB ou Bluetooth e carrega num botão: aparece "🎮 comando ligado" e a ajuda (H) passa a mostrar os botões do teu comando. Mexer no rato volta à ajuda do teclado.
-- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** mira (AWP, G3 e G36) · **A/✕** salta · **B/○** agacha (manter) · clicar **R3** ou D-pad ↓ deita (no RAID o R3 é o escudo e só o D-pad ↓ deita) · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← menu de armas (B: escolhe com o D-pad, **A/✕** equipa, **B/○** fecha) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
+- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** mira (AWP, G3 e G36) · **A/✕** salta · **B/○** agacha (manter) · clicar **R3** ou D-pad ↓ deita (no RAID o D-pad ↓ é o escudo e deita-se só com o R3) · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← menu de armas (B: escolhe com o D-pad, **A/✕** equipa, **B/○** fecha) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
 - **Ajuda à mira** (só com comando, a pé): com um inimigo visível perto da mira (~7°), o analógico direito abranda e, enquanto te mexes ou disparas, a mira é puxada um pouco para ele. Empurrar o analógico para longe do alvo manda sempre. Contra jogadores a ajuda é metade (como no telemóvel); com a mira da AWP só abranda. Desliga-se em **Definições** ou na **Pausa** ("🎮 Ajuda à mira", aparece quando há um comando ligado).
 - No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária (nos pesados sem mísseis/rockets, bomba) · **Y/△** flares ou Rajada Ás (Q) · D-pad ← bomba (B) · **RB/R1** = tecla R (trem) · **X/□** sai
 - Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nos sliders da pausa, ←/→ muda o valor. A ajuda dos controlos no ecrã (tecla H) liga e desliga na **Pausa** ("Mostrar os controlos no ecrã").
@@ -95,12 +95,13 @@ sudo ufw allow 8080/tcp
 - Tab (manter) quadro ao vivo · M micro on/off · ESC pausa: volume de efeitos, volume do Game Chat, sensibilidade (desde 0,05) e SAIR PARA O MENU
 
 ## Modos (salas separadas)
-- **RAID** (id interno `coop`, antes chamado co-op; `/?join=raid` também serve): todos juntos contra **10 vagas** de bots. Zero fogo amigo (cliente e servidor). É o único modo com **escudo** (nos outros tornava muito difícil causar dano). Ataques aéreos de 20 em 20 s.
+- **RAID** (id interno `coop`, antes chamado co-op; `/?join=raid` também serve): todos juntos contra **10 vagas** de bots. Zero fogo amigo (cliente e servidor). É o único modo com **escudo** (nos outros tornava muito difícil causar dano). Online, ficar **3 s ao pé do corpo de um colega abatido** revive-o ali com metade da vida (`REV_T`, `REV_R`, `REV_HP` e `reviveTick()` em `src/game.html`); quem ninguém reviver volta na vaga seguinte. Ataques aéreos de 20 em 20 s.
   Cada vaga é de uma fação (as 5 baralhadas, duas voltas): **robôs** (rajadas de laser azul), **zombies** (correm para ti e vomitam de perto), **militares**, **demónios** (bolas de fogo) e **anjos** (pairam, raios de luz). Quando restam 30% dos minions chega o **boss** da fação: EXTERMINADOR (salvas em leque), ABOMINAÇÃO (persegue, vomita e regenera), GENERAL (chama reforços), SENHOR DO INFERNO (onda de fogo: salta por cima) e ARCANJO (cura os anjos). A **BERTS** é rara: 12% de hipótese por vaga (a partir da 2.ª, no máximo uma vez por raid) de ser ela o boss.
   Cada vaga é mais forte: mais bots (4 + nº da vaga, +2 por jogador extra, até 15), mais vida, dano, cadência e pontaria; o boss tem mais vida por vaga e por jogador. Limpar uma vaga devolve a vida toda e dá 6 s de pausa. Online, quem foi abatido volta na vaga seguinte; a equipa perde se cair toda ao mesmo tempo e ganha ao limpar a 10.ª vaga.
   Afinar em `src/game.html`, secção "RAID": `FAC` (fações), `BOSS` (bosses), `VAGA_N`, `VAGA_PAUSE`, `BERTS_P` e `vagaStart()` (quantos bots e vida do boss). O anfitrião decide as vagas e manda o estado no snap (`rw`).
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
   No cartão RAID escolhes **1, 2 ou 3 jogadores**: o servidor não deixa entrar mais.
+  **Bots aliados** (Texas, Clems, Mats, Carms) só completam a equipa até 4 (`TEAM_N`): a solo vêm 3, com 2 jogadores na sala 2, com 3 jogadores 1. Quem entra ou sai da sala troca de lugar com um aliado (`allySync()`). Um aliado abatido (avião) ou KO (conta da Berts) também se levanta se um jogador ficar 3 s ao pé dele, e os abatidos voltam na vaga seguinte.
 - **FREE FOR ALL** (`ffa`, antes chamado Deathmatch): todos contra todos, só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
@@ -197,7 +198,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - Botão **Recordes** no menu: o melhor raid de cada **conta**, ordenado pelas **vagas limpas** (de 10), depois pelo tempo (menos é melhor), depois pela precisão. Mostra também quantos jogadores tinha a equipa e quantos raids contaram.
 - O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo e pára quando o raid acaba (10.ª vaga limpa ou equipa toda abatida). Conta a partir de 1 vaga limpa, também nas derrotas, para todos os que jogaram, cada um com a sua precisão.
 - No fim aparece o teu resultado e se foi **novo recorde pessoal** (com a posição na tabela).
-- Fica em `data/profiles.json` (campo `raid` de cada conta; o antigo `coop`, tempo a limpar o quarto, fica no ficheiro mas já não conta). Também em `http://<ip>:8080/leaderboard.json` (lista `raid`).
+- Fica em `data/profiles.json` (campo `raid` de cada conta; os recordes do antigo co-op foram apagados: o servidor limpa o campo `coop` ao arrancar). Também em `http://<ip>:8080/leaderboard.json` (lista `raid`).
 - **Aparelho**: 📱 telemóvel, 💻 PC, 📱💻 os dois na mesma ronda. Aparece nos recordes (com filtro), feitos do dia, perfis, salas e quadros. É o que o próprio jogo indica. Recordes anteriores a este registo mostram "—".
 
 ## Menu: feitos do dia, perfis, dev notes e música

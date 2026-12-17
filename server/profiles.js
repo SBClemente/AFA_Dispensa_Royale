@@ -18,8 +18,10 @@ function load() {
   let txt;
   try { fs.mkdirSync(DIR, { recursive: true }); txt = fs.readFileSync(FILE, 'utf8'); }
   catch (e) { if (e.code !== 'ENOENT') { readOnly = true; L.err('SYS', `contas: não consigo ler ${FILE} (${e.code}); nada será gravado`); } return; }
+  let old = 0;
   try {
     for (const [k, p] of Object.entries(JSON.parse(txt).profiles)) if (p && p.name && p.pinHash) {
+      if (p.coop !== undefined || p.coopRuns !== undefined) { delete p.coop; delete p.coopRuns; old++; } // recordes do antigo co-op: limpos (só contam os do RAID)
       if (!p.createdAt) { p.createdAt = p.created || new Date().toISOString(); delete p.created; } // contas antigas
       if (!p.lastSeen) p.lastSeen = p.createdAt;
       p.unlockedOutfits = [...new Set([...(p.unlockedOutfits || []), ...IDS])]; // uniformes novos ficam logo disponíveis
@@ -27,6 +29,7 @@ function load() {
       profiles.set(k, p);
     }
     L.info('SYS', `contas: ${profiles.size} perfil(s) carregado(s)`);
+    if (old) { L.info('SYS', `recordes: ${old} recorde(s) do antigo co-op apagado(s); ficam só os do RAID`); save(); }
   } catch (e) { // ficheiro estragado: guarda-o à parte em vez de o apagar
     const bad = FILE + '.estragado-' + Date.now();
     try { fs.renameSync(FILE, bad); L.err('SYS', `contas: profiles.json inválido, guardado em ${bad}`); } catch (er) { readOnly = true; L.err('SYS', 'contas: profiles.json inválido; nada será gravado'); }
@@ -189,7 +192,7 @@ function setPrefs(key, o) {
 }
 
 // ---------------- recordes do RAID (melhor raid de cada conta: mais vagas limpas, depois menos tempo, depois mais precisão) ----------------
-// Ficam em p.raid / p.raidRuns. Os recordes do antigo co-op (p.coop: tempo a limpar o quarto) ficam no ficheiro mas já não contam.
+// Ficam em p.raid / p.raidRuns. Os recordes do antigo co-op (p.coop / p.coopRuns) são apagados ao arrancar (load).
 // Para o cliente continuam a chamar-se "coop" (coop, coopRuns, mensagem coopRec), que é o id interno do modo.
 const better = (a, b) => !b || a.w > b.w || (a.w === b.w && (a.t < b.t || (a.t === b.t && a.acc > b.acc)));
 function coopTop(n = 25, dev) { // dev: só recordes feitos nesse aparelho
