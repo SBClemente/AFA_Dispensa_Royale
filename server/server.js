@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dispensa Royale — servidor multijogador com salas (Node.js >= 14, sem dependências)
+// Dispensa Royale — servidor multijogador com salas (Node.js >= 14; dependências só para o Google e o email, ver auth.js)
 //   node server/server.js            -> porta 8080
 //   PORT=9000 node server/server.js  -> outra porta
 // Serve o jogo (client/index.html), liga os jogadores por WebSocket em /ws, mostra salas + carga do PC em /status e /status.json.
@@ -9,6 +9,7 @@ const http = require('http'), https = require('https'), fs = require('fs'), path
 const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
 const BUILD = (() => { try { return (/<meta name="dr-build" content="([0-9a-f]{12})">/.exec(fs.readFileSync(GAME, 'utf8')) || [])[1] || ''; } catch (e) { return ''; } })(); // versão da página no arranque
+const AUTH = require('./auth'); // Google e email (lê o .env)
 const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SK = require('../client/skins.js'), DY = require('./daily');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 3, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
@@ -95,21 +96,47 @@ const sysHtml = () => { const s = TM.stats, b = (v, t) => `<b style="color:${v >
  · temp ${s.temp == null ? 'N/A' : b(s.temp, s.temp + ' °C')}<br>rede: ${s.net.clients} ligados · ${s.net.msgInS}/${s.net.msgOutS} msg/s (in/out) · ${s.net.kbInS}/${s.net.kbOutS} KB/s · lag ${b(s.lag.max * 2, s.lag.mean + ' ms (máx ' + s.lag.max + ')')}</p>`; };
 
 const isLocal = (a) => /^(::ffff:)?127\.|^::1$/.test(String(a || ''));
+function ipOf(req) { // só o proxy deste PC pode dizer o IP; vale o último, que é o que ele acrescenta
+  const fwd = isLocal(req.socket.remoteAddress) ? String(req.headers['x-forwarded-for'] || '').split(',').pop() : '';
+  return String(fwd || req.socket.remoteAddress || '').trim().replace(/^::ffff:/, '');
+}
 // ---------------- HTTP ----------------
+const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(o)); };
+function googleLogin(req, res) { // { credential } -> { name, token } (o token serve no "hello" do WebSocket), { needsUsername } ou { err }
+  if (!AUTH.config().googleEnabled) return json(res, 404, { err: 'Entrar com Google não está disponível neste servidor.' });
+  if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return json(res, 415, { err: 'Pedido inválido.' }); // obriga outros sites ao preflight, que aqui falha
+  const ip = ipOf(req), buf = []; let n = 0;
+  req.on('data', (d) => { if (n > 16384) return; n += d.length; if (n > 16384) { json(res, 413, { err: 'Pedido inválido.' }); req.destroy(); } else buf.push(d); });
+  req.on('error', () => {});
+  req.on('end', async () => {
+    if (n > 16384) return;
+    try {
+      let m; try { m = JSON.parse(Buffer.concat(buf).toString('utf8')); } catch (e) { m = null; }
+      if (!m || typeof m !== 'object') return json(res, 400, { err: 'Pedido inválido.' });
+      const wait = PF.googleWait(ip); if (wait) return json(res, 429, wait);
+      const g = await AUTH.verify(m.credential); if (!g) return json(res, 401, PF.googleBad(ip));
+      const a = await PF.google(g, { name: m.name ? clean(m.name, 12, '') || '-' : '', pin: m.pin, outfit: m.o }, ip);
+      if (a.token) L.info('NET', `🔑 ${a.name} ${a.created ? 'criou conta com o Google' : a.linked ? 'ligou o Google à conta' : 'entrou com o Google'} (${ip})`);
+      json(res, 200, { name: a.name, token: a.token, created: a.created, linked: a.linked, needsUsername: a.needsUsername, err: a.err });
+    } catch (e) { L.err('NET', 'google: ' + e.message); if (!res.headersSent) json(res, 500, { err: 'Algo falhou no servidor. Tenta outra vez.' }); }
+  });
+}
 const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
+  if (url === '/api/auth/google' && req.method === 'POST') return googleLogin(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   if (url === '/' || url === '/index.html') {
     return fs.readFile(GAME, (err, data) => {
       if (err) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Falta client/index.html'); }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Referrer-Policy': 'same-origin' });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Referrer-Policy': 'strict-origin-when-cross-origin' }); // o botão da Google precisa de saber a origem (só a origem, nunca o endereço todo)
       res.end(data);
     });
   }
-  if (url === '/manifest.json' || url === '/icon.png') { // "Adicionar ao Ecrã Principal" no telemóvel
+  if (url === '/api/auth/config') return json(res, 200, AUTH.config()); // o client ID é público; as credenciais do email nunca saem daqui
+  if (url === '/manifest.json' || url === '/icon.png' || url === '/logo.webp') { // "Adicionar ao Ecrã Principal" no telemóvel
     return fs.readFile(path.join(path.dirname(GAME), url.slice(1)), (err, data) => {
       if (err) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { 'Content-Type': url === '/icon.png' ? 'image/png' : 'application/manifest+json; charset=utf-8', 'Cache-Control': 'max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+      res.writeHead(200, { 'Content-Type': url === '/icon.png' ? 'image/png' : url === '/logo.webp' ? 'image/webp' : 'application/manifest+json; charset=utf-8', 'Cache-Control': 'max-age=3600', 'X-Content-Type-Options': 'nosniff' });
       res.end(data);
     });
   }
@@ -152,8 +179,7 @@ server.on('upgrade', (req, sock) => {
   const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
   sock.setNoDelay(true);
-  const fwd = isLocal(req.socket.remoteAddress) ? String(req.headers['x-forwarded-for'] || '').split(',').pop() : ''; // só o proxy deste PC pode dizer o IP; vale o último, que é o que ele acrescenta
-  const ip = String(fwd || req.socket.remoteAddress || '').trim().replace(/^::ffff:/, '');
+  const ip = ipOf(req);
   const c = { id: nextId++, sock, name: 'Soldado', color: COLORS[colorI++ % COLORS.length], ip, room: null,
     base: baseUrl(req), joined: Date.now(), ready: false, // ready = com conta autenticada
     acct: null, dev: '', rdev: '', outfit: PF.validOutfit(), // dev = aparelho agora; rdev = aparelho(s) usados nesta ronda
@@ -261,6 +287,7 @@ function signOut(c, msg) { // volta ao ecrã de entrada
   PF.touch(c.acct); c.acct = null; c.rp = null; c.ready = false; usersDirty = true; send(c, { t: 'auth', msg });
 }
 function kick(key, but, msg) { for (const o of [...clients.values()]) if (o !== but && o.ready && o.acct === key) signOut(o, msg); } // as outras sessões desta conta
+const whoOf = (s) => (String(s || '').includes('@') ? String(s).slice(0, 254) : clean(s, 12, '')); // recuperar: nome ou email
 function authDone(c, p, how) { // login e recuperação são assíncronos: um pedido de cada vez por ligação
   c.busy = true;
   p.then((a) => {
@@ -270,17 +297,23 @@ function authDone(c, p, how) { // login e recuperação são assíncronos: um pe
     enter(c, a); L.info('NET', `+ ${c.name} ${a.created ? 'criou conta' : how} (${c.ip}) · ${clients.size} online`);
   }).catch((e) => { c.busy = false; L.err('NET', 'entrada: ' + e.message); });
 }
+function mailCode(a, why) { if (a.mail) AUTH.sendCode(a.mail.to, a.mail.code, a.mail.name, why); return a.err ? { err: a.err } : { sent: a.gone ? 0 : 1 }; } // o código nunca volta para o browser
+const SEC = { // Definições > Conta: email e Google
+  mail: (c, m) => (AUTH.mail || !m.email ? PF.mailAsk(c.acct, m.email, m.pin, c.ip).then((a) => mailCode(a, 'add')) : Promise.resolve({ err: 'Este servidor não consegue enviar emails.' })),
+  mailOk: (c, m) => Promise.resolve(PF.mailOk(c.acct, m.code, c.ip)),
+  google: async (c, m) => { const key = c.acct, w = PF.googleWait(c.ip); if (w) return w; const g = await AUTH.verify(m.credential); return g ? PF.linkGoogle(key, g, m.pin, c.ip) : PF.googleBad(c.ip); },
+};
 function security(c, m) { // Definições > Conta: código de recuperação, mudar o PIN, fechar as outras sessões
   if (c.busy) return;
-  const key = c.acct, p = m.do === 'code' ? PF.recNew(key, m.pin, c.ip) : m.do === 'pin' ? PF.changePin(key, m.pin, m.npin, c.ip) : m.do === 'out' ? Promise.resolve(PF.outOthers(key)) : null;
+  const key = c.acct, p = m.do === 'code' ? PF.recNew(key, m.pin, c.ip) : m.do === 'pin' ? PF.changePin(key, m.pin, m.npin, c.ip) : m.do === 'out' ? Promise.resolve(PF.outOthers(key)) : Object.prototype.hasOwnProperty.call(SEC, m.do) ? SEC[m.do](c, m) : null;
   if (!p) return;
   c.busy = true;
   p.then((a) => {
     c.busy = false;
     if (a.token) kick(key, c, m.do === 'pin' ? 'O PIN desta conta foi mudado. Entra com o novo.' : 'A sessão foi terminada noutro aparelho.');
     if (c.dead || c.acct !== key) return;
-    send(c, { t: 'sec', do: m.do, err: a.err, code: a.code, token: a.token, sec: PF.view(key).sec });
-    if (!a.err) L.info('NET', `🔒 ${c.name}: ${{ code: 'código de recuperação novo', pin: 'mudou o PIN', out: 'fechou as outras sessões' }[m.do]}`);
+    send(c, { t: 'sec', do: m.do, err: a.err, code: a.code, token: a.token, sent: a.sent, sec: PF.view(key).sec });
+    if (!a.err) L.info('NET', `🔒 ${c.name}: ${{ code: 'código de recuperação novo', pin: 'mudou o PIN', out: 'fechou as outras sessões', mail: a.sent ? 'pediu para confirmar um email' : 'tirou o email', mailOk: 'confirmou o email', google: 'ligou o Google' }[m.do]}`);
   }).catch((e) => { c.busy = false; L.err('NET', 'conta: ' + e.message); });
 }
 function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume): só agora entra no menu
@@ -500,7 +533,10 @@ function onMsg(c, txt) {
     } else if (m.t === 'login') {
       return authDone(c, PF.login(clean(m.name, 12, ''), m.pin, c.ip, c.outfit, m.create === true), 'entrou');
     } else if (m.t === 'rec') { // esqueci-me do PIN
-      return authDone(c, PF.recover(clean(m.name, 12, ''), m.code, m.pin, c.ip), 'recuperou a conta');
+      return authDone(c, PF.recover(whoOf(m.name), m.code, m.pin, c.ip), 'recuperou a conta');
+    } else if (m.t === 'recMail') { // pedir o código por email: a resposta é sempre a mesma, haja ou não conta e email
+      const a = AUTH.mail ? mailCode(PF.recAsk(whoOf(m.name), c.ip), 'rec') : { err: 'Este servidor não consegue enviar emails.' };
+      return send(c, a.err ? { t: 'acctErr', msg: a.err } : { t: 'mailSent' });
     } else return;
     enter(c, a); L.info('NET', `+ ${c.name} entrou (${c.ip}) · ${clients.size} online`);
     return;

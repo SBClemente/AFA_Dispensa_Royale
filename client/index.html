@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-2+vmmtiK7fxjNfp8ufiwmIoB1SNRDEXQG4FM7++MfrY=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-T1BES29NILwYk3pdAwiRVmOzSZ0A50L4qU9J8zl3h9I='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-2+vmmtiK7fxjNfp8ufiwmIoB1SNRDEXQG4FM7++MfrY=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-hzIpkKWx5qo1Ny/3N1bnFahJRJ1Itq17b/TfT5dYvu4=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="f0595f942681">
+<meta name="dr-build" content="bfc7317843d6">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -201,7 +201,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #ovStart button:disabled{opacity:.45;cursor:default}
 #ovStart button.pri,#ovSet button.pri,#ovKeys button.pri{background:var(--y);border-color:var(--y);color:#17130a}
 #ovStart button.ghost{background:transparent;color:var(--mut)}
-#ovStart input,#ovStart select,#ovSet input[type=text],#ovSet input[type=password]{font:15px system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;user-select:text;-webkit-user-select:text}
+#ovStart input,#ovStart select,#ovSet input[type=text],#ovSet input[type=password],#ovSet input[type=email]{font:15px system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;user-select:text;-webkit-user-select:text}
 #topBar{width:100%;max-width:1060px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #topBar h1{font:bold 26px "Courier New",monospace;letter-spacing:2px;text-shadow:2px 2px 0 #a0201a}
 #topBar .sub{margin:0;letter-spacing:2px;font-size:11px}
@@ -226,6 +226,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #secBar{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--y);border-radius:10px;padding:10px 14px;font-size:14px;background:var(--bg)}#secBar span{flex:1;min-width:200px}
 #secBox{display:flex;flex-direction:column;gap:8px}#secBox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}#secMsg{font-size:13px;min-height:18px;color:#9fd27a}#secMsg.err{color:#ff8a7a}
 #ovCode{z-index:40;background:rgba(8,10,16,.97)}#ovCode h1{font-size:clamp(20px,5vw,36px)}#ovCode button{font-size:15px;padding:10px 16px}#ovCode .row{justify-content:center;flex-wrap:wrap}#ovCode p{max-width:460px;font-size:15px;line-height:1.4}#codeTxt{font:700 clamp(20px,6vw,32px) ui-monospace,Consolas,monospace;letter-spacing:1px;color:#ffd23a;background:#0c0f16;border:1px solid #2c3444;border-radius:10px;padding:14px 16px;user-select:all;-webkit-user-select:all}
+#gateLogo{width:auto;height:clamp(110px,24vh,210px);align-self:center}@media (max-height:520px){#gate{position:relative}#gateLogo{position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%);height:min(190px,56vh)}}@media (max-height:520px) and (max-width:700px){#gateLogo{display:none}}
+#ggBox,#ggNew,#mailBox{display:flex;flex-direction:column;gap:10px}#ggBox[hidden],#ggNew[hidden],#gateForm[hidden],#mailBox[hidden],#gateForm label[hidden],#secBox label[hidden],#ggLink[hidden]{display:none!important}
+#ggBtn,#ggLink{min-height:44px;display:flex;justify-content:center;align-items:center;font-size:13px;color:var(--mut);max-width:100%;color-scheme:light}#ggOr{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}#ggOr::before,#ggOr::after{content:"";flex:1;border-top:1px solid var(--ln)}
+#ggNew p{margin:0;font-size:14px}#ggNew label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}#ggOff{font-size:12px;color:var(--mut)}
 #acctMsg{font-size:13px;min-height:18px;color:#9fd27a}#acctMsg.err{color:#ff8a7a}
 #home{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
 #side{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -535,16 +539,23 @@ html,body{overscroll-behavior:none}
       <button id="btnCred" class="ghost">Créditos</button>
     </nav>
   </header>
-  <section id="gate" class="panel" hidden>
+  <section id="gate" class="panel" hidden><img id="gateLogo" src="/logo.webp" width="367" height="480" loading="lazy" alt="Atlas: Manda a vontade que nos une">
     <div id="gateTabs"><button id="tabLogin" class="on" aria-pressed="true">Entrar</button><button id="tabNew" aria-pressed="false">Criar conta</button></div>
+    <div id="ggBox" hidden><div id="ggBtn"></div><div id="ggOr">ou com nome e PIN</div></div>
+    <div id="ggNew" hidden><p>Conta Google confirmada. Falta só o teu nome no jogo.</p>
+      <label>Nome único <input id="ggName" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>PIN de reserva, opcional (6 ou mais caracteres) <input id="ggPin" type="password" maxlength="64" autocomplete="new-password"></label>
+      <button id="btnGgNew" class="pri">Criar conta</button><button id="btnGgBack">Voltar</button></div>
     <div id="gateForm">
-      <label>Nome de utilizador <input id="nameIn" type="text" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label><span id="nameLab">Nome de utilizador</span> <input id="nameIn" type="text" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <button id="btnRecMail" hidden>Enviar código por email</button>
       <label id="recLab" hidden>Código de recuperação <input id="recIn" type="text" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
       <label><span id="pinLab">PIN ou palavra-passe</span> <input id="pinIn" type="password" maxlength="64" autocomplete="current-password"></label>
       <button id="btnLogin" class="pri">Entrar</button>
       <button id="btnForgot">Esqueci-me do PIN</button>
     </div>
     <div id="acctMsg" role="status"></div>
+    <div id="ggOff" hidden></div>
   </section>
   <div id="home" hidden>
     <div id="secBar" hidden><span><b>Protege a tua conta.</b> Cria um código de recuperação: sem ele, se perderes o PIN perdes a conta.</span><button id="btnSecBar" class="pri">Criar código</button></div>
@@ -647,9 +658,11 @@ html,body{overscroll-behavior:none}
   <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
   <div class="row"><button id="btnMusic">♪ MÚSICA: LIGADA</button></div>
   <div id="secBox"><b>Conta</b><p id="secNote"></p>
-    <label>PIN atual <input id="secPin" type="password" maxlength="64" autocomplete="current-password"></label>
+    <label id="secPinLab">PIN atual <input id="secPin" type="password" maxlength="64" autocomplete="current-password"></label>
     <label>PIN ou palavra-passe nova (6 ou mais caracteres) <input id="secNew" type="password" maxlength="64" autocomplete="new-password"></label>
-    <div class="row"><button id="btnPin" class="pri">Mudar PIN</button><button id="btnCode">Novo código de recuperação</button><button id="btnOut">Sair dos outros aparelhos</button></div><div id="secMsg" role="status"></div></div>
+    <div class="row"><button id="btnPin" class="pri">Mudar PIN</button><button id="btnCode">Novo código de recuperação</button><button id="btnOut">Sair dos outros aparelhos</button></div>
+    <div id="mailBox"><label>Email para recuperares o PIN <input id="mailIn" type="email" maxlength="254" autocomplete="email"></label><label id="mailCodeLab" hidden>Código de 6 dígitos que recebeste <input id="mailCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><div class="row"><button id="btnMail">Guardar email</button></div></div>
+    <div id="ggLink" hidden></div><div id="secMsg" role="status"></div></div>
   <div id="ntfyBox"><b>Convites no telemóvel (opcional)</b><p>Instala a app ntfy, subscreve um tópico com um nome difícil de adivinhar e escreve-o aqui. Quem souber o tópico consegue ler os avisos.</p><div class="row"><input id="ntfyIn" type="text" maxlength="80" placeholder="tópico ntfy" aria-label="Tópico ntfy" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="btnNtfy" class="pri">Guardar</button></div></div>
 </div><button id="btnSetClose">Fechar</button></div>
 <div id="ovKeys" class="ov" role="dialog" aria-modal="true" aria-labelledby="kbT" hidden><h1 id="kbT">Teclas e comando</h1><div class="panel">
@@ -11076,6 +11089,7 @@ function netOn(m) {
     case 'auth': authNeeded(m); break;
     case 'ver': verIn(m.v); break;
     case 'sec': secIn(m); break;
+    case 'mailSent': acctMsg('Se essa conta tiver um email confirmado, enviámos para lá um código. Vale 10 min.'); $('recIn').focus(); break;
     case 'acctErr': acctMsg(cleanTxt(m.msg, 120), true); break;
     case 'users': USERS.list = Array.isArray(m.list) ? m.list.filter(Array.isArray).slice(0, 300).map((u) => [cleanName(u[0]), Math.max(0, Math.min(USER_ST.length - 1, u[1] | 0)), Math.max(0, +u[2] || 0), cleanDev(u[3])]) : []; USERS.at = performance.now(); renderUsers(); break;
     case 'invite': inviteIn(m); break;
@@ -11279,12 +11293,14 @@ function acctIn(m) { // conta validada pelo servidor: abre o menu
   if (typeof m.code === 'string') showCode(m.code, followLink); else followLink();
 }
 // ---------------- segurança da conta: código de recuperação, mudar o PIN, outras sessões ----------------
-function secBar() { $('secBar').hidden = !ACC.me || !!ACC.me.sec.code; }
+function secBar() { const s = ACC.me && ACC.me.sec; $('secBar').hidden = !s || !!(s.code || s.email || s.google); }
 function showCode(code, then) { $('codeTxt').textContent = cleanTxt(code, 24); ACC.then = then || null; $('ovCode').hidden = false; }
 function secMsg(txt, bad) { $('secMsg').textContent = txt; $('secMsg').className = bad ? 'err' : ''; }
 function secNote() {
   const s = ACC.me && ACC.me.sec; if (!s) return;
-  $('secNote').textContent = s.weak ? 'O teu PIN é curto. Muda-o para um com 6 ou mais caracteres.' : s.code ? 'Tens um código de recuperação. Pedir outro anula o anterior.' : 'Ainda não tens código de recuperação.';
+  $('secPinLab').hidden = s.pin === false; $('btnPin').textContent = s.pin === false ? 'Criar PIN' : 'Mudar PIN';
+  $('mailBox').hidden = !AUTHC.emailRecoveryEnabled && !s.email; if (document.activeElement !== $('mailIn')) $('mailIn').value = s.email || ''; ggRender();
+  $('secNote').textContent = s.pin === false ? 'Entras com o Google. Cria um PIN se também quiseres entrar com nome e PIN.' : s.weak ? 'O teu PIN é curto. Muda-o para um com 6 ou mais caracteres.' : s.code ? 'Tens um código de recuperação. Pedir outro anula o anterior.' : 'Ainda não tens código de recuperação.';
 }
 function secIn(m) {
   if (!ACC.me) return;
@@ -11292,20 +11308,107 @@ function secIn(m) {
   if (typeof m.token === 'string') acctStore({ name: ACC.me.name, token: m.token });
   secBar(); secNote();
   if (m.err) { if ($('ovSet').hidden) toast(cleanTxt(m.err, 120), 'bad'); return secMsg(cleanTxt(m.err, 120), true); }
-  $('secPin').value = $('secNew').value = '';
-  secMsg(m.do === 'pin' ? 'PIN mudado. As outras sessões foram fechadas.' : m.do === 'out' ? 'Só este aparelho continua com sessão.' : 'Código novo criado.');
+  if (m.do === 'mail' && m.sent) { $('mailIn').value = AUTHC.newMail; $('mailCodeLab').hidden = false; $('btnMail').textContent = 'Confirmar código'; $('mailCode').focus(); return secMsg('Se esse email puder ser usado, recebes lá um código. Vale 10 min.'); }
+  $('secPin').value = $('secNew').value = ''; mailReset(); $('mailIn').value = ACC.me.sec.email || '';
+  secMsg(m.do === 'mail' ? 'Email retirado da conta.' : m.do === 'mailOk' ? 'Email confirmado.' : m.do === 'google' ? 'Google ligado: já podes entrar com ele.' : m.do === 'pin' ? 'PIN mudado. As outras sessões foram fechadas.' : m.do === 'out' ? 'Só este aparelho continua com sessão.' : 'Código novo criado.');
   if (typeof m.code === 'string') showCode(m.code);
+}
+function mailReset() { $('mailCodeLab').hidden = true; $('mailCode').value = ''; $('btnMail').textContent = 'Guardar email'; }
+// ---------------- entrar com Google (Google Identity Services, carregado só se o servidor o tiver ligado) ----------------
+const AUTHC = { googleEnabled: false, googleClientId: '', emailRecoveryEnabled: false, gis: false, cred: '', busy: false, mailAt: 0, newMail: '' };
+function authCfg() {
+  fetch('/api/auth/config').then((r) => r.json()).then((c) => {
+    AUTHC.emailRecoveryEnabled = c.emailRecoveryEnabled === true; AUTHC.googleClientId = String(c.googleClientId || '');
+    const safe = window.isSecureContext; AUTHC.googleEnabled = c.googleEnabled === true && !!AUTHC.googleClientId && safe;
+    $('ggOff').textContent = c.googleEnabled && !safe ? 'Entrar com Google só funciona em https:// ou em localhost.' : 'Entrar com Google não está disponível neste servidor.';
+    if (AUTHC.googleEnabled) ggLoad(); gateShow();
+  }).catch(() => { /* servidor antigo: fica só nome + PIN */ });
+}
+function ggLoad() {
+  $('ggBtn').textContent = 'a carregar o Google…';
+  const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+  s.onerror = () => { $('ggBtn').textContent = 'Não consegui carregar o Google. Entra com nome e PIN.'; };
+  s.onload = () => {
+    if (!window.google || !google.accounts) return s.onerror();
+    google.accounts.id.initialize({ client_id: AUTHC.googleClientId, callback: ggCred, ux_mode: 'popup', auto_select: false }); // sem prompt(): nunca entra sozinho, é sempre a pessoa que carrega no botão e escolhe a conta
+    google.accounts.id.disableAutoSelect(); AUTHC.gis = true; ggRender();
+  };
+  document.head.appendChild(s);
+}
+function ggRender() { // o mesmo botão no ecrã de entrada e em Definições (para ligar a uma conta que já existe)
+  const me = ACC.me, link = $('ggLink'); link.hidden = !AUTHC.gis || !me || !!me.sec.google;
+  if (!AUTHC.gis) return;
+  const host = me ? link : $('ggBtn'); if (host.hidden) return;
+  const w = (me ? $('secBox') : $('gateForm')).clientWidth || 300; host.textContent = '';
+  google.accounts.id.renderButton(host, { type: 'standard', theme: 'outline', size: 'large', text: me ? 'continue_with' : 'signin_with', shape: 'rectangular', logo_alignment: 'center', locale: 'pt-PT', width: Math.max(200, Math.min(340, w)) });
+}
+function ggCred(r) { // a pessoa escolheu a conta no popup
+  const cred = r && r.credential; if (!cred) return;
+  if (ACC.me) {
+    if (ACC.me.sec.pin !== false && !$('secPin').value) { $('secPin').focus(); return secMsg('Escreve o PIN atual e carrega outra vez no botão do Google.', true); }
+    secMsg('a ligar o Google…'); return netRaw({ t: 'sec', do: 'google', credential: cred, pin: $('secPin').value });
+  }
+  ggPost(cred);
+}
+function ggPost(cred, name, pin) {
+  if (AUTHC.busy) return; AUTHC.busy = true; $('btnGgNew').disabled = true; acctMsg('a confirmar a conta Google…');
+  fetch('/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: cred, name, pin, o: ACC.outfit }) }).then((r) => r.json()).then((a) => {
+    if (a.token) { // sessão igual à do PIN: segue pelo WebSocket
+      AUTHC.cred = ''; acctStore({ name: cleanName(a.name), token: String(a.token) }); $('ggPin').value = ''; gateMode(false); acctMsg('a entrar…');
+      if (a.created) toast('Conta criada.'); else if (a.linked) toast('O Google ficou ligado à tua conta.');
+      return netRaw({ t: 'hello', dev: myDev(), vis: !document.hidden, o: ACC.outfit, acct: ACC.saved.name, token: ACC.saved.token });
+    }
+    if (a.needsUsername) { AUTHC.cred = cred; gateShow(); if (!IS_TOUCH) $('ggName').focus(); return acctMsg(cleanTxt(a.err || '', 120), true); }
+    AUTHC.cred = ''; gateMode(false); acctMsg(cleanTxt(a.err || 'Não consegui entrar com o Google.', 120), true);
+  }).catch(() => acctMsg('Sem resposta do servidor. Tenta outra vez.', true)).then(() => { AUTHC.busy = false; $('btnGgNew').disabled = false; });
+}
+function gateShow() { // que partes do ecrã de entrada se veem (Google, nome novo, recuperar por email)
+  const pick = !!AUTHC.cred, mail = ACC.rec && AUTHC.emailRecoveryEnabled;
+  $('ggNew').hidden = !pick; $('gateForm').hidden = pick; $('gateTabs').hidden = ACC.rec || pick;
+  $('ggBox').hidden = pick || ACC.rec || !AUTHC.googleEnabled; $('ggOff').hidden = pick || ACC.rec || AUTHC.googleEnabled || !$('ggOff').textContent;
+  $('btnRecMail').hidden = !mail; $('nameLab').textContent = mail ? 'Nome de utilizador ou email' : 'Nome de utilizador';
+  $('nameIn').maxLength = mail ? 254 : 12; if (!mail) $('nameIn').value = $('nameIn').value.slice(0, 12);
+  $('recIn').placeholder = mail ? '6 dígitos ou XXXX-XXXX-XXXX-XXXX' : 'XXXX-XXXX-XXXX-XXXX';
+}
+function mailWait() { // 60 s até se poder pedir outro código
+  const b = $('btnRecMail'), s = Math.ceil((AUTHC.mailAt + 60000 - Date.now()) / 1000);
+  b.disabled = s > 0; b.textContent = s > 0 ? 'Pedir outro código em ' + s + ' s' : 'Enviar código por email'; if (s > 0) setTimeout(mailWait, 1000);
+}
+function ggInit() {
+  for (const i of ['ggName', 'ggPin', 'mailIn', 'mailCode']) $(i).addEventListener('keydown', (e) => { if (e.code !== 'Escape') e.stopPropagation(); });
+  const mk = () => {
+    const n = cleanTxt($('ggName').value, 12).trim(), pin = $('ggPin').value;
+    if (n.length < 2) { $('ggName').focus(); return acctMsg('Escreve um nome com pelo menos 2 letras.', true); }
+    if (pin && pin.length < 6) { $('ggPin').focus(); return acctMsg('O PIN precisa de 6 ou mais caracteres. Também o podes deixar vazio.', true); }
+    ggPost(AUTHC.cred, n, pin);
+  };
+  $('btnGgNew').addEventListener('click', mk); for (const i of ['ggName', 'ggPin']) $(i).addEventListener('keydown', (e) => { if (e.key === 'Enter') mk(); });
+  $('btnGgBack').addEventListener('click', () => { AUTHC.cred = ''; $('ggPin').value = ''; gateMode(false); });
+  $('btnRecMail').addEventListener('click', () => {
+    const who = $('nameIn').value.trim(); if (!NET.conn) return acctMsg('Ainda sem ligação ao servidor.', true);
+    if (who.length < 2) { $('nameIn').focus(); return acctMsg('Escreve o teu nome ou o teu email.', true); }
+    AUTHC.mailAt = Date.now(); mailWait(); acctMsg('a pedir o código…'); netRaw({ t: 'recMail', name: who });
+  });
+  $('btnMail').addEventListener('click', () => {
+    const code = $('mailCode').value.trim();
+    if (!$('mailCodeLab').hidden) { if (!/^\d{6}$/.test(code)) { $('mailCode').focus(); return secMsg('O código tem 6 dígitos.', true); } secMsg('a confirmar…'); return netRaw({ t: 'sec', do: 'mailOk', code }); }
+    if (ACC.me && ACC.me.sec.pin !== false && !$('secPin').value) { $('secPin').focus(); return secMsg('Escreve o PIN atual para mudares o email.', true); }
+    AUTHC.newMail = $('mailIn').value.trim(); secMsg('a tratar…'); netRaw({ t: 'sec', do: 'mail', email: AUTHC.newMail, pin: $('secPin').value });
+  });
+  $('mailIn').addEventListener('input', mailReset);
+  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!NET.on) ggRender(); }, 300); }); // rodar o telemóvel muda a largura do botão
+  if (NET.want) authCfg();
 }
 function secInit() {
   const pin = $('secPin'), nw = $('secNew'), ask = (o) => { if (!NET.conn) return secMsg('Ainda sem ligação ao servidor.', true); secMsg('a tratar…'); netRaw({ t: 'sec', ...o }); };
   for (const i of [pin, nw, $('recIn')]) i.addEventListener('keydown', (e) => { if (e.code !== 'Escape') e.stopPropagation(); });
   $('btnSecBar').addEventListener('click', () => ask({ do: 'code' }));
   $('btnCode').addEventListener('click', () => {
-    if (ACC.me && ACC.me.sec.code && !pin.value) { pin.focus(); return secMsg('Escreve o PIN atual para pedires outro código.', true); }
+    if (ACC.me && ACC.me.sec.code && ACC.me.sec.pin !== false && !pin.value) { pin.focus(); return secMsg('Escreve o PIN atual para pedires outro código.', true); }
     ask({ do: 'code', pin: pin.value });
   });
   $('btnPin').addEventListener('click', () => {
-    if (!pin.value) { pin.focus(); return secMsg('Escreve o PIN atual.', true); }
+    if (!pin.value && !(ACC.me && ACC.me.sec.pin === false)) { pin.focus(); return secMsg('Escreve o PIN atual.', true); }
     if (nw.value.length < 6) { nw.focus(); return secMsg('O novo precisa de 6 ou mais caracteres.', true); }
     ask({ do: 'pin', pin: pin.value, npin: nw.value });
   });
@@ -11579,7 +11682,7 @@ function onRank(m) { // fim de um deathmatch: pontos novos de um jogador
 // ---------------- ecrã de entrada: sem conta não há menu ----------------
 function gateMode(create, rec) { // rec = esqueci-me do PIN
   ACC.create = create; ACC.rec = !!rec;
-  $('recLab').hidden = !rec; $('gateTabs').hidden = ACC.rec; $('btnForgot').textContent = rec ? 'Voltar a Entrar' : 'Esqueci-me do PIN'; $('btnForgot').hidden = create;
+  $('recLab').hidden = !rec; gateShow(); $('btnForgot').textContent = rec ? 'Voltar a Entrar' : 'Esqueci-me do PIN'; $('btnForgot').hidden = create;
   $('pinLab').textContent = rec ? 'PIN ou palavra-passe nova (6 ou mais caracteres)' : create ? 'PIN ou palavra-passe (6 ou mais caracteres)' : 'PIN ou palavra-passe'; $('pinIn').value = '';
   for (const [id, on] of [['tabLogin', !create], ['tabNew', create]]) { $(id).className = on ? 'on' : ''; $(id).setAttribute('aria-pressed', on); }
   $('btnLogin').textContent = rec ? 'Recuperar conta' : create ? 'Criar conta' : 'Entrar'; $('pinIn').autocomplete = create || rec ? 'new-password' : 'current-password'; acctMsg('');
@@ -11589,7 +11692,7 @@ function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da 
   $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = $('ovRanks').hidden = $('ovArs').hidden = $('ovFeats').hidden = $('ovProf').hidden = true;
   if (!$('ovCode').hidden) { $('ovCode').hidden = true; ACC.then = null; }
   if (ACC.rec || ACC.create) gateMode(false);
-  acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
+  acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); ggRender(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
 }
 // ---------------- jogadores registados, convites e avisos ----------------
 const USERS = { list: [], at: 0, sig: '' }, USER_ST = ['Offline', 'No Menu', 'Em Raid', 'Em Free for all', 'Em Dogfight', 'Em Gun Race', 'Em Payload', 'Em Deathmatch'];
@@ -11770,10 +11873,10 @@ function wardThumbs() { // as fotografias só mudam com o boneco M/F
 }
 function acctInit() {
   const pin = $('pinIn'), ni = $('nameIn'), go = () => {
-    const name = cleanTxt(ni.value, 12).trim();
+    const name = cleanTxt(ni.value, ACC.rec ? 254 : 12).trim(), rc = $('recIn').value.replace(/[^0-9a-z]/gi, ''), mail = AUTHC.emailRecoveryEnabled;
     if (!NET.conn) return acctMsg('Ainda sem ligação ao servidor.', true);
     if (name.length < 2) { ni.focus(); return acctMsg('Escreve um nome com pelo menos 2 letras.', true); }
-    if (ACC.rec && $('recIn').value.replace(/[^0-9a-z]/gi, '').length !== 16) { $('recIn').focus(); return acctMsg('O código tem 16 letras e números.', true); }
+    if (ACC.rec && rc.length !== 16 && !(mail && /^\d{6}$/.test(rc))) { $('recIn').focus(); return acctMsg(mail ? 'Escreve os 6 dígitos do email, ou o código de 16 letras e números.' : 'O código tem 16 letras e números.', true); }
     const min = ACC.create || ACC.rec ? 6 : 4;
     if (pin.value.length < min) { pin.focus(); return acctMsg(min === 6 ? 'Usa 6 ou mais caracteres (números, letras ou ambos).' : 'Escreve o teu PIN.', true); }
     if (ACC.rec) { acctMsg('a recuperar…'); return netRaw({ t: 'rec', dev: myDev(), name, code: $('recIn').value, pin: pin.value }); }
@@ -11782,7 +11885,7 @@ function acctInit() {
   for (const i of [ni, pin, $('roomIn'), $('ntfyIn')]) i.addEventListener('keydown', (e) => e.stopPropagation()); // escrever não mexe no jogo
   $('recIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') pin.focus(); });
   $('btnForgot').addEventListener('click', () => { gateMode(false, !ACC.rec); if (ACC.rec) $(ni.value ? 'recIn' : 'nameIn').focus(); });
-  secInit();
+  secInit(); ggInit();
   pin.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   ni.addEventListener('keydown', (e) => { if (e.key === 'Enter') (ACC.rec ? $('recIn') : pin).focus(); });
   $('btnLogin').addEventListener('click', go); $('tabLogin').addEventListener('click', () => gateMode(false)); $('tabNew').addEventListener('click', () => gateMode(true));
@@ -11796,7 +11899,7 @@ function acctInit() {
   $('btnArs').addEventListener('click', () => openArsenal()); $('btnArsClose').addEventListener('click', () => { if (!ARSU.reel) $('ovArs').hidden = true; });
   for (const b of $('arsTabs').children) b.addEventListener('click', () => { ARSU.tab = b.dataset.t; if (b.dataset.t === 'trades') { netRaw({ t: 'trades' }); $('arsBadge').style.background = ''; } renderArsenal(); });
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && !ARSU.reel) $('ovArs').hidden = true; });
-  $('btnSet').addEventListener('click', () => { $('ovSet').hidden = false; $('ntfyBox').hidden = $('secBox').hidden = !ACC.me; secMsg(''); $('secPin').value = $('secNew').value = ''; secNote(); });
+  $('btnSet').addEventListener('click', () => { $('ovSet').hidden = false; $('ntfyBox').hidden = $('secBox').hidden = !ACC.me; secMsg(''); $('secPin').value = $('secNew').value = ''; mailReset(); secNote(); });
   for (const [b, o] of [['btnLbClose', 'ovLb'], ['btnWardClose', 'ovWard'], ['btnSetClose', 'ovSet']]) $(b).addEventListener('click', () => { $(o).hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = $('ovWard').hidden = $('ovSet').hidden = true; });
   $('sexM').addEventListener('click', () => pickOutfit(ACC.outfit.split(':')[0])); $('sexF').addEventListener('click', () => pickOutfit(ACC.outfit.split(':')[0] + ':F'));
