@@ -2,14 +2,15 @@ QUARTO 1:18 — OPERAÇÃO DISPENSA ROYALE
 Copyright © 2026 João Teixeira, Simão Clemente, Miguel Matias e Pedro Carmo
 
 AUTORES E DEVS
-Todos os quatro elementos abaixo são autores e DEVs do jogo, com os mesmos
-direitos de autoria. A única distinção é que João Teixeira é o autor original
-(criou o conceito e o protótipo inicial).
+Os quatro elementos abaixo são, em pé de igualdade, autores e DEVs do jogo,
+com os mesmos direitos de autoria.
 
-  - João Teixeira   (GitHub: joaooctaviot)  — Autor original / Dev
+  - João Teixeira   (GitHub: joaooctaviot)  — Autor / Dev ¹
   - Simão Clemente  (GitHub: SBClemente)    — Autor / Dev
   - Miguel Matias   (GitHub: Miguel-Matias) — Autor / Dev
   - Pedro Carmo     (GitHub: Pedro14Carmo)  — Autor / Dev
+
+  ¹ conceito e protótipo inicial.
 
 Este jogo (código, design, mapas, personagens, nomes, textos, música e
 trailer), com exceção dos componentes de terceiros listados no ficheiro
@@ -23,8 +24,7 @@ Podes:
   - Adaptar: modificar e criar a partir do jogo.
 Desde que:
   - Atribuição: mantenhas o crédito "Criado por João Teixeira, Simão
-    Clemente, Miguel Matias e Pedro Carmo (autor original: João Teixeira)",
-    incluas um link para esta licença e indiques se fizeste alterações.
+    Clemente, Miguel Matias e Pedro Carmo", incluas um link para esta licença e indiques se fizeste alterações.
     Não podes apagar ou esconder o nome de nenhum dos autores, nem dar a
     entender que os autores aprovam a tua versão.
   - Não comercial: não uses o jogo nem versões alteradas para fins

@@ -237,14 +237,16 @@ tail -f logs/server.log              # ou: journalctl --user -u dispensa -f
 ```
 
 ## Créditos e licença
-**Autores / DEVs** (todos os quatro são autores e DEVs do jogo; João Teixeira é o autor original):
+**Autores / DEVs** (os quatro, em pé de igualdade):
 
 | Quem | GitHub | Papel |
 | --- | --- | --- |
-| **João Teixeira** | `joaooctaviot` | Autor original / Dev |
+| **João Teixeira** | `joaooctaviot` | Autor / Dev |
 | **Simão Clemente** | `SBClemente` | Autor / Dev |
 | **Miguel Matias** | `Miguel-Matias` | Autor / Dev |
 | **Pedro Carmo** | `Pedro14Carmo` | Autor / Dev |
+
+<sub>Conceito e protótipo inicial: João Teixeira.</sub>
 
 - **Beta testers:** João Berlim, Pedro Bernardo e João Belo.
 - **Assistência de programação:** Claude (Anthropic).
