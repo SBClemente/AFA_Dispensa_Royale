@@ -2182,7 +2182,7 @@ function rotGeo(skin, cap, spit) { // podre: corpo tomado por fungos vermelhos, 
   if (spit) g.box(0.0125, 0.0555, 0.014, 0.017, 0.06, 0.022, glow); // bolsa de esporos na mão
   return g.build();
 }
-function bellGeo() { // O SINEIRO: oco gigante e curvado, com um sino de bronze às costas, correntes e um malho
+function bellGeo() { // O ERRANTE ESCRAVO: oco gigante e curvado, acorrentado a um sino de bronze que carrega às costas, com um malho
   const skin = 0x7a6c58, rag = 0x4a4236, bronze = 0xc89a40, iron = 0x4a4a4e, eye = 0xffa040;
   return new Geo()
     .box(-0.021, 0, -0.018, 0.021, 0.004, 0.018, 0x1e1a16)
@@ -2298,8 +2298,8 @@ const BOSS = [
     sp: 'raios', spT: 6, blink: true },
   { name: 'ARANHA-RAINHA', art: 'a', css: '#ffd040', geo: spiderQueenGeo(), rig: RIG.soldier, sc: 4.2, hf: 0.42, hp: 48, dmg: 6, sty: 7, ss: 3.0, burst: 1, fan: 3, cd: 1.4, speed: 0.34, range: 2.8,
     sp: 'ninhada', spT: 9 },
-  { name: 'SINEIRO', art: 'o', css: '#c8b48a', geo: bellGeo(), rig: RIG.soldier, sc: 2.9, hp: 58, dmg: 10, sty: 9, ss: 4.6, burst: 1, cd: 2.3, speed: 0.22, range: 2.8,
-    chase: true, ring: 8, ringCol: 0xd8a040, ringTxt: 'O SINEIRO VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO', sp: 'sino', spT: 10, rise: true },
+  { name: 'ERRANTE ESCRAVO', art: 'o', css: '#c8b48a', geo: bellGeo(), rig: RIG.soldier, sc: 2.9, hp: 58, dmg: 10, sty: 9, ss: 4.6, burst: 1, cd: 2.3, speed: 0.22, range: 2.8,
+    chase: true, ring: 8, ringCol: 0xd8a040, ringTxt: 'O ERRANTE ESCRAVO VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO', sp: 'sino', spT: 10, rise: true },
   { name: 'RONIN', art: 'o', css: '#ff6a6a', geo: roninGeo(), rig: RIG.soldier, sc: 2.6, hp: 50, dmg: 10, sty: 10, ss: 4.8, burst: 1, cd: 1.8, speed: 0.3, range: 2.6,
     chase: true, sp: 'guarda', spT: 6, weak: 'exposto' },
   { name: 'LÂMINA ESCARLATE', art: 'a', css: '#ff4a5a', geo: scarletGeo(), rig: RIG.soldier, sc: 2.8, hp: 54, dmg: 11, sty: 11, ss: 3.2, burst: 1, fan: 3, cd: 1.6, speed: 0.22, range: 3.0,
@@ -3553,8 +3553,8 @@ function botRise(b) { // um OCO levanta-se onde caiu, com metade da vida
 function damageBotAuth(b, dmg, by) {
   if (!b.alive) return;
   b.hp -= dmg; b.flash = 0.08; b.alert = 6; b.calm = 0;
-  if (b.hp <= 0 && b.kind === 'boss' && BOSS[b.bk].rise && !b.rose && (b.stg || 1) >= 3) { // SINEIRO: levanta-se uma vez
-    b.rose = true; b.hp = b.maxHp * 0.3; fxAll(b.pos, 0xd8a040, 30, 1.6); feedAll('💀 o SINEIRO levantou-se outra vez!'); SFX.hitBot(); return;
+  if (b.hp <= 0 && b.kind === 'boss' && BOSS[b.bk].rise && !b.rose && (b.stg || 1) >= 3) { // ERRANTE ESCRAVO: levanta-se uma vez
+    b.rose = true; b.hp = b.maxHp * 0.3; fxAll(b.pos, 0xd8a040, 30, 1.6); feedAll('💀 o ERRANTE ESCRAVO levantou-se outra vez!'); SFX.hitBot(); return;
   }
   if (b.hp <= 0) { killBot(b, by); if (!b.big && !b.egg && !isFFA()) rotDeath(b); } else SFX.hitBot();
 }
@@ -3990,7 +3990,7 @@ function bossSpecial(b, D, tp) {
     const L = summon(b, FAC_INS, 3); if (L.length) { VAGA.calls++; feedAll('🕷 a ARANHA-RAINHA chamou a ninhada!'); }
   } else if (D.sp === 'sino') { // chama os ocos
     if (VAGA.calls >= 1 + st) return;
-    const L = summon(b, FAC_OCO, 2); if (L.length) { VAGA.calls++; feedAll('🔔 o SINEIRO chamou os OCOS!'); }
+    const L = summon(b, FAC_OCO, 2); if (L.length) { VAGA.calls++; feedAll('🔔 o ERRANTE ESCRAVO chamou os OCOS!'); }
   } else if (D.sp === 'guarda') { // guarda (não sente tiros) e depois contra-ataca; da fase 2 em diante alterna com investidas
     if (!tp) { b.spT = 1; return; }
     if (st >= 2 && (b.alt = !b.alt)) { bossDash(b, false); return; }
