@@ -194,8 +194,28 @@ const texCache = new Map();
 function canvas(s) { // canvas 256x256 do padrão da skin (cache)
   if (texCache.has(s.id)) return texCache.get(s.id);
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
-  (PAT[s.p.t] || PAT.solid)(g, s.p.c, rng(s.id)); texCache.set(s.id, cv); return cv;
+  (PAT[s.p.t] || PAT.solid)(g, s.p.c, rng(s.id)); finish(g, s, rng(s.id + '#f')); texCache.set(s.id, cv); return cv;
 }
+function finish(g, s, R) { // acabamento: grão fino de tinta e, nas militares, riscos e desgaste (sem costuras: tudo dentro do quadrado)
+  noise(g, R, 2600, 0.07);
+  if (s.crate === 'mil' && s.w !== 'knife') {
+    g.globalAlpha = 0.18; g.strokeStyle = '#d8d4c8'; g.lineWidth = 1;
+    for (let i = 0; i < 26; i++) { const x = R() * S, y = R() * S, a = R() * 6.28, L = 6 + R() * 26; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+    g.globalAlpha = 0.12; g.fillStyle = '#000'; for (let i = 0; i < 18; i++) { g.beginPath(); g.arc(R() * S, R() * S, 2 + R() * 6, 0, 6.28); g.fill(); }
+    g.globalAlpha = 1;
+  }
+}
+// animação das skins raras (no jogo; o shader usa um relógio comum): flow = o padrão corre, hue = as cores rodam,
+// sheen = um brilho passa ao longo da arma, pulse = o brilho pulsa. Épica (r 3) e acima: sempre pelo menos o brilho.
+const ANIM_P = { galaxy: { flow: 0.05, pulse: 0.5 }, lava: { flow: 0.035, pulse: 0.6 }, neon: { flow: 0.06, pulse: 0.7 }, holo: { hue: 0.18 }, bands: { hue: 0.25 }, unicorn: { hue: 0.12 },
+  fade: { hue: 0.06 }, doppler: { flow: 0.02, hue: 0.05 }, marble: { flow: 0.02 }, disco: { sheen: 1.2 }, android: { sheen: 0.7, pulse: 0.3 }, dragon: { sheen: 0.8, pulse: 0.2 } };
+function anim(s) {
+  if (!s || !(s.r >= 3)) return null;
+  const a = Object.assign({ flow: 0, hue: 0, sheen: 0.55, pulse: 0 }, ANIM_P[s.p.t] || {});
+  if (s.r >= 4) a.sheen = Math.max(a.sheen, 0.8); if (s.r === 5) a.sheen = Math.max(a.sheen, 1);
+  return a;
+}
+api.anim = anim;
 api.canvas = canvas;
 root.SKINS = api;
 })(typeof window !== 'undefined' ? window : globalThis);

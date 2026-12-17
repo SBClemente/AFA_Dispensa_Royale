@@ -77,7 +77,7 @@ const info = (c) => ({ id: c.id, name: c.name, color: c.color, o: c.outfit, s: c
 const devOf = (m) => (m.dev === 'm' || m.dev === 'p' ? m.dev : ''); // aparelho dito pelo jogo: telemóvel (m) ou PC (p)
 const DEV_TXT = { m: ' 📱', p: ' 💻', x: ' 📱💻' };
 const roomList = () => [...rooms.values()].map((r) => { const cl = [...r.clients.values()]; // lobby: modo, lotação, quem está a jogar e tempo que falta
-  return { id: r.id, name: r.name, mode: r.mode, map: r.map || undefined, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, max: cap(r), b: nBots(r) || undefined, tv: r.mode === 'tdm' ? r.max / 2 : undefined, round: r.round,
+  return { id: r.id, name: r.name, mode: r.mode, map: r.map || undefined, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, w: r.specs && r.specs.size ? r.specs.size : undefined, max: cap(r), b: nBots(r) || undefined, tv: r.mode === 'tdm' ? r.max / 2 : undefined, round: r.round,
     play: cl.filter((c) => c.s === 1).length, cols: cl.map((c) => c.color), rk: cl.map(rpOf), over: !!r.over, wait: r.wait ? 1 : undefined, left: pvp(r) && !r.over && !r.wait ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0 }; });
 
 function statusJson() { // tudo o que o monitor e o /status precisam
@@ -205,6 +205,20 @@ const send = (c, obj) => write(c, frame(Buffer.from(JSON.stringify(obj))));
 function toRoom(room, obj, except) {
   const f = frame(Buffer.from(JSON.stringify(obj)));
   for (const c of room.clients.values()) if (c !== except) write(c, f);
+  if (room.specs) for (const c of room.specs.values()) if (c !== except) write(c, f); // espectadores veem tudo o que se passa na sala
+}
+// ---- modo espectador: ver uma sala sem ocupar lugar (não conta para a lotação, equipas, anfitrião nem quadros) ----
+function watchRoom(c, r) {
+  if (!c.ready || !r) return;
+  if (c.room) leaveRoom(c, true); unwatch(c, true);
+  (r.specs || (r.specs = new Map())).set(c.id, c); c.watch = r;
+  send(c, welcomeOf(r, c, true));
+  L.info(rc(r), `👁 ${c.name} está a ver a sala "${r.name}"`); pushRooms();
+}
+function unwatch(c, quiet) {
+  const r = c.watch; if (!r) return; c.watch = null;
+  if (r.specs) r.specs.delete(c.id);
+  if (!quiet) { send(c, { t: 'left' }); pushRooms(); }
 }
 let roomsDirty = false; // estados mudaram: a lista do lobby atualiza no máximo 1x por segundo
 let usersDirty = false; // idem para o painel JOGADORES
@@ -260,10 +274,10 @@ function roundDone(r, winner) { // fim de ronda: conta para quem jogou
     const won = winner === c || (winner === 'team' && c.played) || (winner && winner.tm != null && winner.tm === c.tm && c.played); // co-op: ganha a equipa toda; payload: a equipa vencedora
     if (c.played || won) {
       career(c, { roundsPlayed: 1, wins: won ? 1 : 0 }); if (c.acct) PF.devRound(c.acct, c.dev);
-      const g = c.acct && INV.round(c.acct, won); // créditos e caixas do arsenal
-      if (g) toast(c, `+${g.coins} créditos` + (g.crate ? ` · ganhaste uma ${SK.CRATES[g.crate].name}!` : ''));
+      const g = c.acct && INV.round(c.acct, won, c.pt0 ? (Date.now() - c.pt0) / 1000 : 0); // créditos (tempo de jogo × vitória/derrota) e caixas do arsenal
+      if (g) toast(c, `+${g.coins} créditos (${g.mins} min · ${won ? 'vitória ×' : 'derrota ×'}${String(g.f).replace('.', ',')})` + (g.crate ? ` · ganhaste uma ${SK.CRATES[g.crate].name}!` : ''));
     }
-    c.played = false; sendStats(c);
+    c.played = false; c.pt0 = 0; sendStats(c);
   }
 }
 const lbList = (n, dev) => PF.coopTop(n, dev).map((e) => [e.name, e.t, e.acc, e.n, e.runs, String(e.at).slice(0, 10), e.dev, e.w]);
@@ -495,16 +509,20 @@ function joinRoom(c, r) {
   if (!c.ready || !PF.view(c.acct)) return; // sem conta válida ninguém entra numa sala
   if (r === c.room) return;
   if (r.clients.size >= cap(r)) return toast(c, `A sala está cheia (${r.clients.size}/${cap(r)}).`, 1);
+  unwatch(c, true); // estava a ver: passa a jogar
   if (c.room) leaveRoom(c, true);
   c.tm = teams(r) ? payTeam(r, c) : undefined; c.px = c.pz = undefined;
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
-  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, ts: r.ts, dk: r.dark ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, mk: mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info).concat(r.bots ? [...r.bots.values()].map((b) => ({ ...info(b), bot: 1 })) : []) });
+  send(c, welcomeOf(r, c));
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c), sk: c.sk, dv: c.dev, tm: c.tm }, c);
   pushWins(r); if (r.mode === 'gun') sendGr(r, {});
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
   if (r.wait) { if (r.clients.size >= cap(r)) startFfa(r); else tdmWait(r); } // deathmatch: a sala encheu, começa
   pushRooms();
+}
+function welcomeOf(r, c, spec) { // estado da sala para quem entra (spec: espectador)
+  return { t: 'welcome', id: c.id, spec: spec ? 1 : undefined, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: spec ? undefined : c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, ts: r.ts, dk: r.dark ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, mk: mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info).concat(r.bots ? [...r.bots.values()].map((b) => ({ ...info(b), bot: 1 })) : []) };
 }
 function leaveRoom(c, quiet) {
   const r = c.room; if (!r) return;
@@ -512,7 +530,7 @@ function leaveRoom(c, quiet) {
   if (r.chipBy === c.id) { r.chipBy = 0; r.chipP = null; toRoom(r, { t: 'chip', from: c.id, o: 2, ...(dmLike(r) ? { ct: newCt(r) } : {}) }); } // o avião cai com quem sai
   toRoom(r, { t: 'leave', id: c.id });
   if (!quiet) L.info(rc(r), `◀ ${c.name} saiu da sala "${r.name}" · ${r.clients.size} na sala`);
-  if (!r.clients.size) { rooms.delete(r.id); L.info(rc(r), `✕ sala "${r.name}" fechada`); }
+  if (!r.clients.size) { rooms.delete(r.id); L.info(rc(r), `✕ sala "${r.name}" fechada`); if (r.specs) for (const o of [...r.specs.values()]) { unwatch(o); toast(o, 'A sala que estavas a ver fechou.'); } }
   else { if (r.hostId === c.id) { r.hostId = 0; pickHost(r); } pushWins(r); if (r.wait) tdmWait(r); }
   if (!c.dead) { send(c, { t: 'left' }); sendStats(c); }
   pushRooms();
@@ -579,7 +597,8 @@ function onMsg(c, txt) {
     if (!r) return toast(c, 'Essa sala já fechou.', 1);
     if (r !== c.room) joinRoom(c, r); return;
   }
-  if (m.t === 'leave') return leaveRoom(c);
+  if (m.t === 'watch') return watchRoom(c, rooms.get(m.room | 0)) || (!rooms.get(m.room | 0) && toast(c, 'Essa sala já fechou.', 1));
+  if (m.t === 'leave') { if (c.watch) return unwatch(c); return leaveRoom(c); }
   const r = c.room; if (!r) return; // o resto só dentro de uma sala
   m.from = c.id;
   if (m.bot != null) return botMsg(c, r, m);
@@ -588,7 +607,7 @@ function onMsg(c, txt) {
     case 'st': {
       const s = m.s | 0;
       if (s !== c.s) { L.info(rc(r), `· [${r.name}] ${c.name}: ${STATE[s] || '?'}`); roomsDirty = true; } // o lobby mostra quem está a jogar
-      if (s === 1 && !r.over && !r.wonRound) { c.rdev = PF.mixDev(c.played ? c.rdev : '', c.dev); c.played = true; if (!pvp(r) && !r.t0) r.t0 = Date.now(); } // conta para rondas jogadas; o relógio do recorde co-op começa com o 1.º a jogar
+      if (s === 1 && !r.over && !r.wonRound) { c.rdev = PF.mixDev(c.played ? c.rdev : '', c.dev); if (!c.played || !c.pt0) c.pt0 = Date.now(); c.played = true; if (!pvp(r) && !r.t0) r.t0 = Date.now(); } // conta para rondas jogadas; o relógio do recorde co-op começa com o 1.º a jogar
       c.s = s; c.hp = Math.max(0, Math.min(100, m.hp | 0)); c.px = +m.x; c.pz = +m.z; // posição: o payload vê quem está ao pé da aeronave
       if (m.f && r.mode !== 'air' && r.chipBy !== c.id) delete m.f; // dogfight: todos voam // só o piloto (pilotId) manda a posição do Chipmunk
       c.fly = s === 1 && !!m.f; const cr = s === 1 && !c.fly && (m.cr === 1 || m.cr === 2) ? m.cr : 0;
@@ -669,8 +688,8 @@ function onMsg(c, txt) {
       const t = who(r, m.to), d = +m.d;
       if (t && !m.k && !t.fly && !hitOk(t, m.y)) break; // tiro/facada por cima de quem está agachado ou deitado
       if (t && teams(r) && t.tm === c.tm) break; // payload e deathmatch: sem fogo amigo
-      if (t && t.bot) { const h = r.clients.get(r.hostId), d2 = Math.min(+m.d || 0, m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 40); if (h && pvp(r) && d2 > 0) send(h, { t: 'pvp', from: c.id, to: t.id, d: d2, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); break; } // tiro num bot: vai para quem o simula
-      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 40)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 40 (C96 na cabeça: 38)
+      if (t && t.bot) { const h = r.clients.get(r.hostId), d2 = Math.min(+m.d || 0, m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40); if (h && pvp(r) && d2 > 0) send(h, { t: 'pvp', from: c.id, to: t.id, d: d2, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); break; } // tiro num bot: vai para quem o simula
+      if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 40 (C96 na cabeça: 38)
       break;
     }
   }
@@ -698,7 +717,7 @@ function botMsg(c, r, m) { // o anfitrião da sala fala pelos bots do deathmatch
     case 'ev': if (m.e === 'died') { died(r, b, m); toRoom(r, m, c); } break;
     case 'pvp': { // tiro do bot num jogador (nos outros bots o anfitrião aplica-o sozinho)
       const t = r.clients.get(m.to | 0), d = +m.d;
-      if (t && pvp(r) && !r.over && !(teams(r) && t.tm === b.tm) && d > 0 && d <= 40 && (t.fly || hitOk(t, m.y))) send(t, { t: 'pvp', from: b.id, d, head: m.head ? 1 : 0 });
+      if (t && pvp(r) && !r.over && !(teams(r) && t.tm === b.tm) && d > 0 && d <= (m.head ? 100 : 40) && (t.fly || hitOk(t, m.y))) send(t, { t: 'pvp', from: b.id, d, head: m.head ? 1 : 0 });
       break;
     }
     case 'took': { const a = who(r, m.by), d = +m.d; if (pvp(r) && !r.over && !r.wait && a && a !== b && d > 0 && d <= 100) { a.fdmg += d; career(a, { totalDamage: d }); } break; }
@@ -709,6 +728,7 @@ function drop(c) {
   c.dead = true; c.sock.destroy();
   clients.delete(c.id);
   if (c.room) leaveRoom(c);
+  unwatch(c, true);
   if (c.acct) { PF.touch(c.acct); usersDirty = true; }
   if (c.ready) L.info('NET', `- ${c.name} desligou-se · ${clients.size} online`);
 }
