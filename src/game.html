@@ -1090,7 +1090,7 @@ const SFX = {
   // EXPLOSÃO num ponto do mundo (R = raio em m): o som chega depois do clarão (à escala, ~19 m/s); ao longe perde o estalo e fica o ronco
   blast(p, R, v = 1, fuel = 0) {
     const c = this.ctx; if (!c) return;
-    const d = p.distanceTo(camera.position), sc = MAP === 'sala' ? 9 : 5, far = Math.min(1, d / sc);
+    const d = p.distanceTo(camera.position), sc = bigMap() ? 9 : 5, far = Math.min(1, d / sc);
     const k = v * Math.max(0.15, 1 - far * 0.9) * Math.min(1.5, 0.7 + R * 1.8), D = Math.min(0.45, d / 19), cr = 1 - far * 0.85;
     this.at(p); const lp = this.dst;
     this.vary(0.12, () => {
@@ -1276,7 +1276,7 @@ const SFX = {
     let g = gain, dop = 1;
     if (pos) {
       const d = this.place(pos, v.pan, v.lp);
-      g *= 1 / (1 + Math.pow(d / (MAP === 'sala' ? 1.1 : 0.8), 1.5));
+      g *= 1 / (1 + Math.pow(d / (bigMap() ? 1.1 : 0.8), 1.5));
       // Doppler completo à escala 1:18 (som a ~19 m/s): conta a velocidade da fonte E a tua (passagem de frente = salto enorme de tom)
       _aCV.subVectors(pos, camera.position).normalize();
       const vs = vel ? -vel.dot(_aCV) : 0, vl = _aLV.dot(_aCV);
@@ -2365,7 +2365,7 @@ let sens = 1, lastMX = -1, lastMY = -1, mouseIn = false;
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('mousemove', (e) => {
   mouseIn = true;
-  if (state !== 'play' || IS_TOUCH_ACTIVE || P.afk) { lastMX = e.clientX; lastMY = e.clientY; return; }
+  if ((state !== 'play' && state !== 'museum') || IS_TOUCH_ACTIVE || P.afk) { lastMX = e.clientX; lastMY = e.clientY; return; } // museu: o rato livre também olha
   let dx = 0, dy = 0;
   if (locked || typeof e.movementX === 'number') { dx = e.movementX || 0; dy = e.movementY || 0; } // deltas brutos
   else if (lastMX >= 0) { dx = e.clientX - lastMX; dy = e.clientY - lastMY; }
@@ -2797,7 +2797,7 @@ function bossPlace(b, avoid) { // o boss entra no sítio do chão mais longe dos
     if (avoid) d = Math.min(d, Math.hypot(avoid.x - c[0], avoid.z - c[1]) * 0.8);
     if (d > bd) { bd = d; best = c; }
   }
-  best = best || BOSS_SPOTS[0]; b.s = [best[0], 0, best[1], 0.8, 0.8, 4.3, 6.8];
+  best = best || BOSS_SPOTS[0]; b.s = [best[0], 0, best[1], ...BOSS_AREA];
   resetBot(b); b.screamT = b.ring || 10; b.spT = null; b.hunt = 0; b.calm = 0; b.bq = 0;
   b.stg = 1; b.vul = false; b.shd = 0; b.chan = 0; b.guards = null; b.blinkHp = b.maxHp; b.noRegen = false; b.alt = false;
   b.ring = (BOSS[b.bk] || {}).ring || 0;
@@ -3275,7 +3275,7 @@ function aura(css) {
   const s = new T.Sprite(new T.SpriteMaterial({ map: auraTex, color: new T.Color(css), transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
   s.scale.set(0.2, 0.26, 1); scene.add(s); return s;
 }
-const ALLY_SPAWN = [[1.25, 6.65], [1.75, 6.65], [1.2, 6.15], [1.8, 6.15]];
+const ALLY_SPAWN = [[1.25, 6.65], [1.75, 6.65], [1.2, 6.15], [1.8, 6.15]]; // [x, z, y] (y só no anfiteatro: patamar do fundo)
 const allies = ALLY_DEFS.map((d, i) => {
   const mesh = rigMesh(d.geo, allyMat, RIG.human); mesh.scale.setScalar(d.scale * BODY); scene.add(mesh);
   return { def: d, mesh, tag: label(d.name, d.css), zzz: label('zZz KO', '#9cf'), aura: aura(d.css), i,
@@ -3291,13 +3291,13 @@ function allySync() { // anfitrião / offline, a cada frame: alguém entrou ou s
   for (const a of allies) {
     const off = a.i >= n; if (off === !!a.off) continue;
     a.off = off;
-    if (!off) { const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], 0, s[1]); a.vel.set(0, 0, 0); a.dead = false; a.ko = 0; a.target = null; a.retarget = 0; rigReset(a.mesh); }
+    if (!off) { const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], s[2] || 0, s[1]); a.vel.set(0, 0, 0); a.dead = false; a.ko = 0; a.target = null; a.retarget = 0; rigReset(a.mesh); }
     allyVis(a); updateAllyHUD();
   }
 }
 function resetAllies() {
   for (const a of allies) {
-    const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], 0, s[1]); a.vel.set(0, 0, 0);
+    const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], s[2] || 0, s[1]); a.vel.set(0, 0, 0);
     a.yaw = Math.PI; a.ko = 0; a.dead = false; a.wander = null; a.cd = 1 + a.i * 0.3; a.target = null; a.spot = null; a.retarget = 0; a.stuck = 0; a.detour = 0; a.leap = false;
     rigReset(a.mesh); placeAlly(a);
   }
@@ -3691,8 +3691,8 @@ function freeSlots(n) { // lugares de minions livres (abatidos há algum tempo o
 function placeNear(m, b, r) { // põe o minion m no chão, à volta do boss b
   m.pos.y = 0;
   for (let k = 0; k < 12; k++) {
-    const a = Math.random() * 6.283, d = r * (0.5 + Math.random() * 0.7), x = clamp(b.pos.x + Math.sin(a) * d, 0.8, 4.3), z = clamp(b.pos.z + Math.cos(a) * d, 0.8, 6.8);
-    m.s = [x, 0, z, 0.75, 0.75, 4.4, 6.85]; if (!botBlocked(m, x, z)) break;
+    const A = BOSS_AREA, a = Math.random() * 6.283, d = r * (0.5 + Math.random() * 0.7), x = clamp(b.pos.x + Math.sin(a) * d, A[0], A[2]), z = clamp(b.pos.z + Math.cos(a) * d, A[1], A[3]);
+    m.s = [x, 0, z, ...A]; if (!botBlocked(m, x, z)) break; // chão onde o boss anda (quarto ou anfiteatro)
   }
   m.inW = true; resetBot(m); m.alert = 5; fxAll(m.pos, m.egg || !FAC[m.fac] ? 0x9aff30 : new T.Color(FAC[m.fac].css).getHex(), 10, 0.8);
 }
@@ -4520,7 +4520,7 @@ FLEET.forEach((f, i) => {
     f.V[m] = V;
   }
 });
-const acV = (f) => f.V[MAP === 'sala' ? 'sala' : MAP === 'wc' ? 'wc' : 'quarto'];
+const acV = (f) => f.V[bigMap() ? 'sala' : MAP === 'wc' ? 'wc' : 'quarto'];
 const LIV_P = 0.08; // probabilidade da pintura rara (Chipmunk azul do 70.º aniversário)
 const livRoll = (V) => (V.liv && Math.random() < LIV_P ? 1 : 0);
 const livGeo = (V, l, parked) => { const A = l && V.liv && V.liv[l]; return A ? (parked ? A.parked : A.geo) : parked ? V.parked : bodyGeo(V); };
@@ -4769,7 +4769,7 @@ function chipHitTest(p) {
          (x < 0.1 && y > -0.03 && y < 0.03 && z > -0.27 && z < -0.19);
 }
 function chipFire() {
-  const S = CHIP.spec, G = S.gun, RG = MAP === 'sala' ? 12 : 8;
+  const S = CHIP.spec, G = S.gun, RG = bigMap() ? 12 : 8;
   CHIP.fireCd += G.rate / (G.spin ? 0.3 + 0.7 * CHIP.gspin : 1); CHIP.gunSide = -CHIP.gunSide; shotsFired++; // canhão rotativo: cadência sobe com a rotação
   SFX.gunFire(G.snd, 1); if (G.snd === 'cannon') SFX.vulcan('me'); else if (G.snd === 'gau8') SFX.vulcan('me', null, 'gau8');
   // converge para onde a mira (centro do ecrã) aponta, dentro de um cone à frente do avião
@@ -4941,7 +4941,7 @@ function heliBounce(c) {
   const C = CHIP; chip.position.copy(_cprev);
   _cn.set(c.nx, c.ny, c.nz); _cpt.set(c.x, c.y, c.z);
   const vn = C.hv.x * _cn.x + C.vy * _cn.y + C.hv.z * _cn.z, impact = Math.max(0, -vn);
-  const rb = MAP === 'sala' ? 1.25 : 1.5; // na sala ressalta menos (não é atirado contra a mesa do lado)
+  const rb = bigMap() ? 1.25 : 1.5; // na sala ressalta menos (não é atirado contra a mesa do lado)
   if (vn < 0) { C.hv.x -= _cn.x * vn * rb; C.hv.z -= _cn.z * vn * rb; C.vy -= _cn.y * vn * rb; }
   chipDepenetrate();
   sparks(_cpt, 0xffe0a0, (6 + Math.min(20, impact * 25)) | 0, 0.6 + impact);
@@ -5006,7 +5006,7 @@ function flyAssist(dt, heli) {
 // Sala 1: almofada de ar junto às paredes e ao teto. O nariz desvia-se sozinho para a tangente antes do choque
 // (mais cedo quanto mais depressa) e, se já estiver colado, um empurrão suave tira-o de lá: nunca fica preso.
 function salaAssist(dt, heli) { // (desde 17/12 em todos os mapas; no quarto e nas casas de banho a almofada é mais curta)
-  const C = CHIP, p = chip.position, big = MAP === 'sala', m = big ? 0.6 + C.spd * 0.45 : 0.25 + C.spd * 0.3, e = big ? 0.14 : 0.1;
+  const C = CHIP, p = chip.position, big = bigMap(), m = big ? 0.6 + C.spd * 0.45 : 0.25 + C.spd * 0.3, e = big ? 0.14 : 0.1;
   let ax = 0, az = 0;
   if (p.x < m) ax += 1 - p.x / m; else if (p.x > W - m) ax -= 1 - (W - p.x) / m;
   if (p.z < m) az += 1 - p.z / m; else if (p.z > D - m) az -= 1 - (D - p.z) / m;
@@ -5056,7 +5056,7 @@ function chipFly(dt) {
     chip.position.addScaledVector(_vw, dt / steps);
     // chão / tampo por baixo das rodas
     const fl = groundBelow(chip.position.x, _cprev.y, chip.position.z);
-    if (chip.position.y - GEAR < fl && MAP === 'sala' && !C.ground && !heli && C.spd > S.stall && _vw.y > -0.3 && ((S.retract && C.gp < 0.6) || Math.abs(C.roll) > 0.6)) {
+    if (chip.position.y - GEAR < fl && bigMap() && !C.ground && !heli && C.spd > S.stall && _vw.y > -0.3 && ((S.retract && C.gp < 0.6) || Math.abs(C.roll) > 0.6)) {
       // Sala 1: rasar um tampo a voar (de barriga ou inclinado) é um raspão: salta por cima com faíscas, sem aterrar nem travar
       chip.position.y = fl + GEAR + 0.006; if (C.pitch < 0.06) C.pitch = 0.06;
       _cv.set(0, -GEAR, 0).applyQuaternion(_cq).add(chip.position); sparks(_cv, 0xffd080, 4, 0.5); P.shake = Math.max(P.shake, 0.07);
@@ -5222,7 +5222,7 @@ const rktGeo = new Geo().cyl('z', 0, 0, 0, 0.004, 0.075, 0x8a8e92, 8).cyl('z', 0
   .box(-0.008, -0.0005, -0.038, 0.008, 0.0005, -0.028, 0x5a5e62).box(-0.0005, -0.008, -0.038, 0.0005, 0.008, -0.028, 0x5a5e62).build();
 const bombGeo = new Geo().cyl('z', 0, 0, 0, 0.007, 0.07, 0x5a6248, 8).cyl('z', 0, 0, 0.04, 0.0045, 0.014, 0x4a523a, 8).cyl('z', 0, 0, 0.028, 0.0072, 0.004, 0xd8b020, 8) // Mk 82: corpo verde-azeitona, faixa amarela, cauda em cruz
   .box(-0.011, -0.0006, -0.045, 0.011, 0.0006, -0.03, 0x4a523a).box(-0.0006, -0.011, -0.045, 0.0006, 0.011, -0.03, 0x4a523a).build();
-const BOMB_G = 4.5, BOMB_R = () => (MAP === 'sala' ? 0.6 : 0.45); // gravidade da bomba (m/s², à escala do jogo) e raio da explosão
+const BOMB_G = 4.5, BOMB_R = () => (bigMap() ? 0.6 : 0.45); // gravidade da bomba (m/s², à escala do jogo) e raio da explosão
 const projFlameGeo = new T.ConeGeometry(0.008, 0.05, 8, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -0.085);
 const _pq = new T.Quaternion(), _pqR = new T.Quaternion(), _pqI = new T.Quaternion(), _pz = new T.Vector3(0, 0, 1), _pd = new T.Vector3(), _pt = new T.Vector3(), _pv = new T.Vector3(), _pa = new T.Vector3();
 let projN = 0;
@@ -5409,7 +5409,7 @@ function chipAbility() {
 
 }
 function duoTargets() { // até 2 inimigos à frente (cone de ~70°), à vista, do mais perto ao mais longe; bots = id negativo
-  const out = [], R = MAP === 'sala' ? 12 : 8; chipForward(_cf);
+  const out = [], R = bigMap() ? 12 : 8; chipForward(_cf);
   const add = (id) => {
     _pd.copy(_pt).sub(chip.position); const d = _pd.length(); if (d < 0.3 || d > R) return; _pd.multiplyScalar(1 / d); if (_pd.dot(_cf) < 0.34) return;
     O[0] = chip.position.x; O[1] = chip.position.y; O[2] = chip.position.z; Dv[0] = _pd.x; Dv[1] = _pd.y; Dv[2] = _pd.z;
@@ -5479,7 +5479,7 @@ function chipSecondary() {
   _muz.set(M[0], M[1], M[2]).applyQuaternion(_cq).add(chip.position);
   chipForward(_cf);
   if (Wp.kind === 'rkt') { // rockets: para onde a mira aponta (cone estreito)
-    aimRay(); const tw = rayWorld(O, Dv, MAP === 'sala' ? 12 : 8); _hit.copy(_d).multiplyScalar(tw).add(_o);
+    aimRay(); const tw = rayWorld(O, Dv, bigMap() ? 12 : 8); _hit.copy(_d).multiplyScalar(tw).add(_o);
     _pd.copy(_hit).sub(_muz).normalize(); if (_pd.dot(_cf) < 0.95) _pd.copy(_cf);
   } else _pd.copy(_cf);
   const tg = Wp.kind === 'msl' ? C.lockTarget || 0 : 0, n = ((NET.id || 1) * 997 + (++projN)) % 1000000;
@@ -5864,7 +5864,8 @@ const MAT_S = {
   wall: MAT.wall, plain: MAT.plain, wood: MAT.wood, glow: MAT.glow, view: MAT.view, cloth: MAT.cloth,
 };
 const LEDS = []; // centro (x, z) de cada painel LED do teto (para halos e reflexos)
-const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT }
+const PADS_S = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT } (sala 1; o anfiteatro tem os seus em PADS_A)
+let PADS = PADS_S; // os do mapa em jogo (setMap troca-os)
 {
   const GS = {}; for (const k in MAT_S) GS[k] = new Geo(k === 'plain' || k === 'wood' || k === 'cloth');
   const SW = MAPS.W, SD = MAPS.D, SH = MAPS.H, S = MAPS.solids, NS = { solid: false };
@@ -5932,9 +5933,9 @@ const PADS = []; // lugares de estacionamento: { x, y, z, yaw, type, mesh, hideT
   for (let r = 0; r < 7; r++) {
     const z0 = 3.0 + r * 1.45;
     table(0.9, z0, 3); table(5.8, z0, 3);
-    PADS.push({ x: 1.35, z: z0 + 0.3, yaw: Math.PI / 2 }, { x: 8.75, z: z0 + 0.3, yaw: -Math.PI / 2 });
+    PADS_S.push({ x: 1.35, z: z0 + 0.3, yaw: Math.PI / 2 }, { x: 8.75, z: z0 + 0.3, yaw: -Math.PI / 2 });
   }
-  PADS.push({ x: 1.45, z: 1.25, yaw: Math.PI / 2 }); // secretária do professor
+  PADS_S.push({ x: 1.45, z: 1.25, yaw: Math.PI / 2 }); // secretária do professor
   for (const k in GS) { const m = new T.Mesh(GS[k].build(), MAT_S[k]); m.matrixAutoUpdate = false; SALAG.add(m); }
   // halos à volta dos painéis LED (teto) e reflexos suaves deles no vinil (seguem a câmara como num chão polido)
   const nQ = LEDS.length, quadIdx = [], quadUv = [];
@@ -5967,10 +5968,11 @@ function salaRefl() {
 }
 // um avião estacionado em cada bancada (tipos variados, sempre os mesmos lugares)
 const padMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
-PADS.forEach((p, i) => {
-  p.type = FLEET[(i * 3) % FLEET.length]; p.y = 0.76; p.hideT = 0; const V = p.type.V.sala; // 3 e 10 primos entre si: aparecem todas
-  p.mesh = new T.Mesh(livGeo(V, livRoll(V), true), padMat); if (V.glass) { const gm = new T.Mesh(V.glass, V.gold ? glassGold : glassMat); gm.renderOrder = 2; p.mesh.add(gm); } p.mesh.rotation.set(0, p.yaw, 0); p.mesh.position.set(p.x, p.y + V.gear, p.z); SALAG.add(p.mesh);
-});
+function padMake(p, i, grp) { // avião estacionado num lugar (tipos variados, sempre os mesmos lugares)
+  p.type = FLEET[(i * 3) % FLEET.length]; p.hideT = 0; const V = p.type.V.sala; // 3 e 10 primos entre si: aparecem todas
+  p.mesh = new T.Mesh(livGeo(V, livRoll(V), true), padMat); if (V.glass) { const gm = new T.Mesh(V.glass, V.gold ? glassGold : glassMat); gm.renderOrder = 2; p.mesh.add(gm); } p.mesh.rotation.set(0, p.yaw, 0); p.mesh.position.set(p.x, p.y + V.gear, p.z); grp.add(p.mesh);
+}
+PADS_S.forEach((p, i) => { p.y = 0.76; padMake(p, i, SALAG); });
 // ================= MAPA: CASAS DE BANHO + CORREDOR (deathmatch a pé) =================
 // Das fotos: corredor de ~7,7 × 1,6 m; numa ponta o balneário (2 chuveiros com portas vermelhas, azulejo azul-escuro com
 // risca amarela, lavatório de armários bordeaux) e na outra a casa de banho das sanitas (2 cabines de portas azuis,
@@ -6208,28 +6210,253 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   wramp(0.88, 14.85, 1.55, 15.1, 0.9, 0, 0xe0c090);   // chão -> lavatório das sanitas (curta: não corta o caminho da aeronave-bomba)
   for (const k in GW) { const m = new T.Mesh(GW[k].build(), MAT_W[k]); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = !['fl', 'wall', 'tW', 'tN', 'tR', 'tY', 'floor', 'glow', 'gls'].includes(k); WCG.add(m); }
 }
+// ================= MAPA: ANFITEATRO (raid, deathmatch, free for all, gun race e dogfight) =================
+// Das fotos: anfiteatro de ~11 × 15,4 m com teto liso a 4 m. À frente (z = 0) o ecrã do projetor, o quadro branco, a porta com óculo,
+// a mesa comprida dos professores e o púlpito; depois 9 bancadas (degraus de 15 cm) com mesas corridas de faia e cadeiras de poste,
+// em 2 blocos com 3 coxias de escadas; no fundo um patamar com mesas soltas, janelas de estores verticais para a placa dos aviões
+// e a cortina azul com a águia dourada no canto esquerdo. Os bonecos passam por baixo das mesas e das cadeiras; as bancadas sobem-se
+// a saltar ou pelas escadas das coxias (rampas). x vai da parede da cortina à das janelas; z cresce do ecrã para o patamar do fundo.
+const MAPA = { W: 11.0, D: 15.4, H: 4.0, solids: [], ramps: [] };
+const ANF = { Z0: 4.6, P: 0.92, R: 0.15, N: 9, L: 0.36 }; // início das bancadas, fundo e altura de cada degrau, nº de filas, comprimento das escadas
+const anfZ = (k, f = 0) => ANF.Z0 + (k + f) * ANF.P;      // z da frente da bancada k (+ fração f do seu fundo)
+const anfY = (k) => ANF.R * (Math.min(k, ANF.N) + 1);     // altura do chão da bancada k (k = N: patamar do fundo)
+const ANFG = new T.Group(); ANFG.visible = false; scene.add(ANFG);
+const texCurtain = canvasTex(64, 64, (g, w, h) => { // veludo azul com pregas verticais
+  const r = rng(401);
+  for (let x = 0; x < w; x++) { const k = 0.62 + 0.38 * Math.pow(Math.sin((x / w) * Math.PI * 6), 2); g.fillStyle = `rgb(${(26 * k) | 0},${(58 * k) | 0},${(128 * k) | 0})`; g.fillRect(x, 0, 1, h); }
+  for (let i = 0; i < 300; i++) { g.fillStyle = r() < 0.5 ? 'rgba(0,0,30,.12)' : 'rgba(120,150,220,.08)'; g.fillRect(r() * w, r() * h, 1, 2 + r() * 4); }
+});
+const texEagle = canvasTex(128, 128, (g, s) => { // emblema da Academia na cortina: águia dourada de asas abertas, com dois livros por cima
+  for (let x = 0; x < s; x++) { const k = 0.62 + 0.38 * Math.pow(Math.sin((x / s) * Math.PI * 12), 2); g.fillStyle = `rgb(${(26 * k) | 0},${(58 * k) | 0},${(128 * k) | 0})`; g.fillRect(x, 0, 1, s); }
+  g.fillStyle = '#e8b42c'; g.strokeStyle = '#7a4e0c'; g.lineWidth = 1.2; g.lineJoin = 'round';
+  for (const sx of [-1, 1]) { // asas: penas em dentes de serra
+    g.beginPath(); g.moveTo(64, 58);
+    for (const [x, y] of [[50, 40], [30, 26], [20, 30], [26, 36], [12, 40], [24, 46], [10, 52], [24, 56], [12, 63], [28, 66], [20, 74], [36, 74], [44, 80], [56, 74]]) g.lineTo(64 + sx * (64 - x), y);
+    g.closePath(); g.fill(); g.stroke();
+  }
+  g.beginPath(); g.ellipse(64, 70, 10, 17, 0, 0, 6.2832); g.fill(); g.stroke();                      // corpo
+  g.beginPath(); g.moveTo(57, 84); g.lineTo(50, 104); g.lineTo(58, 99); g.lineTo(64, 108); g.lineTo(70, 99); g.lineTo(78, 104); g.lineTo(71, 84); g.closePath(); g.fill(); g.stroke(); // cauda
+  g.beginPath(); g.ellipse(66, 47, 7, 8, 0, 0, 6.2832); g.fill(); g.stroke();                       // cabeça virada para o lado
+  g.beginPath(); g.moveTo(72, 45); g.lineTo(81, 49); g.lineTo(72, 52); g.closePath(); g.fill(); g.stroke(); // bico
+  g.fillStyle = '#1a1208'; g.fillRect(67, 45, 2, 2);
+  g.fillStyle = '#e8b42c'; for (const x of [38, 78]) { g.fillRect(x, 10, 12, 10); g.strokeRect(x, 10, 12, 10); g.beginPath(); g.moveTo(x + 6, 10); g.lineTo(x + 6, 20); g.stroke(); } // livros
+  g.strokeStyle = '#e8b42c'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(46, 112); g.lineTo(82, 94); g.moveTo(82, 112); g.lineTo(46, 94); g.stroke(); // espadas cruzadas por baixo
+});
+const texVBlind = canvasTex(64, 32, (g, w, h) => { for (let x = 0; x < w; x += 8) { g.fillStyle = '#eee9da'; g.fillRect(x, 0, 7, h); g.fillStyle = '#b9b3a2'; g.fillRect(x + 7, 0, 1, h); } }); // estore de lâminas verticais
+const texApron = canvasTex(128, 64, (g, w, h) => { // vista das janelas: céu nublado, árvores ao longe e a placa molhada da base
+  const r = rng(402), sky = g.createLinearGradient(0, 0, 0, 30); sky.addColorStop(0, '#8fa4b8'); sky.addColorStop(1, '#dfe6ec');
+  g.fillStyle = sky; g.fillRect(0, 0, w, 30);
+  for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(r() * w, 5 + r() * 14, 10 + r() * 10, 3 + r() * 3, 0, 0, 6.2832); g.fill(); }
+  for (let x = 0; x < w; x += 2) { const th = 3 + r() * 5; g.fillStyle = r() < 0.5 ? '#3d5236' : '#4c6240'; g.fillRect(x, 31 - th, 3, th); }
+  g.fillStyle = '#d6d6d0'; g.fillRect(4, 20, 22, 11); g.fillStyle = '#9a9a94'; g.fillRect(4, 20, 22, 2);          // edifício ao longe
+  const ap = g.createLinearGradient(0, 31, 0, h); ap.addColorStop(0, '#8a8f93'); ap.addColorStop(1, '#5c6166'); g.fillStyle = ap; g.fillRect(0, 31, w, h - 31);
+  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(220,230,240,.25)'; g.fillRect(r() * w, 34 + r() * 28, 6 + r() * 14, 1); } // reflexos da chuva
+  g.fillStyle = '#e8c030'; g.fillRect(0, 44, w, 1);                                                                     // linha amarela de rolagem
+});
+const MAT_A = {
+  vinyl: MAT_S.vinyl, beech: MAT_S.beech, board: MAT_S.board2,
+  ceil: std(new T.MeshLambertMaterial({ vertexColors: true, map: texCeil, emissive: 0xa8a6a0, emissiveMap: texCeil })), // placas de teto claras (a luz dos focos e das paredes brancas)
+  wall: MAT.wall, plain: MAT.plain, wood: MAT.wood, glow: MAT.glow, cloth: MAT.cloth,
+  curtain: std(new T.MeshLambertMaterial({ vertexColors: true, map: texCurtain })),
+  eagle: std(new T.MeshLambertMaterial({ vertexColors: true, map: texEagle })),
+  vblind: std(new T.MeshLambertMaterial({ vertexColors: true, map: texVBlind, emissive: 0x3a362c })),
+  apron: std(new T.MeshBasicMaterial({ vertexColors: true, map: texApron, fog: false })),
+};
+const HEALS_A = [[3.0, 0, 1.0], [5.5, anfY(4), anfZ(4, 0.3)], [9.6, anfY(9), 14.95], [4.9, 0.76, 2.92]].map(healPad);
+for (const h of HEALS_A) h.g.visible = false;
+const ANF_SPOTS = { // nascimentos (free for all / deathmatch / gun race), avião da mesa e caixa da AWP
+  ffa: [[1.2, 0, 1.0], [5.5, 0, 0.8], [9.8, 0, 1.0], [3.4, 0, 4.0], [7.6, 0, 4.0],
+    [5.5, anfY(2), anfZ(2, 0.3)], [0.55, anfY(4), anfZ(4, 0.3)], [10.5, anfY(5), anfZ(5, 0.3)], [2.6, anfY(3), anfZ(3, 0.55)], [8.4, anfY(6), anfZ(6, 0.55)],
+    [5.5, anfY(7), anfZ(7, 0.3)], [3.4, anfY(9), 14.95], [7.8, anfY(9), 14.95], [5.5, anfY(9), 13.2], [10.2, anfY(9), 13.25]],
+  chip: [3.2, 0.76, 2.92, 'na mesa dos professores'],
+  cargo: [[5.5, 0.9, 'à FRENTE, junto ao ecrã'], [5.5, anfZ(4, 0.3), 'na ESCADA do meio'], [5.5, 14.95, 'no PATAMAR do fundo']],
+};
+const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corridas, na mesa dos professores e nas mesas do patamar
+{
+  const GA = {}; for (const k in MAT_A) GA[k] = new Geo(k === 'plain' || k === 'wood' || k === 'cloth');
+  const { W: XW, D: ZD, H: YH } = MAPA, S = MAPA.solids, NS = { solid: false }, { Z0, R: TR, N: TN, L: TL } = ANF, YP = anfY(TN);
+  const aa = (m, x0, y0, z0, x1, y1, z1, c, o = {}) => {
+    GA[m].box(x0, y0, z0, x1, y1, z1, c, o.ts || 0.5, o.ry || 0, o.tsv || 0);
+    if (o.solid !== false) { const s = { a: [x0, y0, z0], b: [x1, y1, z1] }; if (o.fl) s.fl = 1; if (o.ch) s.ch = 1; S.push(s); }
+  };
+  const WHT = 0xf3f2ee, FLR = 0x666c75, STEP = 0x777d86, NOSE = 0x34373c, BLK = 0x1c1c1e, BEECH = 0xf4d29c, SEAT = 0xe9ae66, LEG = 0x232326, CREAM = 0xf2ecdc, BLUE = 0x1f4f96;
+  // ---- envolvente ----
+  aa('vinyl', -0.1, -0.1, -0.1, XW + 0.1, 0, ZD + 0.1, FLR, { ts: 0.9, fl: 1 });
+  aa('ceil', -0.1, YH, -0.1, XW + 0.1, YH + 0.1, ZD + 0.1, 0xffffff, { ts: 1.2 });
+  aa('wall', -0.2, 0, -0.2, 0, YH, ZD + 0.2, WHT, { ts: 1 });                 // esquerda (escadas e cortina)
+  aa('wall', XW, 0, -0.2, XW + 0.2, YH, ZD + 0.2, WHT, { ts: 1 });            // direita (ar condicionado e janelas)
+  aa('wall', 0, 0, -0.2, XW, YH, 0, WHT, { ts: 1 });                          // frente (ecrã)
+  aa('wall', 0, 0, ZD, XW, YH, ZD + 0.2, WHT, { ts: 1 });                     // fundo
+  aa('plain', 0, 0, 0.002, XW, 0.08, 0.012, 0x4a4d52, NS);                    // rodapé da frente
+  // ---- bancadas: um degrau de 15 cm por fila, com friso escuro na aresta ----
+  for (let k = 0; k <= TN; k++) {
+    const z0 = anfZ(k), z1 = k === TN ? ZD + 0.1 : anfZ(k + 1), y = anfY(k);
+    aa('vinyl', -0.1, 0, z0, XW + 0.1, y, z1, FLR, { ts: 0.9, fl: 1 });
+    aa('plain', 0, y - 0.022, z0 - 0.004, XW, y + 0.001, z0 + 0.035, NOSE, NS);
+  }
+  // ---- coxias: escadas (2 degraus pequenos antes de cada bancada); para andar são rampas ----
+  const AISLES = [[0.12, 1.02], [5.0, 6.0], [10.12, 10.98]], BLOCKS = [[1.05, 4.97], [6.03, 10.1]];
+  for (const [x0, x1] of AISLES) for (let k = 0; k <= TN; k++) {
+    const zb = anfZ(k), za = zb - TL, ya = k ? anfY(k - 1) : 0, yb = anfY(k);
+    MAPA.ramps.push({ x0, z0: za, x1, z1: zb, axis: 'z', ya, yb });
+    for (let j = 1; j <= 2; j++) {
+      const zs = za + (j - 1) * TL / 2, ys = ya + (TR * j) / 3;
+      aa('vinyl', x0, ya, zs, x1, ys, zb, STEP, { solid: false, ts: 0.9 });
+      aa('plain', x0, ys - 0.012, zs - 0.003, x1, ys + 0.001, zs + 0.03, NOSE, NS);
+    }
+  }
+  // ---- filas: mesa corrida de faia (pés pretos em T) e cadeiras de faia em poste; por baixo de tudo passa-se ----
+  for (let k = 0; k < TN; k++) {
+    const zk = anfZ(k), y = anfY(k);
+    for (const [bx0, bx1] of BLOCKS) {
+      aa('beech', bx0, y + 0.7, zk + 0.04, bx1, y + 0.74, zk + 0.44, BEECH, { ts: 1.2, tsv: 0.6 });
+      aa('plain', bx0, y + 0.66, zk + 0.04, bx1, y + 0.7, zk + 0.075, 0xd2a062, NS);   // orla grossa virada para o ecrã
+      const nl = Math.max(2, Math.round((bx1 - bx0) / 1.3));
+      for (let i = 0; i <= nl; i++) {
+        const lx = bx0 + 0.08 + (bx1 - bx0 - 0.16) * i / nl;
+        aa('plain', lx - 0.022, y, zk + 0.2, lx + 0.022, y + 0.66, zk + 0.25, LEG);
+        aa('plain', lx - 0.018, y, zk + 0.06, lx + 0.018, y + 0.025, zk + 0.42, LEG, NS);            // pé
+        aa('plain', lx - 0.018, y + 0.64, zk + 0.07, lx + 0.018, y + 0.7, zk + 0.42, LEG, NS);        // braço do tampo
+      }
+      const n = Math.round((bx1 - bx0) / 0.56), pw = (bx1 - bx0) / n;
+      for (let i = 0; i < n; i++) {
+        const cx = bx0 + (i + 0.5) * pw;
+        aa('plain', cx - 0.025, y, zk + 0.64, cx + 0.025, y + 0.4, zk + 0.69, LEG);                   // poste
+        aa('plain', cx - 0.09, y, zk + 0.58, cx + 0.09, y + 0.012, zk + 0.75, LEG, NS);               // base aparafusada ao degrau
+        aa('beech', cx - 0.22, y + 0.4, zk + 0.48, cx + 0.22, y + 0.44, zk + 0.85, SEAT, { ts: 0.45, ch: 1 }); // assento
+        aa('beech', cx - 0.21, y + 0.5, zk + 0.84, cx + 0.21, y + 0.86, zk + 0.88, SEAT, { ts: 0.45, ch: 1 }); // costas
+        aa('plain', cx - 0.02, y + 0.44, zk + 0.845, cx + 0.02, y + 0.5, zk + 0.875, LEG, NS);
+      }
+    }
+    PADS_A.push(k % 2 ? { x: 9.55, y: y + 0.74, z: zk + 0.24, yaw: -Math.PI / 2 } : { x: 1.55, y: y + 0.74, z: zk + 0.24, yaw: Math.PI / 2 });
+  }
+  // ---- cadeira solta (mesa dos professores e mesas do patamar); face = 1 olha para o fundo, -1 para o ecrã ----
+  const chair = (cx, y0, cz, c, face) => {
+    const zb = face > 0 ? cz - 0.21 : cz + 0.17;
+    aa('cloth', cx - 0.21, y0 + 0.42, cz - 0.21, cx + 0.21, y0 + 0.47, cz + 0.21, c, { ch: 1 });
+    aa('cloth', cx - 0.2, y0 + 0.5, zb, cx + 0.2, y0 + 0.84, zb + 0.04, c, { ch: 1 });
+    aa('plain', cx - 0.2, y0 + 0.47, zb, cx + 0.2, y0 + 0.5, zb + 0.04, BLK, NS);
+    for (const [lx, lz] of [[-0.19, -0.19], [0.17, -0.19], [-0.19, 0.17], [0.17, 0.17]]) aa('plain', cx + lx, y0, cz + lz, cx + lx + 0.02, y0 + 0.42, cz + lz + 0.02, LEG);
+  };
+  // ---- frente: ecrã, quadro branco, porta com óculo, quadro na parede ----
+  aa('glow', 3.8, 1.05, 0, 7.8, 3.35, 0.02, 0xe4e6ea, NS); aa('plain', 3.8, 1.0, 0, 7.8, 1.05, 0.03, 0x2a2a2a, NS);   // ecrã (iluminado pelo projetor)
+  aa('plain', 3.7, 3.35, 0, 7.9, 3.47, 0.12, 0xe4e4e2, NS);                                                         // caixa do rolo
+  aa('board', 7.95, 0.95, 0.002, 10.5, 2.05, 0.03, 0xffffff, { solid: false, ts: 2.55, tsv: 1.1 });                  // quadro branco
+  aa('plain', 7.9, 0.92, 0.002, 10.55, 0.95, 0.07, 0x9a9a9a, NS);
+  aa('wood', 1.3, 0, 0.0, 2.25, 2.08, 0.04, 0xa4562c, { solid: false, ts: 0.7 });                                   // porta
+  for (const [x0, x1] of [[1.24, 1.3], [2.25, 2.31]]) aa('plain', x0, 0, 0, x1, 2.14, 0.05, 0xdcdcd8, NS);
+  aa('plain', 1.24, 2.08, 0, 2.31, 2.14, 0.05, 0xdcdcd8, NS);
+  GA.plain.cyl('z', 1.78, 1.45, 0.045, 0.16, 0.012, 0xd8d8d4, 18); GA.glow.cyl('z', 1.78, 1.45, 0.05, 0.13, 0.008, 0xb8d0dc, 18); // óculo
+  aa('plain', 2.12, 0.98, 0.04, 2.15, 1.02, 0.12, 0xc0c0c0, NS); aa('plain', 1.38, 0.08, 0.04, 2.17, 0.32, 0.045, 0x8a8a86, NS); // puxador e grelha
+  aa('plain', 2.6, 1.42, 0.002, 3.02, 1.95, 0.02, 0x6a4a2a, NS); aa('plain', 2.65, 1.47, 0.002, 2.97, 1.9, 0.025, 0xf2ecdc, NS); // quadro
+  aa('plain', 2.66, 1.12, 0.002, 2.96, 1.32, 0.012, 0xdde4f0, NS);                                                   // aviso
+  // ---- mesa comprida dos professores (tampo de faia, base branca) e púlpito ----
+  const TX0 = 2.4, TX1 = 8.4, TZ0 = 2.5, TZ1 = 3.35;
+  aa('beech', TX0, 0.72, TZ0, TX1, 0.76, TZ1, BEECH, { ts: 1.2, tsv: 0.6 });
+  for (const x of [TX0 + 0.05, (TX0 + TX1) / 2 - 0.3, TX1 - 0.65]) aa('plain', x, 0, TZ0 + 0.06, x + 0.6, 0.72, TZ1 - 0.04, 0xf2f2ee);
+  aa('plain', TX0 + 0.05, 0.12, TZ1 - 0.04, TX1 - 0.05, 0.72, TZ1 - 0.02, 0xf2f2ee);                                // painel virado para as bancadas
+  aa('plain', TX0 + 0.05, 0, TZ1 - 0.045, TX1 - 0.05, 0.06, TZ1 - 0.02, 0xdcdcd8, NS);
+  aa('plain', 6.9, 0.76, 2.86, 7.38, 1.08, 2.89, BLK); aa('plain', 7.1, 0.76, 2.89, 7.18, 0.86, 2.98, BLK);         // monitor
+  aa('plain', 6.85, 0.76, 2.98, 7.32, 0.775, 3.12, 0x2a2a2c, NS); aa('plain', 7.42, 0.76, 3.0, 7.5, 0.78, 3.08, 0x2a2a2c, NS); // teclado e rato
+  aa('plain', 5.9, 0.76, 2.8, 6.22, 0.88, 3.08, BLK); aa('plain', 6.15, 0.8, 2.78, 6.2, 0.85, 2.8, 0x5a6a7a, NS);    // projetor portátil
+  aa('plain', 5.3, 0.76, 2.9, 5.6, 0.765, 3.12, 0xffffff, NS); aa('plain', 5.65, 0.76, 2.95, 5.75, 0.765, 3.0, 0xf2d040, NS); // papéis e post-it
+  aa('plain', 4.3, 0.76, 2.95, 4.5, 0.79, 3.0, 0x2a2a2c, NS);                                                          // comando
+  [3.0, 3.9, 4.8, 6.0, 6.9, 7.8].forEach((x, i) => chair(x, 0, 2.15, i % 3 ? BLK : BLUE, 1));
+  aa('wood', 8.95, 0, 2.75, 9.5, 1.12, 3.25, 0x7a4426, { ts: 0.6 }); aa('wood', 8.92, 1.12, 2.72, 9.53, 1.15, 3.28, 0x5e321a, { ts: 0.6 }); // púlpito
+  PADS_A.push({ x: 2.9, y: 0.76, z: 2.92, yaw: Math.PI / 2 }, { x: 8.0, y: 0.76, z: 3.0, yaw: -Math.PI / 2 });
+  // ---- teto: 2 calhas de luz corridas, focos redondos, projetor pendurado ----
+  for (const x of [3.4, 7.6]) { aa('plain', x - 0.07, YH - 0.03, 0.4, x + 0.07, YH, ZD - 0.4, 0xd4d6d8, NS); aa('glow', x - 0.04, YH - 0.035, 0.5, x + 0.04, YH - 0.03, ZD - 0.5, 0xf6f9ff, NS); }
+  for (const x of [1.5, 5.5, 9.5]) for (let z = 1.2; z < ZD; z += 2.2) { GA.plain.cyl('y', x, YH - 0.004, z, 0.12, 0.008, 0xd8d8d6, 14); GA.glow.cyl('y', x, YH - 0.007, z, 0.085, 0.006, 0xfff8ea, 14); }
+  aa('plain', 5.28, YH - 0.56, 7.2, 5.78, YH - 0.43, 7.62, 0xdedede); aa('plain', 5.5, YH - 0.43, 7.38, 5.56, YH, 7.44, 0x9a9ea2, NS);
+  GA.plain.cyl('z', 5.42, YH - 0.495, 7.19, 0.035, 0.02, BLK, 12);
+  // ---- paredes laterais: colunas de som, ar condicionado ----
+  for (const z of [5.8, 10.2]) { aa('plain', 0, 2.62, z, 0.13, 2.82, z + 0.14, BLK); aa('plain', XW - 0.13, 2.62, z, XW, 2.82, z + 0.14, BLK); }
+  for (const z of [8.1, 9.3]) { aa('plain', XW - 0.24, 3.05, z, XW, 3.36, z + 1.0, 0xf6f6f4); aa('plain', XW - 0.245, 3.08, z + 0.05, XW - 0.24, 3.12, z + 0.95, 0x8a8c90, NS); }
+  // ---- janelas do fundo (direita): vista para a placa, montantes pretos, estores verticais e parapeito de madeira ----
+  for (let z = 11.0; z < 15.2; z += 1.05) {
+    aa('apron', XW - 0.012, 1.62, z, XW - 0.002, 3.9, z + 1.05, 0xffffff, { solid: false, ts: 1.05, tsv: 2.3 });
+    aa('plain', XW - 0.06, 1.62, z - 0.03, XW, 3.9, z + 0.03, 0x202224, NS);
+    if (z < 12 || z > 13) aa('vblind', XW - 0.09, 1.75, z + 0.05, XW - 0.08, 3.86, z + (z > 14 ? 1.0 : 0.65), 0xffffff, { solid: false, ts: 0.4, tsv: 2 });
+  }
+  for (const y of [1.62, 2.4, 3.9]) aa('plain', XW - 0.06, y - 0.03, 11.0, XW, y + 0.03, 15.2, 0x202224, NS);
+  aa('beech', XW - 0.38, YP, anfZ(TN), XW, YP + 0.12, ZD, BEECH, { ts: 1.2, tsv: 0.6 });                             // parapeito largo (dá para subir)
+  aa('wall', XW - 0.3, YP, 12.92, XW, YH, 13.28, WHT, { ts: 1 });                                                       // pilar entre janelas
+  // ---- canto da cortina (esquerda, ao fundo): reta ao longo da parede e depois em curva até ao pilar branco ----
+  const CX = 1.45, CZ = ZD - 2.05, CR = 1.35;
+  for (let k = 6; k <= TN; k++) {
+    const z0 = Math.max(anfZ(k), anfZ(6)), z1 = Math.min(k === TN ? ZD : anfZ(k + 1), CZ);
+    if (z1 > z0) aa('curtain', 0, anfY(k), z0, 0.1, YH - 0.02, z1, 0xffffff, { ts: 0.6, tsv: 4 });
+  }
+  aa('plain', 0.1, YH - 0.08, anfZ(6), 0.16, YH - 0.02, CZ, 0xb0b0b0, NS);                                            // calha
+  aa('eagle', 0.1, 2.3, CZ - 1.25, 0.112, 3.3, CZ - 0.25, 0xffffff, { solid: false, ts: 1, tsv: 1 });
+  const nA = 8;
+  for (let i = 0; i < nA; i++) {
+    const t0 = Math.PI - (i / nA) * Math.PI / 2, t1 = Math.PI - ((i + 1) / nA) * Math.PI / 2, tm = (t0 + t1) / 2;
+    const xa = CX + CR * Math.cos(t0), za = CZ + CR * Math.sin(t0), xb = CX + CR * Math.cos(t1), zb = CZ + CR * Math.sin(t1);
+    const mx = CX + CR * Math.cos(tm), mz = CZ + CR * Math.sin(tm), len = Math.hypot(xb - xa, zb - za) + 0.03;
+    GA.curtain.box(mx - len / 2, YP, mz - 0.04, mx + len / 2, YH - 0.02, mz + 0.04, 0xffffff, 0.6, Math.atan2(-Math.cos(tm), -Math.sin(tm)), 4);
+    S.push({ a: [Math.min(xa, xb) - 0.04, YP, Math.min(za, zb) - 0.04], b: [Math.max(xa, xb) + 0.04, YH, Math.max(za, zb) + 0.04] });
+  }
+  aa('wall', CX, YP, ZD - 0.7, CX + 0.75, YH, ZD, WHT, { ts: 1 });                                                    // pilar branco
+  // ---- patamar do fundo: mesas soltas (tampo creme, pés pretos) com cadeiras azuis e pretas, banco de madeira ----
+  for (const [x, c] of [[3.0, BLUE], [4.45, BLK], [6.55, BLUE], [8.0, BLK]]) {
+    aa('plain', x - 0.6, YP + 0.72, 13.55, x + 0.6, YP + 0.75, 14.15, CREAM, { ts: 1.2 });
+    for (const [lx, lz] of [[-0.57, 0.03], [0.53, 0.03], [-0.57, 0.53], [0.53, 0.53]]) aa('plain', x + lx, YP, 13.55 + lz, x + lx + 0.04, YP + 0.72, 13.55 + lz + 0.04, LEG);
+    aa('plain', x - 0.55, YP + 0.42, 13.6, x + 0.55, YP + 0.44, 14.1, LEG, NS);                                         // prateleira de rede
+    for (const dx of [-0.3, 0.3]) chair(x + dx, YP, 14.55, dx < 0 ? c : (c === BLK ? BLUE : BLK), -1);
+  }
+  PADS_A.push({ x: 3.0, y: YP + 0.75, z: 13.85, yaw: Math.PI / 2 }, { x: 8.0, y: YP + 0.75, z: 13.85, yaw: -Math.PI / 2 });
+  GA.wood.cyl('y', 10.4, YP + 0.6, 14.9, 0.17, 0.04, 0xc8904e, 16); aa('plain', 10.39, YP + 0.58, 14.74, 10.41, YP + 0.62, 15.06, 0xb8b8b8, NS);
+  for (const [lx, lz] of [[-0.12, -0.12], [0.1, -0.12], [-0.12, 0.1], [0.1, 0.1]]) aa('plain', 10.4 + lx, YP, 14.9 + lz, 10.4 + lx + 0.02, YP + 0.58, 14.9 + lz + 0.02, 0xc0c4c8, NS);
+  S.push({ a: [10.23, YP, 14.73], b: [10.57, YP + 0.62, 15.07] });
+  for (const k in GA) { const m = new T.Mesh(GA[k].build(), MAT_A[k]); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = !['vinyl', 'ceil', 'wall', 'glow', 'apron', 'board'].includes(k); ANFG.add(m); }
+  PADS_A.forEach((p, i) => padMake(p, i + 5, ANFG));
+  MAPA.fly = S.filter((b) => !b.ch && (b.b[0] - b.a[0] > 0.06 || b.b[2] - b.a[2] > 0.06)).map((b) => { // voo permissivo, como na sala 1
+    const m = [0, 1, 2].map((i) => Math.min(0.03, (b.b[i] - b.a[i]) * 0.3));
+    return { a: b.a.map((v, i) => v + m[i]), b: b.b.map((v, i) => v - m[i]) };
+  });
+}
+// RAID no anfiteatro: [x, y, z, área de patrulha x0, z0, x1, z1] (os bots andam sempre à mesma altura: cada área fica num só nível)
+const raidRow = (k, left) => { const y = anfY(k), za = anfZ(k, 0.06), zb = anfZ(k, 0.94); return left ? [3.0, y, anfZ(k, 0.5), 1.12, za, 4.9, zb] : [8.0, y, anfZ(k, 0.5), 6.1, za, 10.02, zb]; };
+const RAID_A = {
+  sp: [
+    [2.0, 0, 1.6, 0.3, 0.3, 5.0, 4.0], [9.0, 0, 1.6, 6.0, 0.3, 10.7, 4.0],          // chão da frente
+    [5.5, 0, 1.0, 2.6, 0.3, 8.4, 1.75], [5.2, 0.76, 2.95, 2.5, 2.62, 8.3, 3.25],     // em frente da mesa e em cima dela
+    raidRow(1, true), raidRow(2, false), raidRow(3, true), raidRow(4, false), raidRow(5, true), raidRow(6, false), raidRow(7, true), raidRow(8, false), // bancadas
+    [3.6, anfY(9), 13.25, 2.4, 12.98, 5.0, 13.45], [7.6, anfY(9), 15.05, 6.0, 14.92, 9.9, 15.3], [3.6, anfY(9), 15.05, 2.4, 14.92, 5.0, 15.3], // patamar (os jogadores nascem nos últimos)
+  ],
+  boss: [[2.2, 1.4], [5.5, 1.0], [8.8, 1.4], [1.6, 3.95], [9.4, 3.95], [5.5, 4.0]], area: [0.4, 0.4, 10.6, 4.1],
+  ally: [[4.6, 15.05, anfY(9)], [5.4, 15.05, anfY(9)], [6.3, 13.2, anfY(9)], [4.8, 13.2, anfY(9)]],
+};
 const SUN_Q = sun.position.clone();
 let MAP = 'quarto';
 const SPOTS_Q = { ffa: null, chip: CHIP_SPOT.slice(), cargo: null }; // os do quarto (ffa e cargo preenchidos na 1.ª troca)
+const BOSS_AREA = [0.8, 0.8, 4.3, 6.8]; // onde o boss do RAID patrulha (chão do mapa)
+const RAID_Q = { sp: SPAWNS.map((s) => s.slice()), boss: BOSS_SPOTS.map((s) => s.slice()), area: BOSS_AREA.slice(), ally: ALLY_SPAWN.map((s) => s.slice()) }; // os do quarto
+function raidSpots(R) { // troca no sítio (os bots guardam a referência do seu spawn)
+  SPAWNS.forEach((s, i) => s.splice(0, s.length, ...R.sp[i])); BOSS_SPOTS.splice(0, BOSS_SPOTS.length, ...R.boss.map((b) => b.slice()));
+  BOSS_AREA.splice(0, 4, ...R.area); ALLY_SPAWN.forEach((s, i) => s.splice(0, s.length, ...R.ally[i]));
+}
 function setMap(id) {
   if (id === MAP) return;
   if (!SPOTS_Q.ffa) { SPOTS_Q.ffa = FFA_SPAWNS.slice(); SPOTS_Q.cargo = CARGO_SPOTS.slice(); }
   MAP = id;
-  const sala = id === 'sala', wc = id === 'wc', m = sala ? MAPS : wc ? MAPW : MAPQ, sp = wc ? WC_SPOTS : SPOTS_Q;
+  const sala = id === 'sala', wc = id === 'wc', anf = id === 'anf', m = sala ? MAPS : wc ? MAPW : anf ? MAPA : MAPQ, sp = wc ? WC_SPOTS : anf ? ANF_SPOTS : SPOTS_Q;
   W = m.W; D = m.D; H = m.H;
   SOLIDS.length = 0; for (const s of m.solids) SOLIDS.push(s); CH_SOLIDS = m.fly || SOLIDS;
   RAMPS.length = 0; for (const r of m.ramps) RAMPS.push(r);
   FFA_SPAWNS.length = 0; FFA_SPAWNS.push(...sp.ffa); CARGO_SPOTS.length = 0; CARGO_SPOTS.push(...sp.cargo); CHIP_SPOT.splice(0, 4, ...sp.chip);
-  HEALS.length = 0; if (!sala) HEALS.push(...(wc ? HEALS_W : HEALS_Q));
-  for (const h of HEALS_Q.concat(HEALS_W)) h.g.visible = HEALS.includes(h);
-  SFX.room(sala || wc); ROOMG.visible = id === 'quarto'; SALAG.visible = sala; WCG.visible = wc; // azulejo: eco comprido como na sala de aula
-  radarFurn = furnOf(); RAD_M = sala ? 4.5 : wc ? 3.4 : 2.8;
-  scene.fog.near = sala ? 9 : wc ? 6 : 3.5; scene.fog.far = sala ? 26 : wc ? 22 : 12; camera.far = sala ? 26 : wc ? 22 : 12; camera.updateProjectionMatrix();
+  HEALS.length = 0; if (!sala) HEALS.push(...(wc ? HEALS_W : anf ? HEALS_A : HEALS_Q));
+  for (const h of HEALS_Q.concat(HEALS_W, HEALS_A)) h.g.visible = HEALS.includes(h);
+  PADS = anf ? PADS_A : PADS_S; raidSpots(anf ? RAID_A : RAID_Q); for (const p of PADS_A) p.mesh.visible = anf && NET.mode === 'air'; // dogfight: aviões estacionados do mapa; RAID: onde nascem e patrulham os bots
+  SFX.room(sala || wc || anf); ROOMG.visible = id === 'quarto'; SALAG.visible = sala; WCG.visible = wc; ANFG.visible = anf; // azulejo: eco comprido como na sala de aula
+  radarFurn = furnOf(); RAD_M = sala || anf ? 4.5 : wc ? 3.4 : 2.8;
+  scene.fog.near = sala ? 9 : anf ? 10 : wc ? 6 : 3.5; scene.fog.far = sala ? 26 : anf ? 28 : wc ? 22 : 12; camera.far = sala ? 26 : anf ? 28 : wc ? 22 : 12; camera.updateProjectionMatrix();
   sun.target.position.set(W / 2, 0, D / 2); sun.target.updateMatrixWorld();
-  if (sala) sun.position.set(W / 2 + 7.2, 4.1, D / 2 + 3.4); else if (wc) sun.position.set(W / 2 + 0.5, 9, D / 2 + 1.5); else sun.position.copy(SUN_Q); // a luz entra pelas janelas; nas casas de banho vem das lâmpadas do teto
-  sun.color.set(wc ? 0xf2f4ff : 0xffdcae); hemi.intensity = wc ? 0.95 : 0.5; // sem janelas: as paredes brancas e o azulejo espalham a luz das lâmpadas
+  if (sala) sun.position.set(W / 2 + 7.2, 4.1, D / 2 + 3.4); else if (wc) sun.position.set(W / 2 + 0.5, 9, D / 2 + 1.5); else if (anf) sun.position.set(W / 2 + 3, 10, D / 2 + 2.5); else sun.position.copy(SUN_Q); // a luz entra pelas janelas; nas casas de banho e no anfiteatro vem sobretudo dos focos do teto
+  sun.color.set(wc ? 0xf2f4ff : anf ? 0xfff6ea : 0xffdcae); hemi.intensity = wc ? 0.95 : anf ? 0.85 : 0.5; // sem janelas: as paredes brancas e o azulejo espalham a luz das lâmpadas
   if (sala && !SALAG.sh) { SALAG.sh = true; SALAG.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = MAT_SH[o.material.uuid] !== false && o.material !== MAT_S.vinyl && o.material !== MAT_S.ceil; } }); }
-  const e = sala ? 9 : wc ? 9.4 : 4.4; Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); sun.shadow.camera.updateProjectionMatrix();
+  const e = sala ? 9 : anf ? 9.6 : wc ? 9.4 : 4.4; Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate = true; // sombras dos móveis do mapa novo
   if (!sala) chipUse(SPEC_Q);
 }
@@ -6304,7 +6531,7 @@ function airDown() { // abatido no dogfight: explode e morres (o último a acert
 // ================= RADAR (estilo GTA: roda contigo) =================
 const radarCv = $('radar'), rg = radarCv.getContext('2d');
 const RAD_PX = 88; let RAD_M = 2.8; // raio em px (lógico) e em metros
-const furnOf = () => SOLIDS.filter((s) => s.a[1] >= -0.01 && s.b[1] < 2.5 && s.b[1] > 0.03 &&
+const furnOf = () => SOLIDS.filter((s) => !s.fl && s.a[1] >= -0.01 && s.b[1] < 2.5 && s.b[1] > 0.03 &&
   s.a[0] >= -0.01 && s.b[0] <= W + 0.01 && s.a[2] >= -0.01 && s.b[2] <= D + 0.01 && (s.b[0] - s.a[0]) * (s.b[2] - s.a[2]) > 0.004);
 let radarFurn = furnOf();
 function radarDraw() {
@@ -7394,7 +7621,7 @@ function netEvent(m) {
       if (!snd) { /* muitos tiros ao mesmo tempo: só o traçador */ } else if (c === 3) SFX.awp(Math.max(0.25, v)); else if (c === 1) SFX.gunFire('mg', v * 0.8); else if (c === 4) SFX.gunFire('hmg', v * 0.8); else if (c === 5) { SFX.gunFire('cannon', v * 0.8); SFX.vulcan(m.from | 0, _o2); } else if (gau) { SFX.gunFire('gau8', v * 0.8); SFX.vulcan(m.from | 0, _o2, 'gau8'); }
       else if (c === 2) { SFX.gold(v * 0.7); sparks(_o2, 0xffe27a, 4, 0.35); } else SFX.laser(v * 0.7);
       SFX.at(null);
-      if ((c === 1 || c === 4 || c === 5 || gau) && _o2.distanceTo(_h2) < (MAP === 'sala' ? 12 : 8) - 0.05) heiPop(_h2, snd && (!gau || SFX.shotOk()), c); // balas explosivas a rebentar onde batem
+      if ((c === 1 || c === 4 || c === 5 || gau) && _o2.distanceTo(_h2) < (bigMap() ? 12 : 8) - 0.05) heiPop(_h2, snd && (!gau || SFX.shotOk()), c); // balas explosivas a rebentar onde batem
       if (state === 'play' && (c === 1 || c === 4 || c === 5 || c === 3 || gau)) { // bala que te passa rente (não a que te acerta de frente no próprio atirador)
         _tmp.subVectors(_h2, _o2); const L = _tmp.length();
         if (L > 0.01) { _tmp.multiplyScalar(1 / L); _tmp2.subVectors(camera.position, _o2); const t = Math.max(0, Math.min(L, _tmp2.dot(_tmp)));
@@ -7588,6 +7815,7 @@ function updatePay(dt) {
   $('paySt').textContent = PAY.boom ? 'REBENTOU!' : PAY.st === 1 ? 'A AVANÇAR (' + PAY.a + ')' : PAY.st === 2 ? 'CONTESTADA ' + PAY.a + '×' + PAY.d : PAY.st === 3 ? 'A RECUAR' : 'PARADA';
 }
 function isAir() { return NET.on && NET.mode === 'air'; }
+function bigMap() { return MAP === 'sala' || MAP === 'anf'; } // salas grandes (sala 1 e anfiteatro): aviões em tamanho grande, alcance maior
 const invEl = $('invTxt'), staEl = $('sta'), staBar = $('staBar'), ffaEl = $('ffaTimer');
 // free for all e deathmatch: spawns próprios dos jogadores (chão, camas, secretária), não os dos bots do co-op
 const FFA_SPAWNS = [SPAWN, [2.0, 0, 1.1], [2.0, 0, 3.6], [3.0, 0, 6.5], [1.3, 0, 4.8], [2.6, 0, 4.9], [1.0, 0, 1.9],
@@ -7843,7 +8071,7 @@ function netOn(m) {
     case 'rooms': NET.rooms = Array.isArray(m.list) ? m.list.filter((r) => r && typeof r === 'object').slice(0, 50) : []; renderLobby(); break;
     case 'welcome': { // entraste numa sala
       NET.on = true; NET.hostId = m.host | 0; NET.room = { id: m.room | 0, name: cleanTxt(m.roomName, 16) };
-      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = PVP_MODES.includes(m.mode) ? m.mode : 'coop'; TDM.wait = !!m.wait; TDM.max = Math.min(10, m.max | 0); TDM.n = (Array.isArray(m.players) ? m.players.length : 0) + 1; TDM.ts = Array.isArray(m.ts) ? [m.ts[0] | 0, m.ts[1] | 0] : [0, 0]; NET.tm = m.tm === 1 ? 1 : 0; payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
+      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = PVP_MODES.includes(m.mode) ? m.mode : 'coop'; TDM.wait = !!m.wait; TDM.max = Math.min(10, m.max | 0); TDM.n = (Array.isArray(m.players) ? m.players.length : 0) + 1; TDM.ts = Array.isArray(m.ts) ? [m.ts[0] | 0, m.ts[1] | 0] : [0, 0]; NET.tm = m.tm === 1 ? 1 : 0; payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(m.map === 'anf' ? 'anf' : NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
       for (const p of NET.peers.values()) dropPeer(p);
       NET.peers.clear();
       if (Array.isArray(m.players)) for (const d of m.players) if (d && typeof d === 'object') addPeer(d);
@@ -8018,7 +8246,7 @@ function renderLobby() {
     const n = r.n | 0, max = r.max | 0, m = MODE_TXT[r.mode] ? r.mode : 'coop', full = n >= max;
     const d = el('div', 'rm ' + m), t = el('div', 't'), b = el('b'), dots = el('div', 'dots');
     b.append(el('i', 'badge', MODE_TXT[m]), document.createTextNode(cleanTxt(r.name, 16)));
-    const info = n + '/' + max + ' jogadores' + (r.map === 'wc' ? ' · casas de banho' : '') + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
+    const info = n + '/' + max + ' jogadores' + (r.map === 'wc' ? ' · casas de banho' : r.map === 'anf' ? ' · anfiteatro' : '') + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
       (m === 'tdm' ? ' · ' + max / 2 + 'v' + max / 2 : '') +
       (m !== 'coop' ? (r.wait ? ' · à espera de ' + (max - n) + (max - n === 1 ? ' jogador' : ' jogadores') : r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
     t.append(b, el('small', '', info));
@@ -8900,13 +9128,313 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     if (hit(9)) { if (document.exitPointerLock && locked) document.exitPointerLock(); else pause(); } // Start = ESC
   } else {
     if (PAD.held.size || PAD.fire || PAD.mv) padRelease();
-    if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
+    if (state === 'museum') { MU.pad[0] = lx; MU.pad[1] = ly; MU.pad[2] = rx; MU.pad[3] = ry; if (hit(1) || hit(9)) museumExit(); } // museu: analógicos andam/olham, B/Start sai
+    else if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
       if (hit(0) || hit(15)) padTap('Space'); if (hit(14)) padTap('ArrowLeft');
       if (hit(1) || hit(9)) padTap('Escape');
     } else { if (MENU.open) PAD.inMenu = true; padMenu(g, hit, dt); }
   }
   for (let i = 0; i < btn.length; i++) prev[i] = b(i);
 }
+
+// ================= MUSEU DOS CRÉDITOS (easter egg: botão CRÉDITOS do menu) =================
+// cena local à parte, sem sala online: constrói-se na 1.ª visita e fica guardada. Tudo procedural (canvas + caixas):
+// paredes, chão e luz "cozidos" em texturas (MeshBasic, sem custo de luzes); só os bonecos, molduras e o Chipmunk levam luz real
+const MU = { on: false, scene: null, pos: new T.Vector3(), save: null, dist: 0, side: 1, bob: 0, snd: null, tch: new Map(), mx: 0, mz: 0, pad: [0, 0, 0, 0], hint: '', fps: '', plane: null };
+const MU_X = 1.1, MU_Z = 0.65, MU_H = 0.46, MU_EYE = CFG.eye; // meia-largura, meia-profundidade, pé-direito
+const MU_PX = [-0.75, -0.25, 0.25, 0.75]; // retratos na parede norte
+const MU_DEVS = [ // títulos curtos (ESTADO.md): os quatro são DEVs
+  ['João Teixeira', 'joaooctaviot', 'DEV · Conceito e protótipo original', '#1f3a6b'],
+  ['Simão Clemente', 'SBClemente', 'DEV · Dono do repositório (PRs e servidor no Lenovo)', '#6b1f2a'],
+  ['Miguel Matias', 'Miguel-Matias', 'DEV · Programador (modos, armas, comandos, documentação)', '#1f4d3a'],
+  ['Pedro Carmo', 'Pedro14Carmo', 'DEV · Programador (progressão e economia)', '#3b2f5c']
+];
+const MU_FONT = '"Courier New",Courier,monospace';
+function muWrap(g, txt, x, y, maxW, lh) { // escreve com quebra de linha; devolve o y seguinte
+  let line = '';
+  for (const w of txt.split(' ')) {
+    const t = line ? line + ' ' + w : w;
+    if (line && g.measureText(t).width > maxW) { g.fillText(line, x, y); y += lh; line = w; } else line = t;
+  }
+  if (line) { g.fillText(line, x, y); y += lh; }
+  return y;
+}
+function muPool(g, x, y, rx, ry, a) { // poça de luz quente (luz de galeria cozida na textura)
+  g.save(); g.translate(x, y); g.scale(1, ry / rx);
+  const r = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  r.addColorStop(0, `rgba(255,236,200,${a})`); r.addColorStop(0.55, `rgba(255,220,170,${a * 0.35})`); r.addColorStop(1, 'rgba(255,220,170,0)');
+  g.fillStyle = r; g.globalCompositeOperation = 'lighter'; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
+}
+function muPlane(w, h, W, H, draw, basic) { // plano com textura desenhada em canvas (sem luz: texto sempre legível)
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: canvasTex(W, H, draw), toneMapped: false, ...basic }));
+  MU.scene.add(m); return m;
+}
+function muWallTex(g, W, H, base, top) { // estuque com degradê (mais escuro junto ao teto) e lambrim azul FAP com filete dourado
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, top); gr.addColorStop(0.45, base); gr.addColorStop(1, base);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const R = rng(W + H); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(0,0,0,${R() * 0.05})`; g.fillRect(R() * W, R() * H, 2, 2); }
+  const wy = H * (1 - 0.055 / MU_H); g.fillStyle = '#1c2a4a'; g.fillRect(0, wy, W, H - wy);
+  g.fillStyle = '#b8923a'; g.fillRect(0, wy - 3, W, 3); g.fillStyle = '#0c1222'; g.fillRect(0, H - 4, W, 4);
+}
+function museumBuild() {
+  const S = MU.scene = new T.Scene(); S.background = new T.Color(0x07070a);
+  const sx = (x, W) => (x + MU_X) / (2 * MU_X) * W, sy = (y, H) => (MU_H - y) / MU_H * H;
+  // --- paredes (u=0 à esquerda de quem olha para elas) ---
+  const wall = (w, W, H, draw, x, z, ry) => { const m = muPlane(w, MU_H, W, H, draw); m.position.set(x, MU_H / 2, z); m.rotation.y = ry; };
+  wall(2 * MU_X, 2048, 428, (g, W, H) => { // norte: os retratos, parede vinho de museu
+    muWallTex(g, W, H, '#5a1d22', '#2a0e11');
+    for (const x of MU_PX) muPool(g, sx(x, W), sy(0.25, H), 190, 230, 0.55);
+    g.fillStyle = '#d8b25a'; g.font = 'bold 30px ' + MU_FONT; g.textAlign = 'center'; g.fillText('A U T O R E S   ·   D E V S', W / 2, sy(0.395, H));
+  }, 0, -MU_Z, 0);
+  wall(2 * MU_Z, 1280, 452, (g, W, H) => { // este: parede de agradecimento
+    muWallTex(g, W, H, '#25344f', '#10182a'); muPool(g, W / 2, sy(0.25, H), 640, 260, 0.35);
+  }, MU_X, 0, -Math.PI / 2);
+  wall(2 * MU_Z, 1280, 452, (g, W, H) => { // oeste: porta de saída
+    muWallTex(g, W, H, '#5e574d', '#2c2722'); muPool(g, W / 2, sy(0.3, H), 300, 200, 0.2);
+    const dx = W / 2, dw = W * 0.1, dt = sy(0.31, H), db = sy(0.0, H);
+    g.fillStyle = '#b8923a'; g.fillRect(dx - dw - 8, dt - 8, dw * 2 + 16, db - dt + 8);
+    g.fillStyle = '#3a2418'; g.fillRect(dx - dw, dt, dw * 2, db - dt);
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3;
+    for (const s of [-1, 1]) for (const k of [0, 1]) { const x0 = dx + s * dw * 0.12 + (s < 0 ? -dw * 0.8 : 0), y0 = dt + 18 + k * (db - dt) * 0.48; g.strokeRect(x0, y0, dw * 0.68, (db - dt) * 0.42); }
+    g.fillStyle = '#e0b44a'; g.fillRect(dx - 16, sy(0.13, H), 10, 30); g.fillRect(dx + 6, sy(0.13, H), 10, 30);
+  }, -MU_X, 0, Math.PI / 2);
+  wall(2 * MU_X, 2048, 428, (g, W, H) => { // sul: emblema da FAP e placas de apoio
+    muWallTex(g, W, H, '#5e574d', '#2c2722');
+    muPool(g, W / 2, sy(0.24, H), 230, 190, 0.3); for (const x of [-0.55, 0.55]) muPool(g, (MU_X - x) / (2 * MU_X) * W, sy(0.12, H), 150, 120, 0.18);
+  }, 0, MU_Z, Math.PI);
+  // --- teto: caixotões escuros e claraboia ao centro ---
+  const ceil = muPlane(2 * MU_X, 2 * MU_Z, 1024, 606, (g, W, H) => {
+    g.fillStyle = '#211d1a'; g.fillRect(0, 0, W, H); g.strokeStyle = '#141110'; g.lineWidth = 10;
+    for (let x = 0; x <= W; x += W / 11) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 0; y <= H; y += H / 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    const s = g.createLinearGradient(0, H * 0.4, 0, H * 0.6); s.addColorStop(0, '#4a4540'); s.addColorStop(0.5, '#e8e0cf'); s.addColorStop(1, '#4a4540');
+    g.fillStyle = s; g.fillRect(W * 0.12, H * 0.42, W * 0.76, H * 0.16);
+  });
+  ceil.position.y = MU_H; ceil.rotation.x = Math.PI / 2;
+  // --- soalho encerado: tábuas + luz cozida (poças por baixo dos focos, cantos escuros); brilho real com Phong ---
+  const floor = new T.Mesh(new T.PlaneGeometry(2 * MU_X, 2 * MU_Z), new T.MeshPhongMaterial({ shininess: 70, specular: 0x5a4a38,
+    map: canvasTex(1536, 908, (g, W, H) => {
+      const R = rng(118), NR = 46, ph = H / NR;
+      for (let r = 0; r < NR; r++) for (let x = -R() * 300; x < W; ) {
+        const L = 150 + R() * 150, c = 0.78 + R() * 0.22, y = r * ph;
+        g.fillStyle = `rgb(${(150 * c) | 0},${(96 * c) | 0},${(54 * c) | 0})`; g.fillRect(x, y, L, ph);
+        g.strokeStyle = 'rgba(60,32,14,.22)'; g.lineWidth = 1;
+        for (let k = 0; k < 3; k++) { const gy = y + 3 + R() * (ph - 6); g.beginPath(); g.moveTo(x, gy); g.bezierCurveTo(x + L * 0.3, gy + R() * 6 - 3, x + L * 0.7, gy + R() * 6 - 3, x + L, gy); g.stroke(); }
+        g.fillStyle = 'rgba(25,12,5,.7)'; g.fillRect(x, y, 2, ph); x += L;
+      }
+      g.fillStyle = 'rgba(25,12,5,.55)'; for (let r = 0; r <= NR; r++) g.fillRect(0, r * ph, W, 1.5);
+      const v = g.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, W * 0.62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+      g.fillStyle = v; g.fillRect(0, 0, W, H);
+      const fz = (z) => (z + MU_Z) / (2 * MU_Z) * H;
+      for (const x of MU_PX) muPool(g, sx(x, W), fz(-0.56), 130, 90, 0.3);
+      muPool(g, W / 2, H / 2, 300, 300, 0.25); muPool(g, W * 0.96, H / 2, 140, 330, 0.2);
+    }) }));
+  floor.rotation.x = -Math.PI / 2; S.add(floor);
+  // --- peças sólidas: molduras/metais (Phong) e madeira/tecido (Lambert), cada grupo numa só malha ---
+  const met = new Geo(), sol = new Geo(), glow = new Geo(), GOLD = 0xc9a24a, BRASS = 0xb08d3c;
+  MU_PX.forEach((x, i) => {
+    const z0 = -MU_Z, y0 = 0.085, y1 = 0.31, hw = 0.1, d = 0.05, t = 0.013;
+    sol.box(x - hw, y0, z0, x + hw, y1, z0 + 0.004, MU_DEVS[i][3]);                                   // fundo de veludo
+    met.box(x - hw, y0, z0, x + hw, y0 + t, z0 + d, GOLD).box(x - hw, y1 - t, z0, x + hw, y1, z0 + d, GOLD); // moldura funda
+    met.box(x - hw, y0, z0, x - hw + t, y1, z0 + d, GOLD).box(x + hw - t, y0, z0, x + hw, y1, z0 + d, GOLD);
+    met.box(x - 0.045, y1 + 0.012, z0, x + 0.045, y1 + 0.02, z0 + 0.034, BRASS);                          // luz de quadro
+    met.box(x - 0.003, y1, z0, x + 0.003, y1 + 0.014, z0 + 0.006, BRASS);
+    glow.box(x - 0.04, y1 + 0.009, z0 + 0.02, x + 0.04, y1 + 0.012, z0 + 0.032, 0xfff0c8);
+    met.box(x - 0.094, 0.026, z0, x + 0.094, 0.078, z0 + 0.004, BRASS);                                  // base da placa
+  });
+  for (let k = 0; k < 5; k++) { const x = -1.0 + k * 0.5; met.cyl('y', x, 0.036, -0.44, 0.006, 0.072, BRASS, 10).cyl('y', x, 0.074, -0.44, 0.009, 0.008, BRASS, 10).cyl('y', x, 0.001, -0.44, 0.016, 0.003, BRASS, 12); }
+  sol.cyl('x', 0, 0.062, -0.44, 0.0035, 2.0, 0x8a1420, 6);                                             // cordão de veludo
+  met.box(MU_X - 0.016, 0.055, -0.515, MU_X, 0.415, 0.515, GOLD);                                       // moldura do painel
+  // bancos de museu (couro escuro, pés cromados) virados para os retratos
+  for (const x of [-0.5, 0.5]) {
+    sol.box(x - 0.12, 0.034, 0.24, x + 0.12, 0.046, 0.31, 0x2a1d18);
+    for (const s of [-1, 1]) met.box(x + s * 0.1 - 0.004, 0, 0.245, x + s * 0.1 + 0.004, 0.034, 0.305, 0x9aa0a6);
+  }
+  // pedestal do Chipmunk (mármore azul, tampo claro) e haste
+  sol.box(-0.12, 0, -0.12, 0.12, 0.062, 0.12, 0x34487a).box(-0.13, 0.062, -0.13, 0.13, 0.072, 0.13, 0xd9d2c4);
+  met.cyl('y', 0, 0.12, 0, 0.004, 0.1, 0x9aa0a6, 8);
+  // emblema da FAP (Cruz de Cristo) na parede sul
+  const ez = MU_Z - 0.003, ey = 0.24;
+  sol.cyl('z', 0, ey, ez, 0.075, 0.004, 0x1c2a4a, 24);
+  sol.box(-0.055, ey - 0.014, ez - 0.008, 0.055, ey + 0.014, ez - 0.002, 0xc8102e).box(-0.014, ey - 0.055, ez - 0.008, 0.014, ey + 0.055, ez - 0.002, 0xc8102e);
+  for (const s of [-1, 1]) { sol.box(s * 0.055 - 0.008, ey - 0.026, ez - 0.008, s * 0.055 + 0.008, ey + 0.026, ez - 0.002, 0xc8102e); sol.box(-0.026, ey + s * 0.055 - 0.008, ez - 0.008, 0.026, ey + s * 0.055 + 0.008, ez - 0.002, 0xc8102e); }
+  sol.box(-0.04, ey - 0.004, ez - 0.01, 0.04, ey + 0.004, ez - 0.008, 0xf4f4f0).box(-0.004, ey - 0.04, ez - 0.01, 0.004, ey + 0.04, ez - 0.008, 0xf4f4f0);
+  for (const x of [-0.55, 0.55]) met.box(x - 0.1, 0.085, MU_Z - 0.004, x + 0.1, 0.155, MU_Z, BRASS);
+  S.add(new T.Mesh(met.build(), std(new T.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x8a7650 }))));
+  S.add(new T.Mesh(sol.build(), std(new T.MeshLambertMaterial({ vertexColors: true }))));
+  S.add(new T.Mesh(glow.build(), new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
+  // --- retratos: bonecos em Grande Uniforme (mesma malha/material do vestiário, partilhados) ---
+  const gu = RUFA.build(T, 'grande_uniforme');
+  MU_PX.forEach((x, i) => { const m = new T.Mesh(gu.geo, gu.mat); m.scale.setScalar(1.4); m.position.set(x, 0.098, -MU_Z + 0.026); m.rotation.y = (i % 2 ? -1 : 1) * 0.22; S.add(m); });
+  // --- placas dos DEVs (latão gravado) ---
+  MU_DEVS.forEach(([name, gh, role], i) => {
+    const p = muPlane(0.18, 0.045, 1024, 256, (g, W, H) => {
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#e6c574'); gr.addColorStop(0.5, '#c9a24a'); gr.addColorStop(1, '#9c7a2e');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H); g.strokeStyle = '#6e5420'; g.lineWidth = 8; g.strokeRect(8, 8, W - 16, H - 16);
+      g.textAlign = 'center'; g.fillStyle = '#2a1c08';
+      g.font = 'bold 64px ' + MU_FONT; g.fillText(name.toUpperCase(), W / 2, 76);
+      g.font = 'bold 34px ' + MU_FONT; g.fillStyle = '#4a3410'; g.fillText('@' + gh, W / 2, 120);
+      g.font = 'bold 38px ' + MU_FONT; g.fillStyle = '#2a1c08'; muWrap(g, role, W / 2, 172, W - 56, 42);
+    });
+    p.position.set(MU_PX[i], 0.052, -MU_Z + 0.0045);
+  });
+  // --- parede de agradecimento: história curta + beta testers ---
+  const panel = muPlane(1.0, 0.34, 2048, 696, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#16213d'); gr.addColorStop(1, '#0c1326');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H); g.strokeStyle = '#b8923a'; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
+    g.textAlign = 'center'; g.fillStyle = '#e0b44a'; g.font = 'bold 64px ' + MU_FONT; g.fillText('QUARTO 1:18 — OPERAÇÃO DISPENSA ROYALE', W / 2, 104);
+    g.fillStyle = '#efe6d2'; g.font = 'bold 40px ' + MU_FONT;
+    let y = muWrap(g, 'Começou a 14 de dezembro de 2026 como um protótipo simples: um FPS à escala 1:18 dentro de um quarto da academia, para jogar a partir de um link. ' +
+      'Em poucos dias passou a projeto de equipa no GitHub: servidor na rede local, RAID co-op contra a Berts, Deathmatch, Dogfight na Sala 1 com a frota da FAP, ' +
+      'contas, arsenal, postos e voz por proximidade. Feito por quatro DEVs: João Teixeira, Simão Clemente, Miguel Matias e Pedro Carmo.', W / 2, 168, W - 150, 50);
+    y += 26; g.fillStyle = '#e0b44a'; g.font = 'bold 46px ' + MU_FONT; g.fillText('UM OBRIGADO ESPECIAL AOS BETA TESTERS', W / 2, y);
+    y += 78; g.fillStyle = '#ffffff'; g.font = 'bold 66px ' + MU_FONT; g.fillText('JOÃO BERLIM  ·  PEDRO BERNARDO  ·  JOÃO BELO', W / 2, y);
+    y += 58; g.fillStyle = '#c9c0ae'; g.font = 'bold 32px ' + MU_FONT; g.fillText('Por cada bug encontrado, cada ronda jogada e cada ideia que tornou o jogo melhor.', W / 2, y);
+  });
+  panel.position.set(MU_X - 0.019, 0.235, 0); panel.rotation.y = -Math.PI / 2;
+  // --- placas discretas na parede sul: assistência e atribuições ---
+  const small = (x, title, lines) => {
+    const p = muPlane(0.19, 0.06, 1024, 324, (g, W, H) => {
+      g.fillStyle = '#cfc4aa'; g.fillRect(0, 0, W, H); g.strokeStyle = '#8f7434'; g.lineWidth = 6; g.strokeRect(6, 6, W - 12, H - 12);
+      g.textAlign = 'center'; g.fillStyle = '#6e5420'; g.font = 'bold 40px ' + MU_FONT; g.fillText(title, W / 2, 62);
+      g.fillStyle = '#2b2520'; g.font = 'bold 30px ' + MU_FONT; let y = 112; for (const l of lines) y = muWrap(g, l, W / 2, y, W - 60, 38);
+    });
+    p.position.set(x, 0.12, MU_Z - 0.0045); p.rotation.y = Math.PI;
+  };
+  small(0.55, 'ASSISTÊNCIA DE PROGRAMAÇÃO', ['Claude (Anthropic)']);
+  small(-0.55, 'ATRIBUIÇÕES', ['Three.js r149 · MIT · © three.js authors', 'Chipmunk 1319 «70 Aniversário» · fotos públicas do scramble.nl', 'Jogo: CC BY-NC 4.0']);
+  // placa do pedestal (virada para a entrada) e sinal de saída
+  const pp = muPlane(0.17, 0.04, 1024, 240, (g, W, H) => {
+    g.fillStyle = '#d9d2c4'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.fillStyle = '#1c2a4a';
+    g.font = 'bold 54px ' + MU_FONT; g.fillText('DHC-1 CHIPMUNK · 1319', W / 2, 86); g.font = 'bold 36px ' + MU_FONT; g.fillText('Pintura comemorativa', W / 2, 146); g.fillText('«70 Aniversário» · FAP', W / 2, 192);
+  });
+  pp.position.set(-0.1215, 0.033, 0); pp.rotation.y = -Math.PI / 2;
+  const ex = muPlane(0.1, 0.03, 400, 120, (g, W, H) => { g.fillStyle = '#0f7a3a'; g.fillRect(0, 0, W, H); g.fillStyle = '#eaffef'; g.font = 'bold 54px ' + MU_FONT; g.textAlign = 'center'; g.fillText('SAÍDA', W / 2, 62); g.font = 'bold 30px ' + MU_FONT; g.fillText('ESC · B', W / 2, 102); });
+  ex.position.set(-MU_X + 0.004, 0.36, 0); ex.rotation.y = Math.PI / 2;
+  // --- Chipmunk azul do 70.º aniversário a rodar devagar sobre o pedestal ---
+  const ck = FLEET.find((f) => f.id === 'chip').V.quarto, lv = (ck.liv && ck.liv[1]) || ck;
+  const pl = MU.plane = new T.Group(); pl.position.set(0, 0.215, 0); pl.rotation.z = 0.12;
+  pl.add(new T.Mesh(lv.parked || lv.geo, std(new T.MeshLambertMaterial({ vertexColors: true })))); if (lv.glass) pl.add(new T.Mesh(lv.glass, glassMat));
+  S.add(pl);
+  // --- feixes de luz suaves (aditivos, a desvanecer: sem custo de luz real) ---
+  const beam = (r, h, from, to, k) => {
+    const g = new T.ConeGeometry(r, h, 14, 1, true); g.translate(0, -h / 2, 0); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const f = Math.max(0, 1 - p.getZ(i) / h) * k; c.push(f, f * 0.9, f * 0.7); }
+    g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
+    m.position.copy(from); m.lookAt(to); S.add(m);
+  };
+  for (const x of MU_PX) beam(0.085, 0.24, new T.Vector3(x, 0.326, -MU_Z + 0.028), new T.Vector3(x, 0.09, -MU_Z + 0.004), 0.16);
+  beam(0.26, 0.44, new T.Vector3(0, MU_H, 0), new T.Vector3(0, 0, 0), 0.06);
+  // --- luz real (poucas): enche os bonecos, metais e o brilho do soalho ---
+  S.add(new T.HemisphereLight(0xfff1dc, 0x3a3028, 0.8));
+  const sun = new T.DirectionalLight(0xffe9cc, 0.7); sun.position.set(0.3, 1, 1); S.add(sun);
+  for (const [x, z, i] of [[0, 0, 1.1], [-0.5, -0.3, 0.6], [0.5, -0.3, 0.6]]) { const l = new T.PointLight(0xffe2b0, i, 0.95, 1); l.position.set(x, 0.4, z); S.add(l); }
+  S.updateMatrixWorld(true);
+}
+// --- áudio: vácuo (drone grave e abafado) + passos nítidos com eco de galeria; grafo próprio, desligado ao sair ---
+function muAudio() {
+  SFX.init(); const c = SFX.ctx; if (!c || !SFX.noiseBuf) return null;
+  const t = c.currentTime, out = c.createGain(), src = [];
+  out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(0.9 * VOL.sfx, t, 0.5); out.connect(c.destination);
+  const sr = c.sampleRate, n = (sr * 1.7) | 0, ir = c.createBuffer(2, n, sr); // sala grande e vazia: pré-atraso, 2 ecos de parede e cauda escura
+  for (let k = 0; k < 2; k++) {
+    const d = ir.getChannelData(k); let lp = 0;
+    for (let i = 0; i < n; i++) { const s = i / sr; if (s < 0.022) continue; lp += (Math.random() * 2 - 1 - lp) * (0.18 + 0.5 * Math.exp(-s * 5)); d[i] = lp * Math.exp(-(s - 0.022) * 3.4); }
+    for (const [s, a] of [[0.061 + k * 0.007, 0.55], [0.118 - k * 0.009, 0.35]]) d[(s * sr) | 0] += a;
+  }
+  const conv = c.createConvolver(), wet = c.createGain(); conv.buffer = ir; wet.gain.value = 0.42; conv.connect(wet); wet.connect(out);
+  const lp = c.createBiquadFilter(), dr = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 170; lp.Q.value = 0.8; dr.gain.value = 0.34; lp.connect(dr); dr.connect(out);
+  const osc = (type, f, g, to) => { const o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.value = f; v.gain.value = g; o.connect(v); v.connect(to); o.start(t); src.push(o); return o; };
+  osc('sine', 41, 0.9, lp); osc('sine', 41.7, 0.7, lp); osc('sawtooth', 55, 0.3, lp); osc('sawtooth', 55.35, 0.25, lp);
+  const nz = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain(); nz.buffer = SFX.noiseBuf; nz.loop = true; nf.type = 'lowpass'; nf.frequency.value = 260; ng.gain.value = 0.5;
+  nz.connect(nf); nf.connect(ng); ng.connect(lp); nz.start(t); src.push(nz);
+  const lfo = (f, g, to) => { const o = c.createOscillator(), v = c.createGain(); o.frequency.value = f; v.gain.value = g; o.connect(v); v.connect(to); o.start(t); src.push(o); };
+  lfo(0.07, 55, lp.frequency); lfo(0.11, 0.08, dr.gain); // a sala "respira" devagar
+  return { c, out, conv, src };
+}
+function muStep(side, run) { // salto no soalho encerado: estalido do tacão + baque grave, seco e com eco
+  const S = MU.snd; if (!S) return; const c = S.c, t = c.currentTime, k = run ? 1.25 : 1;
+  const pan = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (pan.pan) pan.pan.value = side * 0.18;
+  pan.connect(S.out); pan.connect(S.conv);
+  const n = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+  n.buffer = SFX.noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 2200 + Math.random() * 700; bp.Q.value = 1.4;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5 * k, t + 0.003); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  n.connect(bp); bp.connect(g); g.connect(pan); n.start(t, Math.random() * 0.8, 0.09);
+  const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.07);
+  og.gain.setValueAtTime(0.55 * k, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.09); o.connect(og); og.connect(pan); o.start(t); o.stop(t + 0.1);
+  o.onended = () => pan.disconnect();
+}
+function muAudioOff() {
+  const S = MU.snd; MU.snd = null; if (!S) return;
+  S.out.gain.cancelScheduledValues(S.c.currentTime); S.out.gain.setTargetAtTime(0, S.c.currentTime, 0.05);
+  setTimeout(() => { for (const s of S.src) { try { s.stop(); } catch (e) { /* já parou */ } } S.out.disconnect(); S.conv.disconnect(); }, 350);
+}
+function museumEnter() {
+  if (state !== 'menu' || MU.on) return;
+  if (!MU.scene) museumBuild();
+  SFX.init(); musicStop(); hideOverlays();
+  MU.save = [P.yaw, P.pitch]; P.yaw = -Math.PI / 2 + 0.35; P.pitch = -0.04;
+  MU.pos.set(-1.0, 0, 0.12); MU.dist = 0.09; MU.bob = 0; MU.mx = MU.mz = 0; MU.pad.fill(0); MU.tch.clear(); MU.hint = '';
+  state = 'museum'; MU.on = true; $('muHud').hidden = false;
+  MU.snd = muAudio();
+}
+function museumExit(forced) { // forced: o jogo mudou de estado sozinho (ex.: a ronda online começou)
+  if (!MU.on) return;
+  MU.on = false; $('muHud').hidden = true; muAudioOff(); MU.tch.clear();
+  for (const k in keys) keys[k] = false;
+  if (forced) return;
+  if (MU.save) { P.yaw = MU.save[0]; P.pitch = MU.save[1]; }
+  state = 'menu'; $('ovStart').hidden = false; menuMusicKick();
+}
+function muCollide(p) {
+  const r = 0.04;
+  p.x = Math.max(-MU_X + r, Math.min(MU_X - 0.05, p.x)); p.z = Math.max(-0.41, Math.min(MU_Z - r, p.z)); // cordão à frente dos retratos
+  for (const b of [[-0.13, -0.13, 0.13, 0.13], [-0.62, 0.24, -0.38, 0.31], [0.38, 0.24, 0.62, 0.31]]) { // pedestal e bancos
+    const cx = Math.max(b[0], Math.min(b[2], p.x)), cz = Math.max(b[1], Math.min(b[3], p.z)), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+    if (d < r) { if (d > 1e-6) { p.x = cx + dx / d * r; p.z = cz + dz / d * r; } else p.x = b[0] - r; }
+  }
+}
+function museumUpdate(dt) {
+  if (!$('ovStart').hidden) { museumExit(); return; } // algo voltou a abrir o menu
+  edgeLook(dt);
+  const [px, pz, rx, ry] = MU.pad;
+  if (rx || ry) { P.yaw -= rx * Math.abs(rx) * dt * 3.2 * sens; P.pitch -= ry * Math.abs(ry) * dt * 2.2 * sens; }
+  P.pitch = Math.max(-1.2, Math.min(1.2, P.pitch));
+  let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + MU.mx + px;
+  let mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + MU.mz + pz;
+  const L = Math.hypot(mx, mz); if (L > 1) { mx /= L; mz /= L; }
+  const run = !!(keys.ShiftLeft || keys.ShiftRight), sp = run ? 0.7 : 0.42, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+  const ox = MU.pos.x, oz = MU.pos.z;
+  MU.pos.x += (mx * cy + mz * sy) * sp * dt; MU.pos.z += (-mx * sy + mz * cy) * sp * dt; muCollide(MU.pos);
+  const mv = Math.hypot(MU.pos.x - ox, MU.pos.z - oz);
+  if (mv > 1e-5) { MU.bob += mv * 26; if ((MU.dist += mv) >= 0.12) { MU.dist = 0; MU.side = -MU.side; muStep(MU.side, run); } } else MU.dist = Math.max(MU.dist, 0.09);
+  camera.position.set(MU.pos.x, MU_EYE + Math.abs(Math.sin(MU.bob)) * 0.0016, MU.pos.z);
+  camera.rotation.set(P.pitch, P.yaw, 0);
+  if (MU.plane) MU.plane.rotation.y += dt * 0.25;
+  const h = IS_TOUCH_ACTIVE ? 'esquerda: andar · direita: olhar' : PAD.on ? 'analógico esq. andar · dir. olhar · B sair' : 'WASD andar · Shift correr · rato/bordas olhar · ESC sair';
+  if (h !== MU.hint) { MU.hint = h; $('muHint').textContent = h; }
+  if (fpsEl.textContent !== MU.fps) { MU.fps = fpsEl.textContent; $('muFps').textContent = MU.fps; }
+}
+$('btnCred').addEventListener('click', museumEnter);
+$('btnMuExit').addEventListener('click', () => museumExit());
+addEventListener('keydown', (e) => { if (state === 'museum' && e.code === 'Escape') { e.preventDefault(); museumExit(); } });
+// telemóvel: metade esquerda = joystick, metade direita = olhar (o painel de toque do jogo fica escondido)
+canvas.addEventListener('touchstart', (e) => {
+  if (state !== 'museum') return; e.preventDefault();
+  for (const t of e.changedTouches) MU.tch.set(t.identifier, { x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, stick: t.clientX < innerWidth / 2 });
+}, { passive: false });
+canvas.addEventListener('touchmove', (e) => {
+  if (state !== 'museum') return; e.preventDefault();
+  for (const t of e.changedTouches) {
+    const o = MU.tch.get(t.identifier); if (!o) continue;
+    if (o.stick) { MU.mx = Math.max(-1, Math.min(1, (t.clientX - o.x0) / 50)); MU.mz = Math.max(-1, Math.min(1, (t.clientY - o.y0) / 50)); }
+    else { P.yaw -= (t.clientX - o.x) * 0.006 * sens; P.pitch -= (t.clientY - o.y) * 0.006 * sens; }
+    o.x = t.clientX; o.y = t.clientY;
+  }
+}, { passive: false });
+const muTouchEnd = (e) => { for (const t of e.changedTouches) { const o = MU.tch.get(t.identifier); if (o && o.stick) MU.mx = MU.mz = 0; MU.tch.delete(t.identifier); } };
+canvas.addEventListener('touchend', muTouchEnd); canvas.addEventListener('touchcancel', muTouchEnd);
 
 // ================= LOOP PRINCIPAL =================
 const clock = new T.Clock();
@@ -9073,7 +9601,7 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
   const fps = fpsT.length > 1 ? (fpsT.length - 1) * 1000 / (now - fpsT[0]) : 0;
   fpsEl.textContent = 'FPS ' + Math.round(fps) + (resScale < 1 ? ' · res ' + Math.round(resScale * 100) + '%' : '');
   fpsEl.style.color = fps >= 55 ? '#7f7' : fps >= 40 ? '#ff7' : '#f77';
-  if (state === 'play') { // resolução adaptativa
+  if (state === 'play' || state === 'museum') { // resolução adaptativa
     if (fps < 55) { lowT += win; highT = 0; } else if (fps >= 59) { highT += win; lowT = 0; } else { lowT = highT = 0; }
     if (lowT >= 1.5 && resScale > RES_MIN) { resScale = Math.max(RES_MIN, resScale - 0.1); resize(); lowT = 0; }
     if (highT >= 6 && resScale < 1) { resScale = Math.min(1, resScale + 0.1); resize(); highT = 0; }
@@ -9117,6 +9645,8 @@ function frame() {
   if (state === 'play') localUpdate(dt);
   else if (state === 'dead') updateDeathCam(dt);
   else if (state === 'spec') updateSpec(dt);
+  else if (state === 'museum') museumUpdate(dt);
+  if (MU.on && state !== 'museum') museumExit(true); // a ronda começou (ou outro ecrã) com o museu aberto
   reviveTick(dt); // RAID online: reviver colegas ao pé do corpo
   if (worldRunning()) worldUpdate(dt);
   if (state === 'menu') { // câmara de apresentação
@@ -9136,7 +9666,7 @@ function frame() {
   postMat.uniforms.time.value = elapsed % 60;
   renderer.setRenderTarget(rt);
   renderer.clear();
-  renderer.render(scene, camera);
+  renderer.render(state === 'museum' ? MU.scene : scene, camera);
   if (state === 'play' && CHIP.state !== 'flying') { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);

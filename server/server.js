@@ -25,7 +25,9 @@ const pvp = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'air' || r
 const MODE_NAME = { coop: 'raid', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload' };
 const isMode = (x) => ['coop', 'ffa', 'tdm', 'air', 'gun', 'pay'].includes(x);
 const LIGHT_MS = 4000; // interruptor do quarto
-const mapOf = (mode, m) => (mode === 'pay' || ((mode === 'ffa' || mode === 'tdm' || mode === 'gun') && m === 'wc') ? 'wc' : ''); // mapa a pé (free for all, deathmatch e gun race): '' = quarto, 'wc' = casas de banho e corredor; o payload é sempre nas casas de banho
+const MAP_OK = { ffa: ['wc', 'anf'], tdm: ['wc', 'anf'], gun: ['wc', 'anf'], coop: ['anf'], air: ['anf'] }; // mapas que cada modo aceita além do seu ('' = quarto; no dogfight '' = sala 1)
+const MAP_NAME = { wc: 'casas de banho', anf: 'anfiteatro' };
+const mapOf = (mode, m) => (mode === 'pay' ? 'wc' : (MAP_OK[mode] || []).includes(m) ? m : ''); // 'wc' = casas de banho e corredor (o payload é sempre lá), 'anf' = anfiteatro
 const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'tdm' ? 'TDM' : r.mode === 'gun' ? 'GUN' : r.mode === 'pay' ? 'PAY' : 'COOP'); // categoria do log de uma sala
 const teams = (r) => r.mode === 'pay' || r.mode === 'tdm'; // modos com 2 equipas (DUCHES 0 / SANITAS 1), sem fogo amigo
 const dmLike = (r) => r.mode === 'ffa' || r.mode === 'tdm'; // modos a pé com a aeronave da secretária
@@ -324,7 +326,7 @@ function createRoom(c, mode, mins, name, max, map, size) {
   const r = { id: nextRoom++, name: clean(name, 16, c.name), clients: new Map(), hostId: 0, round: 1, t0: 0, mode: isMode(mode) ? mode : 'coop', endAt: 0, over: false };
   r.max = r.mode === 'coop' ? max || COOP_MAX : r.mode === 'tdm' ? 2 * (size || 2) : ROOM_MAX; r.map = mapOf(r.mode, map);
   r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
-  rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]}${r.mode === 'tdm' ? ' ' + r.max / 2 + 'v' + r.max / 2 : ''}${r.map ? ' · casas de banho' : ''})`);
+  rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]}${r.mode === 'tdm' ? ' ' + r.max / 2 + 'v' + r.max / 2 : ''}${r.map ? ' · ' + MAP_NAME[r.map] : ''})`);
   if (r.mode === 'tdm') { r.round = 0; r.wait = true; r.ts = [0, 0]; } // deathmatch: aquecimento até a sala encher
   else if (pvp(r)) { r.round = 0; startFfa(r); }
   if (dmLike(r)) { r.ct = -1; newCt(r); }
