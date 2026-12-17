@@ -202,6 +202,7 @@ const MAT = {
   glow:   std(new T.MeshBasicMaterial({ vertexColors: true, fog: false })),
   view:   std(new T.MeshBasicMaterial({ vertexColors: true, fog: false, map: texView })),
   ramp:   std(new T.MeshLambertMaterial({ vertexColors: true, map: texWood })),
+  cor:    std(new T.MeshLambertMaterial({ vertexColors: true })), // corredor visto pela porta do quarto: liso e sem sombras próprias
   sun:    new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide }),
 };
 
@@ -508,7 +509,7 @@ function rigAnim(m, dt, x, y, z, yaw, o) {
 }
 
 // ================= MUNDO: QUARTO =================
-const G = { wall: new Geo(), plain: new Geo(true), wood: new Geo(true), floor: new Geo(), cloth: new Geo(true), glow: new Geo(), view: new Geo(), ramp: new Geo(true), sun: new Geo() };
+const G = { wall: new Geo(), plain: new Geo(true), wood: new Geo(true), floor: new Geo(), cloth: new Geo(true), glow: new Geo(), view: new Geo(), ramp: new Geo(true), cor: new Geo(true), sun: new Geo() };
 const SOLIDS = []; // AABB: {a:[x,y,z], b:[x,y,z]}
 let CH_SOLIDS = SOLIDS; // caixas que o avião sente (na Sala 1: encolhidas e sem pés de mesa/cadeira)
 function solid(x0, y0, z0, x1, y1, z1) { SOLIDS.push({ a: [x0, y0, z0], b: [x1, y1, z1] }); }
@@ -539,12 +540,24 @@ add('plain', 0, 0, 0, 0.012, 0.07, D, SK, NS); add('plain', W - 0.012, 0, DZ1, W
 add('plain', 0, 0, D - 0.012, W, 0.07, D, SK, NS);
 add('plain', 0, H - 0.06, 0, W, H, 0.03, SK, NS); add('plain', 0, H - 0.06, D - 0.03, W, H, D, SK, NS);        // sanca
 add('plain', 0, H - 0.06, 0, 0.03, H, D, SK, NS); add('plain', W - 0.03, H - 0.06, 0, W, H, D, SK, NS);
-// corredor visto pela porta: chão de mosaico cinzento e, do outro lado, o vidro fosco com portas de aro escuro
-add('floor', W, -0.02, DZ0 - 0.6, W + 1.6, 0, DZ1 + 0.6, 0x55524c, { solid: false });
-add('plain', W + 0.2, 0, DZ0 - 0.7, W + 1.6, 2.4, DZ0 - 0.6, 0xdfe4e8, { solid: false });
-add('plain', W + 0.2, 0, DZ1 + 0.6, W + 1.6, 2.4, DZ1 + 0.7, 0xdfe4e8, { solid: false });
-add('plain', W + 1.6, 0, DZ0 - 0.7, W + 1.7, 2.4, DZ1 + 0.7, 0x8e9a90, { solid: false });
-add('plain', W + 1.59, 0, DZ0 - 0.25, W + 1.6, 2.18, DZ0 + 0.15, 0x1c1a18, { solid: false });
+// corredor visto pela porta (só se vê; o vão é sólido): chão de mosaico, teto, rodapés e, do outro lado, o vidro fosco
+{
+  const X0 = W + 0.2, X1 = W + 1.8, Z0 = -2.6, Z1 = 4.2, CY = 2.6;            // corredor de 1,6 m que corre ao longo da parede
+  add('wood', W - 0.03, 0, DZ0, W + 0.2, 0.006, DZ1, C.woodDark, NS);          // soleira (o chão do quarto não chega ao corredor: nada a piscar)
+  add('cor', X0, -0.02, Z0, X1, 0, Z1, 0x5e6064, { solid: false, ts: 0.33 }); // mosaico cinzento
+  for (let z = Z0 + 0.33; z < Z1; z += 0.33) add('cor', X0, 0, z - 0.004, X1, 0.001, z + 0.004, 0x47494d, NS); // juntas
+  for (let x = X0 + 0.33; x < X1; x += 0.33) add('cor', x - 0.004, 0, Z0, x + 0.004, 0.001, Z1, 0x47494d, NS);
+  add('wall', X0, CY, Z0, X1, CY + 0.05, Z1, C.ceil, { solid: false, ts: 1 });  // teto
+  add('glow', X0 + 0.72, CY - 0.006, DZ0 + 0.3, X0 + 0.88, CY, DZ0 + 0.46, 0xfffbec, NS); // foco no teto
+  add('cor', W + 0.2, 0, Z0, X0 + 0.01, CY, DZ0 - 0.04, 0xf0efea, NS);       // parede dos quartos (lado do corredor)
+  add('cor', W + 0.2, 0, DZ1 + 0.04, X0 + 0.01, CY, Z1, 0xf0efea, NS);
+  add('cor', W + 0.2, DTOP + 0.04, DZ0 - 0.04, X0 + 0.01, CY, DZ1 + 0.04, 0xf0efea, NS);
+  for (const z of [Z0, Z1]) add('cor', X0, 0, z - 0.05, X1, CY, z + 0.05, 0xf0efea, NS); // pontas (o nevoeiro esconde-as)
+  add('cor', X1, 0, Z0, X1 + 0.05, CY, Z1, 0xf0efea, NS);                    // parede oeste do corredor, por trás do vidro
+  add('cor', X1 - 0.012, 0, Z0, X1, 0.1, Z1, 0x45464a, NS); add('cor', X0, 0, Z0, X0 + 0.012, 0.1, DZ0 - 0.04, 0x45464a, NS); add('cor', X0, 0, DZ1 + 0.04, X0 + 0.012, 0.1, Z1, 0x45464a, NS); // rodapés escuros (não passam à frente da porta)
+  add('cor', X1 - 0.01, 0.1, Z0, X1, 2.3, Z1, 0xb4c2b6, NS);                 // vidro fosco
+  for (let z = Z0 + 0.4; z < Z1; z += 0.97) add('cor', X1 - 0.02, 0.1, z - 0.02, X1, 2.3, z + 0.02, 0x1c1a18, NS); // caixilhos
+}
 // sanca / teto falso junto à janela + grelha de ventilação
 add('wall', 0, 2.45, 0, 1.0, H, D, C.ceil, { ts: 1 });
 add('plain', 0.25, 2.44, 1.0, 0.75, 2.45, 3.4, 0xd0d0cc, { solid: false });
@@ -746,7 +759,7 @@ add('plain', 2.95, WH, 0.06, 3.1, WH + 0.11, 0.22, 0xc8a46a);                  /
 add('plain', 2.95, WH + 0.105, 0.06, 3.1, WH + 0.11, 0.22, 0xe0d0b0, NS);
 const MAT_SH = {}; // móveis projetam sombra; paredes/chão só recebem
 for (const k of ['plain', 'wood', 'cloth', 'ramp']) MAT_SH[MAT[k].uuid] = true;
-for (const k of ['wall', 'floor']) MAT_SH[MAT[k].uuid] = false;
+for (const k of ['wall', 'floor', 'cor']) MAT_SH[MAT[k].uuid] = false;
 const ROOMG = new T.Group(); scene.add(ROOMG); // o quarto inteiro: escondido no dogfight
 for (const k in G) {
   const mesh = new T.Mesh(G[k].build(), MAT[k]);
@@ -778,7 +791,7 @@ sun.position.set(W / 2 - 3 * 2.4, 1.7 * 2.4, D / 2 + 1.4 * 2.4); // menos vertic
 scene.add(sun, sun.target); // vem da janela
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.003;
 Object.assign(sun.shadow.camera, { left: -4.4, right: 4.4, top: 4.4, bottom: -4.4, near: 0.5, far: 20 }); sun.shadow.camera.updateProjectionMatrix();
-for (const o of ROOMG.children) if (o.isMesh && o.material && MAT_SH[o.material.uuid] != null) { o.castShadow = MAT_SH[o.material.uuid]; o.receiveShadow = true; }
+for (const o of ROOMG.children) if (o.isMesh && o.material && MAT_SH[o.material.uuid] != null) { o.castShadow = MAT_SH[o.material.uuid]; o.receiveShadow = o.material !== MAT.cor; } // corredor: as sombras do quarto não lhe chegam
 const SHADOWS = { live: !IS_TOUCH, n: 0 };
 
 // ================= MODO NOITE: interruptor da parede, lanterna (F) e visão noturna (N) =================
@@ -6042,16 +6055,15 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   wa('plain', 2.25, 0, 9.2, 2.55, 0.18, 9.5, 0xf2f2f2);                    // caixote branco do lixo
   wa('cloth', 2.23, 0.16, 9.18, 2.57, 0.33, 9.52, 0x1c1c20);               // saco preto
   for (const [x0, x1] of [[1.0, 1.012], [2.588, 2.6]]) wa('plain', x0, 0, 5.15, x1, 0.1, 13.0, SKIRT, NS); // rodapés escuros
-  // parede oeste do corredor: duas portas de aro escuro metidas no vidro fosco; a 2.ª fica a ~0,7 m do canto das sanitas,
-  // com vidro dos dois lados (foto "Porta Corredor")
-  for (const [a, b] of [[6.5, 7.4], [11.4, 12.25]]) {
+  // parede oeste do corredor: toda de vidro fosco, com uma só porta de aro escuro ao meio (foto "Porta Corredor")
+  for (const [a, b] of [[8.65, 9.5]]) {
     wa('plain', 1.0, 0, a, 1.02, 2.1, b, 0xd8d6d0, { solid: false });
     for (const [p, q] of [[a - 0.06, a], [b, b + 0.06]]) wa('plain', 1.0, 0, p, 1.05, 2.18, q, BLK);
     wa('plain', 1.0, 2.1, a - 0.06, 1.05, 2.18, b + 0.06, BLK, NS);
     wa('plain', 1.02, 1.0, b - 0.16, 1.05, 1.02, b - 0.06, 0x202020, NS);  // puxador
   }
-  for (const [a, b] of [[7.46, 11.34], [12.31, 13.0]]) wa('gls', 1.0, 0.1, a, 1.01, 2.3, b, 0xb4c2b6, NS); // vidro fosco esverdeado
-  for (const zz of [7.48, 8.45, 9.42, 10.39, 12.33, 12.98]) wa('plain', 1.0, 0.1, zz - 0.02, 1.02, 2.3, zz + 0.02, BLK, NS);
+  for (const [a, b] of [[5.15, 8.59], [9.56, 13.0]]) wa('gls', 1.0, 0.1, a, 1.01, 2.3, b, 0xb4c2b6, NS); // vidro fosco esverdeado
+  for (const zz of [5.17, 6.03, 6.89, 7.75, 10.42, 11.28, 12.14, 12.98]) wa('plain', 1.0, 0.1, zz - 0.02, 1.02, 2.3, zz + 0.02, BLK, NS); // caixilhos
   // sapatos encostados à parede, balde e esfregona, vassoura
   for (const [zz, c] of [[7.7, BLK], [7.83, BLK], [8.15, 0xe8e8e8], [8.28, 0xe8e8e8], [8.95, 0x2a2a2e], [9.08, 0x2a2a2e]]) {
     wa('plain', 1.04, 0, zz, 1.32, 0.05, zz + 0.1, c); wa('plain', 1.04, 0.05, zz + 0.01, 1.16, 0.1, zz + 0.09, c); // sola + cano
@@ -6061,7 +6073,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   wa('plain', 1.04, 0, 10.98, 1.07, 1.35, 11.01, 0xb02020);                // esfregona (cabo)
   wa('cloth', 1.12, 0.28, 10.65, 1.32, 0.36, 10.85, 0xe8e6dc);
   wa('plain', 1.04, 0, 11.12, 1.07, 1.3, 11.15, 0xb02020); wa('plain', 1.05, 0, 11.05, 1.22, 0.07, 11.25, 0xe8c020); // vassoura
-  wa('plain', 1.17, 1.05, 12.98, 1.25, 1.15, 13.0, 0xf8f8f8, NS); wa('plain', 1.0, 1.05, 5.5, 1.02, 1.15, 5.58, 0xf8f8f8, NS); // interruptores (o das sanitas entre a porta e o vidro)
+  wa('plain', 1.17, 1.05, 12.98, 1.25, 1.15, 13.0, 0xf8f8f8, NS); wa('plain', 1.17, 1.05, 5.15, 1.25, 1.15, 5.17, 0xf8f8f8, NS); // interruptores (junto às portas das casas de banho, do lado do vidro) (o das sanitas entre a porta e o vidro)
   // ---- obstáculos no chão do corredor (cobertura para os bonecos de 12 cm) ----
   // Só junto às paredes: o meio (x 1,405–2,245) fica livre para a aeronave-bomba do payload (x = 1,825, asas ±0,29, raio de captura 0,45) e para o Chipmunk.
   const CARD = 0xb88a52, TAPE = 0xd9c79c, OLIVE = 0x4a5236, OLV2 = 0x3c432c;
