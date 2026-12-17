@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-fXcKhixx7jBnA3tMLs0OAtHNdvk+01uEZzOQPBOVJ+g=' 'sha256-Zeb4Zi4aS6hW7tcyO3zWtuB6E8JypQwOOdyxNMKFyn8='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-fXcKhixx7jBnA3tMLs0OAtHNdvk+01uEZzOQPBOVJ+g=' 'sha256-qgygtfC/I8KdFtIQLzaUUrKp8kcVHBQI9PXJHTGG67s='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="c63023f1024d">
+<meta name="dr-build" content="e88a43e05dea">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -322,6 +322,7 @@ html,body{overscroll-behavior:none}
 #touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
 #btnGear{display:none;right:264px;bottom:92px;width:60px;height:60px;background:rgba(110,120,140,.6);font-size:10px}#touch.fly.gear #btnGear{display:flex} /* no avião: trem de aterragem */
 #btnAbil{display:none;right:264px;bottom:160px;width:60px;height:60px;background:rgba(255,140,40,.65);font-size:10px}#touch.fly.abil #btnAbil{display:flex} /* no avião: flares / Rajada Ás (Q) */
+#btnBomb{display:none;right:198px;bottom:92px;width:60px;height:60px;background:rgba(200,60,40,.65);font-size:12px}#touch.fly.bomb #btnBomb{display:flex} /* no avião: bomba (B) */
 #mTop{position:absolute;right:calc(150px + var(--sr));top:calc(8px + var(--st));display:flex;gap:5px;pointer-events:auto}
 #mTop button,#btnExit{font:bold 16px/1 system-ui,sans-serif;width:34px;height:36px;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.4);color:#fff;touch-action:manipulation}
 #mTop button.on{border-color:#7dff7d;color:#7dff7d}#btnMMic.off{opacity:.55;text-decoration:line-through}
@@ -444,6 +445,7 @@ html,body{overscroll-behavior:none}
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnGear" class="tbtn">TREM ▲</div>
   <div id="btnAbil" class="tbtn">FLARES</div>
+  <div id="btnBomb" class="tbtn">💣</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
   <div id="btnProne" class="tbtn">DEITAR</div>
   <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
@@ -487,7 +489,7 @@ html,body{overscroll-behavior:none}
         <h2>ESCOLHE O MODO</h2>
         <div id="modeTiles">
           <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de robôs, zombies, militares, demónios e anjos, cada uma com o seu boss.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode pay" data-mode="pay"><b>PAYLOAD</b><p>Casas de banho, 2 equipas: os DUCHES escoltam a aeronave-bomba pelo corredor até às sanitas; as SANITAS defendem. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
@@ -521,11 +523,11 @@ html,body{overscroll-behavior:none}
     <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no free for all e no deathmatch). Dá para aterrar em cima do roupeiro</div>
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
     <div><b>DOGFIGHT</b>Free for all aéreo na Sala 1: nasces num avião da FAP em cima de uma mesa (F-16M, C-130H, KC-390, Chipmunk, TB-30, C-295M, P-3C, Merlin, Koala). Mesmos controlos do Chipmunk, sem ejeção</div>
-    <div><b>GUN RACE</b>Cada abate passa-te para a arma seguinte (AK-47, G36, G3, Benelli Supernova, Scorpion Evo 3, AWP, Mauser C96, Glock 18, espada longa, faca). Quem fizer o último abate com a faca ganha. A faca (3) está sempre à mão: uma facada rouba um nível a quem morre. Sem avião nem caixa da AWP. Se o tempo acabar, ganha quem estiver mais à frente</div>
+    <div><b>GUN RACE</b>Cada abate passa-te para a arma seguinte (AK-47, G36, G3, Benelli Supernova, Scorpion Evo 3, AWP, USP, Mauser C96, Glock 18, espada longa, faca). Quem fizer o último abate com a faca ganha. A faca (3) está sempre à mão: uma facada rouba um nível a quem morre. Sem avião nem caixa da AWP. Se o tempo acabar, ganha quem estiver mais à frente</div>
     <div><b>ARMAS</b>B abre o menu de armas (número = escolher, 0 = 10.ª, - = 11.ª); 2 ou roda do rato troca: USP, Glock 18 (rajada de 3), Mauser C96, Scorpion Evo 3, Benelli Supernova (caçadeira), AK-47, HK416 (o par da AK: menos dano, mais certeira), G36 (rajada de 3 e mira), G3 (mira), laser e espada longa (golpe em área: acerta em todos à tua frente). As armas de fogo têm carregador: R recarrega quando quiseres e recarregam sozinhas quando esvaziam. Botão direito = mira na G3, G36 e AWP</div>
     <div><b>POSTOS</b>Com conta, o FREE FOR ALL dá pontos de posto (tipo Elo): ganhar a postos mais altos vale muito. De Soldado a Marechal, como na Força Aérea</div>
     <div><b>CURA</b>Pára em cima das estações verdes (✚): +10 de vida por segundo</div>
-    <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. FREE FOR ALL: só jogadores, renasces em 2 s, ganha quem tiver mais abates. DEATHMATCH: 2 equipas (2v2 a 5v5), só começa com a sala cheia e ganha a equipa com mais abates. ESPECTAR segue os jogadores em 3ª pessoa</div>
+    <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. FREE FOR ALL: só jogadores, renasces em 2 s, ganha quem tiver mais abates. DEATHMATCH: 2 equipas (1v1 a 5v5), só começa com a sala cheia e ganha a equipa com mais abates. ESPECTAR segue os jogadores em 3ª pessoa</div>
   </div>
 </div>
 <div id="ovArs" class="ov" hidden>
@@ -539,7 +541,8 @@ html,body{overscroll-behavior:none}
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
   <article><h3>RAID · 17/12</h3><ul><li><b>O co-op passou a chamar-se RAID</b>: 10 vagas de bots, cada uma mais difícil (mais bots, mais vida, mais dano, disparam mais depressa e com melhor pontaria). Mais jogadores na sala = mais bots e bosses mais fortes.</li><li><b>Cinco fações</b>, baralhadas em cada raid: <b>robôs</b> (rajadas de laser azul), <b>zombies</b> (correm para ti e vomitam de perto), <b>militares</b>, <b>demónios</b> (bolas de fogo) e <b>anjos</b> (pairam e disparam raios de luz).</li><li><b>Um boss por fação</b>, que chega quando restam poucos minions: o <b>EXTERMINADOR</b> (salvas em leque), a <b>ABOMINAÇÃO</b> (persegue-te, vomita e regenera), o <b>GENERAL</b> (chama reforços), o <b>SENHOR DO INFERNO</b> (onda de fogo: salta por cima) e o <b>ARCANJO</b> (cura os anjos).</li><li>A <b>BERTS</b> continua, mas agora é rara: às vezes aparece como boss de uma vaga, no lugar do boss da fação.</li><li>Limpar uma vaga devolve a vida toda. Online, quem foi abatido volta ao combate na vaga seguinte; a equipa só perde se cair toda ao mesmo tempo.</li><li><b>Recordes RAID</b>: contam as vagas limpas (de 10) e depois o tempo, mesmo que o raid acabe em derrota. Os tempos do antigo co-op deixaram de contar.</li></ul></article>
   <article><h3>A-10 Thunderbolt II e som de cinema · 17/12</h3><ul><li>Aeronave nova: <b>A-10C Thunderbolt II</b> da USAF (tecla 0 na escolha), com a boca de tubarão dos Flying Tigers, insígnias e código FT nas derivas.</li><li><b>GAU-8/A Avenger</b> de 30 mm: 3900 tiros/min, granadas explosivas, o canhão mais forte do jogo. Fixo no nariz (aponta-se o avião), demora meio segundo a ganhar rotação, aquece em rajadas longas, trava o avião com o recuo e deixa a nuvem de fumo à frente. O <b>BRRRT</b> dos outros chega depois das granadas, como na vida real.</li><li>Voa muito devagar sem entrar em perda, vira apertado a baixa velocidade, é blindado (220 de vida), tem 7 rockets Hydra 70, 4 bombas Mk 82 e flares.</li><li>Toda a frota: luzes anticolisão a piscar (estrobos brancos nas pontas e farol vermelho), dispersão das armas que cresce com o calor do cano e cadência certa mesmo com poucos FPS.</li><li>Som: mais graves em tudo, Doppler completo (conta a tua velocidade e a do outro) e passagens rasantes com o rugido a cair de tom e murro no peito.</li></ul></article>
-  <article><h3>HK416 de volta · 17/12</h3><ul><li><b>O escudo saiu do jogo.</b> O R só recarrega e o clique na roda do rato já não faz nada. As skins de escudo que já tens ficam no arsenal, mas deixam de sair nas caixas.</li><li>Comando: <b>LT/L2 mira</b> (AWP, G3, G36) e <b>clicar o analógico direito deita</b> (o D-pad ↓ também).</li><li>Modelos novos da <b>USP</b> (corrediça arredondada, cão à vista, guarda-mato grande e redondo, alavanca de segurança) e da <b>Glock 18</b> (corrediça em bloco, sem cão, guarda-mato quadrado, punho mais inclinado com ranhuras para os dedos, carregador de 33 e seletor de rajada).</li><li>A <b>G3 dourada</b> do campeão passou a ser o modelo do laser normal, em ouro.</li><li>A <b>HK416</b> voltou ao menu de armas, como o par da AK-47: automática, menos dano por bala mas mais cadência, menos recuo e mais certeira. No menu, a tecla - escolhe a 11.ª arma.</li><li>As 4 skins da HK416 voltaram para ela (quem as tinha equipadas na AK fica com elas na HK416) e a AK-47 ganhou 4 skins próprias.</li></ul></article>
+  <article><h3>Comando, telemóvel, 1v1 · 17/12</h3><ul><li>O comando já faz tudo o que o teclado faz: <b>D-pad ←</b> abre o menu de armas (escolhes com o D-pad e A), no avião <b>Y</b> lança flares (ou a Rajada Ás) e <b>D-pad ←</b> larga bombas. A ajuda dos controlos (H) liga e desliga na pausa. O R continua no RB.</li><li>Telemóvel: botão 💣 próprio nos aviões que têm mísseis/rockets e bombas (A-10, P-3).</li><li><b>DEATHMATCH 1v1</b>.</li><li>A <b>USP</b> entrou no gun race, a seguir à AWP (11 níveis).</li><li>Textos em português de Portugal: a AWP <i>manobra a culatra</i> entre tiros.</li></ul></article>
+  <article><h3>HK416 de volta · 17/12</h3><ul><li>Glock: o carregador comprido saiu, agora fica rente ao punho como numa Glock normal.</li><li><b>O escudo saiu do jogo.</b> O R só recarrega e o clique na roda do rato já não faz nada. As skins de escudo que já tens ficam no arsenal, mas deixam de sair nas caixas.</li><li>Comando: <b>LT/L2 mira</b> (AWP, G3, G36) e <b>clicar o analógico direito deita</b> (o D-pad ↓ também).</li><li>Modelos novos da <b>USP</b> (corrediça arredondada, cão à vista, guarda-mato grande e redondo, alavanca de segurança) e da <b>Glock 18</b> (corrediça em bloco, sem cão, guarda-mato quadrado, punho mais inclinado com ranhuras para os dedos e seletor de rajada).</li><li>A <b>G3 dourada</b> do campeão passou a ser o modelo do laser normal, em ouro.</li><li>A <b>HK416</b> voltou ao menu de armas, como o par da AK-47: automática, menos dano por bala mas mais cadência, menos recuo e mais certeira. No menu, a tecla - escolhe a 11.ª arma.</li><li>As 4 skins da HK416 voltaram para ela (quem as tinha equipadas na AK fica com elas na HK416) e a AK-47 ganhou 4 skins próprias.</li></ul></article>
   <article><h3>Armas sem compras · 16/12</h3><ul><li><b>Acabaram as compras e o dinheiro</b>: o B abre o menu de armas e escolhes a que quiseres. Renasces com a última que escolheste.</li><li>Armas novas: <b>Benelli Supernova</b> (caçadeira de bomba, 8 bagos por tiro), <b>AK-47</b> (automática, sem mira) e <b>Glock 18</b> (rajada de 3). A USP faz mais dano.</li><li>Saiu a HK416: as skins dela passaram para a AK-47. A <b>Mauser C96</b> fica (também no gun race, a seguir à AWP). 4 skins novas para a Supernova e 4 para a Glock.</li><li>G36 com uma ótica mais a sério na asa de transporte e mira de ponto vermelho por cima.</li><li><b>Merlin</b> com duas metralhadoras .50 nas portas: mais cadência, mais precisão e disparam para os lados.</li><li>As <b>balas explosivas</b> dos aviões rebentam à vista (clarão, bola de fogo e fumo) e o estouro soa diferente em cada calibre (7,62, .50 e 20 mm).</li></ul></article>
   <article><h3>Deathmatch por equipas e Free for all · 16/12</h3><ul><li>O antigo deathmatch chama-se agora <b>FREE FOR ALL</b>: todos contra todos e as armas que compras ficam tuas até saíres da sala (morrer já não as tira).</li><li>Modo novo <b>DEATHMATCH</b>, como no CS: 2 equipas (DUCHES e SANITAS) em <b>2v2, 3v3, 4v4 ou 5v5</b>. Até a sala encher é aquecimento; quando entra o último, começa para todos com a USP e 800 $. Ganha a equipa com mais abates e morrer perde as armas compradas.</li><li><b>G36</b> com ótica (botão direito) e <b>rajada de 3</b> por clique.</li><li>Quando alguém pega na aeronave da secretária, ela desaparece para toda a gente, também para quem entra na sala a meio.</li></ul></article>
   <article><h3>Economia, skins e armas · 16/12</h3><ul><li><b>Economia como no CS</b> no deathmatch, co-op e payload: começas com a <b>USP</b> e 800 $. Abates dão dinheiro (Evo 600 $, espada e faca 1500 $, no co-op cada bot vale um terço), ganhar a partida dá 3250 $ e perder 1400 $.</li><li><b>B abre o menu de compra</b> (números para comprar; no telemóvel, botão $). Morrer perde o que compraste; o dinheiro fica até saíres da sala.</li><li><b>AWP</b>: já não está na roda nem na loja. Só na caixa do C-130, com <b>5 balas</b>; depois apanha-se outra.</li><li><b>Botão direito liga a mira</b> (AWP e G3). O <b>escudo</b> passou para o clique na roda do rato (o R também o ergue sem arma de fogo); rodar a roda continua a trocar de arma.</li><li><b>Skins para todas as armas</b>: 28 novas nas duas caixas. As skins da antiga "Arma" passaram para a USP. Os outros veem a tua arma verdadeira na mão, com a skin.</li><li><b>Laser carregado</b>: segura o clique para carregar (até 1 s) e larga para disparar um feixe de 2 s que segue a mira, atravessa quem estiver à frente e acerta numa faixa mais larga. É a arma mais forte contra aviões e helicópteros (dano x3).</li><li><b>G3</b>: luneta no modelo e a menor dispersão de todas. O laser, a HK416 e a G36 perderam as óticas que não faziam nada.</li><li>Armas mais leves: o HUD já não reescreve a barra e o texto a cada frame e os tiros de muitos jogadores ao mesmo tempo gastam menos som.</li></ul></article>
@@ -2333,7 +2336,7 @@ const SFX = {
     [2093, 2637, 3136, 4186, 5274].forEach((f, i) => this.tone('sine', f, f * 1.015, 0.1, 0.055 * v, 0.025 + i * 0.03));
     this.noise(0.22, 0.045 * v, 9500, 0.03);
   },
-  awp(v = 1) { // estrondo da AWP (com cauda que ecoa) + ferrolho (clac-clac)
+  awp(v = 1) { // estrondo da AWP (com cauda que ecoa) + culatra (clac-clac)
     this.vary(0.06, () => { this.noise(0.04, 0.6 * v, 5000, 0, 'highpass'); this.noise(0.3, 0.95 * v, 1100); this.tone('sine', 150, 34, 0.5, 0.6 * v); this.noise(0.9, 0.22 * v, 350, 0.04); });
     this.echo(() => this.sweep(1.1, 0.5 * v, 1400, 160, 0.03));
     this.tone('square', 760, 520, 0.035, 0.07 * v, 0.62); this.noise(0.05, 0.12 * v, 5000, 0.62);
@@ -2341,7 +2344,7 @@ const SFX = {
   },
   gunFire(k, v = 1) { // armas dos aviões: metralhadora leve, .50 pesada e canhão rotativo (o BRRRT contínuo vem de vulcan())
     this.vary(k === 'cannon' ? 0.1 : 0.14, () => {
-      if (k === 'hmg') { // .50: estalo supersónico, corpo, murro grave, ferrolho e cauda
+      if (k === 'hmg') { // .50: estalo supersónico, corpo, murro grave, culatra e cauda
         this.noise(0.025, 0.42 * v, 3800, 0, 'highpass'); this.noise(0.09, 0.5 * v, 1300, 0, 'bandpass', 0.9);
         this.tone('sine', 115, 36, 0.2, 0.6 * v); this.tone('square', 70, 40, 0.08, 0.1 * v);
         this.sweep(0.42, 0.15 * v, 1100, 220, 0.012); this.tone('square', 2100, 1650, 0.014, 0.035 * v, 0.045);
@@ -3464,7 +3467,11 @@ function moveBody(b, dt) {
 
 // ================= INPUT =================
 const keys = {};
-const KH = { off: false, txt: '' }; try { KH.off = localStorage.getItem('dr_keys') === '0'; } catch (e) { /* ignora */ }
+const KH = { off: false, txt: '', box: null }; try { KH.off = localStorage.getItem('dr_keys') === '0'; } catch (e) { /* ignora */ }
+function khSet(on) { // ajuda dos controlos no ecrã: tecla H ou a opção na pausa (para o comando)
+  KH.off = !on; KH.txt = null; if (KH.box) KH.box.checked = on;
+  try { localStorage.setItem('dr_keys', KH.off ? '0' : '1'); } catch (er) { /* ignora */ }
+}
 const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
@@ -3474,7 +3481,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyC' || e.code.startsWith('Control')) P.prone = false; // deitado -> agachado
   if (e.code.startsWith('Arrow')) e.preventDefault();
   if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && state === 'play') e.preventDefault();
-  if (e.code === 'KeyH' && !e.repeat) { KH.off = !KH.off; KH.txt = null; try { localStorage.setItem('dr_keys', KH.off ? '0' : '1'); } catch (er) { /* ignora */ } }
+  if (e.code === 'KeyH' && !e.repeat) khSet(KH.off);
   if (e.code === 'Tab' && state !== 'spec') { e.preventDefault(); if (!e.repeat) tabBoard(true); }
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'Tab') tabBoard(false); });
@@ -5976,7 +5983,7 @@ function chipSecondary() {
   SFX.launch(Wp.kind === 'msl'); P.shake = Math.max(P.shake, 0.1);
   if (Wp.kind === 'msl') addFeed(tg ? '🚀 FOX-2! míssil guiado' : '🚀 míssil sem alvo trancado');
 }
-function secBtn() { // telemóvel: no avião, o botão do escudo dispara mísseis/rockets
+function secBtn() { // telemóvel: no avião, o botão do antigo escudo dispara mísseis/rockets (ou larga bombas)
   const b = $('btnShield'), C = CHIP, on = C.state === 'flying' && !!(C.spec.sec || C.spec.bomb);
   touchLayer.classList.toggle('sec', on);
   const t = on ? (!C.spec.sec ? 'BOMBA ' + C.bombs : (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'ROCKET ') + C.ammo) : 'ESCUDO';
@@ -5984,10 +5991,13 @@ function secBtn() { // telemóvel: no avião, o botão do escudo dispara míssei
   const g = C.state === 'flying' && !!C.spec.retract; touchLayer.classList.toggle('gear', g); // botão do trem
   const tg = C.gt ? 'TREM ▲' : 'TREM ▼'; if (g && btnGear.textContent !== tg) btnGear.textContent = tg;
   const a = C.state === 'flying' && !!C.spec.abil; touchLayer.classList.toggle('abil', a); // habilidade (e bomba enquanto a habilidade recarrega)
-  if (a) { const S = C.spec, t2 = C.abCd <= 0 ? ABIL[S.abil].txt : S.bomb && C.bombs > 0 ? 'BOMBA ' + C.bombs : Math.ceil(C.abCd) + ' s'; if (btnAbil.textContent !== t2) btnAbil.textContent = t2; }
+  if (a) { const S = C.spec, t2 = C.abCd <= 0 ? ABIL[S.abil].txt : Math.ceil(C.abCd) + ' s'; if (btnAbil.textContent !== t2) btnAbil.textContent = t2; }
+  const bo = C.state === 'flying' && !!C.spec.bomb && !!C.spec.sec; touchLayer.classList.toggle('bomb', bo); // bomba (B) nos que também têm mísseis/rockets
+  if (bo) { const t3 = '💣 ' + C.bombs; if (btnBomb.textContent !== t3) btnBomb.textContent = t3; }
 }
-const btnGear = $('btnGear'), btnAbil = $('btnAbil');
-btnAbil.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); if (CHIP.spec.bomb && CHIP.abCd > 0 && CHIP.bombs > 0) chipBomb(); else chipAbility(); }, { passive: false });
+const btnGear = $('btnGear'), btnAbil = $('btnAbil'), btnBomb = $('btnBomb');
+btnAbil.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); chipAbility(); }, { passive: false });
+btnBomb.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); chipBomb(); }, { passive: false });
 btnGear.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); gearToggle(); }, { passive: false });
 function updateChip(dt) {
   const C = CHIP;
@@ -6168,7 +6178,7 @@ const awpGeo = new Geo()
   .cyl('z', 0, 0.025, -0.0815, 0.009, 0.002, 0x3f8fd0, 12)       // lente
   .cyl('z', 0, 0.025, 0.004, 0.0095, 0.012, 0x15171a, 12)        // ocular
   .box(-0.003, 0.009, -0.052, 0.003, 0.017, -0.016, 0x15171a)    // montagens
-  .box(0.009, -0.002, -0.022, 0.024, 0.004, -0.016, 0x9a9a9a)    // ferrolho
+  .box(0.009, -0.002, -0.022, 0.024, 0.004, -0.016, 0x9a9a9a)    // culatra
   .box(0.021, -0.005, -0.024, 0.027, 0.006, -0.014, 0x9a9a9a)
   .box(-0.006, -0.04, -0.052, 0.006, -0.012, -0.038, 0x202328)   // carregador
   .box(-0.006, -0.036, -0.026, 0.006, -0.012, -0.012, 0x2f4a2a)  // punho
@@ -6190,7 +6200,7 @@ function awpGone() { // última bala: a AWP vai fora e volta a outra arma
   P.awpN = 0; dropAWP(); addFeed('🎯 a AWP ficou sem balas: apanha outra na próxima caixa do C-130');
   const w = armList()[0] || 'usp'; P.wpn = w; P.semi = true; SFX.swap();
 }
-const zoomW = () => !P.awp && !P.knife && WPN[P.wpn] && WPN[P.wpn].zoom; // arma com mira sem ferrolho (G3 e G36)
+const zoomW = () => !P.awp && !P.knife && WPN[P.wpn] && WPN[P.wpn].zoom; // arma com mira sem culatra manual (G3 e G36)
 function setScope(n) {
   const z = zoomW();
   n = (P.awp || z) && state === 'play' && !P.inPlane && !P.afk ? (z ? Math.min(n, 1) : n) : 0;
@@ -6228,14 +6238,14 @@ function awpFire() {
   } else if (pr && pr.p) pvpHit(pr.p, r.t, 1, true);
   else if (r.t < 12) sparks(_hit, 0xfff0c0, 8, 0.6);
   if (!isGun()) P.awpN--; // 5 balas por AWP (no gun race não acaba)
-  if (P.scope) { P.rezoom = P.awpN > 0 ? P.scope : 0; setScope(0); } // sai da mira ao disparar e volta depois de puxar o ferrolho
+  if (P.scope) { P.rezoom = P.awpN > 0 ? P.scope : 0; setScope(0); } // sai da mira ao disparar e volta depois de manobrar a culatra
 }
 function updateAWP() {
   if (P.awp && P.awpN <= 0 && !isGun() && P.fireCd < AWP.rate - 0.45) awpGone(); // deixa ver o último tiro antes de a largar
   if (P.awp && P.rezoom && P.fireCd <= 0) { const z = P.rezoom; P.rezoom = 0; if (!P.shield) setScope(z); }
   if (P.scope && (state !== 'play' || P.inPlane || P.afk || P.shield || P.rl > 0 || !(P.awp || zoomW()))) setScope(0); // G3: a recarregar sai da mira
   uiHide(awpTxt, !(P.awp && state === 'play' && !P.inPlane && !P.scope));
-  if (!awpTxt.hidden) uiTxt(awpTxt, 'AWP' + (isGun() ? '' : ' ' + Math.max(0, P.awpN) + '/' + AWP.mag) + ' · ' + (P.fireCd > 0.05 ? 'a puxar o ferrolho…' : (IS_TOUCH_ACTIVE ? 'MIRA' : 'btn dir.') + ' = zoom'));
+  if (!awpTxt.hidden) uiTxt(awpTxt, 'AWP' + (isGun() ? '' : ' ' + Math.max(0, P.awpN) + '/' + AWP.mag) + ' · ' + (P.fireCd > 0.05 ? 'a manobrar a culatra…' : (IS_TOUCH_ACTIVE ? 'MIRA' : 'btn dir.') + ' = zoom'));
   uiCss(btnScope, 'display', IS_TOUCH_ACTIVE && (P.awp || zoomW()) && !P.inPlane ? 'flex' : 'none');
 }
 
@@ -7068,7 +7078,7 @@ function updateKnifeVM(dt) {
 // Tecla 2 ou roda do rato troca de arma; B abre o menu de armas (MENU DE ARMAS). A AWP não está no menu: vem na caixa do C-130, com 5 balas.
 // burst/bi: rajada por clique e intervalo dentro da rajada · pel: bagos por tiro (caçadeira; dmg é por bago)
 // dmg: dano por bala a curta distância (vida 100; nos bots /10) · rate: s entre tiros · auto: rajada ao manter o clique
-// zoom: fov da mira (G3; sem o ferrolho da AWP) · mag/rl: carregador e recarga (s) · sp: imprecisão (rad) · bloom: imprecisão que cada tiro acrescenta · rec: recuo da arma
+// zoom: fov da mira (G3; sem a culatra manual da AWP) · mag/rl: carregador e recarga (s) · sp: imprecisão (rad) · bloom: imprecisão que cada tiro acrescenta · rec: recuo da arma
 // fall: [dano total até, dano mínimo a partir de, mínimo] · c: traçador na rede · snd: som · mz/my: boca do cano no viewmodel
 const swordMat = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.7, roughness: 0.3 });
 const swordGeo = new Geo() // espada longa (montante): lâmina de dois gumes com goteira, guarda em cruz, punho de mão e meia, pomo; ponta em -z
@@ -7125,7 +7135,7 @@ const WPN = {
       .cyl('z', 0, 0.002, 0.014, 0.0042, 0.028, 0x18191b, 8)          // tubo da coronha
       .box(-0.0072, -0.018, 0.018, 0.0072, 0.009, 0.042, 0x2c2e31)    // coronha telescópica
       .box(-0.004, 0.015, -0.01, 0.004, 0.025, -0.005, 0x141516)      // alça de mira rebatível (sem ótica: não tem zoom)
-      .box(0.009, 0.0, -0.05, 0.012, 0.004, -0.042, 0x9a9da3)         // botão do ferrolho
+      .box(0.009, 0.0, -0.05, 0.012, 0.004, -0.042, 0x9a9da3)         // manípulo da culatra
       .build() },
   g36: { name: 'HK G36', dmg: 8, rate: 0.3, burst: 3, bi: 0.065, auto: false, zoom: 42, mag: 30, rl: 2.1, sp: 0.0022, bloom: 0.003, /* rajada de 3 por clique */ rec: 0.7, fall: [1.3, 4.2, 0.55], c: 7, snd: 'rifle', mz: -0.136, my: 0,
     geo: new Geo()
@@ -7223,7 +7233,7 @@ const WPN = {
       .box(-0.0026, 0.0158, -0.0215, -0.0018, 0.0166, -0.0213, 0xe8e8e0).box(0.0018, 0.0158, -0.0215, 0.0026, 0.0166, -0.0213, 0xe8e8e0) // pontos brancos da alça
       .build() },
   glock: { name: 'Glock 18', dmg: 9, rate: 0.36, burst: 3, bi: 0.05, auto: false, mag: 18, rl: 1.4, sp: 0.016, bloom: 0.006, /* rajada de 3 por clique */ rec: 0.8, fall: [0.6, 2.6, 0.35], c: 11, snd: 'glock', mz: -0.074, my: 0.007,
-    geo: new Geo() // Glock 18: corrediça em bloco de arestas vivas, sem cão, guarda-mato quadrado, punho muito inclinado com bossa, carregador de 33 e seletor de rajada
+    geo: new Geo() // Glock 18: corrediça em bloco de arestas vivas, sem cão, guarda-mato quadrado, punho muito inclinado com bossa, carregador rente ao punho e seletor de rajada
       .prism([[-0.0745, 0.0], [-0.0745, 0.0085], [-0.0715, 0.0125], [-0.0195, 0.0125], [-0.0195, 0.0]], -0.0056, 0.0056, 0x202224) // corrediça em bloco
       .box(-0.0046, 0.0125, -0.0712, 0.0046, 0.0131, -0.0198, 0x2a2c2f) // topo plano (chanfros)
       .box(-0.0058, 0.002, -0.0315, -0.0056, 0.0112, -0.0303, 0x0d0e0f).box(-0.0058, 0.002, -0.029, -0.0056, 0.0112, -0.0278, 0x0d0e0f).box(-0.0058, 0.002, -0.0265, -0.0056, 0.0112, -0.0253, 0x0d0e0f).box(-0.0058, 0.002, -0.024, -0.0056, 0.0112, -0.0228, 0x0d0e0f).box(-0.0058, 0.002, -0.0215, -0.0056, 0.0112, -0.0203, 0x0d0e0f) // estrias
@@ -7245,8 +7255,7 @@ const WPN = {
       .prism([[-0.0172, -0.012], [-0.0146, -0.018], [-0.0141, -0.027], [-0.0153, -0.032]], -0.0054, 0.0054, 0x17181a) // bossa nas costas do punho
       .box(-0.0046, -0.0177, -0.0365, 0.0046, -0.0153, -0.0343, 0x17181a).box(-0.0046, -0.0247, -0.0342, 0.0046, -0.0223, -0.032, 0x17181a).box(-0.0046, -0.0317, -0.032, 0.0046, -0.0293, -0.0298, 0x17181a) // ranhuras para os dedos
       .prism([[-0.036, -0.014], [-0.0303, -0.032], [-0.0165, -0.032], [-0.0185, -0.014]], -0.006, 0.006, 0x101112) // textura áspera do punho
-      .prism([[-0.0285, -0.036], [-0.0245, -0.066], [-0.0165, -0.066], [-0.0158, -0.036]], -0.0042, 0.0042, 0x141517) // carregador comprido de 33
-      .prism([[-0.025, -0.066], [-0.0246, -0.0685], [-0.016, -0.0685], [-0.0163, -0.066]], -0.0048, 0.0048, 0x0c0d0e) // base do carregador
+      .prism([[-0.0292, -0.036], [-0.0289, -0.0385], [-0.0143, -0.0385], [-0.0145, -0.036]], -0.0056, 0.0056, 0x0c0d0e) // base do carregador (rente ao punho)
       .box(-0.001, 0.0131, -0.0705, 0.001, 0.0163, -0.0675, 0x111213) // ponto de mira
       .box(-0.0006, 0.015, -0.0676, 0.0006, 0.0159, -0.0674, 0xf0f0e8) // ponto branco
       .box(-0.0042, 0.0131, -0.025, -0.0011, 0.0166, -0.0215, 0x111213).box(0.0011, 0.0131, -0.025, 0.0042, 0.0166, -0.0215, 0x111213) // alça em U
@@ -7290,7 +7299,7 @@ const WPN = {
 };
 const WLIST = ['laser', 'ak47', 'g36', 'hkg3', 'evo', 'usp', 'glock', 'awp', 'sword', 'nova', 'c96', 'hk416']; // índice enviado na rede (a AK-47 e a Glock ficaram nos lugares da HK416 e da C96 antigas; a C96 e a HK416 voltaram no fim; a C96 voltou no fim)
 const WBYC = {}; for (const k of WLIST) if (WPN[k].c) WBYC[WPN[k].c] = WPN[k];
-const RACE = ['ak47', 'g36', 'hkg3', 'nova', 'evo', 'awp', 'c96', 'glock', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
+const RACE = ['ak47', 'g36', 'hkg3', 'nova', 'evo', 'awp', 'usp', 'c96', 'glock', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
 const RACE_TXT = (i) => { const w = RACE[Math.max(0, i)]; return w === 'awp' ? 'AWP' : w === 'knife' ? 'Faca' : WPN[w].name; };
 const GR = { lv: new Map(), me: 0 };
 const ARM = { pref: 'usp', wheelT: 0, hud: '' };
@@ -7953,7 +7962,7 @@ const PVP_MODES = ['ffa', 'tdm', 'air', 'gun', 'pay'];
 function isFFA() { return NET.on && PVP_MODES.includes(NET.mode); } // free for all, deathmatch, dogfight, gun race e payload (jogadores contra jogadores)
 function isTdm() { return NET.on && NET.mode === 'tdm'; }
 function isTeam() { return NET.on && (NET.mode === 'pay' || NET.mode === 'tdm'); } // 2 equipas, sem fogo amigo
-// deathmatch (como no CS): 2v2 a 5v5; aquecimento até a sala encher, depois ganha a equipa com mais abates. Morrer perde as armas compradas.
+// deathmatch (como no CS): 1v1 a 5v5; aquecimento até a sala encher, depois ganha a equipa com mais abates. Morrer perde as armas compradas.
 const TDM = { wait: false, n: 0, max: 0, ts: [0, 0], sig: '' };
 const tdmEl = $('tdmHud');
 function tdmHud() {
@@ -9182,7 +9191,7 @@ function updateSpec(dt) {
 // exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
 // Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
 // 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
-const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [] };
+const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [] };
 try { PAD.aim = localStorage.getItem('dr_padaim') !== '0'; } catch (e) { /* ignora */ }
 const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
 function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
@@ -9216,13 +9225,19 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
     const S = CHIP.spec;
     return (S.heli ? 'Analógico esq.: frente/trás/lados\nAnalógico dir.: virar · ' + n.a + '/' + n.b + ' subir/descer\n'
       : 'Analógico esq.: ↕ motor · ↔ leme\nAnalógico dir.: apontar o avião\n' + n.a + '/' + n.b + ' subir/descer' + (S.fm.ab ? '\n' + n.lb + ' pós-combustão' : '') + '\n')
-      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
+      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n← bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
   return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ ou ' + n.rs + ' (clique) deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
-    + (isGun() ? '' : '→ trocar de arma' + (WPN[P.wpn].mag ? ' · ← recarregar' : '') + '\n')
+    + (isGun() ? '' : '→ trocar de arma · ← menu de armas\n')
     + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+}
+{ // pausa: mostrar/esconder a ajuda dos controlos (o mesmo que a tecla H), para quem joga com comando
+  const l = document.createElement('label'), c = document.createElement('input'), host = $('ovPause'), before = $('pauseNote');
+  l.className = 'padset'; l.hidden = IS_TOUCH; c.type = 'checkbox'; c.checked = !KH.off; l.append(c, 'Mostrar os controlos no ecrã (H)');
+  c.addEventListener('change', () => khSet(c.checked)); KH.box = c;
+  if (host) host.insertBefore(l, before && before.parentNode === host ? before : null);
 }
 for (const [host, before] of [[$('ovSet').querySelector('.panel'), null], [$('ovPause'), $('pauseNote')]]) { // opção "ajuda à mira" (só aparece com um comando)
   const l = document.createElement('label'), c = document.createElement('input');
@@ -9244,7 +9259,7 @@ addEventListener('gamepaddisconnected', (e) => {
 addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
 addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
 function padTargets() { // o que se pode escolher no ecrã aberto
-  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled])')].filter((el) => el.offsetParent !== null);
+  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
 }
 function padFocus(el) {
   if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
@@ -9267,6 +9282,7 @@ function padNear(from, els, dir) { // o mais próximo nessa direção (navegaç�
 function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/analógico escolhe, A carrega, B volta
   const els = padTargets(), main = ['btnResume', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
   if (PAD.f && !els.includes(PAD.f)) padFocus(null);
+  if (MENU.open && !PAD.f) padFocus($('buyList').querySelector('button.own') || els[0] || null); // menu de armas: começa na arma que tens na mão
   const ax = g.axes, b = (i) => g.buttons[i] && g.buttons[i].pressed;
   const dir = b(12) || (ax[1] || 0) < -0.6 ? 'u' : b(13) || (ax[1] || 0) > 0.6 ? 'd' : b(14) || (ax[0] || 0) < -0.6 ? 'l' : b(15) || (ax[0] || 0) > 0.6 ? 'r' : '';
   if (dir !== PAD.nav) { PAD.nav = dir; PAD.navT = 0; } else PAD.navT -= dt;
@@ -9297,7 +9313,9 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
   let used = lx || ly || rx || ry; for (let i = 0; i < btn.length; i++) if (b(i)) used = true;
   if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; padSeen(); } active(); }
   const paused = !$('ovPause').hidden;
-  if (state === 'play' && !paused && !AIR.open && !P.afk) {
+  if (state === 'play' && !paused && !AIR.open && !P.afk && !MENU.open) { // com o menu de armas aberto, o comando navega nele (padMenu)
+    if (PAD.inMenu) { PAD.inMenu = false; PAD.mute = [0, 1].filter((i) => b(i)); } // o A/B que fechou o menu não salta nem agacha
+    if (PAD.mute.length) PAD.mute = PAD.mute.filter((i) => b(i));
     if (PAD.f) { padFocus(null); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } // Espaço não volta a carregar no botão do menu
     if (!IS_TOUCH_ACTIVE) {
       // analógico esquerdo = joystick do telemóvel (mover; no avião motor/leme; no helicóptero cíclico)
@@ -9324,18 +9342,18 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     }
     if (hit(10)) PAD.run = true; if (ly > -0.3) PAD.run = false; // L3: sprint até largares o analógico
     const want = new Set();
-    if (b(0)) want.add('Space'); if (b(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5)) want.add('KeyR');
+    if (b(0) && !PAD.mute.includes(0)) want.add('Space'); if (b(1) && !PAD.mute.includes(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5)) want.add('KeyR');
     if (b(4) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12)) want.add('KeyM'); if (b(13) || (b(11) && !P.inPlane)) want.add('KeyZ'); // D-pad ↓ ou clicar o analógico direito (R3): deitar
     padHold(want);
-    if (hit(3)) padTap(P.knife ? 'Digit1' : 'Digit3'); // Y/△: arma <-> faca
-    if (hit(15)) padTap('Digit2'); if (hit(14) && !P.knife) padTap('Digit1'); // D-pad: → troca de arma · ← recarrega
+    if (hit(3)) padTap(P.inPlane ? 'KeyQ' : P.knife ? 'Digit1' : 'Digit3'); // Y/△: arma <-> faca; no avião flares / Rajada Ás (Q)
+    if (hit(15)) padTap('Digit2'); if (hit(14)) padTap('KeyB'); // D-pad: → troca de arma · ← menu de armas (B); no avião bomba (B)
     if (hit(9)) { if (document.exitPointerLock && locked) document.exitPointerLock(); else pause(); } // Start = ESC
   } else {
     if (PAD.held.size || PAD.fire || PAD.mv) padRelease();
     if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
       if (hit(0) || hit(15)) padTap('Space'); if (hit(14)) padTap('ArrowLeft');
       if (hit(1) || hit(9)) padTap('Escape');
-    } else padMenu(g, hit, dt);
+    } else { if (MENU.open) PAD.inMenu = true; padMenu(g, hit, dt); }
   }
   for (let i = 0; i < btn.length; i++) prev[i] = b(i);
 }
