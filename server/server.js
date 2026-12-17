@@ -24,6 +24,7 @@ const started = Date.now();
 const pvp = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'air' || r.mode === 'gun' || r.mode === 'pay'; // free for all, deathmatch, dogfight, gun race e payload: jogadores contra jogadores, com relógio
 const MODE_NAME = { coop: 'raid', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload' };
 const isMode = (x) => ['coop', 'ffa', 'tdm', 'air', 'gun', 'pay'].includes(x);
+const LIGHT_MS = 4000; // interruptor do quarto
 const mapOf = (mode, m) => (mode === 'pay' || ((mode === 'ffa' || mode === 'tdm' || mode === 'gun') && m === 'wc') ? 'wc' : ''); // mapa a pé (free for all, deathmatch e gun race): '' = quarto, 'wc' = casas de banho e corredor; o payload é sempre nas casas de banho
 const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'tdm' ? 'TDM' : r.mode === 'gun' ? 'GUN' : r.mode === 'pay' ? 'PAY' : 'COOP'); // categoria do log de uma sala
 const teams = (r) => r.mode === 'pay' || r.mode === 'tdm'; // modos com 2 equipas (DUCHES 0 / SANITAS 1), sem fogo amigo
@@ -437,7 +438,7 @@ function joinRoom(c, r) {
   c.tm = teams(r) ? payTeam(r, c) : undefined; c.px = c.pz = undefined;
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
-  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, ts: r.ts, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
+  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, ts: r.ts, dk: r.dark ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c), sk: c.sk, dv: c.dev, tm: c.tm }, c);
   pushWins(r); if (r.mode === 'gun') sendGr(r, {});
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
@@ -584,6 +585,11 @@ function onMsg(c, txt) {
       const lost = o !== 1 && !(o === 0 && p); // abatido: a próxima aeronave é outra
       r.chipP = o === 0 && p ? p : null; // parada onde o piloto a deixou: quem entrar depois vê-a lá
       toRoom(r, { t: 'chip', from: c.id, o: o === 1 ? 1 : o === 0 && p ? 0 : 2, p, ...(lost && dmLike(r) ? { ct: newCt(r) } : {}) }); break;
+    }
+    case 'light': { // tiro no interruptor do quarto: luz da sala inteira, no máximo uma troca a cada 4 s
+      const now = Date.now(); if (c.s !== 1 || r.mode === 'air' || r.map || now - (r.lightAt || 0) < LIGHT_MS) break;
+      r.lightAt = now; r.dark = !r.dark; toRoom(r, { t: 'light', on: r.dark ? 0 : 1, by: c.name });
+      L.info(rc(r), `💡 [${r.name}] ${c.name} ${r.dark ? 'apagou' : 'acendeu'} a luz`); break;
     }
     case 'ffaNew': if (pvp(r) && r.over) { if (r.mode === 'tdm' && r.clients.size < r.max) { r.over = false; r.wait = true; tdmWait(r); } else startFfa(r); } break; // deathmatch: sem a sala cheia, volta ao aquecimento
     case 'rtc': { // signaling de voz (offer/answer/ice) só para um jogador da mesma sala; o áudio vai direto P2P
