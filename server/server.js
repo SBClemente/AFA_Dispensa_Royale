@@ -25,7 +25,7 @@ const pvp = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'air' || r
 const MODE_NAME = { coop: 'raid', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload' };
 const isMode = (x) => ['coop', 'ffa', 'tdm', 'air', 'gun', 'pay'].includes(x);
 const LIGHT_MS = 4000; // interruptor do quarto
-const MAP_OK = { ffa: ['wc', 'anf'], tdm: ['wc', 'anf'], gun: ['wc', 'anf'], coop: ['anf'], air: ['anf'] }; // mapas que cada modo aceita além do seu ('' = quarto; no dogfight '' = sala 1)
+const MAP_OK = { ffa: ['wc'], tdm: ['wc'], gun: ['wc'], air: ['anf'] }; // mapas que cada modo aceita além do seu (o anfiteatro é só para o dogfight) ('' = quarto; no dogfight '' = sala 1)
 const MAP_NAME = { wc: 'casas de banho', anf: 'anfiteatro' };
 const mapOf = (mode, m) => (mode === 'pay' ? 'wc' : (MAP_OK[mode] || []).includes(m) ? m : ''); // 'wc' = casas de banho e corredor (o payload é sempre lá), 'anf' = anfiteatro
 const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'tdm' ? 'TDM' : r.mode === 'gun' ? 'GUN' : r.mode === 'pay' ? 'PAY' : 'COOP'); // categoria do log de uma sala
