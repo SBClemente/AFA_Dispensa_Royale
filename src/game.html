@@ -8,8 +8,9 @@ const T = THREE;
 
 // ================= CONFIG (unidades: metros, escala real do quarto) =================
 let W = 4.6, D = 7.0, H = 2.9;              // mudam com o mapa (quarto / Sala 1 do dogfight) · largura (janela->camas), profundidade (armário->parede sul), pé-direito
+const BODY = 1.2; // escala dos bonecos (jogadores, bots e aliados): 10 cm -> 12 cm. Os bosses mantêm a deles. Igual a BODY em server/server.js
 const CFG = {
-  pr: 0.03, ph: 0.10, eye: 0.088,           // jogador: miniatura 1:18 (~10 cm)
+  pr: 0.03 * BODY, ph: 0.10 * BODY, eye: 0.088 * BODY, // jogador: ~12 cm
   speed: 0.72, jumpV: 2.95, gravity: 12, step: 0.035,
   hp: 100, fireRate: 0.16, heatShots: 30, // sobreaquece ao fim de 30 tiros seguidos
   bot: { hp: 3, range: 2.4, speed: 0.5, dmg: 8, shotSpeed: 4.0, cdMin: 0.9, cdMax: 1.7, spread: 0.035, fov: Math.cos(1.35), hear: 1.5 },
@@ -38,7 +39,7 @@ const camera = new T.PerspectiveCamera(72, 1, 0.004, 12);
 camera.rotation.order = 'YXZ';
 
 // Cena separada para a arma (nunca atravessa paredes)
-const gunScene = new T.Scene();
+const gunScene = new T.Scene(); gunScene.scale.setScalar(BODY); // arma, escudo e faca na 1.ª pessoa: tamanho e distância crescem com o boneco
 const gunCam = new T.PerspectiveCamera(60, 1, 0.01, 2);
 
 // pós-processamento: nitidez, brilho largo (bloom em 2 anéis), aberração de lente nas bordas, cor cinematográfica
@@ -1916,7 +1917,7 @@ const SPAWNS = [
   [W_ - 0.375, 0.58, 4.95, W_ - 0.41, 4.8, W_ - 0.335, 5.12] // mesa de cabeceira (cama 2), ao lado da ventoinha
 ];
 function botMesh(b, k, geo, rig) { // malhas de cada lugar, criadas quando a fação aparece pela 1.ª vez
-  if (!b.meshes[k]) { const m = rigMesh(geo, botMat, rig); m.visible = false; scene.add(m); b.meshes[k] = m; }
+  if (!b.meshes[k]) { const m = rigMesh(geo, botMat, rig); m.scale.setScalar(BODY); m.visible = false; scene.add(m); b.meshes[k] = m; }
   return b.meshes[k];
 }
 function swapMesh(b, m) { if (b.mesh === m) return; const v = b.mesh ? b.mesh.visible : false; if (b.mesh) b.mesh.visible = false; b.mesh = m; m.visible = v; }
@@ -1930,7 +1931,7 @@ function botFac(b, f, w = 1) {
   b.rng = F.range; b.sight = F.sight || F.range; b.ss = F.ss; b.sty = F.sty; b.burst = F.burst || 1; b.chase = !!F.chase; b.hov = !!F.hover;
 }
 const bots = SPAWNS.map((s, i) => {
-  const b = { kind: 'soldier', maxHp: CFG.bot.hp, hr: 0.022, hh: 0.105, br: 0.018, idx: i, label: 'SOLDADO', npos: new T.Vector3(), nyaw: 0, meshes: {}, mesh: null, fac: -1,
+  const b = { kind: 'soldier', maxHp: CFG.bot.hp, hr: 0.022 * BODY, hh: 0.105 * BODY, br: 0.018 * BODY, idx: i, label: 'SOLDADO', npos: new T.Vector3(), nyaw: 0, meshes: {}, mesh: null, fac: -1,
     s, pos: new T.Vector3(), tgt: new T.Vector3(), yaw: 0, hp: 0, alive: false, cd: 0, alert: 0, look: 0, flash: 0, dead: 0 };
   botFac(b, i % 3 === 2 ? 0 : FAC_MIL); return b;
 });
@@ -2153,6 +2154,21 @@ function hpFX(dt) {
   const c = (P.hurt > 0.75 ? 'hit' : '') + (f > 0 && f <= 0.25 ? ' low' : '');
   if (c !== hpCls) { hpCls = c; hpBox.className = c; }
 }
+// adversário na mira, ou acabado de atingir: nome e barra por cima da tua, desvanece 1,5 s depois
+const FOE = { o: null, ttl: 0, scan: 0 }, foeEl = $('foe'), foeName = $('foeName'), foeBar = $('foeBar');
+function foeSee(o) { FOE.o = o; FOE.ttl = 1.5; }
+function foeTick(dt) {
+  if (state !== 'play') FOE.ttl = 0;
+  else if ((FOE.scan -= dt) <= 0) { // raio leve, 10x por segundo
+    FOE.scan = 0.1; aimRay(); const r = rayBots(rayWorld(O, Dv, 12), false), q = NET.on ? rayPeers(r.t).p : null;
+    if (q) { if (isFFA() && !mate(q)) foeSee(q); } else if (r.bot) foeSee(r.bot);
+  }
+  FOE.ttl = Math.max(0, FOE.ttl - dt); const o = FOE.o;
+  if (o && o.isPeer && NET.peers.get(o.id) !== o) FOE.ttl = 0;
+  uiCss(foeEl, 'opacity', Math.min(1, FOE.ttl / 0.5).toFixed(2)); if (!FOE.ttl) { FOE.o = null; return; }
+  const f = !o.isPeer ? (o.alive ? o.hp / o.maxHp : 0) : o.st !== 'play' ? 0 : (o.fly && o.ahp != null ? o.ahp : o.hp) / 100;
+  uiTxt(foeName, o.isPeer ? o.name : o.label); uiCss(foeBar, 'width', (100 * Math.max(0, Math.min(1, f))).toFixed(1) + '%');
+}
 function aliveCount() { let n = 0; for (const b of bots) if (b.alive) n++; return n; }
 function updateHUD() {
   const hp = Math.max(0, P.hp);
@@ -2206,7 +2222,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { resetWorld(); P.awpN = 0; resetPlayer(); P.kills = 0; if (P.awp) dropAWP(); }
-function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick']) $(id).hidden = true; AIR.open = false; }
+function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit']) $(id).hidden = true; AIR.open = false; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -2276,7 +2292,16 @@ function quitToMenu() { // larga o rato, sai da sala (e da voz) e volta logo ao 
   if (NET.on) netRaw({ t: 'leave' });
   leaveRoomLocal(); musicStart();
 }
-for (const b of document.querySelectorAll('.quit')) b.addEventListener('click', quitToMenu);
+// a meio de uma partida o SAIR pede confirmação; com a ronda acabada sai logo
+const ovQuit = $('ovQuit');
+function roundDone() { return state === 'win' || state === 'board' || (state === 'lose' && !NET.on) || (NET.on && (isFFA() ? FFA.over : RND.over)); }
+function quitAsk() { if (roundDone()) { quitToMenu(); return; } ovQuit.hidden = false; $('btnQuitNo').focus(); }
+for (const b of document.querySelectorAll('.quit')) b.addEventListener('click', quitAsk);
+$('btnQuitYes').addEventListener('click', () => { ovQuit.hidden = true; quitToMenu(); });
+$('btnQuitNo').addEventListener('click', () => { ovQuit.hidden = true; });
+addEventListener('keydown', (e) => { // com a pergunta aberta o jogo não ouve teclas; Esc = cancelar
+  if (ovQuit.hidden) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); ovQuit.hidden = true; }
+}, true);
 // AFK: 90 s sem teclado, rato ou toque a meio de uma partida -> aviso e volta ao menu (quem só está a ver não conta)
 const IDLE = { at: performance.now(), el: null, n: 0 }, IDLE_S = 90, IDLE_WARN = 15;
 function active() { IDLE.at = performance.now(); IDLE.n = 0; if (IDLE.el) { IDLE.el.remove(); IDLE.el = null; } }
@@ -2379,7 +2404,7 @@ function lzBeam(dt) {
   aimRay();
   const R = lerp2(LZ.r, LZ.pw), tw = rayWorld(O, Dv, 10);
   _hit.copy(_d).multiplyScalar(tw).add(_o);
-  _muz.set(0.026, -0.024, -0.11).applyQuaternion(camera.quaternion).add(_o); // começa à frente do cano (perto da câmara o feixe tapava o ecrã)
+  _muz.set(0.026 * BODY, -0.024 * BODY, -0.11 * BODY).applyQuaternion(camera.quaternion).add(_o); // começa à frente do cano (perto da câmara o feixe tapava o ecrã)
   const fade = Math.min(1, (LZ.dur - LZ.t) / 0.3, LZ.t / 0.05), wob = 0.85 + 0.15 * Math.sin(elapsed * 55);
   for (const [m, w, o] of [[lzCore, 0.45, 0.9], [lzGlow, 1.6, 0.32]]) {
     m.position.copy(_muz).add(_hit).multiplyScalar(0.5); m.lookAt(_hit);
@@ -2401,13 +2426,13 @@ function lzDamage(tw, R) { // um "tique" do feixe: todos os que a faixa apanha a
   if (NET.on && isFFA()) for (const p of NET.peers.values()) {
     if (p.st !== 'play' || p.hp <= 0 || mate(p)) continue;
     if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]), hb = f.hb + R, hv = f.hv + R; BA[0] = p.fly[0] - hb; BA[1] = p.fly[1] - hv; BA[2] = p.fly[2] - hb; BB[0] = p.fly[0] + hb; BB[1] = p.fly[1] + hv; BB[2] = p.fly[2] + hb; }
-    else { const h = 0.03 + R + (p.stance === 'prone' ? 0.022 : 0); BA[0] = p.pos.x - h; BA[1] = p.pos.y; BA[2] = p.pos.z - h; BB[0] = p.pos.x + h; BB[1] = p.pos.y + p.h * 1.05 + R; BB[2] = p.pos.z + h; }
+    else { const h = (0.03 + (p.stance === 'prone' ? 0.022 : 0)) * BODY + R; BA[0] = p.pos.x - h; BA[1] = p.pos.y; BA[2] = p.pos.z - h; BB[0] = p.pos.x + h; BB[1] = p.pos.y + p.h * 1.05 + R; BB[2] = p.pos.z + h; }
     const t = rayBox(O, Dv, BA, BB, tw); if (!(t < tw)) continue;
     _tmp.copy(_d).multiplyScalar(t).add(_o);
     if (p.inv) { sparks(_tmp, 0x8fe8ff, 3, 0.5); continue; }
     n++; sparks(_tmp, p.fly ? 0xffd060 : 0xff6040, p.fly ? 6 : 3, 0.7);
-    const d = Math.min(35, per * (p.fly ? LZ.veh : 1)); // aviões e helicópteros levam o triplo
-    netSend({ t: 'pvp', to: p.id, d: Math.round(d * 10) / 10, head: 0, aw: 0, y: r3(p.fly ? 0 : Math.min(p.h * 0.5, 0.04)) });
+    foeSee(p); const d = Math.min(35, per * (p.fly ? LZ.veh : 1)); // aviões e helicópteros levam o triplo
+    netSend({ t: 'pvp', to: p.id, d: Math.round(d * 10) / 10, head: 0, aw: 0, y: r3(p.fly ? 0 : p.h * 0.5) });
   }
   if (n) { if (!LZ.hit) { LZ.hit = true; shotsHit++; } hitm.className = ''; hitmT = 0.12; hitm.style.opacity = '1'; if ((LZ.hitS -= LZ.tick) <= 0) { LZ.hitS = 0.3; SFX.hitBot(); } }
 }
@@ -2587,7 +2612,7 @@ function revMarks() {
     let s = REV_MK[n++];
     if (!s) { s = new T.Sprite(new T.SpriteMaterial({ map: revTex, depthTest: false, depthWrite: false, fog: false, transparent: true })); s.renderOrder = 9; scene.add(s); REV_MK.push(s); }
     const k = Math.max(1, Math.min(10, camera.position.distanceTo(pos) / 0.5)); // longe continua do mesmo tamanho no ecrã
-    s.scale.set(0.03 * k, 0.03 * k, 1); s.position.set(pos.x, pos.y + 0.08 + 0.015 * k + Math.sin(elapsed * 5) * 0.006 * k, pos.z);
+    s.scale.set(0.03 * k, 0.03 * k, 1); s.position.set(pos.x, pos.y + 0.08 * BODY + 0.015 * k + Math.sin(elapsed * 5) * 0.006 * k, pos.z);
     s.material.opacity = 0.7 + 0.3 * Math.sin(elapsed * 6); s.visible = true;
   });
   for (let i = n; i < REV_MK.length; i++) REV_MK[i].visible = false;
@@ -2614,7 +2639,7 @@ function heroPos(pos) { const p = nearestPlayer(pos); return p ? p.pos : P.pos; 
 function botName(b) { return b.big ? (b.art || 'a') + ' ' + b.label : 'um ' + b.label; }
 function botSrc(bi) { const b = bots[bi]; return b ? { name: botName(b), bi } : { name: 'fogo inimigo', bi: -1 }; }
 function botLOS(b, pl) { const tp = pl.pos;
-  O[0] = b.pos.x; O[1] = b.pos.y + 0.075; O[2] = b.pos.z;
+  O[0] = b.pos.x; O[1] = b.pos.y + 0.075 * BODY; O[2] = b.pos.z;
   _bd.set(tp.x - O[0], tp.y + pl.h * 0.6 - O[1], tp.z - O[2]);
   const dist = _bd.length(); _bd.divideScalar(dist);
   Dv[0] = _bd.x; Dv[1] = _bd.y; Dv[2] = _bd.z;
@@ -2631,7 +2656,7 @@ function spawnShot(px, py, pz, vx, vy, vz, bi, sty = 0, dmg = CFG.bot.dmg, big =
 // tiro de um bot (ang = desvio em radianos para os leques dos bosses); cada fação tem a sua cor, velocidade e dano
 function botShoot(b, pl, ang = 0) { const tp = pl.pos;
   const B = CFG.bot, sc = b.mesh.scale.x, spr = b.spr != null ? b.spr : B.spread, big = b.big ? 1.6 : 1;
-  const mz = _mz2.set(Math.sin(b.yaw) * 0.05 * sc, b.big ? b.hh * 0.6 : 0.065, Math.cos(b.yaw) * 0.05 * sc).add(b.pos);
+  const mz = _mz2.set(Math.sin(b.yaw) * 0.05 * sc, b.big ? b.hh * 0.6 : 0.065 * BODY, Math.cos(b.yaw) * 0.05 * sc).add(b.pos);
   _pc.set(tp.x, tp.y + pl.h * 0.55, tp.z).sub(mz).normalize();
   if (ang) _pc.applyAxisAngle(_yUp, ang);
   _pc.x += (Math.random() - 0.5) * spr * 2; _pc.y += (Math.random() - 0.5) * spr; _pc.z += (Math.random() - 0.5) * spr * 2;
@@ -2804,9 +2829,9 @@ function aura(css) {
 }
 const ALLY_SPAWN = [[1.25, 6.65], [1.75, 6.65], [1.2, 6.15], [1.8, 6.15]];
 const allies = ALLY_DEFS.map((d, i) => {
-  const mesh = rigMesh(d.geo, allyMat, RIG.human); mesh.scale.setScalar(d.scale); scene.add(mesh);
+  const mesh = rigMesh(d.geo, allyMat, RIG.human); mesh.scale.setScalar(d.scale * BODY); scene.add(mesh);
   return { def: d, mesh, tag: label(d.name, d.css), zzz: label('zZz KO', '#9cf'), aura: aura(d.css), i,
-    pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028, h: 0.123 * d.scale, ground: false, yaw: Math.PI,
+    pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028 * BODY, h: 0.123 * d.scale * BODY, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
 });
 // RAID: bots aliados só para completar a equipa: TEAM_N lugares, menos os jogadores que estão na sala (a solo: 3; com 2 jogadores: 2; com 3: 1)
@@ -2842,13 +2867,34 @@ function placeAlly(a, dt = 0) {
   a.aura.visible = !a.dead && a.ko <= 0; // brilho (aura) à volta dos aliados
   a.aura.position.set(a.pos.x, a.pos.y + a.h * 0.55, a.pos.z);
   a.aura.material.opacity = 0.55 + 0.25 * Math.sin(elapsed * 5 + a.i);
-  a.zzz.position.set(a.pos.x, a.pos.y + 0.08 + Math.sin(elapsed * 4) * 0.01, a.pos.z);
+  a.zzz.position.set(a.pos.x, a.pos.y + 0.08 * BODY + Math.sin(elapsed * 4) * 0.01, a.pos.z);
 }
 function lineClear(ax, ay, az, bx, by, bz) {
   O[0] = ax; O[1] = ay; O[2] = az; _bd.set(bx - ax, by - ay, bz - az);
   const dist = _bd.length(); if (dist < 1e-4) return true; _bd.divideScalar(dist);
   Dv[0] = _bd.x; Dv[1] = _bd.y; Dv[2] = _bd.z;
   return rayWorld(O, Dv, dist) >= dist - 0.01;
+}
+// dano de área: só passa se a explosão "vir" algum ponto do corpo (pés, tronco, cabeça, lados). Móvel inteiro pelo meio = 0 de dano
+function blastHits(at, x, y, z, h, r, up = 0.015) { // up: sobe o centro, se houver espaço, para o próprio chão da cratera não tapar
+  O[0] = at.x; O[1] = at.y + 0.002; O[2] = at.z; Dv[0] = 0; Dv[1] = 1; Dv[2] = 0;
+  const oy = at.y + rayWorld(O, Dv, up), L = Math.hypot(x - at.x, z - at.z) || 1, sx = (z - at.z) / L * r * 0.8, sz = -(x - at.x) / L * r * 0.8;
+  const see = (px, py, pz) => { // começa 4 mm à frente: o centro pode estar encostado à face onde rebentou
+    const dx = px - at.x, dy = py - oy, dz = pz - at.z, d = Math.hypot(dx, dy, dz); if (d < 0.008) return true;
+    Dv[0] = dx / d; Dv[1] = dy / d; Dv[2] = dz / d; O[0] = at.x + Dv[0] * 0.004; O[1] = oy + Dv[1] * 0.004; O[2] = at.z + Dv[2] * 0.004;
+    return rayWorld(O, Dv, d - 0.004) >= d - 0.005;
+  };
+  return see(x, y + h * 0.55, z) || see(x, y + h * 0.9, z) || see(x, y + h * 0.2, z) || see(x + sx, y + h * 0.55, z + sz) || see(x - sx, y + h * 0.55, z - sz);
+}
+const blastBot = (at, b) => blastHits(at, b.pos.x, b.pos.y, b.pos.z, b.hh, b.hr);
+function blastPeer(at, q) { // outro jogador, a pé ou a pilotar
+  if (!q.fly) return blastHits(at, q.pos.x, q.pos.y, q.pos.z, q.h, CFG.pr);
+  const f = acV(FLEET[q.ft] || FLEET[1]); return blastHits(at, q.fly[0], q.fly[1] - f.hv, q.fly[2], f.hv * 2, f.hb);
+}
+let coverT = -9;
+function coverFX(at) { // um móvel aguentou a explosão por ti: aviso discreto e baque abafado
+  if (elapsed - coverT < 0.6 && elapsed >= coverT) return; coverT = elapsed;
+  addFeed('🛡 COBERTURA: explosão bloqueada'); SFX.at(at); SFX.thud(0.7); SFX.at(null);
 }
 function nearestEnemy(p) {
   let best = Infinity, tgt = null;
@@ -2861,6 +2907,7 @@ function nearestEnemy(p) {
 }
 function damageBot(b, dmg, by, aw) { // acertos feitos por ti (arma, Chipmunk, AWP)
   if (!b.alive) return;
+  if (!ALLY_DEFS.some((d) => d.name === by)) foeSee(b); // os golpes dos aliados também passam por aqui
   b.hT = elapsed; b.hx = b.pos.x - camera.position.x; b.hz = b.pos.z - camera.position.z; // para onde o tiro empurra (recuo / queda)
   if (isAuth()) return damageBotAuth(b, dmg, by);
   b.flash = 0.08; SFX.hitBot();
@@ -3035,7 +3082,7 @@ function updateThrows(dt) {
     th.m.rotation.x += dt * (th.kind === 'bill' ? 6 : 14); th.m.rotation.y += dt * 9;
     if (th.life <= 0 || tw < L) { th.m.visible = false; if (th.life > 0) sparks(p, 0xcccccc, 4, 0.4); continue; }
     if (th.kind === 'bill') {
-      if (state === 'play' && Math.hypot(p.x - P.pos.x, p.y - (P.pos.y + P.h * 0.5), p.z - P.pos.z) < (CHIP.state === 'flying' ? 0.1 : 0.05)) {
+      if (state === 'play' && Math.hypot(p.x - P.pos.x, p.y - (P.pos.y + P.h * 0.5), p.z - P.pos.z) < (CHIP.state === 'flying' ? 0.1 : 0.05 * BODY)) {
         th.m.visible = false; sparks(p, 0xffffff, 10, 0.6); SFX.paper(1);
         if (shieldBlocks(-th.v.x, -th.v.z)) { blockFX(p); continue; }
         hurt(12, 0.12, { name: 'a BERTS (conta das Finanças)', bi: th.bi });
@@ -3043,7 +3090,7 @@ function updateThrows(dt) {
       }
       for (const a of allies) {
         if (a.ko > 0 || a.dead || a.off) continue;
-        if (Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z) < 0.055) {
+        if (Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z) < 0.055 * BODY) {
           th.m.visible = false; if (isAuth()) { a.ko = 15; a.vel.set(0, 0, 0); a.leap = false; a.target = null; }
           a.hT = elapsed; a.hx = th.v.x; a.hz = th.v.z; // cai para onde a conta o empurrou
           sparks(p, 0xffffff, 12, 0.7); SFX.ko(sfxVol(p)); break;
@@ -3101,7 +3148,7 @@ function screamHit(d) { // a frente da onda chegou a ti
   const covered = !lineClear(WAVE.x, WAVE.y + b.hh * 0.85, WAVE.z, P.pos.x, P.pos.y + P.h * 0.6, P.pos.z);
   const shielded = shieldBlocks(WAVE.x - P.pos.x, WAVE.z - P.pos.z);
   const what = D.berts ? 'berro' : 'fogo';
-  if (shielded) { blockFX(_tmp.set(P.pos.x, P.pos.y + 0.06, P.pos.z), 0.35); addFeed('o ESCUDO aguentou o ' + what + '!'); hurt(base * 0.08, 0, src); }
+  if (shielded) { blockFX(_tmp.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z), 0.35); addFeed('o ESCUDO aguentou o ' + what + '!'); hurt(base * 0.08, 0, src); }
   else if (covered) { addFeed('abrigado do ' + what + '!'); hurt(base * 0.15, 0, src); }
   else { addFeed((D.berts ? 'BERRO DA BERTS' : 'ONDA DE FOGO') + '! (salta a onda!)'); hurt(base * (D.berts ? 1 : 1.2), 0, src); }
 }
@@ -3274,31 +3321,32 @@ function applyRaid(A, Bp, tg) {
   RAID.dur = Math.max(0.5, RAID.a.distanceTo(RAID.b) / 1.9);
   tg.slice(0, markers.length).forEach((t, k) => {
     const p = new T.Vector3(t[0], t[1], t[2]), marker = markers[k];
-    marker.position.set(p.x, p.y + 0.003, p.z); marker.visible = true;
-    RAID.targets.push({ p, fireAt: t[3], fired: false, marker });
+    const from = new T.Vector3().lerpVectors(RAID.a, RAID.b, t[3]); from.y -= 0.03; // de onde o rocket vai sair (igual em todos os PCs)
+    _tmp.subVectors(p, from); const L = _tmp.length(), tw = sweep(from, _tmp, L);
+    if (tw > 0.05 && tw < L - 0.02) p.copy(from).addScaledVector(_tmp, (tw - 0.01) / L); // há um móvel no caminho: rebenta nele
+    marker.position.set(p.x, groundBelow(p.x, p.y + 0.005, p.z) + 0.003, p.z); marker.visible = true;
+    RAID.targets.push({ p, from, fireAt: t[3], fired: false, marker });
   });
   SFX.engine(0.01);
 }
 function explode(p) {
   blast(p, 0.42, { dust: 0x9a8a74 }); // bola de fogo, fumo, poeira, cratera, destroços e som
   const R = RAID_R;
-  const dp = Math.hypot(p.x - P.pos.x, p.y - (P.pos.y + 0.05), p.z - P.pos.z);
+  const dp = Math.hypot(p.x - P.pos.x, p.y - (P.pos.y + P.h * 0.5), p.z - P.pos.z);
   if (dp < 2.5) P.shake = Math.max(P.shake, 0.5 * (1 - dp / 2.5));
-  // cobertura: se houver um móvel entre a explosão e ti, o dano cai muito
-  const covered = !lineClear(p.x, p.y + 0.06, p.z, P.pos.x, P.pos.y + P.h * 0.6, P.pos.z);
-  if (dp < R && state === 'play') {
-    hurt((10 + 55 * (1 - dp / R)) * (covered ? 0.12 : 1), 0, { name: 'o ATAQUE AÉREO', bi: -1, plane: true, point: p.clone() });
-    if (covered) addFeed('abrigado! dano reduzido');
+  if (dp < R && state === 'play') { // atrás de cobertura total não há dano
+    if (blastHits(p, P.pos.x, P.pos.y, P.pos.z, P.h, P.r, 0.06)) hurt(10 + 55 * (1 - dp / R), 0, { name: 'o ATAQUE AÉREO', bi: -1, plane: true, point: p.clone() });
+    else coverFX(p);
   }
   if (isAuth()) for (const a of allies) {
     if (a.dead || a.off) continue;
     const d = Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z);
-    const cov = !lineClear(p.x, p.y + 0.06, p.z, a.pos.x, a.pos.y + 0.06, a.pos.z);
+    if (d >= R) continue; const cov = !blastHits(p, a.pos.x, a.pos.y, a.pos.z, a.h, a.r, 0.06);
     if (d < R && !cov) { a.hT = elapsed; a.hx = a.pos.x - p.x; a.hz = a.pos.z - p.z; } // o sopro atira-o para longe
     if (d < 0.35 && !cov) { feedAll(a.def.name + ' foi abatido pelo avião'); a.dead = true; a.ko = 0; a.vel.set((a.pos.x - p.x) * 6, 2.5, (a.pos.z - p.z) * 6); a.leap = false; SFX.ko(1); }
     else if (d < R && !cov) { a.ko = Math.max(a.ko, 6); a.target = null; }
   }
-  if (isAuth()) for (const b of bots) if (b.alive && Math.hypot(p.x - b.pos.x, p.y - b.pos.y, p.z - b.pos.z) < 0.6) damageBotAuth(b, b.big ? 6 : 3, 'O AVIÃO');
+  if (isAuth()) for (const b of bots) if (b.alive && Math.hypot(p.x - b.pos.x, p.y - b.pos.y, p.z - b.pos.z) < 0.6 && blastHits(p, b.pos.x, b.pos.y, b.pos.z, b.hh, b.hr, 0.06)) damageBotAuth(b, b.big ? 6 : 3, 'O AVIÃO');
 }
 const raidEl = $('raid');
 function updateRaid(dt) {
@@ -3324,7 +3372,7 @@ function updateRaid(dt) {
     if (!tg.fired && f >= tg.fireAt) {
       tg.fired = true;
       const r = rockets.find((x) => !x.on); if (!r) continue;
-      r.from.copy(plane.position); r.from.y -= 0.03; r.to.copy(tg.p); r.t = 0; r.dur = Math.max(0.15, r.from.distanceTo(r.to) / 5);
+      r.from.copy(tg.from); r.to.copy(tg.p); r.t = 0; r.dur = Math.max(0.15, r.from.distanceTo(r.to) / 5);
       r.on = true; r.m.visible = true; r.m.position.copy(r.from); r.m.lookAt(r.to); r.marker = tg.marker;
       SFX.rocket(Math.max(0.2, 1 - dp / 4));
     }
@@ -4213,12 +4261,12 @@ function gunSmoke(p, v, c) {
 }
 // estilhaços da bala explosiva: dano à volta do impacto (menos ao alvo direto, que já levou o tiro)
 function gunSplash(at, R, dmg, bot0, peer0, who) {
-  for (const b of bots) if (b.alive && b !== bot0 && b.pos.distanceTo(at) < R + b.hr) damageBot(b, dmg, 'O ' + who);
+  for (const b of bots) if (b.alive && b !== bot0 && b.pos.distanceTo(at) < R + b.hr && blastBot(at, b)) damageBot(b, dmg, 'O ' + who);
   if (!NET.on || !isFFA()) return;
   for (const q of NET.peers.values()) {
     if (q === peer0 || q.st !== 'play' || q.hp <= 0 || mate(q) || !projTarget(q.id, _pt)) continue;
-    const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05; if (_pt.distanceTo(at) - hb > R) continue;
-    if (q.inv) continue; netSend({ t: 'pvp', to: q.id, d: Math.round(Math.min(35, dmg * 10) * 10) / 10, k: 1 }); hitm.className = ''; hitmT = 0.1; hitm.style.opacity = '1';
+    const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05 * BODY; if (_pt.distanceTo(at) - hb > R || !blastPeer(at, q)) continue;
+    if (q.inv) continue; foeSee(q); netSend({ t: 'pvp', to: q.id, d: Math.round(Math.min(35, dmg * 10) * 10) / 10, k: 1 }); hitm.className = ''; hitmT = 0.1; hitm.style.opacity = '1';
   }
 }
 // avião muito danificado perde potência e manobrabilidade (até -15% abaixo de 40% de vida)
@@ -4665,15 +4713,15 @@ function projKill(p, at, hitWorld) {
   netEv({ e: 'px', n: p.n, k: p.kind === 'msl' ? 1 : bomb ? 3 : 2, p: [r3(at.x), r3(at.y), r3(at.z)] });
   const R = bomb ? BOMB_R() : p.kind === 'msl' ? 0.38 : 0.28; let any = false;
   for (const b of bots) if (b.alive) { // alvos no chão (co-op): bombas e rockets também contam
-    const dd = b.pos.distanceTo(at); if (dd < R + b.hr) { damageBot(b, (bomb ? 6 : p.kind === 'msl' ? 4.5 : 2.5) * (1 - 0.5 * dd / R) * (b.big ? 2 : 1), 'O ' + CHIP.spec.short); any = true; }
+    const dd = b.pos.distanceTo(at); if (dd < R + b.hr && blastBot(at, b)) { damageBot(b, (bomb ? 6 : p.kind === 'msl' ? 4.5 : 2.5) * (1 - 0.5 * dd / R) * (b.big ? 2 : 1), 'O ' + CHIP.spec.short); any = true; }
   }
   if (!isFFA()) { if (any) { shotsHit++; hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; } return; }
   for (const q of NET.peers.values()) { // dano por área, mais forte no centro (o alvo direto leva tudo)
     if (q.st !== 'play' || q.hp <= 0 || mate(q) || !projTarget(q.id, _pt)) continue;
-    const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb : 0.05, dd = Math.max(0, _pt.distanceTo(at) - hb * 0.6);
-    if (dd > R) continue;
+    const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb : 0.05 * BODY, dd = Math.max(0, _pt.distanceTo(at) - hb * 0.6);
+    if (dd > R || !blastPeer(at, q)) continue;
     if (q.inv) { sparks(_pt, 0x8fe8ff, 6, 0.5); continue; }
-    const d = Math.round(10 * p.dmg * (1 - 0.6 * dd / R)) / 10; any = true;
+    const d = Math.round(10 * p.dmg * (1 - 0.6 * dd / R)) / 10; any = true; foeSee(q);
     netSend({ t: 'pvp', to: q.id, d, k: 1 });
   }
   if (any) { shotsHit++; hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; SFX.hitBot(); }
@@ -5131,7 +5179,7 @@ function awpFire() {
   const pr = NET.on ? rayPeers(r.t) : null; if (pr && pr.p) { r.t = pr.t; r.bot = null; }
   _hit.copy(_d).multiplyScalar(r.t).add(_o);
   if (P.scope) _muz.set(0, -0.012, -0.03).applyQuaternion(camera.quaternion).add(_o);
-  else _muz.set(0.022, -0.02, -0.05).applyQuaternion(camera.quaternion).add(_o);
+  else _muz.set(0.022 * BODY, -0.02 * BODY, -0.05 * BODY).applyQuaternion(camera.quaternion).add(_o);
   spawnBeam(_muz, _hit, 0xfff4d0, 0.006); netFire(_muz, _hit, 3);
   flash.visible = true; flash.life = 0.06; muzLight.position.copy(_muz); muzLight.intensity = 2.4; P.shake = Math.max(P.shake, 0.12);
   if (r.bot) {
@@ -5448,10 +5496,10 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   for (const [zz, c] of [[11.6, 0xf0f0f0], [11.74, 0xf0f0f0]]) wa('plain', 1.04, 0, zz, 1.3, 0.08, zz + 0.1, c);
   GW.plain.cyl('y', 1.22, 0.14, 10.75, 0.15, 0.28, 0x2f9a4a, 16); so(1.07, 0, 10.6, 1.37, 0.28, 10.9);  // balde verde
   wa('plain', 1.04, 0, 10.98, 1.07, 1.35, 11.01, 0xb02020);                // esfregona (cabo)
-  wa('cloth', 1.12, 0.28, 10.65, 1.32, 0.36, 10.85, 0xe8e6dc, NS);
+  wa('cloth', 1.12, 0.28, 10.65, 1.32, 0.36, 10.85, 0xe8e6dc);
   wa('plain', 1.04, 0, 11.12, 1.07, 1.3, 11.15, 0xb02020); wa('plain', 1.05, 0, 11.05, 1.22, 0.07, 11.25, 0xe8c020); // vassoura
   wa('plain', 2.58, 1.05, 12.6, 2.6, 1.15, 12.68, 0xf8f8f8, NS); wa('plain', 1.0, 1.05, 5.5, 1.02, 1.15, 5.58, 0xf8f8f8, NS); // interruptores
-  // ---- obstáculos no chão do corredor (cobertura para os bonecos de 10 cm) ----
+  // ---- obstáculos no chão do corredor (cobertura para os bonecos de 12 cm) ----
   // Só junto às paredes: o meio (x 1,405–2,245) fica livre para a aeronave-bomba do payload (x = 1,825, asas ±0,29, raio de captura 0,45) e para o Chipmunk.
   const CARD = 0xb88a52, TAPE = 0xd9c79c, OLIVE = 0x4a5236, OLV2 = 0x3c432c;
   wa('plain', 1.05, 0, 5.45, 1.38, 0.24, 5.9, CARD, { ts: 0.5 });                  // caixa de cartão com outra mais pequena por cima (sobe-se em 2 saltos)
@@ -5459,7 +5507,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   for (const [y0, y1, z0, z1] of [[0.24, 0.243, 5.45, 5.52], [0.24, 0.243, 5.8, 5.9], [0.38, 0.383, 5.52, 5.8]]) wa('plain', 1.2, y0, z0, 1.24, y1, z1, TAPE, NS); // fita-cola
   wa('plain', 1.38, 0.08, 5.56, 1.383, 0.17, 5.74, 0xf2eee2, NS); wa('plain', 1.383, 0.11, 5.6, 1.385, 0.14, 5.7, 0x2a2a2a, NS); // etiqueta
   wa('cloth', 2.28, 0, 6.6, 2.56, 0.3, 6.92, OLIVE);                                // mochila militar encostada à parede dos quartos
-  wa('cloth', 2.27, 0.25, 6.58, 2.57, 0.33, 6.8, OLV2, NS);                         // aba
+  wa('cloth', 2.27, 0.25, 6.58, 2.57, 0.33, 6.8, OLV2);                         // aba
   wa('cloth', 2.31, 0.03, 6.92, 2.53, 0.19, 7.0, OLV2);                             // bolso lateral
   for (const zz of [6.65, 6.84]) { wa('plain', 2.274, 0.04, zz, 2.28, 0.27, zz + 0.03, 0x262a1e, NS); wa('plain', 2.27, 0.2, zz - 0.004, 2.276, 0.225, zz + 0.034, METAL, NS); } // correias e fivelas
   wa('plain', 2.274, 0.1, 6.72, 2.276, 0.14, 6.8, 0x1c2440, NS);                    // fita com o nome
@@ -5468,9 +5516,9 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
     wa('plain', x0 - 0.002, y0 + 0.004, z0 + 0.01, x0, y1 - 0.004, z1 - 0.01, 0xf2ecd8, NS); // folhas
   }
   wa('plain', 2.27, 0, 9.95, 2.57, 0.34, 10.4, 0x2a6ab0, { ts: 0.4 });             // cesto da roupa de plástico (cobertura alta)
-  wa('plain', 2.26, 0.34, 9.94, 2.58, 0.37, 10.41, 0x2f74c0, NS);                   // rebordo
+  wa('plain', 2.26, 0.34, 9.94, 2.58, 0.37, 10.41, 0x2f74c0);                   // rebordo
   for (let y = 0.06; y < 0.31; y += 0.06) for (const [z0, z1] of [[9.99, 10.15], [10.2, 10.36]]) wa('plain', 2.267, y, z0, 2.27, y + 0.025, z1, 0x163a66, NS); // ranhuras
-  wa('cloth', 2.3, 0.33, 9.98, 2.52, 0.41, 10.22, 0xe8e4d8, NS); wa('cloth', 2.32, 0.33, 10.18, 2.55, 0.39, 10.38, 0x5a6a3a, NS); wa('cloth', 2.2, 0, 10.2, 2.27, 0.012, 10.42, 0x2a2e3a, NS); // roupa e uma meia caída
+  wa('cloth', 2.3, 0.33, 9.98, 2.52, 0.41, 10.22, 0xe8e4d8); wa('cloth', 2.32, 0.33, 10.18, 2.55, 0.39, 10.38, 0x5a6a3a); wa('cloth', 2.2, 0, 10.2, 2.27, 0.012, 10.42, 0x2a2e3a, NS); // roupa e uma meia caída
   for (const [x, z] of [[1.105, 12.11], [1.195, 12.11], [1.105, 12.2], [1.195, 12.2], [1.105, 12.29], [1.195, 12.29]]) { // pack de 6 garrafas de água de 1,5 L
     GW.plain.cyl('y', x, 0.15, z, 0.044, 0.3, 0xb6dcef, 12); GW.plain.cyl('y', x, 0.17, z, 0.0455, 0.08, 0x1a5ab8, 12);
     GW.plain.cyl('y', x, 0.31, z, 0.016, 0.03, 0x2a6ad0, 8);
@@ -5480,8 +5528,8 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   GW.plain.cyl('z', 1.32, 0.045, 12.68, 0.044, 0.3, 0xb6dcef, 12); GW.plain.cyl('z', 1.32, 0.045, 12.66, 0.0455, 0.08, 0x1a5ab8, 12); // uma garrafa caída
   so(1.275, 0, 12.53, 1.365, 0.09, 12.83);
   wa('plain', 2.3, 0, 12.15, 2.58, 0.17, 12.43, 0x4e5a34, { ts: 0.4 });            // caixa de munições verde-oliva
-  wa('plain', 2.295, 0.17, 12.145, 2.585, 0.19, 12.435, 0x434e2c, NS);              // tampa
-  wa('plain', 2.43, 0.19, 12.22, 2.45, 0.21, 12.36, 0x2a2e22, NS);                  // pega
+  wa('plain', 2.295, 0.17, 12.145, 2.585, 0.19, 12.435, 0x434e2c);              // tampa
+  wa('plain', 2.43, 0.19, 12.22, 2.45, 0.21, 12.36, 0x2a2e22);                  // pega
   wa('plain', 2.296, 0.07, 12.2, 2.3, 0.1, 12.38, 0xe8c020, NS);                    // marcação amarela
   wa('plain', 2.29, 0.12, 12.27, 2.296, 0.17, 12.31, METAL, NS);                    // fecho
   for (const zz of [6.7, 9.2, 11.8]) { GW.glow.cyl('y', 1.8, YH - 0.004, zz, 0.07, 0.006, 0xfffbec, 16); GW.plain.cyl('y', 1.8, YH - 0.002, zz, 0.085, 0.004, 0xdedede, 16); }
@@ -5516,7 +5564,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   part(1.58, 0.15, 1.62, 1.35); part(0.3, 1.33, 0.92, 1.37); part(2.28, 1.33, 2.9, 1.37);
   for (const [x, zz] of [[0.9, 1.35], [1.6, 1.35], [2.3, 1.35]]) foot(x, zz);
   leaf(0.92, 1.37, 1, 1.25, 0x9c1a2c); leaf(2.28, 1.37, -1, 0.45, 0x9c1a2c);
-  GW.plain.cyl('x', 1.6, 2.02, 1.35, 0.016, 2.6, METAL, 8);                // varão de cima
+  GW.plain.cyl('x', 1.6, 2.02, 1.35, 0.016, 2.6, METAL, 8); so(0.3, 2.004, 1.334, 2.9, 2.036, 1.366);                // varão de cima
   for (const [x0, x1, xc] of [[0.35, 1.53, 0.98], [1.67, 2.85, 2.25]]) {
     wa('plain', x0, 0, 0.2, x1, 0.03, 1.28, 0xf6f6f4);                     // base de duche (degrau de 3 cm: sobe-se a andar)
     wa('plain', xc - 0.04, 0.03, 0.7, xc + 0.04, 0.032, 0.78, 0x8a8a8a, NS); // ralo
@@ -5524,15 +5572,15 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
     wa('plain', xc - 0.05, 1.98, 0.15, xc + 0.05, 2.02, 0.26, METAL);       // chuveiro
     wa('plain', xc - 0.06, 1.0, 0.15, xc + 0.06, 1.1, 0.2, METAL);          // misturadora
     wa('plain', x1 - 0.2, 1.1, 0.15, x1, 1.12, 0.32, 0xeeeeee);              // prateleira do sabonete
-    GW.plain.cyl('x', (x0 + x1) / 2, 1.98, 1.2, 0.01, x1 - x0, METAL, 6);   // varão da cortina
+    GW.plain.cyl('x', (x0 + x1) / 2, 1.98, 1.2, 0.01, x1 - x0, METAL, 6); so(x0, 1.97, 1.19, x1, 1.99, 1.21);   // varão da cortina
   }
   for (let i = 0; i < 5; i++) wa('cloth', 0.36 + i * 0.08, 0.15, 1.13 + (i % 2) * 0.05, 0.44 + i * 0.08, 1.97, 1.17 + (i % 2) * 0.05, 0xf2f0e8); // cortina 1 (corrida a um lado)
   for (let i = 0; i < 6; i++) wa('cloth', 2.37 + i * 0.08, 0.2, 1.13 + (i % 2) * 0.05, 2.45 + i * 0.08, 1.97, 1.17 + (i % 2) * 0.05, 0xf2f0e8);
   wa('tY', 0.3, 0, 1.37, 2.9, 0.005, 1.7, WHT, { solid: false, ts: 0.2 });   // faixa amarela no chão
   // champôs na prateleira, chinelos à porta dos chuveiros, toalha por cima da porta, saco da roupa
-  for (const [x, h, c] of [[1.3, 0.2, 0x3a8ad0], [1.38, 0.16, 0xf0f0f0], [2.62, 0.18, 0xe07a20], [2.7, 0.22, 0x20a060]]) wa('plain', x, 1.12, 0.17, x + 0.06, 1.12 + h, 0.23, c, NS);
+  for (const [x, h, c] of [[1.3, 0.2, 0x3a8ad0], [1.38, 0.16, 0xf0f0f0], [2.62, 0.18, 0xe07a20], [2.7, 0.22, 0x20a060]]) wa('plain', x, 1.12, 0.17, x + 0.06, 1.12 + h, 0.23, c);
   for (const [x, z, c] of [[0.62, 1.8, 0x1a3a8a], [0.75, 1.82, 0x1a3a8a], [2.0, 1.95, 0x202020], [2.12, 1.9, 0x202020]]) wa('plain', x, 0, z, x + 0.1, 0.025, z + 0.27, c);
-  wa('cloth', 2.0, 1.72, 1.38, 2.27, 2.03, 1.42, 0xe8e4d8, NS);                // toalha por cima da porta 2
+  wa('cloth', 2.0, 1.72, 1.38, 2.27, 2.03, 1.42, 0xe8e4d8);                // toalha por cima da porta 2
   wa('cloth', 2.35, 0, 4.4, 2.78, 0.42, 4.85, 0x5a6a3a);                       // saco da roupa (cobertura junto à porta)
   wa('cloth', 2.4, 0.42, 4.45, 2.72, 0.48, 4.8, 0x4a5a30);
   // sanitas (fundo da casa de banho): frente em z = 16,6
@@ -5542,7 +5590,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   part(2.0, ZF, 2.04, ZD - 0.15); part(1.13, ZF - 0.02, 1.3, ZF + 0.02); part(2.73, ZF - 0.02, 2.9, ZF + 0.02);
   for (const x of [2.02, 2.8]) foot(x, ZF);
   leaf(1.3, ZF - 0.02, 1, -1.35, 0x2c3c86); leaf(2.73, ZF - 0.02, -1, -0.5, 0x2c3c86);
-  GW.plain.cyl('x', 2.02, 2.02, ZF, 0.016, 1.8, METAL, 8);
+  GW.plain.cyl('x', 2.02, 2.02, ZF, 0.016, 1.8, METAL, 8); so(1.12, 2.004, ZF - 0.016, 2.92, 2.036, ZF + 0.016);
   for (const xc of [1.585, 2.46]) {
     wa('plain', xc - 0.12, 0, ZD - 0.75, xc + 0.12, 0.36, ZD - 0.2, 0xf4f4f2);     // pé da sanita
     wa('plain', xc - 0.18, 0.3, ZD - 0.78, xc + 0.18, 0.4, ZD - 0.25, 0xf4f4f2);   // tampo
@@ -5560,7 +5608,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
     wa('plain', 0.3, 0.82, z0 - 0.02, 0.88, 0.86, z1 + 0.02, GRAN, { ts: 0.4 });
     for (const zz of [z0 + (z1 - z0) * 0.28, z0 + (z1 - z0) * 0.72]) {
       GW.plain.cyl('y', 0.57, 0.862, zz, 0.19, 0.006, 0xf8f8f8, 18); GW.plain.cyl('y', 0.57, 0.864, zz, 0.15, 0.003, 0xd8dcdc, 18);
-      wa('plain', 0.33, 0.86, zz - 0.02, 0.37, 0.97, zz + 0.02, METAL); wa('plain', 0.33, 0.95, zz - 0.012, 0.44, 0.97, zz + 0.012, METAL, NS); // torneira
+      wa('plain', 0.33, 0.86, zz - 0.02, 0.37, 0.97, zz + 0.02, METAL); wa('plain', 0.33, 0.95, zz - 0.012, 0.44, 0.97, zz + 0.012, METAL); // torneira
     }
     wa('plain', 0.3, 1.0, z0 + 0.05, 0.31, 1.86, mEnd - 0.05, 0x8d9ca8, NS);   // espelho
     wa('plain', 0.31, 1.88, z0 + 0.15, 0.39, 1.97, mEnd - 0.15, 0xe6e6e6); wa('glow', 0.39, 1.9, z0 + 0.17, 0.392, 1.95, mEnd - 0.17, 0xfff6dc, NS);
@@ -5583,7 +5631,7 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   for (const zz of [13.4, 13.48]) wa('plain', 2.84, 0, zz, 2.88, YH, zz + 0.04, 0xf4f4f4);            // canos brancos
   // ---- luzes fluorescentes no teto ----
   for (const zz of [2.4, 4.2, 14.3, 16.0]) {
-    wa('plain', 0.9, YH - 0.1, zz - 0.05, 2.3, YH - 0.04, zz + 0.05, 0xd8dadc, NS);
+    wa('plain', 0.9, YH - 0.1, zz - 0.05, 2.3, YH - 0.04, zz + 0.05, 0xd8dadc);
     wa('glow', 0.95, YH - 0.11, zz - 0.035, 2.25, YH - 0.1, zz + 0.035, 0xf4f8ff, NS);
   }
   // ---- rampas (tábuas) para os lavatórios ----
@@ -6356,7 +6404,7 @@ function armRay(W, sp, k) { // uma bala (ou um bago da caçadeira): k = 0 é o q
   const tw = rayWorld(O, Dv, 10), r = rayBots(tw, IS_TOUCH_ACTIVE && !P.scope && !W.pel);
   const pr = NET.on ? rayPeers(r.t) : null; if (pr && pr.p) { r.t = pr.t; r.bot = null; }
   _hit.copy(_d).multiplyScalar(r.t).add(_o);
-  _muz.set(0.022, -0.02, -0.05).applyQuaternion(camera.quaternion).add(_o);
+  _muz.set(0.022 * BODY, -0.02 * BODY, -0.05 * BODY).applyQuaternion(camera.quaternion).add(_o);
   spawnBeam(_muz, _hit, 0xffe2a0, W.pel ? 0.0014 : 0.0022); if (!k) netFire(_muz, _hit, W.c);
   if (r.bot) {
     if (!k || !W.pel) shotsHit++; const b = r.bot;
@@ -6390,7 +6438,7 @@ function swordAttack() {
     n++; _hit.set(b.pos.x, b.pos.y + b.hh * 0.6, b.pos.z); sparks(_hit, 0xff3030, 12, 0.8); damageBot(b, W.botDmg, 'TU');
   }
   if (NET.on && isFFA()) for (const p of NET.peers.values()) {
-    if (p.st !== 'play' || p.hp <= 0 || p.fly || mate(p) || !swordReach(p.pos.x, p.pos.y, p.h, p.pos.z, 0.03)) continue;
+    if (p.st !== 'play' || p.hp <= 0 || p.fly || mate(p) || !swordReach(p.pos.x, p.pos.y, p.h, p.pos.z, CFG.pr)) continue;
     _hit.set(p.pos.x, p.pos.y + p.h * 0.6, p.pos.z);
     if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); continue; }
     const back = Math.sin(P.yaw) * Math.sin(p.yaw) + Math.cos(P.yaw) * Math.cos(p.yaw) > 0.45; // pelas costas: mata
@@ -6556,14 +6604,14 @@ function nameTag(text, css, rp) {
   s.scale.set(0.09, 0.014, 1); s.renderOrder = 5; scene.add(s); return s;
 }
 function dropTag(s) { scene.remove(s); s.material.map.dispose(); s.material.dispose(); }
-const meBody = rigMesh(null, undefined, RIG.rufa); wear(meBody, RUFA.DEFAULT); meBody.scale.setScalar(0.82); meBody.visible = false; scene.add(meBody); addKit(meBody);
+const meBody = rigMesh(null, undefined, RIG.rufa); wear(meBody, RUFA.DEFAULT); meBody.scale.setScalar(0.82 * BODY); meBody.visible = false; scene.add(meBody); addKit(meBody);
 const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
 
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
   let p = NET.peers.get(id); if (p) return p;
   const color = safeColor(d.color), name = cleanName(d.name), tm = d.tm === 1 ? 1 : d.tm === 0 ? 0 : -1;
-  const mesh = rigMesh(null, undefined, RIG.rufa); wear(mesh, d.o); mesh.scale.setScalar(0.82); mesh.visible = false; scene.add(mesh); addKit(mesh);
+  const mesh = rigMesh(null, undefined, RIG.rufa); wear(mesh, d.o); mesh.scale.setScalar(0.82 * BODY); mesh.visible = false; scene.add(mesh); addKit(mesh);
   const rp = typeof d.rp === 'number' ? d.rp : -1;
   p = { id, name, color, rp, tm, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), tagCss({ tm, color }), rp), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
@@ -6588,7 +6636,8 @@ function peerState(m) {
   p.npos.set(v[0], v[1], v[2]); p.nyaw = v[3]; p.hp = Math.max(0, Math.min(100, +m.hp || 0));
   if (!p.seen || (st === 'play' && p.st !== 'play')) { p.pos.copy(p.npos); p.yaw = p.nyaw; p.seen = true; }
   if (st !== p.st) { if (st === 'dead') p.fall = 0; p.st = st; renderLobby(); }
-  p.chute = !!m.ch; p.fly = nums(m.f, 6); p.ft = p.fly && m.f.length > 6 && FLEET[m.f[6] | 0] ? m.f[6] | 0 : -1; p.liv = p.fly && m.f.length > 9 ? Math.min(1, Math.max(0, m.f[9] | 0)) : 0; // pintura (Chipmunk azul raro) p.ahp = p.fly && m.f.length > 10 ? Math.max(0, Math.min(100, m.f[10] | 0)) : null; // vida da aeronave (dano visível)
+  p.chute = !!m.ch; p.fly = nums(m.f, 6); p.ft = p.fly && m.f.length > 6 && FLEET[m.f[6] | 0] ? m.f[6] | 0 : -1; p.liv = p.fly && m.f.length > 9 ? Math.min(1, Math.max(0, m.f[9] | 0)) : 0; // pintura (Chipmunk azul raro)
+  p.ahp = p.fly && m.f.length > 10 ? Math.max(0, Math.min(100, m.f[10] | 0)) : null; // vida da aeronave (dano visível)
   const e7 = p.fly && m.f.length > 7 ? Math.max(0, +m.f[7] | 0) : 60; p.ab = e7 >= 1000; p.thr = Math.min(1, (e7 % 1000) / 100); p.gp = p.fly && m.f.length > 8 ? Math.max(0, Math.min(1, (+m.f[8] || 0) / 10)) : 1; p.inv = !!m.iv; p.mu = !!m.mu; p.stance = p.fly ? 'stand' : STANCES[m.cr | 0] || 'stand'; p.h = CFG.ph * STANCE[p.stance].h; p.sd = !!m.sd; p.aw = !!m.aw; p.kn = !!m.kn;
 }
 function peerAudio() { // motores dos outros: os 3 mais perto, posicionados e com Doppler; passagem rasante = sopro
@@ -6634,7 +6683,7 @@ function updatePeers(dt) {
       setKit(m, CHAMP.ids.has(p.id), p.sd && p.st === 'play', p.aw && p.st === 'play', p.kn && p.st === 'play', p.wp);
       p.lie += ((p.stance === 'prone' && p.st === 'play' ? 1 : 0) - p.lie) * (1 - Math.exp(-dt * 12)); // deitado de barriga para baixo
       m.rotation.set(p.lie * Math.PI / 2, p.yaw + Math.PI, 0, 'YXZ');
-      if (p.lie > 0.001) { m.position.x += Math.sin(p.yaw) * 0.05 * p.lie; m.position.z += Math.cos(p.yaw) * 0.05 * p.lie; m.position.y += 0.016 * p.lie; }
+      if (p.lie > 0.001) { m.position.x += Math.sin(p.yaw) * 0.05 * BODY * p.lie; m.position.z += Math.cos(p.yaw) * 0.05 * BODY * p.lie; m.position.y += 0.016 * BODY * p.lie; }
       if (p.st === 'dead') { if (!m.rig.rag) rigFall(m, Math.sin(p.yaw) + (Math.random() - 0.5) * 0.8, Math.cos(p.yaw) + (Math.random() - 0.5) * 0.8); } // cai de costas
       else if (m.rig.rag) rigReset(m);
       rigAnim(m, dt, p.pos.x, p.pos.y, p.pos.z, p.yaw + Math.PI, { crouch: p.stance === 'crouch' && p.st === 'play' ? 1 : 0, armed: true });
@@ -6773,7 +6822,7 @@ function netEvent(m) {
     }
     case 'died': {
       const p = NET.peers.get(m.from | 0); if (!p) break;
-      if (isFFA() && !mate(p)) spawnSkull(p.pos.x, p.pos.y + 0.14, p.pos.z); // jogadores contra jogadores: caveira nos inimigos
+      if (isFFA() && !mate(p)) spawnSkull(p.pos.x, p.pos.y + 0.14 * BODY, p.pos.z); // jogadores contra jogadores: caveira nos inimigos
       if ((m.kp | 0) === NET.id) { P.kills++; SFX.kill(); hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; if (isFFA() && state === 'play') { P.hp = Math.min(CFG.hp, P.hp + 20); updateHUD(); addFeed('+20 HP'); } addFeed('✝ ELIMINASTE ' + p.name + '!'); voiceDeath(p.id, p.name); }
       else addFeed('✝ ' + p.name + ' foi abatido ' + por(cleanTxt(m.by, 40)));
       break;
@@ -6789,6 +6838,10 @@ function netEvent(m) {
     case 'px': { // explosão de um míssil/rocket de outro jogador
       const q = PROJ.find((x) => x.on && !x.own && x.n === (m.n | 0)), at = nums(m.p, 3);
       if (q) { q.on = false; q.m.visible = false; if (q.snd) { q.snd.stop(); q.snd = null; } }
+      if (at && isFFA() && state === 'play' && CHIP.state !== 'flying' && !(P.inv > 0) && !mate(NET.peers.get(m.from | 0))) { // quem dispara não conta o dano se houver cobertura: aqui só o aviso
+        _h2.set(at[0], at[1], at[2]); const R = m.k === 3 ? BOMB_R() : m.k === 1 ? 0.38 : 0.28;
+        if (_h2.distanceTo(_tmp.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z)) < R && !blastHits(_h2, P.pos.x, P.pos.y, P.pos.z, P.h, P.r)) coverFX(_h2);
+      }
       if (at && (q || !PXSEEN.includes(m.n | 0))) projBoom(_o2.set(at[0], at[1], at[2]), m.k === 1, m.k === 3, m.k === 3); // se já explodiu aqui (parede), não repete
       break;
     }
@@ -6818,7 +6871,7 @@ function rayPeers(maxT) {
     if (p.st !== 'play' || p.hp <= 0) continue;
     if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]), hb = f.hb, hv = f.hv; BA[0] = p.fly[0] - hb; BA[1] = p.fly[1] - hv; BA[2] = p.fly[2] - hb; BB[0] = p.fly[0] + hb; BB[1] = p.fly[1] + hv * 1.1; BB[2] = p.fly[2] + hb; }
     else { // a altura segue a postura; deitado, o corpo estende-se na direção em que olha
-      const lie = p.stance === 'prone' ? 0.022 : 0, hx = 0.03 + lie * Math.abs(Math.sin(p.yaw)), hz = 0.03 + lie * Math.abs(Math.cos(p.yaw));
+      const lie = p.stance === 'prone' ? 0.022 * BODY : 0, hx = CFG.pr + lie * Math.abs(Math.sin(p.yaw)), hz = CFG.pr + lie * Math.abs(Math.cos(p.yaw));
       BA[0] = p.pos.x - hx; BA[1] = p.pos.y; BA[2] = p.pos.z - hz; BB[0] = p.pos.x + hx; BB[1] = p.pos.y + p.h * 1.05; BB[2] = p.pos.z + hz;
     }
     const t = rayBox(O, Dv, BA, BB, best);
@@ -6829,8 +6882,8 @@ function rayPeers(maxT) {
 function pvpHit(p, dist, mult, aw, fs, quiet) { // o dano é aplicado no PC do jogador atingido (fs: queda de dano da arma; quiet: bagos da caçadeira depois do 1.º)
   if (!isFFA() || mate(p)) return; // co-op e colegas do payload: zero fogo amigo
   if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); return; } // proteção de spawn
-  const fall = fallOf(dist, fs);
-  const head = !p.fly && (p.stance === 'prone' ? (p.pos.x - _hit.x) * Math.sin(p.yaw) + (p.pos.z - _hit.z) * Math.cos(p.yaw) > 0.027 : _hit.y - p.pos.y > (p.stance === 'crouch' ? 0.041 : 0.078));
+  foeSee(p); const fall = fallOf(dist, fs);
+  const head = !p.fly && (p.stance === 'prone' ? (p.pos.x - _hit.x) * Math.sin(p.yaw) + (p.pos.z - _hit.z) * Math.cos(p.yaw) > 0.027 * BODY : _hit.y - p.pos.y > (p.stance === 'crouch' ? 0.041 : 0.078) * BODY);
   const d = aw ? 100 : Math.round(100 * mult * fall * (head ? 2 : 1)) / 10; // AWP: um tiro mata
   if (!quiet) shotsHit++; sparks(_hit, head ? 0xff3030 : 0xffe080, head ? 14 : quiet ? 4 : 8, 0.8);
   hitm.className = head ? 'head' : ''; hitmT = 0.15; hitm.style.opacity = '1';
@@ -7277,7 +7330,7 @@ function netOn(m) {
     case 'pvp': { // levaste um tiro de outro jogador
       const p = NET.peers.get(m.from | 0), d = Math.min(m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 35, +m.d || 0); // AWP, facada nas costas e espada: até 100; k: míssil/rocket (explosão)
       if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || !isFFA() || mate(p)) break;
-      if (shieldBlocks(p.pos.x - P.pos.x, p.pos.z - P.pos.z)) { blockFX(_tmp.set(P.pos.x, P.pos.y + 0.06, P.pos.z), m.aw ? 1.5 : m.kn ? 0.3 : m.sw ? 0.6 : 0.1 + d * 0.012); break; } // AWP no escudo = guard break
+      if (shieldBlocks(p.pos.x - P.pos.x, p.pos.z - P.pos.z)) { blockFX(_tmp.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z), m.aw ? 1.5 : m.kn ? 0.3 : m.sw ? 0.6 : 0.1 + d * 0.012); break; } // AWP no escudo = guard break
       P.lastKn = m.kn ? p.id : 0; // gun race: morrer à facada custa um nível
       FFA.dmgBy.set(p.id, elapsed); netRaw({ t: 'took', by: p.id, d: Math.round(Math.min(d, Math.max(0, P.hp)) * 10) / 10 });
       hurt(d, 0.15, { name: p.name, pid: p.id, bi: -1 });
@@ -7400,12 +7453,11 @@ function roomClock() { // relógio do deathmatch / dogfight no cabeçalho da sal
   info.textContent = isTdm() && TDM.wait ? 'à espera de jogadores: ' + TDM.n + '/' + TDM.max + ' · começa quando a sala encher · ' + who : isFFA() ? (FFA.over ? 'acabou · JOGAR = nova ronda · ' : 'faltam ' + mmss(Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000))) + ' · ') + who : who;
 }
 setInterval(() => { if (!$('ovStart').hidden && NET.on) roomClock(); }, 1000);
-function updatePlayersHUD() {
+function updatePlayersHUD() { // só colegas: a vida dos adversários aparece na barra ao apontar (foeTick)
   const el = $('players'); el.textContent = '';
   if (!NET.on) return;
   const line = (name, color, txt) => { const d = document.createElement('div'); d.style.color = color; d.textContent = name + ' ' + txt; el.appendChild(d); };
-  line('TU', NET.color, state === 'play' ? '♥' + Math.ceil(Math.max(0, P.hp)) : STATE_NAME[STATE_CODE[state] || 0]);
-  for (const p of NET.peers.values()) line(p.name, p.color, p.st === 'play' ? '♥' + Math.ceil(p.hp) : STATE_NAME[STATE_CODE[p.st] || 0]);
+  for (const p of NET.peers.values()) if (!isFFA() || mate(p)) line(p.name, p.color, p.st === 'play' ? '♥' + Math.ceil(p.hp) : STATE_NAME[STATE_CODE[p.st] || 0]);
 }
 // ================= CONTA (Nome + PIN) E VESTIÁRIO =================
 const ACC = { me: null, saved: null, outfit: RUFA.DEFAULT, quiet: false, prefT: 0, create: false, ready: false }; // me = perfil vindo do servidor; saved = { name, token }
@@ -7988,7 +8040,7 @@ function camClamp(o, want) { // a câmara não atravessa móveis nem paredes
 }
 function killerPoint(src, out) {
   const kp = src && src.pid ? NET.peers.get(src.pid) : null;
-  if (kp) return kp.fly && kp.st === 'play' ? out.set(kp.fly[0], kp.fly[1], kp.fly[2]) : out.set(kp.pos.x, kp.pos.y + 0.06, kp.pos.z);
+  if (kp) return kp.fly && kp.st === 'play' ? out.set(kp.fly[0], kp.fly[1], kp.fly[2]) : out.set(kp.pos.x, kp.pos.y + 0.06 * BODY, kp.pos.z);
   const b = src && src.bi >= 0 ? bots[src.bi] : null;
   if (b) return out.set(b.pos.x, b.pos.y + b.hh * 0.6, b.pos.z);
   if (src && src.plane && plane.visible) return out.copy(plane.position);
@@ -8044,7 +8096,7 @@ function updateDeathCam(dt) {
   if (t > (isFFA() ? 2 : 6.5)) finishDeathCam(); // deathmatch: renasce em 2 s
 }
 function finishDeathCam() {
-  if (state !== 'dead') return;
+  if (state !== 'dead' || !ovQuit.hidden) return; // à espera da resposta a "Sair da partida?"
   if (!isFFA()) endGame(false);
   else if (isAir()) { if (!AIR.open && !FFA.over) airPickOpen(() => { if (state === 'dead' && !FFA.over) { resetPlayer(); startPlay(); } }, 10); } // dogfight: escolhe a próxima aeronave
   else if (!FFA.over) { resetPlayer(); startPlay(); }
@@ -8082,7 +8134,7 @@ function updateSpec(dt) {
       camClamp(_sv3.set(f[0], f[1] + 0.06, f[2]), cam);
     } else { // por cima do ombro
       const bx = Math.sin(p.yaw), bz = Math.cos(p.yaw);
-      lk.set(p.pos.x - bx * 0.25, p.pos.y + 0.07, p.pos.z - bz * 0.25);
+      lk.set(p.pos.x - bx * 0.25, p.pos.y + 0.07 * BODY, p.pos.z - bz * 0.25);
       cam.set(p.pos.x + bx * 0.32, p.pos.y + 0.17, p.pos.z + bz * 0.32);
       camClamp(_sv3.set(p.pos.x, p.pos.y + 0.08, p.pos.z), cam);
     }
@@ -8170,7 +8222,7 @@ addEventListener('gamepaddisconnected', (e) => {
 addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
 addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
 function padTargets() { // o que se pode escolher no ecrã aberto
-  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
+  return [...document.querySelectorAll(!ovQuit.hidden ? '#ovQuit button' : '.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
 }
 function padFocus(el) {
   if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
@@ -8191,7 +8243,7 @@ function padNear(from, els, dir) { // o mais próximo nessa direção (navegaç�
   return best;
 }
 function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/analógico escolhe, A carrega, B volta
-  const els = padTargets(), main = ['btnResume', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
+  const els = padTargets(), main = ['btnQuitNo', 'btnResume', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
   if (PAD.f && !els.includes(PAD.f)) padFocus(null);
   if (MENU.open && !PAD.f) padFocus($('buyList').querySelector('button.own') || els[0] || null); // menu de armas: começa na arma que tens na mão
   const ax = g.axes, b = (i) => g.buttons[i] && g.buttons[i].pressed;
@@ -8275,7 +8327,7 @@ const clock = new T.Clock();
 function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   updateChip(dt);
   if (P.inPlane && CHIP.state === 'flying') { input.jump = false; chipFly(dt); } else { P.inPlane = false; walk(dt); }
-  updateHeat(dt);
+  updateHeat(dt); foeTick(dt);
   // mira vermelha quando aponta a um bot
   aimRay(); const ab = rayBots(rayWorld(O, Dv, 10), false).bot;
   crossEl.className = ab ? 'on' : '';

@@ -21,14 +21,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 [hidden]{display:none!important}
 #c{position:fixed;inset:0;width:100%;height:100%;height:100dvh;height:var(--vh,100dvh);display:block;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #hud{position:fixed;inset:0;pointer-events:none}
-#hpBox{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 9px;background:rgba(0,0,0,.5);border-radius:3px;pointer-events:none;--hc:#4fd64f}
-#hpIco{font:bold 20px "Courier New",monospace;color:var(--hc);text-shadow:1px 1px 0 #000;line-height:1}
-#hpWrap{position:relative;width:240px;height:14px;border:2px solid #fff;background:#3a0808;box-shadow:0 0 0 1px #000}
+#hpBox{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:min(260px,36vw);pointer-events:none;--hc:#4fd64f}
+#hpWrap,#foeWrap{position:relative;height:6px;border-radius:3px;overflow:hidden;background:rgba(0,0,0,.6);box-shadow:0 0 0 1px rgba(0,0,0,.7)}
+#foe{position:absolute;left:0;right:0;bottom:calc(100% + 7px);text-align:center;font-size:13px;font-weight:bold;line-height:1.3;color:#fff;text-shadow:1px 1px 0 #000;white-space:nowrap;opacity:0}#foeWrap{height:4px;margin-top:2px}#foeBar{display:block;height:100%;background:#ff4a3a}
 #hpWrap i{position:absolute;left:0;top:0;bottom:0;width:100%}#hpLag{background:#ffe9a0}#hpBar{background:var(--hc)}
-#hpWrap:after,#bossWrap:after,#chipWrap:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 55%),repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.55) calc(10% - 2px) 10%)}
-#hpTxt{font:bold 19px "Courier New",monospace;color:#fff;text-shadow:1px 1px 0 #000;min-width:3ch;text-align:right}
-#hpBox.hit #hpBar{background:#fff}#hpBox.low{animation:hpLow .8s ease-in-out infinite}#hpBox.low #hpTxt{color:#ff5a48}
-@keyframes hpLow{50%{background:rgba(150,0,0,.55)}}
+#bossWrap:after,#chipWrap:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 55%),repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.55) calc(10% - 2px) 10%)}
+#hpTxt{position:absolute;right:calc(100% + 7px);top:50%;transform:translateY(-50%);font:bold 13px "Courier New",monospace;color:#fff;text-shadow:1px 1px 0 #000}
+#hpBox.hit #hpBar{background:#fff}#hpBox.low #hpWrap{animation:hpLow .8s ease-in-out infinite}#hpBox.low #hpTxt{color:#ff5a48}
+@keyframes hpLow{50%{box-shadow:0 0 0 2px #ff3b30}}
 #feed{position:absolute;left:14px;top:132px;font-size:13px;line-height:1.4;white-space:pre;text-shadow:1px 1px 0 #000;color:#ffd23a}
 #allies:empty,#players:empty{display:none}
 #allies{position:absolute;left:12px;top:52px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:3px;font-size:14px;line-height:1.35;white-space:pre;text-shadow:1px 1px 0 #000;color:#dfe}
@@ -110,6 +110,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 .ov button{font:bold 20px "Courier New",monospace;padding:12px 34px;border:3px solid #fff;background:#c0281e;color:#fff;
   cursor:pointer;letter-spacing:2px;box-shadow:4px 4px 0 #000}
 .ov button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+#ovQuit{z-index:40;background:rgba(0,0,0,.6)}#ovQuit>div{padding:18px 22px;border:2px solid #fff;border-radius:8px;background:#141a14;max-width:92vw}#ovQuit h2{font-size:20px;margin-bottom:14px}#ovQuit button{font-size:16px;padding:10px 20px}#btnQuitNo#btnQuitNo{background:#2b3a26}
 #ovWin h1{animation:pulse .6s steps(2) infinite}
 @keyframes pulse{50%{color:#fff}}
 #touch{position:fixed;inset:0;pointer-events:none}
@@ -343,7 +344,7 @@ html,body{overscroll-behavior:none}
 @media (max-height:500px),(max-width:900px){
   .ov table,#tabB#tabB table{font-size:12px;margin:4px auto 8px}#board td,#board th,#tabB td,#tabB th,#lbTab td,#lbTab th{padding:3px 7px}
   .touch #radar{width:104px;height:104px;top:54px}.touch #players{top:162px;font-size:11px}.touch #count{font-size:15px}
-  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpWrap{width:150px;height:11px}.touch #hpBox{bottom:46px;padding:3px 7px}.touch #hpTxt{font-size:15px}.touch #hpIco{font-size:16px}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
+  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpBox{bottom:46px;width:min(150px,30vw)}.touch #foe{font-size:12px}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
   .touch #chipHud{width:min(34vw,240px);font-size:11px;top:78px}
   .touch #fhud{font-size:11px}.touch #fhSpd{right:84px}.touch #fhAlt{left:84px}.touch #fhG{right:84px}.touch #fhThr{left:84px;width:40px}
 }
@@ -404,7 +405,7 @@ html,body{overscroll-behavior:none}
 
 <div id="hud" hidden>
   <div id="scope" hidden></div>
-  <div id="hpBox"><b id="hpIco">✚</b><div id="hpWrap"><i id="hpLag"></i><i id="hpBar"></i></div><b id="hpTxt">100</b></div>
+  <div id="hpBox"><div id="foe"><span id="foeName"></span><div id="foeWrap"><i id="foeBar"></i></div></div><div id="hpWrap"><i id="hpLag"></i><i id="hpBar"></i></div><b id="hpTxt">100</b></div>
   <div id="count">BOTS 0</div>
   <canvas id="radar" width="176" height="176"></canvas>
   <div id="fps">FPS --</div>
@@ -598,6 +599,7 @@ html,body{overscroll-behavior:none}
 <div id="ovPick" class="ov" hidden><h1>ESCOLHE A AERONAVE</h1><div id="pickGrid"></div><p id="pickT"></p></div>
 <div id="revTxt" hidden></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ESPECTAR</button><button class="small quit">SAIR PARA O MENU</button></div>
+<div id="ovQuit" class="ov" role="dialog" aria-modal="true" aria-labelledby="quitT" hidden><div><h2 id="quitT">Sair da partida?</h2><div class="row"><button id="btnQuitYes">Confirmar</button><button id="btnQuitNo">Cancelar</button></div></div></div>
 <div id="ovErr" class="ov" hidden><h1>ERRO</h1><p id="errTxt"></p></div>
 
 <!-- Three.js r149 (MIT, (c) 2010-2023 Three.js Authors) embutido: verificado contra o SRI sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R -->
