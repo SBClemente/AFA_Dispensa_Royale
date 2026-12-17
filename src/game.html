@@ -3716,7 +3716,7 @@ function eggSet(b, on) { // ovo da Rainha-Mãe: um lugar de minion que não anda
   b.maxHp = Math.round((2 + 0.25 * (VAGA.w || 1)) * 10) / 10; b.hh = 0.036 * BODY; b.hov = b.chase = b.hop0 = b.shieldF = false; b.hatch = EGG_T;
 }
 const EGG_GEO = eggGeo(), EGG_T = 7;
-function callAir() { if (!RAID.on) { startRaid(); feedAll('📻 o GENERAL chamou um ATAQUE AÉREO!'); } }
+function callAir() { const t = elapsed - (RAID.t0 || -99); if (!RAID.on && (t > AIR_GEN || t < 0)) { startRaid(); feedAll('📻 o GENERAL chamou um ATAQUE AÉREO!'); } } // no máximo um a cada AIR_GEN s
 function bossBlink(b) { // REI-FEITICEIRO: teletransporta-se para o sítio mais longe dos jogadores
   const pl = playerSpots(); let best = null, bd = -1;
   for (const c of BOSS_SPOTS) {
@@ -3843,6 +3843,8 @@ function weakFX(b, k) { // faíscas cinzentas = protegido, amarelas = ponto frac
 const plane = new T.Mesh(new T.BufferGeometry(), allyMat); plane.visible = false; scene.add(plane); // Alpha Jet (modelo feito com a frota)
 const RAID = { on: false, t: 0, dur: 1, next: 30, a: new T.Vector3(), b: new T.Vector3(), targets: [] };
 const RAID_R = 0.7; // raio da explosão (m)
+// 17/12 (Miguel: "demasiado frequentes e OP"): de 20 s (online) / 30 s (sozinho) passou para AIR_T; dano máximo de 65 para AIR_DMG; o General só chama um a cada AIR_GEN s
+const AIR_T = { on: 40, off: 50 }, AIR_DMG = [6, 30], AIR_GEN = 25;
 const markerGeo = new T.RingGeometry(RAID_R * 0.85, RAID_R, 32).rotateX(-Math.PI / 2);
 const markers = [], rockets = [];
 for (let i = 0; i < 8; i++) {
@@ -3861,7 +3863,7 @@ function surfaceY(x, z) { // altura da superfície por baixo de (x,z)
   const t = rayWorld(O, Dv, 2.4); return t < 2.4 ? 2.3 - t : 0;
 }
 function resetRaid() {
-  RAID.on = false; RAID.next = NET.on ? 20 : 30; RAID.targets.length = 0; plane.visible = false;
+  RAID.on = false; RAID.next = NET.on ? AIR_T.on : AIR_T.off; RAID.targets.length = 0; plane.visible = false;
   for (const m of markers) m.visible = false;
   for (const r of rockets) { r.on = false; r.m.visible = false; }
   fxClear();
@@ -3904,7 +3906,7 @@ function explode(p) {
   const dp = Math.hypot(p.x - P.pos.x, p.y - (P.pos.y + P.h * 0.5), p.z - P.pos.z);
   if (dp < 2.5) P.shake = Math.max(P.shake, 0.5 * (1 - dp / 2.5));
   if (dp < R && state === 'play') { // atrás de cobertura total não há dano
-    if (blastHits(p, P.pos.x, P.pos.y, P.pos.z, P.h, P.r, 0.06)) hurt(10 + 55 * (1 - dp / R), 0, { name: 'o ATAQUE AÉREO', bi: -1, plane: true, point: p.clone() });
+    if (blastHits(p, P.pos.x, P.pos.y, P.pos.z, P.h, P.r, 0.06)) hurt(AIR_DMG[0] + AIR_DMG[1] * (1 - dp / R), 0, { name: 'o ATAQUE AÉREO', bi: -1, plane: true, point: p.clone() });
     else coverFX(p);
   }
   if (isAuth()) for (const a of allies) {
@@ -3912,8 +3914,8 @@ function explode(p) {
     const d = Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z);
     if (d >= R) continue; const cov = !blastHits(p, a.pos.x, a.pos.y, a.pos.z, a.h, a.r, 0.06);
     if (d < R && !cov) { a.hT = elapsed; a.hx = a.pos.x - p.x; a.hz = a.pos.z - p.z; } // o sopro atira-o para longe
-    if (d < 0.35 && !cov) { feedAll(a.def.name + ' foi abatido pelo avião'); a.dead = true; a.ko = 0; a.vel.set((a.pos.x - p.x) * 6, 2.5, (a.pos.z - p.z) * 6); a.leap = false; SFX.ko(1); }
-    else if (d < R && !cov) { a.ko = Math.max(a.ko, 6); a.target = null; }
+    if (d < 0.25 && !cov) { feedAll(a.def.name + ' foi abatido pelo avião'); a.dead = true; a.ko = 0; a.vel.set((a.pos.x - p.x) * 6, 2.5, (a.pos.z - p.z) * 6); a.leap = false; SFX.ko(1); }
+    else if (d < R && !cov) { a.ko = Math.max(a.ko, 4); a.target = null; }
   }
   if (isAuth()) for (const b of bots) if (b.alive && Math.hypot(p.x - b.pos.x, p.y - b.pos.y, p.z - b.pos.z) < 0.6 && blastHits(p, b.pos.x, b.pos.y, b.pos.z, b.hh, b.hr, 0.06)) damageBotAuth(b, b.big ? 6 : 3, 'O AVIÃO');
 }
@@ -3947,7 +3949,7 @@ function updateRaid(dt) {
     }
   }
   if (f >= 1 && RAID.targets.every((t) => t.fired) && !rockets.some((r) => r.on)) {
-    RAID.on = false; RAID.next = NET.on ? Math.max(0.5, 20 - (elapsed - (RAID.t0 || 0))) : 30; plane.visible = false; SFX.engine(0);
+    RAID.on = false; RAID.next = NET.on ? Math.max(0.5, AIR_T.on - (elapsed - (RAID.t0 || 0))) : AIR_T.off; plane.visible = false; SFX.engine(0);
   }
 }
 
