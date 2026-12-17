@@ -90,6 +90,8 @@ window.MOBILE = (() => {
         if (b.id === 'btnMore') { layer.classList.toggle('more'); continue; }
         if (b.id === 'btnProne') { P.prone = !P.prone; input.crouch = false; layer.classList.remove('more'); continue; }
         if (b.id === 'btnCrouch') { input.crouch = P.prone || !input.crouch; P.prone = false; layer.classList.remove('more'); continue; }
+        if (b.id === 'btnLamp') { G.lamp(); continue; }
+        if (b.id === 'btnNvg') { G.nvg(); continue; }
         if (HOLD[b.id]) { held.set(t.identifier, b); b.classList.add('down'); HOLD[b.id][0](); looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
         if (t.clientX < innerWidth / 2) {
           if (stick.id !== null) continue;
@@ -169,9 +171,9 @@ window.MOBILE = (() => {
         if (!show) return;
         assist();
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
-        const mic = G.mic, key = [fly, input.crouch, P.prone, G.board, mic, P.shield, OPT.simple].join();
+        const mic = G.mic, key = [fly, input.crouch, P.prone, G.board, mic, P.shield, OPT.simple, P.fl, P.nv].join();
         if (key === last) return; last = key;
-        layer.classList.toggle('fly', fly); layer.classList.toggle('simple', OPT.simple); $('btnShield').classList.toggle('on', !!P.shield); $('btnMore').classList.toggle('on', input.crouch || P.prone); $('btnProne').classList.toggle('on', P.prone); $('btnCrouch').classList.toggle('on', input.crouch); $('btnMBoard').classList.toggle('on', G.board);
+        layer.classList.toggle('fly', fly); layer.classList.toggle('simple', OPT.simple); $('btnShield').classList.toggle('on', !!P.shield); $('btnMore').classList.toggle('on', input.crouch || P.prone); $('btnProne').classList.toggle('on', P.prone); $('btnCrouch').classList.toggle('on', input.crouch); $('btnLamp').classList.toggle('on', !!P.fl); $('btnNvg').classList.toggle('on', !!P.nv); $('btnMBoard').classList.toggle('on', G.board);
         const mb = $('btnMMic'); mb.hidden = !mic; mb.classList.toggle('off', mic === 'off'); mb.classList.toggle('on', mic === 'talk');
       }
     };

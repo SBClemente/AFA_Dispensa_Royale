@@ -65,7 +65,9 @@ sudo ufw allow 8080/tcp
 
 ## Controlos
 - WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP, G3 e G36) · **R** recarrega · **B** menu de armas · só no RAID: **Q** ou **clique na roda do rato** escudo (o Q/E já não rodam a câmara a pé; as setas sim) (protege de frente e gasta stamina a bloquear; a 0 = GUARD BREAK)
-- Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F entrar/sair do Chipmunk
+- Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F lanterna (ao pé de um avião: entrar/sair)
+- **Modo noite** (só no quarto): dispara no interruptor da parede, ao pé da porta, para apagar ou acender a luz de toda a sala (espera de 4 s). **F** lanterna: vês melhor, mas os outros veem o facho. Apontada à cara de um adversário que esteja a olhar para ti, cega-o. Às escuras, os adversários sem lanterna não aparecem no radar nem com o nome por cima.
+- **N** visão noturna: só muda o teu ecrã, desliga a lanterna e encandeia com as luzes acesas. No telemóvel: botões LUZ e NVG.
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
 - Nas outras aeronaves (Dogfight, Free for all e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar

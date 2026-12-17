@@ -325,6 +325,11 @@ html,body{overscroll-behavior:none}
 #btnMore{right:202px;bottom:24px;width:50px;height:50px;background:rgba(0,0,0,.4);font-size:24px}
 #touch:not(.simple) #btnMore,#touch.fly #btnMore,#touch.simple:not(.more) #btnCrouch,#touch.simple:not(.more) #btnProne,#touch.simple:not(.more) #btnKnife{display:none}
 #touch.simple #btnCrouch{right:264px;bottom:20px}#touch.simple #btnKnife{right:264px;bottom:90px;width:60px;height:60px}#touch.simple #btnProne{right:264px;bottom:160px;width:60px;height:60px}
+#btnLamp,#btnNvg{right:auto;left:calc(170px + var(--sl));bottom:22px;width:48px;height:48px;background:rgba(0,0,0,.4);font-size:11px}#btnNvg{bottom:78px}#touch.fly #btnLamp{display:none}
+/* visão noturna: fósforo verde, vinheta e scanlines finas; com as luzes acesas (.glare) encandeia */
+#nvg{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 45%,rgba(0,14,4,.82) 100%),rgba(30,255,90,.13)}
+#blind{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at center,#fff 35%,#fff6dc 100%)} /* lanterna de outro jogador apontada à cara */
+#nvg.glare{background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,rgba(225,255,225,.5),rgba(120,255,140,.28) 70%,rgba(0,40,10,.6) 100%)}
 .tset{display:none;gap:6px 16px;font:14px system-ui,"Segoe UI",Roboto,sans-serif;text-align:left}.touch .tset{display:grid;grid-template-columns:auto auto;justify-content:center}
 .tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
@@ -403,6 +408,8 @@ html,body{overscroll-behavior:none}
 <body>
 <canvas id="c"></canvas>
 
+<div id="nvg" hidden></div>
+<div id="blind"></div>
 <div id="hud" hidden>
   <div id="scope" hidden></div>
   <div id="hpBox"><div id="foe"><span id="foeName"></span><div id="foeWrap"><i id="foeBar"></i></div></div><div id="hpWrap"><i id="hpLag"></i><i id="hpBar"></i></div><b id="hpTxt">100</b></div>
@@ -462,6 +469,8 @@ html,body{overscroll-behavior:none}
   <div id="btnBomb" class="tbtn">💣</div>
   <div id="btnCrouch" class="tbtn">AGACHAR</div>
   <div id="btnProne" class="tbtn">DEITAR</div>
+  <div id="btnLamp" class="tbtn">LUZ</div>
+  <div id="btnNvg" class="tbtn">NVG</div>
   <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
   <div id="btnUp" class="tbtn">SOBE</div>
   <div id="btnDown" class="tbtn">DESCE</div>
@@ -529,7 +538,7 @@ html,body{overscroll-behavior:none}
   </div>
   <div id="help" hidden>
     <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (robôs, zombies, militares, demónios, anjos) traz o seu boss; às vezes aparece a BERTS</div>
-    <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta stamina) · C/Ctrl agachar · Z/X deitar · Tab quadro · H mostrar/esconder controlos · M micro on/off (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · espaço saltar · no RAID: Q ou clique na roda escudo, e fica ao pé de um colega abatido para o reviver</span></div>
+    <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta stamina) · C/Ctrl agachar · Z/X deitar · Tab quadro · H mostrar/esconder controlos · M micro on/off (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · F lanterna | N visão noturna · espaço saltar · no RAID: Q ou clique na roda escudo, e fica ao pé de um colega abatido para o reviver</span></div>
     <div><b>ARMA</b>Headshot ×2 · perde força à distância · sobreaquece aos 30 tiros</div>
     <div><b>ALIADOS</b>Bots (Texas, Clems, Mats, Carms) completam a equipa até 4. Fica 3 s ao pé de um colega ou aliado caído para o reviver</div>
     <div><b>PERIGO</b>Avião a cada 30 s: abriga-te atrás de móveis. Berro da Berts e onda de fogo do Senhor do Inferno: salta por cima da onda, abriga-te ou ergue o escudo</div>
