@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-mOVTi1nw45t3l7mhlJrSFmNQKy2iinuh60zXG5rjlpo=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-nS59e8WnuZhHCcmUnE8exmURjAocOyHF/wnmZ2DV5qI=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-sTPXWVCNPmPFAMzv/H+yfkVexBlLPqIsQt9QH2PSW0w='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-mOVTi1nw45t3l7mhlJrSFmNQKy2iinuh60zXG5rjlpo=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-nS59e8WnuZhHCcmUnE8exmURjAocOyHF/wnmZ2DV5qI=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-dCKjofhCmYouEfFAb+0cAL1dLzimfhuN/5ciNb8/p5Q='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="a9ea1a3addef">
+<meta name="dr-build" content="4577dd41a63e">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -589,6 +589,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Som: mais limpo, eco por sala e balas a rasar · 17/12</h3><ul><li><b>Bugs corrigidos</b>: os motores e os canhões já não ficam a tocar com o separador em segundo plano, ao sair da sala ou ao renascer; o som volta sozinho depois de uma chamada no telemóvel; os filtros de cada tiro são desligados (não se acumulam ao fim de muito tempo de jogo). Há um limitador no fim da cadeia: nada satura, mesmo com o GAU-8, explosões e motores ao mesmo tempo.</li><li><b>Eco de cada espaço</b>: o quarto é seco e curto, a Sala 1 é metálica, as casas de banho têm o eco comprido do azulejo e o anfiteatro é largo. Quanto mais longe está o som, mais eco e menos som direto, também nos motores e no BRRRT dos outros (que continua a chegar com atraso: primeiro ouves os impactos, depois o rugido).</li><li><b>Balas a rasar</b>: os tiros dos bots que te passam rente (a pé ou a voar) fazem o estalo supersónico e o assobio do lado certo; os de .50 e canhão têm um estalo mais grave. As metralhadoras ganharam uma cauda grave a ecoar pela sala.</li></ul></article>
   <article><h3>Pesados mais fortes, ajuda à mira justa e tiros mais certeiros · 17/12</h3><ul><li><b>Pesados</b>: C-295M, P-3C e KC-390 com torre dupla .50 de arco largo (~80°); o C-130H passa a gunship com canhão rotativo de 25 mm a disparar de lado (arco de 90°, granadas explosivas). Todos com 8 bombas Mk 82 mais fortes e de recarga mais rápida, e mais blindagem. O Merlin dispara mais depressa e com mais dano pelas portas.</li><li><b>Ajuda à mira igual</b> no telemóvel e no comando (Xbox/PlayStation): o mesmo cone, a mesma travagem e o mesmo puxão, metade contra jogadores e a mesma tolerância das balas contra bots. No rato não há ajuda.</li><li><b>Menos dispersão</b>: todas as armas de infantaria têm o cone inato 35% mais fechado e abrem 30% menos a cada tiro (a caçadeira só 15%); a andar, a saltar e a correr o cone também fecha. As armas dos aviões dispersam 40% menos. O recuo fica igual.</li></ul></article>
   <article><h3>Gráficos: fim do z-fighting e das manchas pretas, frota com as cores reais da FAP · 17/12</h3><ul><li><b>Imagem estável</b>: a cena era desenhada com profundidade de 16 bits; passou a 24 bits (e a câmara em voo tem mais precisão). Acabaram as malhas a piscar, riscas e peças a desaparecer ao longe, sobretudo na Sala 1.</li><li><b>Dano visível novo</b>: em vez de blocos pretos, escoriações com metal à vista, furos de bala e fuligem por cima da pintura, sempre colados à superfície. O fumo sai do motor danificado e, com pouca vida, saltam faíscas.</li><li><b>Frota</b>: TB-30 cinzento escuro com laranja de alta visibilidade; F-16AM em dois cinzentos (Have Glass) com radome escuro e matrícula 15106; C-130H, C-295M, P-3C e KC-390 em cinzento tático com radome escuro, janelas e para-brisas do cockpit na fuselagem, porta da tripulação e matrícula na deriva (16805, 16707, 14808, 26901); cone MAD do P-3C; Merlin e Koala em cinzento escuro (Koala com faixas laranja); A-10C em dois cinzentos com o GAU-8 ao centro.</li></ul></article>
   <article><h3>RAID: bots mais fracos e à medida da equipa, esporos dos infetados e bónus com comando · 17/12</h3><ul><li><b>Bónus entre vagas com comando</b>: o bónus marcado fica com moldura amarela; ← → muda e A (ou ↑) confirma. Também dá para escolher morto ou a assistir.</li><li>Os <b>infetados</b> já não rebentam ao morrer: largam uma <b>nuvem de esporos</b>. Se estiveres perto quando um cai, perdes vida aos poucos durante uns segundos, até 10% da vida se estavas mesmo encostado.</li><li>Os <b>BOT 1, 2, 3</b> acertavam quase tudo. Agora falham mais (sobretudo ao longe), disparam mais devagar, tiram menos vida por tiro e demoram um pouco a reagir a um alvo novo, como um jogador normal.</li><li>O número de bots acompanha a <b>Equipa</b> escolhida no cartão do RAID: completam a equipa até esse número (equipa de 3 a solo: 2 bots; equipa de 1: nenhum). Há agora também equipa de 4.</li></ul></article>
@@ -2492,7 +2493,10 @@ const SFX = {
     // graves de cinema: prateleira larga abaixo de 160 Hz + murro aos 55 Hz (explosões, motores, canhões sentem-se no peito)
     this.bass = c.createBiquadFilter(); this.bass.type = 'lowshelf'; this.bass.frequency.value = 160; this.bass.gain.value = 6;
     this.punch = c.createBiquadFilter(); this.punch.type = 'peaking'; this.punch.frequency.value = 55; this.punch.Q.value = 1.1; this.punch.gain.value = 4;
-    this.out.connect(this.bass); this.bass.connect(this.punch); this.punch.connect(this.muf); this.muf.connect(this.comp); this.comp.connect(c.destination);
+    this.out.connect(this.bass); this.bass.connect(this.punch); this.punch.connect(this.muf); this.muf.connect(this.comp);
+    // limiter final (Fase 3): teto a -1 dB, ataque de 1 ms; nada passa de 0 dBFS mesmo com GAU-8 + explosões + motores ao mesmo tempo (sem clipping)
+    this.lim = c.createDynamicsCompressor(); this.lim.threshold.value = -1; this.lim.knee.value = 0; this.lim.ratio.value = 20; this.lim.attack.value = 0.001; this.lim.release.value = 0.12;
+    this.comp.connect(this.lim); this.lim.connect(c.destination);
     this.send = c.createGain(); this.conv = c.createConvolver(); this.wet = c.createGain();
     this.out.connect(this.send); this.send.connect(this.conv); this.conv.connect(this.wet); this.wet.connect(this.muf);
     this.curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; this.curve[i] = Math.tanh(x * 2.6) / Math.tanh(2.6); } // saturação suave (dá corpo aos graves)
@@ -2500,19 +2504,25 @@ const SFX = {
     const ch = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
     this.dst = this.out; this.room(this.roomSala);
   },
-  room(sala) { // eco: quarto pequeno (curto) ou sala de aula (mais longo e brilhante)
-    this.roomSala = sala; const c = this.ctx; if (!c) return;
-    const sr = c.sampleRate, dur = sala ? 1.5 : 0.75, n = (sr * dur) | 0, b = c.createBuffer(2, n, sr);
+  // eco procedural por espaço (Fase 3): quarto = seco e curto; Sala 1 = metálico (reflexões densas a ressoar, como num pavilhão de chapa);
+  // wc = azulejo brilhante e comprido; anfiteatro = largo e aberto. true/false continuam a valer (sala / quarto)
+  room(kind) {
+    if (kind === true) kind = MAP === 'quarto' ? 'quarto' : MAP; else if (!kind) kind = 'quarto';
+    this.roomSala = kind; const c = this.ctx; if (!c) return;
+    const R = { quarto: [0.6, 0.006, 8.5, 613, 0, 0.2, 0.4], sala: [1.2, 0.014, 4.8, 401, 0.55, 0.3, 0.55], wc: [1.6, 0.01, 3.6, 523, 0.25, 0.32, 0.6], anf: [2.1, 0.026, 3.0, 977, 0.1, 0.34, 0.6] }[kind] || [1.5, 0.018, 4.2, 977, 0, 0.32, 0.55];
+    const [dur, pre, dec, er, metal, snd, wet] = R, sr = c.sampleRate, n = (sr * dur) | 0, b = c.createBuffer(2, n, sr);
     for (let k = 0; k < 2; k++) {
-      const d = b.getChannelData(k); let lp = 0;
+      const d = b.getChannelData(k), cb = new Float32Array(Math.round(sr / (180 + k * 23))); let lp = 0, ci = 0; // pente curto = timbre metálico
       for (let i = 0; i < n; i++) {
-        const t = i / sr, pre = sala ? 0.018 : 0.008; if (t < pre) { d[i] = 0; continue; }
-        const e = Math.exp(-(t - pre) * (sala ? 4.2 : 7.5)), r = Math.random() * 2 - 1;
+        const t = i / sr; if (t < pre) { d[i] = 0; continue; }
+        const e = Math.exp(-(t - pre) * dec), r = Math.random() * 2 - 1;
         lp += (r - lp) * (0.25 + 0.6 * Math.exp(-t * 6)); // a cauda escurece com o tempo
-        d[i] = lp * e * (i % ((sala ? 977 : 613) + k * 37) < 3 && t < 0.12 ? 3 : 1); // primeiras reflexões
+        let x = lp * e * (i % (er + k * 37) < 3 && t < 0.12 ? 3 : 1); // primeiras reflexões
+        if (metal) { const y = x + cb[ci] * 0.72; cb[ci] = y; ci = (ci + 1) % cb.length; x = x * (1 - metal) + y * metal * 0.5; }
+        d[i] = x;
       }
     }
-    this.conv.buffer = b; this.send.gain.value = sala ? 0.32 : 0.22; this.wet.gain.value = sala ? 0.55 : 0.45;
+    this.conv.buffer = b; this.send.gain.value = snd; this.wet.gain.value = wet;
   },
   // pan e filtro de distância para um ponto do mundo (a partir da câmara)
   place(p, pan, lp) {
@@ -2527,9 +2537,11 @@ const SFX = {
     const c = this.ctx; if (!c) return;
     if (!p) { this.dst = this.out; return; }
     const lp = c.createBiquadFilter(); lp.type = 'lowpass';
-    const pan = c.createStereoPanner ? c.createStereoPanner() : null;
-    this.place(p, pan, lp);
+    const pan = c.createStereoPanner ? c.createStereoPanner() : null, far = c.createGain();
+    const d = this.place(p, pan, lp), tail = pan || lp;
     if (pan) { lp.connect(pan); pan.connect(this.out); } else lp.connect(this.out);
+    far.gain.value = Math.min(0.9, d * (bigMap() ? 0.12 : 0.22)); tail.connect(far); far.connect(this.send); // longe: mais eco, menos som direto ("aberto")
+    setTimeout(() => { lp.disconnect(); if (pan) pan.disconnect(); far.disconnect(); }, 6000); // os sons mais longos (caudas) acabam antes: sem acumular nós
     this.dst = lp;
   },
   tone(type, f0, f1, dur, vol, delay = 0) {
@@ -2579,6 +2591,7 @@ const SFX = {
         this.noise(0.025, 0.42 * v, 3800, 0, 'highpass'); this.noise(0.09, 0.5 * v, 1300, 0, 'bandpass', 0.9);
         this.tone('sine', 115, 36, 0.2, 0.6 * v); this.tone('square', 70, 40, 0.08, 0.1 * v);
         this.sweep(0.42, 0.15 * v, 1100, 220, 0.012); this.tone('square', 2100, 1650, 0.014, 0.035 * v, 0.045);
+        if ((this.tl = (this.tl || 0) + 1) & 1) this.echo(() => { this.sweep(0.7, 0.2 * v, 800, 120, 0.02, 'lowpass', 0.8, 0.01); this.tone('sine', 70, 34, 0.35, 0.12 * v, 0.03); }); // cauda grave na sala
       } else if (k === 'gau8') { // 3 granadas de 30 mm: murro grave e seco (o "BRRRT" é a voz contínua)
         this.noise(0.02, 0.16 * v, 2600, 0, 'highpass'); this.tone('sine', 95, 34, 0.09, 0.32 * v); this.noise(0.06, 0.14 * v, 700, 0.004);
       } else if (k === 'cannon') { // cada granada de 20 mm: estalo curto + murro (o rasgão é a voz contínua)
@@ -2586,6 +2599,7 @@ const SFX = {
       } else { // metralhadora leve
         this.noise(0.02, 0.32 * v, 4500, 0, 'highpass'); this.noise(0.06, 0.32 * v, 1900, 0, 'bandpass', 1);
         this.tone('sine', 165, 60, 0.08, 0.22 * v); this.sweep(0.2, 0.08 * v, 1300, 300, 0.008); this.tone('square', 2600, 2100, 0.01, 0.025 * v, 0.03);
+        if ((this.tl = (this.tl || 0) + 1) & 1) this.echo(() => this.sweep(0.5, 0.14 * v, 1200, 200, 0.02, 'lowpass', 0.8, 0.01));
       }
     });
   },
@@ -2625,10 +2639,22 @@ const SFX = {
       else { this.noise(0.07, 0.34 * v, 1200, 0, 'bandpass', 0.7); this.tone('sine', 120, 38, 0.14, 0.22 * v); this.noise(0.25, 0.1 * v, 400, 0.03); } // 20 mm: estouro grave com cauda
     }); this.at(null);
   },
-  whiz(p, d) { // bala que te passa rente: estalo supersónico + assobio que desce
-    if (!this.ctx) return; this.at(p); const v = Math.max(0.2, 1 - d * 5);
-    this.vary(0.3, () => { this.noise(0.012, 0.3 * v, 6500, 0, 'highpass'); this.tone('sine', 3800, 1500, 0.13, 0.04 * v, 0.005); this.sweep(0.16, 0.12 * v, 5000, 1400, 0.005, 'bandpass', 1.5, 0.01); });
+  whiz(p, d, big) { // bala que te passa rente: estalo supersónico (crack) + assobio que desce (whizz); big = .50/canhão: estalo mais grave e um "snap" no peito
+    if (!this.ctx || this.ctx.currentTime - (this.wzT || 0) < 0.045) return; this.wzT = this.ctx.currentTime; // rajadas: no máximo ~20 por segundo
+    this.at(p); const v = Math.max(0.2, 1 - d * 5);
+    this.vary(0.35, () => {
+      this.noise(0.01, 0.34 * v, big ? 4200 : 6500, 0, 'highpass'); this.noise(0.03, 0.12 * v, big ? 1800 : 3200, 0.002, 'bandpass', 2);
+      this.tone('sine', big ? 2400 : 3800, big ? 900 : 1500, 0.13, 0.04 * v, 0.005); this.sweep(0.16, 0.12 * v, big ? 3200 : 5000, big ? 700 : 1400, 0.005, 'bandpass', 1.5, 0.01);
+      if (big) this.tone('sine', 140, 55, 0.08, 0.2 * v, 0.004);
+    });
     this.at(null);
+  },
+  // pára tudo o que está a soar em contínuo (sair da sala, voltar ao menu): motores, canhões e o abafador
+  hush(all) {
+    const c = this.ctx; if (!c) return;
+    for (const [k, v] of this.V) if (all || k === 'me' || k === 'wind' || k === 'seek' || k.startsWith('vume')) { v.stop(); this.V.delete(k); }
+    for (const [k, g] of this.GUNS) if (all || g.own) this.GUNS.delete(k);
+    const f = this.muf.frequency; f.cancelScheduledValues(c.currentTime); f.setValueAtTime(20000, c.currentTime); this.abWas = false;
   },
   abLight(v = 1) { // acender a pós-combustão: "whump" grave e o rugido a abrir
     this.tone('sine', 78, 30, 0.6, 0.45 * v); this.noise(0.06, 0.25 * v, 1400); this.sweep(0.8, 0.4 * v, 250, 1100, 0, 'lowpass', 0.8, 0.06);
@@ -2757,7 +2783,8 @@ const SFX = {
     const Nz = () => { const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true; src.push(s); return s; };
     const master = G(0), lp = F('lowpass', 18000), pan = c.createStereoPanner ? c.createStereoPanner() : null;
     master.connect(lp); if (pan) { lp.connect(pan); pan.connect(this.out); } else lp.connect(this.out);
-    const v = { kind, master, lp, pan, seen: 0, f: {}, oid: opt && opt.id };
+    const far = G(0); (pan || lp).connect(far); far.connect(this.send); // envio extra para o eco, cresce com a distância
+    const v = { kind, master, lp, pan, far, seen: 0, f: {}, oid: opt && opt.id };
     if (kind === 'piston') { // motor de pistões: serra + quadrada com "putt-putt" + latido do escape + zumbido da hélice
       const pf = (opt && opt.f) || 46, pc = (opt && opt.cyl) || 1; // Chipmunk: 4 cilindros em linha (grave, a "bater"); TB-30: 6 cilindros (mais liso e agudo)
       const o1 = O('sawtooth', 48), o2 = O('square', 25), lfo = O('square', 10), am = G(0.6), lg = G(0.4), f = F('lowpass', 600), ex = Nz(), bp = F('bandpass', 420, 1.2), eg = G(0.22), bz = O('sawtooth', 72), bf = F('bandpass', 300, 2), bg = G(0.12);
@@ -2849,7 +2876,8 @@ const SFX = {
       // à cinema: a aproximar-se cresce e brilha; a afastar-se fica mais baixo e escuro (o ar "come" os agudos)
       g *= Math.min(1.7, Math.pow(dop, 1.6));
       if (dop < 1) v.lp.frequency.value *= Math.pow(dop, 2.2);
-    } else { if (v.pan) v.pan.pan.value = 0; v.lp.frequency.value = 18000; }
+      v.far.gain.setTargetAtTime(Math.min(0.8, d * (bigMap() ? 0.1 : 0.18)), c.currentTime, 0.1); // longe: o som abre-se no eco da sala
+    } else { if (v.pan) v.pan.pan.value = 0; v.lp.frequency.value = 18000; v.far.gain.value = 0; }
     v.master.gain.setTargetAtTime(Math.max(0, g), c.currentTime, 0.06);
     v.set(thr, ab, dop);
   },
@@ -4230,6 +4258,8 @@ function endGame(win) {
     $('ovLose').hidden = false; setTimeout(musicStart, 1200);
   }
 }
+document.addEventListener('visibilitychange', () => { if (SFX.ctx) { if (document.hidden) SFX.ctx.suspend().catch(() => {}); else SFX.ctx.resume().catch(() => {}); } }); // sem frames não há SFX.tick: os motores ficavam a tocar em segundo plano
+for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => { if (SFX.ctx && SFX.ctx.state !== 'running' && !document.hidden) SFX.ctx.resume().catch(() => {}); }, { passive: true }); // iOS: estado 'interrupted' depois de chamadas/alarmes
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); netSend({ t: 'vis', v: !document.hidden }); });
 addEventListener('blur', () => { if (state === 'play' && !IS_TOUCH_ACTIVE && !locked) { input.fire = false; for (const k in keys) keys[k] = false; } });
 $('btnStart').addEventListener('click', () => playNow());
@@ -4803,7 +4833,7 @@ function botLOS(b, pl) { const tp = pl.pos;
 function spawnShot(px, py, pz, vx, vy, vz, bi, sty = 0, dmg = CFG.bot.dmg, big = 1) {
   const s = shots.find((x) => !x.m.visible); if (!s) return;
   const S = SHOT_STY[sty] || SHOT_STY[0]; s.m.material = S.mat; s.m.scale.set(S.w * big, S.w * big, S.l * big); s.c = S.c; s.sty = sty;
-  s.m.position.set(px, py, pz); s.v.set(vx, vy, vz); s.life = 2.5; s.bi = bi; s.dmg = Math.max(1, Math.min(40, +dmg || CFG.bot.dmg));
+  s.m.position.set(px, py, pz); s.v.set(vx, vy, vz); s.life = 2.5; s.wz = false; s.bi = bi; s.dmg = Math.max(1, Math.min(40, +dmg || CFG.bot.dmg));
   _tmp.set(px + vx, py + vy, pz + vz); s.m.lookAt(_tmp); s.m.visible = true;
   SFX.enemy(Math.max(0.15, 1 - s.m.position.distanceTo(P.pos) / CFG.bot.range));
 }
@@ -4931,6 +4961,10 @@ function updateShots(dt) {
     const p = s.m.position, L = s.v.length() * dt, tw = sweep(p, s.v, L), wall = tw < L; // varrimento: não salta por cima de tábuas finas
     if (L > 0) p.addScaledVector(s.v, dt * tw / L);
     const gone = () => { s.m.visible = false; if (s.life > 0) sparks(p, s.c, 4, 0.4); };
+    if (!s.wz && state === 'play') { // fly-by: a bala passou rente sem acertar (já te ultrapassou) -> crack + whizz do lado certo
+      const ref = CHIP.state === 'flying' ? chip.position : camera.position; _tmp.subVectors(ref, p); const dd = _tmp.length();
+      if (dd < (CHIP.state === 'flying' ? 0.16 : 0.09) && _tmp.dot(s.v) < 0) { s.wz = true; SFX.whiz(p, dd, s.dmg > 14); }
+    }
     // acerto no jogador: caixa do corpo, com a altura da postura (por cima de quem está agachado/deitado passa)
     if (CHIP.state === 'flying') { // a pilotar: os tiros acertam no avião
       if (chipHitTest(p)) { s.m.visible = false; sparks(p, 0xffe0a0, 5, 0.5); chipDamage(s.dmg); } else if (s.life <= 0 || wall) gone();
@@ -8390,7 +8424,7 @@ function setMap(id) {
   RAMPS.length = 0; for (const r of m.ramps) RAMPS.push(r);
   FFA_SPAWNS.length = 0; FFA_SPAWNS.push(...sp.ffa); CARGO_SPOTS.length = 0; CARGO_SPOTS.push(...sp.cargo); CHIP_SPOT.splice(0, 4, ...sp.chip);
   PADS = anf ? PADS_A : PADS_S; raidSpots(anf ? RAID_A : RAID_Q); for (const p of PADS_A) p.mesh.visible = anf && NET.mode === 'air'; // dogfight: aviões estacionados do mapa; RAID: onde nascem e patrulham os bots
-  SFX.room(sala || wc || anf); ROOMG.visible = id === 'quarto'; SALAG.visible = sala; WCG.visible = wc; ANFG.visible = anf; // azulejo: eco comprido como na sala de aula
+  SFX.room(id); ROOMG.visible = id === 'quarto'; SALAG.visible = sala; WCG.visible = wc; ANFG.visible = anf; // azulejo: eco comprido como na sala de aula
   radarFurn = furnOf(); RAD_M = sala || anf ? 4.5 : wc ? 3.4 : 2.8;
   scene.fog.near = sala ? 9 : anf ? 10 : wc ? 6 : 3.5; scene.fog.far = sala ? 26 : anf ? 28 : wc ? 22 : 12; camera.far = sala ? 26 : anf ? 28 : wc ? 22 : 30; camera.updateProjectionMatrix(); // quarto: 30 para chegar ao céu lá fora
   sun.target.position.set(W / 2, 0, D / 2); sun.target.updateMatrixWorld();
@@ -11626,6 +11660,7 @@ function frame() {
     camera.rotation.set(-0.15, Math.sin(elapsed * 0.15) * 0.5 - 0.2, 0);
   }
   if (state !== 'play') { SFX.chipEngine(0, 0); flightHudOff(); if (state !== 'dead' && state !== 'spec') SFX.engine(0); }
+  if (state !== SFX.st0) { if (state === 'menu') SFX.hush(true); else if (SFX.st0 === 'dead' || SFX.st0 === 'spec') SFX.hush(false); SFX.st0 = state; } // sair da sala / renascer: nada fica preso
   SFX.tick(); // desliga motores/assobios que deixaram de ser atualizados
   if (state !== 'pause') updateFX(dt);
   const ex = state !== 'dead' && state !== 'spec'; if (btnExit.hidden !== ex) btnExit.hidden = ex;
