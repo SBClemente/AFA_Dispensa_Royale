@@ -2127,9 +2127,10 @@ function spiderQueenGeo() { // ARANHA-RAINHA: aranha enorme com coroa, presas de
   }
   return g.build();
 }
-// fações novas (17/12, 2.ª leva): vazios, samurais e podres; e os seus bosses (desenhos nossos)
-function hollowGeo(rag, bow) { // vazio: morto-vivo seco de trapos e elmo ferrugento, com espada partida ou besta
-  const skin = 0xa89878, dark = 0x3a3028, rust = 0x8a6a46, eye = 0xffa040;
+// fações novas (17/12, 2.ª leva): vazios, samurais e o culto do sangue; e os seus bosses (desenhos nossos)
+// Miguel (17/12): o culto e a Lâmina só lutam corpo a corpo; vazios e samurais quase todos corpo a corpo (golpes: estilos 12 e 13)
+function hollowGeo(rag, heavy) { // vazio: morto-vivo seco de trapos e elmo ferrugento, com espada partida; o CAVALEIRO VAZIO traz couraça e montante
+  const skin = 0xa89878, dark = 0x3a3028, rust = 0x8a6a46, eye = 0xffa040, iron = 0x5a5650;
   const g = new Geo()
     .box(-0.016, 0, -0.014, 0.016, 0.004, 0.014, 0x2a2620)
     .box(-0.009, 0.004, -0.004, -0.002, 0.046, 0.004, skin).box(0.002, 0.004, -0.004, 0.009, 0.046, 0.004, skin) // pernas secas
@@ -2142,8 +2143,11 @@ function hollowGeo(rag, bow) { // vazio: morto-vivo seco de trapos e elmo ferrug
     .box(-0.0072, 0.087, -0.0072, 0.0072, 0.095, 0.0072, rust)        // elmo ferrugento
     .box(0.0115, 0.056, -0.0035, 0.0155, 0.074, 0.0035, skin).box(-0.0155, 0.056, -0.0035, -0.0115, 0.074, 0.0035, skin) // braços
     .box(0.0115, 0.0535, -0.0035, 0.0155, 0.058, 0.006, dark).box(-0.0155, 0.0535, -0.0035, -0.0115, 0.058, 0.006, dark);
-  if (bow) g.box(0.0115, 0.056, 0.004, 0.0165, 0.061, 0.04, 0x5a3a1a).box(0.0, 0.0575, 0.034, 0.028, 0.0605, 0.037, 0x4a4a4e) // besta
-    .box(0.0128, 0.0605, 0.01, 0.0152, 0.0625, 0.03, 0xc8b090);
+  if (heavy) g.box(-0.0125, 0.05, -0.0085, 0.0125, 0.078, 0.0085, iron).box(-0.0128, 0.062, -0.0088, 0.0128, 0.064, 0.0088, rust) // couraça amolgada
+    .box(0.0115, 0.068, -0.007, 0.02, 0.078, 0.007, iron).box(-0.02, 0.068, -0.007, -0.0115, 0.078, 0.007, iron) // ombreiras
+    .box(-0.0085, 0.087, -0.0085, 0.0085, 0.097, 0.0085, iron).box(-0.006, 0.0835, 0.0075, 0.006, 0.0855, 0.0088, dark) // elmo fechado com fresta
+    .box(0.012, 0.054, 0.004, 0.0155, 0.06, 0.01, dark).box(0.0105, 0.053, 0.01, 0.017, 0.061, 0.0115, rust) // punho e guarda
+    .box(0.0125, 0.055, 0.0115, 0.015, 0.0595, 0.062, 0x8a8070);   // montante comprido
   else g.box(0.012, 0.055, 0.006, 0.0155, 0.059, 0.012, dark).box(0.0125, 0.0565, 0.012, 0.015, 0.0585, 0.038, 0x8a8070); // espada partida
   return g.build();
 }
@@ -2171,23 +2175,25 @@ function samuraiGeo(armor, lace, bow) { // samurai de armadura lacada, elmo com 
     .box(0.0155, 0.0575, 0.0195, 0.0175, 0.0595, 0.056, steel);
   return g.build();
 }
-function rotGeo(skin, cap, spit) { // podre: corpo tomado por fungos vermelhos, chapéus de cogumelo na cabeça e nos ombros
-  const dark = 0x3a2a2a, glow = 0xff8a4a;
+function cultistGeo(robe, trim, priest) { // culto do sangue: fanático de manto e capuz vermelhos, máscara pálida e duas adagas; o SACERDOTE tem a mão a brilhar de sangue
+  const dark = 0x1e0e10, mask = 0xe8dcd0, blood = 0xff2030, steel = 0xc8ccd4;
   const g = new Geo()
-    .box(-0.016, 0, -0.014, 0.016, 0.004, 0.014, 0x2a1e1e)
-    .box(-0.01, 0.004, -0.005, -0.002, 0.046, 0.005, skin).box(0.002, 0.004, -0.005, 0.01, 0.046, 0.005, skin)
-    .box(-0.0105, 0.004, 0.0, -0.0015, 0.008, 0.01, dark).box(0.0015, 0.004, 0.0, 0.0105, 0.008, 0.01, dark)
-    .box(-0.012, 0.046, -0.008, 0.012, 0.076, 0.008, skin)
-    .box(-0.006, 0.05, 0.008, 0.004, 0.06, 0.0105, cap).box(0.002, 0.064, 0.008, 0.01, 0.072, 0.011, cap) // fungos no peito
-    .box(-0.009, 0.058, -0.0115, 0.0, 0.07, -0.008, cap)             // fungo nas costas
-    .box(-0.007, 0.076, -0.007, 0.007, 0.09, 0.007, skin)            // cabeça
-    .box(-0.005, 0.082, 0.007, -0.0015, 0.085, 0.0078, glow).box(0.0015, 0.082, 0.007, 0.005, 0.085, 0.0078, glow)
-    .box(-0.011, 0.09, -0.011, 0.011, 0.094, 0.011, cap).box(-0.006, 0.094, -0.006, 0.006, 0.098, 0.006, cap) // chapéu de cogumelo
-    .box(-0.009, 0.0905, 0.011, -0.006, 0.0925, 0.0115, 0xfff0e0).box(0.004, 0.0905, 0.011, 0.007, 0.0925, 0.0115, 0xfff0e0)
-    .box(0.012, 0.072, -0.006, 0.02, 0.077, 0.006, cap).box(-0.02, 0.072, -0.006, -0.012, 0.077, 0.006, cap) // ombros com fungos
-    .box(0.012, 0.056, -0.004, 0.0175, 0.072, 0.004, skin).box(-0.0175, 0.056, -0.004, -0.012, 0.072, 0.004, skin)
-    .box(0.0115, 0.0535, 0.0, 0.018, 0.058, 0.014, dark).box(-0.018, 0.0535, 0.0, -0.0115, 0.058, 0.014, dark);
-  if (spit) g.box(0.0125, 0.0555, 0.014, 0.017, 0.06, 0.022, glow); // bolsa de esporos na mão
+    .box(-0.016, 0, -0.014, 0.016, 0.004, 0.014, 0x1e1214)
+    .box(-0.009, 0.004, -0.005, -0.002, 0.03, 0.005, dark).box(0.002, 0.004, -0.005, 0.009, 0.03, 0.005, dark)
+    .box(-0.0125, 0.014, -0.009, 0.0125, 0.048, 0.009, robe)          // manto comprido
+    .box(-0.0127, 0.014, -0.0092, 0.0127, 0.017, 0.0092, trim)        // barra do manto
+    .box(-0.0115, 0.048, -0.0075, 0.0115, 0.077, 0.0075, robe)
+    .box(-0.0118, 0.05, -0.0078, 0.0118, 0.053, 0.0078, trim)         // cinto
+    .box(-0.0015, 0.055, 0.0075, 0.0015, 0.072, 0.0085, trim).box(-0.005, 0.064, 0.0075, 0.005, 0.067, 0.0085, trim) // símbolo do culto
+    .box(-0.0065, 0.077, -0.0065, 0.0065, 0.091, 0.0065, mask)       // cabeça (máscara)
+    .box(-0.0045, 0.083, 0.0065, -0.0015, 0.086, 0.0072, blood).box(0.0015, 0.083, 0.0065, 0.0045, 0.086, 0.0072, blood) // olhos
+    .box(-0.0085, 0.084, -0.0085, 0.0085, 0.097, 0.0045, robe).box(-0.006, 0.097, -0.006, 0.006, 0.103, 0.002, robe) // capuz bicudo
+    .box(0.0115, 0.056, -0.0035, 0.0155, 0.074, 0.0035, robe).box(-0.0155, 0.056, -0.0035, -0.0115, 0.074, 0.0035, robe) // mangas
+    .box(0.0118, 0.0525, -0.0035, 0.0152, 0.056, 0.006, mask).box(-0.0152, 0.0525, -0.0035, -0.0118, 0.056, 0.006, mask);
+  if (priest) g.box(-0.016, 0.051, 0.006, -0.011, 0.058, 0.013, blood).box(-0.0175, 0.05, 0.004, -0.0095, 0.059, 0.006, 0xff6a6a) // mão de sangue
+    .box(0.012, 0.0535, 0.006, 0.0155, 0.0575, 0.012, dark).box(0.0128, 0.0545, 0.012, 0.0148, 0.0565, 0.034, blood); // lâmina ritual
+  else g.box(0.0125, 0.0535, 0.006, 0.015, 0.0565, 0.011, dark).box(0.013, 0.054, 0.011, 0.0145, 0.056, 0.026, steel) // adagas
+    .box(-0.015, 0.0535, 0.006, -0.0125, 0.0565, 0.011, dark).box(-0.0145, 0.054, 0.011, -0.013, 0.056, 0.026, steel);
   return g.build();
 }
 function bellGeo() { // O ERRANTE ESCRAVO: vazio gigante e curvado, acorrentado a um sino de bronze que carrega às costas, com um malho
@@ -2231,27 +2237,27 @@ function roninGeo() { // O RONIN: chapéu de palha largo, casaco azul-escuro, fa
     .box(-0.018, 0.043, -0.03, -0.0155, 0.047, 0.018, 0x111114)       // bainha
     .build();
 }
-function scarletGeo() { // A LÂMINA ESCARLATE: espadachim tomada pelos fungos, capuz de cogumelo, flor às costas e uma lâmina carmesim comprida
-  const skin = 0xc8a090, cloak = 0x5a1e22, cap = 0xc03a2a, dark = 0x2a1616, glow = 0xff8a4a, blade = 0xe0283a, gold = 0xd8b040;
+function scarletGeo() { // A LÂMINA ESCARLATE: grã-mestra do culto do sangue, capa carmesim com gola alta, máscara dourada e uma lâmina de sangue comprida
+  const skin = 0xe8dcd0, cloak = 0x6a0e18, dark = 0x1e0a0e, gold = 0xd8b040, blade = 0xff2030, glow = 0xff6a6a;
   return new Geo()
-    .box(-0.019, 0, -0.016, 0.019, 0.004, 0.016, 0x241414)
+    .box(-0.019, 0, -0.016, 0.019, 0.004, 0.016, 0x200c10)
     .box(-0.0105, 0.004, -0.0055, -0.002, 0.046, 0.0055, dark).box(0.002, 0.004, -0.0055, 0.0105, 0.046, 0.0055, dark) // botas altas
-    .box(-0.0125, 0.024, -0.009, -0.0005, 0.046, 0.009, cloak).box(0.0005, 0.024, -0.009, 0.0125, 0.046, 0.009, cloak) // saia da capa
-    .box(-0.0115, 0.046, -0.0075, 0.0115, 0.077, 0.0075, cloak)       // corpete
+    .box(-0.0135, 0.016, -0.012, 0.0135, 0.046, -0.006, cloak)        // capa a cair atrás
+    .box(-0.0125, 0.03, -0.009, -0.0005, 0.046, 0.009, cloak).box(0.0005, 0.03, -0.009, 0.0125, 0.046, 0.009, cloak) // saia aberta
+    .box(-0.0115, 0.046, -0.0075, 0.0115, 0.077, 0.0075, dark)        // corpete
     .box(-0.0118, 0.05, -0.0078, 0.0118, 0.053, 0.0078, gold)         // cinto
-    .box(-0.006, 0.058, 0.0075, 0.002, 0.066, 0.0105, cap).box(0.003, 0.068, 0.0075, 0.0095, 0.075, 0.0105, cap) // fungos no peito
-    .box(-0.005, 0.07, -0.022, 0.005, 0.078, -0.0075, 0x4a6a2a)      // caule da flor
-    .box(-0.013, 0.074, -0.028, 0.013, 0.08, -0.011, cap)            // pétalas
-    .box(-0.0085, 0.08, -0.025, 0.0085, 0.085, -0.015, cap).box(-0.004, 0.077, -0.023, 0.004, 0.084, -0.017, glow) // miolo a brilhar
+    .box(-0.0015, 0.056, 0.0075, 0.0015, 0.073, 0.0088, gold).box(-0.0055, 0.066, 0.0075, 0.0055, 0.069, 0.0088, gold) // símbolo do culto
+    .box(-0.0145, 0.07, -0.013, 0.0145, 0.092, -0.008, cloak)         // gola alta da capa
     .box(-0.0068, 0.077, -0.0068, 0.0068, 0.092, 0.0068, skin)        // cabeça
-    .box(-0.0048, 0.083, 0.0068, -0.0015, 0.0855, 0.0076, glow).box(0.0015, 0.083, 0.0068, 0.0048, 0.0855, 0.0076, glow)
-    .box(-0.0085, 0.086, -0.0085, 0.0085, 0.096, 0.0045, cloak)       // capuz
-    .box(-0.0115, 0.095, -0.0115, 0.0115, 0.099, 0.0115, cap).box(-0.006, 0.099, -0.006, 0.006, 0.103, 0.006, cap) // chapéu de cogumelo
-    .box(0.0115, 0.07, -0.006, 0.019, 0.077, 0.006, cap).box(-0.019, 0.07, -0.006, -0.0115, 0.077, 0.006, cloak) // ombros
-    .box(0.0115, 0.055, -0.0035, 0.0165, 0.07, 0.0035, cloak).box(-0.0165, 0.055, -0.0035, -0.0115, 0.07, 0.0035, cloak)
+    .box(-0.0062, 0.08, 0.0068, 0.0062, 0.089, 0.0078, gold)          // máscara dourada
+    .box(-0.0045, 0.0835, 0.0078, -0.0015, 0.0858, 0.0084, blade).box(0.0015, 0.0835, 0.0078, 0.0045, 0.0858, 0.0084, blade)
+    .box(-0.0085, 0.088, -0.0085, 0.0085, 0.099, 0.004, cloak)        // capuz
+    .box(0.0115, 0.07, -0.007, 0.019, 0.077, 0.007, gold).box(-0.019, 0.07, -0.007, -0.0115, 0.077, 0.007, gold) // ombreiras
+    .box(0.0115, 0.055, -0.0035, 0.0165, 0.07, 0.0035, dark).box(-0.0165, 0.055, -0.0035, -0.0115, 0.07, 0.0035, dark)
     .box(0.0118, 0.0525, -0.0035, 0.0162, 0.056, 0.006, skin).box(-0.0162, 0.0525, -0.0035, -0.0118, 0.056, 0.006, skin)
     .box(0.0125, 0.0525, 0.006, 0.0155, 0.0565, 0.014, dark).box(0.011, 0.051, 0.014, 0.017, 0.058, 0.0155, gold) // punho e guarda
-    .box(0.013, 0.053, 0.0155, 0.015, 0.0555, 0.066, blade).box(0.0133, 0.0535, 0.066, 0.0147, 0.055, 0.071, blade) // lâmina carmesim
+    .box(0.013, 0.053, 0.0155, 0.015, 0.0555, 0.07, blade).box(0.0133, 0.0535, 0.07, 0.0147, 0.055, 0.076, glow) // lâmina de sangue
+    .box(-0.0165, 0.05, 0.004, -0.0115, 0.0525, 0.009, blade)        // sangue a pingar da outra mão
     .build();
 }
 function devourerGeo() { // O DEVORADOR: massa enorme que engoliu um bocado de cada fação (placa de robô, asa de anjo, cornos, cogumelos, bolor, sino)
@@ -2297,16 +2303,17 @@ const FAC = [
     hp: 0.55, dmg: 0.8, cd: 0.8, spread: 1.1, speed: 1.4, range: 2.2, ss: 4.2, sty: 8, many: 1.6,
     vars: [{ chase: true, range: 0.8, sight: 3.2, hf: 0.42, one: 'ARANHA', un: 'uma' }, { hover: true, one: 'VESPA', un: 'uma' }] },
   { id: 'oco', name: 'VAZIOS', one: 'VAZIO', css: '#c8b48a', rig: RIG.soldier, geos: [hollowGeo(0x7a6a50), hollowGeo(0x6a6a56, true)],
-    hp: 1.2, dmg: 1.1, cd: 1.0, spread: 1.0, speed: 0.9, range: 2.8, ss: 5.0, sty: 9,
-    vars: [{ chase: true, range: 0.8, sight: 3.0, sty: 10 }, { one: 'BESTEIRO', range: 3.0 }] },
-  { id: 'sam', name: 'SAMURAIS', one: 'SAMURAI', css: '#ff6a6a', rig: RIG.soldier, geos: [samuraiGeo(0x8a1e1e, 0x1a1a1a), samuraiGeo(0x2a2a3a, 0xd8b040, true)],
-    hp: 1.0, dmg: 1.25, cd: 0.9, spread: 0.75, speed: 1.25, range: 3.2, ss: 5.4, sty: 9,
-    vars: [{ chase: true, range: 0.8, sight: 3.4, sty: 10 }, { one: 'ARQUEIRO', range: 3.4 }] },
-  { id: 'rot', name: 'PODRES', one: 'PODRE', css: '#ff7a4a', rig: RIG.soldier, geos: [rotGeo(0x9a7a7a, 0xc03a2a), rotGeo(0x7a6a7a, 0xd06a2a, true)],
-    hp: 1.1, dmg: 1.1, cd: 1.0, spread: 1.0, speed: 1.05, range: 2.4, ss: 3.0, sty: 11,
-    vars: [{ chase: true, range: 0.8, sight: 3.2 }, { one: 'ESPOREIRO', range: 2.8, burst: 2 }] },
+    hp: 1.2, dmg: 1.3, cd: 1.0, spread: 0.6, speed: 0.95, range: 0.19, sight: 3.0, ss: 3.0, sty: 12, chase: true, // só corpo a corpo (alcance = ss × vida do golpe)
+    vars: [{}, { one: 'CAVALEIRO VAZIO', hp: 1.9, dmg: 1.7, cd: 1.35, speed: 0.8, range: 0.22, ss: 3.4 }] },
+  { id: 'sam', name: 'SAMURAIS', one: 'SAMURAI', css: '#ff6a6a', rig: RIG.soldier,
+    geos: [samuraiGeo(0x8a1e1e, 0x1a1a1a), samuraiGeo(0x1e2a4a, 0xd8b040), samuraiGeo(0x2a2a3a, 0xd8b040, true)],
+    hp: 1.0, dmg: 1.35, cd: 0.85, spread: 0.6, speed: 1.3, range: 0.2, sight: 3.4, ss: 3.2, sty: 12, chase: true, // 2 em cada 3 de katana (corpo a corpo)
+    vars: [{}, {}, { one: 'ARQUEIRO', chase: false, dmg: 1.25, range: 3.4, sight: 3.4, ss: 5.4, sty: 9, spread: 0.75 }] },
+  { id: 'cul', name: 'CULTO DO SANGUE', one: 'CULTISTA', css: '#e0283a', rig: RIG.soldier, geos: [cultistGeo(0x8a1220, 0x2a0a0e), cultistGeo(0x3a0a12, 0xd8b040, true)],
+    hp: 0.9, dmg: 1.2, cd: 0.75, spread: 0.6, speed: 1.4, range: 0.19, sight: 3.3, ss: 3.0, sty: 13, chase: true, // só corpo a corpo
+    vars: [{ one: 'FANÁTICO' }, { one: 'SACERDOTE', hp: 1.5, dmg: 1.7, cd: 1.15, speed: 1.0, range: 0.22, ss: 3.4 }] },
 ];
-const FAC_MIL = 2, FAC_FEI = 5, FAC_INS = 6, FAC_OCO = 7, FAC_SAM = 8, FAC_ROT = 9;
+const FAC_MIL = 2, FAC_FEI = 5, FAC_INS = 6, FAC_OCO = 7, FAC_SAM = 8, FAC_CUL = 9;
 // bosses: um por fação (mesmo índice) + a BERTS (rara). sc = escala da malha; sp = ataque especial a cada spT s
 // weak: ponto fraco (costas: só leva dano a sério por trás; cura: só enquanto cura; exposto/flor: só depois do contra-ataque / com a flor aberta)
 // todos mudam aos 50% e aos 25% da vida (fases 2 e 3: bossStage)
@@ -2325,12 +2332,13 @@ const BOSS = [
     sp: 'raios', spT: 6, blink: true },
   { name: 'ARANHA-RAINHA', art: 'a', css: '#ffd040', geo: spiderQueenGeo(), rig: RIG.soldier, sc: 4.2, hf: 0.42, hp: 48, dmg: 6, sty: 7, ss: 3.0, burst: 1, fan: 3, cd: 1.4, speed: 0.34, range: 2.8,
     sp: 'ninhada', spT: 9 },
-  { name: 'ERRANTE ESCRAVO', art: 'o', css: '#c8b48a', geo: bellGeo(), rig: RIG.soldier, sc: 2.9, hp: 58, dmg: 10, sty: 9, ss: 4.6, burst: 1, cd: 2.3, speed: 0.22, range: 2.8,
+  { name: 'ERRANTE ESCRAVO', art: 'o', css: '#c8b48a', geo: bellGeo(), rig: RIG.soldier, sc: 2.9, hp: 58, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.7, speed: 0.26, range: 0.4,
+    far: { t: 4.5, n: 3, sty: 14, ss: 3.4, arc: 0.7 }, // malho de perto; ao longe lança ONDAS DE CORTE (Miguel: ataques à distância como um boss de Souls, desenho nosso)
     chase: true, ring: 8, ringCol: 0xd8a040, ringTxt: 'O ERRANTE ESCRAVO VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO', sp: 'sino', spT: 10, rise: true },
-  { name: 'RONIN', art: 'o', css: '#ff6a6a', geo: roninGeo(), rig: RIG.soldier, sc: 2.6, hp: 50, dmg: 10, sty: 10, ss: 4.8, burst: 1, cd: 1.8, speed: 0.3, range: 2.6,
+  { name: 'RONIN', art: 'o', css: '#ff6a6a', geo: roninGeo(), rig: RIG.soldier, sc: 2.6, hp: 50, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.3, speed: 0.32, range: 0.4,
     chase: true, sp: 'guarda', spT: 6, weak: 'exposto' },
-  { name: 'LÂMINA ESCARLATE', art: 'a', css: '#ff4a5a', geo: scarletGeo(), rig: RIG.soldier, sc: 2.8, hp: 54, dmg: 11, sty: 11, ss: 3.2, burst: 1, fan: 3, cd: 1.6, speed: 0.22, range: 3.0,
-    sp: 'esporos', spT: 7, weak: 'flor' },
+  { name: 'LÂMINA ESCARLATE', art: 'a', css: '#ff4a5a', geo: scarletGeo(), rig: RIG.soldier, sc: 2.8, hp: 54, dmg: 7, sty: 13, ss: 6.0, burst: 1, cd: 1.2, speed: 0.3, range: 0.4,
+    chase: true, sp: 'sangue', spT: 8, weak: 'cansada', fury: true }, // grã-mestra do culto: só corpo a corpo, mais forte a cada golpe que acerta (FURIA_N)
   { name: 'DEVORADOR', art: 'o', css: '#ff3040', geo: devourerGeo(), rig: RIG.soldier, sc: 3.4, hp: 110, dmg: 13, sty: 6, ss: 4.2, burst: 2, fan: 3, cd: 1.6, speed: 0.24, range: 3.2,
     sp: 'devora', spT: 5, final: true, ringCol: 0xd8a040, ringTxt: 'O DEVORADOR VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO' }, // boss final, depois da 10.ª vaga (não tem fação)
   { name: 'BERTS', art: 'a', css: '#ff6ad5', berts: true, rig: RIG.berts, sc: 3, hp: 60, ring: 10, ringCol: 0xff4fd0, ringTxt: 'A BERTS VAI BERRAR!', ringHit: 'o BERRO da BERTS' },
@@ -2350,12 +2358,12 @@ const MODS = [
   { id: 'veneno', name: 'VENENO', ico: '🧪', css: '#ffd040', txt: 'cada picada abranda-te um pouco', slow: 0.7 },
   { id: 'erguem', name: 'MORTOS-VIVOS', ico: '💀', css: '#c8b48a', txt: 'metade dos inimigos levanta-se uma vez depois de cair', rise: 0.5 },
   { id: 'sangra', name: 'SANGRAMENTO', ico: '🩸', css: '#ff4a4a', txt: 'cada golpe que levas deixa-te a sangrar 3 s', bleed: 1.5 },
-  { id: 'esporos', name: 'ESPOROS', ico: '🍄', css: '#ff7a4a', txt: 'cada inimigo que cai deixa uma poça podre no chão', rotz: true },
+  { id: 'hemorragia', name: 'HEMORRAGIA', ico: '🔪', css: '#e0283a', txt: 'cada golpe abre-te uma ferida: perdes vida até apanhares um medkit', hemo: true },
 ];
 // o debuff de cada fação (mesma ordem que FAC): robôs blindados, infetados com nuvem de esporos, militares em frenesim, demónios às escuras,
 // anjos com bênção, feiticeiros com maldição, insetos com veneno,
-// vazios que se levantam, samurais que fazem sangrar e podres que deixam o chão podre
-const FAC_MOD = ['blind', 'nuvem', 'frenesim', 'escuro', 'bencao', 'maldicao', 'veneno', 'erguem', 'sangra', 'esporos'];
+// vazios que se levantam, samurais que fazem sangrar e o culto do sangue com hemorragia (só pára com um medkit)
+const FAC_MOD = ['blind', 'nuvem', 'frenesim', 'escuro', 'bencao', 'maldicao', 'veneno', 'erguem', 'sangra', 'hemorragia'];
 const VAGA = { w: 0, fac: FAC_MIL, bk: BERTS_K, bk2: -1, bmax2: 60, mod: 0, ph: 0, t: 0, order: [], n: 0, calls: 0, berts: false, bmax: 60, ui: '', bannerT: 0 }; // ph: 0 pausa · 1 minions · 2 boss · 3 raid completo
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const flashMat = new T.MeshBasicMaterial({ color: 0xffffff });
@@ -2434,6 +2442,14 @@ function bossSet(k, w = 1, hp, i = BOSS_I) { // veste o lugar do boss; hp = vida
   if (D.ring) document.getElementById('scream').firstChild.textContent = D.ringTxt;
 }
 bossSet(BERTS_K); bossSet(BERTS_K, 1, 60, BOSS2_I);
+function floorSpot(b, sp) { // corpo a corpo: o minion anda pelo chão todo (BOSS_AREA); se nascia em cima de um móvel, desce para o chão ali ao lado
+  const A = BOSS_AREA, y0 = b.pos.y; b.pos.y = 0;
+  for (let k = 0; k < 16; k++) {
+    const r = sp[1] > 0.02 ? 0.12 + k * 0.04 : 0, a = Math.random() * 6.283, x = clamp(sp[0] + Math.sin(a) * r, A[0], A[2]), z = clamp(sp[2] + Math.cos(a) * r, A[1], A[3]);
+    if (!botBlocked(b, x, z)) { b.pos.y = y0; return [x, 0, z, ...A]; }
+  }
+  b.pos.y = y0; return sp;
+}
 function resetBot(b) {
   const s = b.s;
   b.pos.set(s[0], s[1], s[2]); b.tgt.copy(b.pos);
@@ -2461,11 +2477,13 @@ const shots = [];
 const shotMat = new T.MeshBasicMaterial({ color: 0xff3020, fog: false });
 // estilos de tiro das fações: 0 laser vermelho (militares), 1 laser azul (robôs), 2 esporos (infetados), 3 bola de fogo (demónios), 4 luz (anjos),
 // 5 ácido (sem uso desde que saíram os aliens), 6 magia (feiticeiros), 7 teia (Aranha-Rainha: prende-te), 8 ferrão (insetos), 9 virote/flecha (vazios, samurais),
-// 10 corte de espada, 11 esporos (podres)
+// 10 corte de espada, 11 esporos (sem uso), 12 golpe (corpo a corpo: vazios, samurais), 13 golpe de sangue (culto), 14 onda de corte (Errante Escravo)
+// o 4.º valor é a vida do tiro (s): nos golpes é curta, por isso o alcance é ss × vida (corpo a corpo a sério)
 const SHOT_STY = [[0xff3020, 0.005, 0.06], [0x40c8ff, 0.005, 0.07], [0xd8e050, 0.016, 0.022], [0xff7a20, 0.02, 0.026], [0xfff0a0, 0.0045, 0.09],
   [0xb8ff30, 0.014, 0.02], [0xc070ff, 0.009, 0.05], [0xf4f4f4, 0.022, 0.022], [0xffe040, 0.004, 0.045],
-  [0xc8a070, 0.0035, 0.08], [0xeef6ff, 0.016, 0.016], [0xff7a3a, 0.015, 0.02]]
-  .map(([c, w, l]) => ({ mat: c === 0xff3020 ? shotMat : new T.MeshBasicMaterial({ color: c, fog: false }), w, l, c }));
+  [0xc8a070, 0.0035, 0.08], [0xeef6ff, 0.016, 0.016], [0xff7a3a, 0.015, 0.02],
+  [0xeef6ff, 0.03, 0.01, 0.07], [0xff2030, 0.03, 0.01, 0.07], [0xffb040, 0.05, 0.012]]
+  .map(([c, w, l, life]) => ({ mat: c === 0xff3020 ? shotMat : new T.MeshBasicMaterial({ color: c, fog: false }), w, l, c, life }));
 for (let i = 0; i < 90; i++) {
   const m = new T.Mesh(unitBox, shotMat); m.scale.set(0.005, 0.005, 0.06); m.visible = false; scene.add(m);
   shots.push({ m, v: new T.Vector3(), life: 0, bi: -1, dmg: 8, c: 0xff5030 });
@@ -2659,7 +2677,7 @@ function updateHUD() {
 }
 function resetWorld() {
   bots.forEach(retireBot); // raid: os bots chegam por vagas (deathmatch e companhia: zero bots, aliados e bosses; o Chipmunk e a carga ficam)
-  zonesClear(); bonusReset(); P.web = P.pois = P.bleed = P.spore = 0;
+  zonesClear(); bonusReset(); P.web = P.pois = P.bleed = P.spore = 0; P.hemo = false;
   if (isFFA()) { VAGA.mod = 0; } else if (isAuth()) vagaReset(); else { VAGA.w = 0; VAGA.ph = 0; VAGA.ui = ''; VAGA.mod = 0; VAGA.bk2 = -1; } // o convidado recebe o estado no snap
   resetAllies();
   for (const a of allies) { a.off = isFFA() || a.i >= allyN(); allyVis(a); } // RAID: só os bots aliados que faltam para a equipa
@@ -2683,7 +2701,7 @@ function resetPlayer() {
   // online: nasces no lugar do bot que saiu para te dar lugar
   const sp = isFFA() ? ffaSpawnPoint() : NET.on ? SPAWNS[14 - (roomSlot(NET.id) % 15)] : SPAWN;
   P.pos.set(sp[0], sp[1], sp[2]); P.vel.set(0, 0, 0); P.yaw = 0.15; P.pitch = 0.05; P.cy = P.yaw; P.cp = P.pitch;
-  P.hp = maxHp(); P.web = 0; P.pois = 0; P.bleed = 0; P.spore = 0; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
+  P.hp = maxHp(); P.web = 0; P.pois = 0; P.bleed = 0; P.spore = 0; P.hemo = false; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
   P.afk = false; P.lastHit = null; P.t0 = elapsed; P.ground = false; P.out = false;
   P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; standUp(); P.ldy = P.ldv = P.roll = 0;
   if (isFFA()) { FFA.sf0 += shotsFired; FFA.sh0 += shotsHit; }
@@ -2954,7 +2972,7 @@ function killBot(b, by) {
 // mais forte (vida, dano, cadência, pontaria e número de bots crescem com a vaga e com o nº de jogadores). Online, quem morreu volta
 // na vaga seguinte. O anfitrião decide tudo e manda o estado no snap (rw); os outros só vestem os bots e mostram os avisos.
 // ordem fixa das vagas, do boss mais fácil ao mais difícil (Miguel, 17/12): infetados, robôs, militares, insetos, demónios,
-// feiticeiros, podres, anjos, vazios e samurais
+// feiticeiros, culto do sangue, anjos, vazios e samurais
 const VAGA_ORDER = [1, 0, 2, 6, 3, 5, 9, 4, 7, 8];
 const VAGA_N = 10, VAGA_PAUSE = 9, BERTS_P = 0.12; // nº de vagas, pausa entre vagas (s), probabilidade da Berts aparecer como boss
 const BOSS_SPOTS = [[2.2, 1.6], [2.0, 3.6], [3.0, 6.3], [1.4, 4.8], [3.6, 1.2], [2.6, 4.6]];
@@ -3000,7 +3018,7 @@ function vagaStart(w) {
   vagaLook();
   const pl = playerSpots(), far = SPAWNS.map((sp) => Math.min(...pl.map((q) => Math.hypot(q.x - sp[0], (q.y - sp[1]) * 0.5, q.z - sp[2]))) + Math.random() * 0.6);
   const on = new Set([...Array(BOSS_I).keys()].sort((a, b) => far[b] - far[a]).slice(0, VAGA.n));
-  for (let i = 0; i < BOSS_I; i++) { const b = bots[i]; b.s = SPAWNS[i]; b.inW = on.has(i); b.rose = false; b.riseT = 0; if (b.inW) resetBot(b); else retireBot(b); } // b.s: os invocados mudam-no
+  for (let i = 0; i < BOSS_I; i++) { const b = bots[i]; b.s = b.chase && !FAC[b.fac].ranged ? floorSpot(b, SPAWNS[i]) : SPAWNS[i]; b.inW = on.has(i); b.rose = false; b.riseT = 0; if (b.inW) resetBot(b); else retireBot(b); } // b.s: os invocados mudam-no
   retireBot(bots[BOSS_I]); retireBot(bots[BOSS2_I]);
   zonesClear();
   for (const a of allies) if (!a.off && (a.dead || a.ko > 0)) { a.dead = false; a.ko = 0; a.rv = 0; a.retarget = 0; } // aliados abatidos voltam na vaga nova
@@ -3016,7 +3034,7 @@ function bossPlace(b, avoid) { // o boss entra no sítio do chão mais longe dos
   }
   best = best || BOSS_SPOTS[0]; b.s = [best[0], 0, best[1], ...BOSS_AREA];
   resetBot(b); b.screamT = b.ring || 10; b.spT = null; b.hunt = 0; b.calm = 0; b.bq = 0;
-  b.stg = 1; b.vul = false; b.shd = 0; b.chan = 0; b.guards = null; b.blinkHp = b.maxHp; b.noRegen = false; b.alt = false; b.vulT = 0; b.rose = false;
+  b.stg = 1; b.vul = false; b.shd = 0; b.chan = 0; b.guards = null; b.blinkHp = b.maxHp; b.noRegen = false; b.alt = false; b.vulT = 0; b.rose = false; b.fury = 0; b.furyT = 0; b.furyLock = false; b.dmg0 = null; b.combo = 0; b.farT = 2;
   b.ring = (BOSS[b.bk] || {}).ring || 0;
   b.tag.visible = true; b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
 }
@@ -3055,8 +3073,8 @@ const BOSS_TIP = { salva: 'só leva dano a sério nas COSTAS: flanqueia-o', vomi
   reforcos: 'chama reforços e ataques aéreos: despacha-o depressa', chamas: 'onda de fogo e chamas no chão: salta a onda e foge do fogo',
   luz: 'só fica vulnerável enquanto cura: dispara nessa altura',
   raios: 'raios caem onde estás e teletransporta-se: não pares quieto', ninhada: 'as TEIAS prendem-te: desvia-te e mata as crias',
-  sino: 'salta o TOQUE DO SINO e mata os vazios; na fase 3 levanta-se uma vez', guarda: 'em GUARDA não sente os tiros; depois do contra-ataque fica EXPOSTO',
-  esporos: 'só a FLOR aberta o fere a sério: dispara quando ela brilha', devora: 'usa os poderes dos bosses que caíram: três por fase' };
+  sino: 'de perto esmaga com o malho, de longe lança ONDAS DE CORTE; salta o TOQUE DO SINO; na fase 3 levanta-se uma vez', guarda: 'em GUARDA não sente os tiros; depois do contra-ataque fica EXPOSTO',
+  sangue: 'só luta corpo a corpo e fica mais forte a cada golpe que te acerta: mantém distância e ataca quando fica sem fôlego', devora: 'usa os poderes dos bosses que caíram: três por fase' };
 function vagaUI() { // avisos no ecrã quando a fase muda (anfitrião e convidados)
   const fin = VAGA.bk === DEV_K && VAGA.w >= VAGA_N, k = VAGA.w + ':' + VAGA.ph + (fin ? ':f' : ''); if (k === VAGA.ui) return; VAGA.ui = k;
   const F = FAC[VAGA.fac], D = BOSS[VAGA.bk], M = modOf();
@@ -3073,7 +3091,7 @@ function vagaUI() { // avisos no ecrã quando a fase muda (anfitrião e convidad
     if (SFX.ctx) SFX.scream(0.35);
   } else if (VAGA.ph === 0 && VAGA.w > 0) {
     banner('VAGA ' + VAGA.w + ' LIMPA', '#7dff7a', VAGA.fin ? 'vida recuperada · escolhe um bónus · a seguir vem O BOSS FINAL' : 'vida recuperada · escolhe um bónus');
-    if (state === 'play' && P.hp > 0) { P.hp = maxHp(); updateHUD(); }
+    if (state === 'play' && P.hp > 0) { P.hp = maxHp(); P.hemo = false; updateHUD(); }
     if (SFX.ctx) SFX.win();
     bonusOpen();
   } else if (VAGA.ph === 0) banner('RAID', '#ffd23a', VAGA_N + ' vagas · ' + FAC.length + ' fações · bosses com fases');
@@ -3191,6 +3209,7 @@ function webbed(t, quiet) { // teia: quase não te mexes nem saltas
 }
 // NUVEM DE ESPOROS (infetados, Miguel 17/12): ao morrer não rebentam, largam uma nuvem de esporos. Quem estiver perto nesse instante
 // fica a perder vida aos poucos: até 10% da vida máxima se estava mesmo encostado, menos quanto mais longe (SPORE_R)
+const HEMO_DPS = 1.5; // HEMORRAGIA (culto do sangue): vida por segundo até apanhares um medkit
 const SPORE_R = 0.4, SPORE_MAX = 0.1, SPORE_T = 4;
 function kzBoom(p) {
   _h2.set(p[0], p[1] + 0.05, p[2]); sparks(_h2, 0xd8d040, 14, 0.35);
@@ -3310,7 +3329,7 @@ function botLOS(b, pl) { const tp = pl.pos;
 function spawnShot(px, py, pz, vx, vy, vz, bi, sty = 0, dmg = CFG.bot.dmg, big = 1) {
   const s = shots.find((x) => !x.m.visible); if (!s) return;
   const S = SHOT_STY[sty] || SHOT_STY[0]; s.m.material = S.mat; s.m.scale.set(S.w * big, S.w * big, S.l * big); s.c = S.c; s.sty = sty;
-  s.m.position.set(px, py, pz); s.v.set(vx, vy, vz); s.life = 2.5; s.bi = bi; s.dmg = Math.max(1, Math.min(40, +dmg || CFG.bot.dmg));
+  s.m.position.set(px, py, pz); s.v.set(vx, vy, vz); s.life = S.life || 2.5; s.bi = bi; s.dmg = Math.max(1, Math.min(40, +dmg || CFG.bot.dmg));
   _tmp.set(px + vx, py + vy, pz + vz); s.m.lookAt(_tmp); s.m.visible = true;
   SFX.enemy(Math.max(0.15, 1 - s.m.position.distanceTo(P.pos) / CFG.bot.range));
 }
@@ -3452,6 +3471,7 @@ function updateShots(dt) {
         if (s.sty === 7) webbed(1.6); // teia da Aranha-Rainha: prende-te
         else if (modOf().slow && !isFFA()) { if (!(P.pois > 0)) addFeed('🧪 envenenado: estás mais lento'); P.pois = 1.2; } // VENENO
         else if (modOf().bleed && !isFFA()) { if (!(P.bleed > 0)) addFeed('🩸 estás a sangrar'); P.bleed = 3; P.bleedSrc = botSrc(s.bi); } // SANGRAMENTO
+        else if (modOf().hemo && !isFFA()) { if (!P.hemo) addFeed('🔪 HEMORRAGIA: perdes vida até apanhares um medkit'); P.hemo = true; P.hemoSrc = botSrc(s.bi); } // HEMORRAGIA
       }
     } else if (s.life <= 0 || wall) gone();
   }
@@ -3592,9 +3612,8 @@ function damageBot2(b, dmg, by, aw) {
   if (b.hp <= 0) { if (by === 'TU' || by === 'A METRALHADORA') { hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; } b.alive = false; b.dead = 0.001; b.pk = elapsed; SFX.kill(); skullBot(b); if (b.tag) b.tag.visible = false; if (b.arrow) b.arrow.visible = false; _tmp.copy(b.pos); _tmp.y += 0.05; sparks(_tmp, 0xff9030, 18, 1.2); updateHUD(); }
   netSend({ t: 'hit', bi: b.idx, d: Math.round(dmg * 100) / 100, aw: aw ? 1 : 0, by: by === 'TU' || !by ? NET.name : NET.name + ' · ' + by });
 }
-function rotDeath(b) { // anfitrião: debuffs que mexem com quem cai (MORTOS-VIVOS, ESPOROS)
+function rotDeath(b) { // anfitrião: debuffs que mexem com quem cai (MORTOS-VIVOS)
   const M = modOf();
-  if (M.rotz) zoneAdd(1, b.pos.x, b.pos.z, 0.13);
   if (M.rise && !b.rose && Math.random() < M.rise) b.riseT = 3;
 }
 function botRise(b) { // um VAZIO levanta-se onde caiu, com metade da vida
@@ -3943,7 +3962,7 @@ const STAGE_TXT = { salva: ['SALVAS EM TODAS AS DIREÇÕES', 'FÚRIA: corre e di
   luz: ['cura mais vezes', 'chamou anjos da guarda'],
   raios: ['chamou feiticeiros', 'ESCUDO MÁGICO: mata os feiticeiros que o protegem'], ninhada: ['teias em leque', 'cobriu o chão de teias'],
   sino: ['chamou mais vazios e o sino toca mais vezes', 'se cair, levanta-se mais uma vez'], guarda: ['investidas entre as guardas', 'chamou samurais e guarda menos tempo'],
-  esporos: ['chamou os podres', 'FLORESCEU: o chão à volta dele apodrece'] };
+  sangue: ['chamou o culto', 'SEDE DE SANGUE: a fúria já não baixa'] };
 function stageUI(b) { // anfitrião e convidados: aviso da fase nova
   const D = BOSS[b.bk], t = (STAGE_TXT[D.sp] || [])[b.stg - 2] || 'ficou mais forte';
   banner(D.name + ' · FASE ' + b.stg, D.css, t); addFeed('⚠ ' + D.name + ' · FASE ' + b.stg + ': ' + t); if (SFX.ctx) SFX.scream(0.25); updateBossBar();
@@ -3957,7 +3976,7 @@ function bossStage(b, D) { // anfitrião: o truque de cada boss ao entrar na fas
   else if (D.sp === 'raios') { const g = summon(b, FAC_FEI, st === 2 ? 2 : 3); if (st === 3 && g.length) { b.guards = g; b.shd = 14; } }
   else if (D.sp === 'sino') { summon(b, FAC_OCO, 2); b.ring = Math.round(D.ring * (st === 2 ? 0.75 : 0.55)); }
   else if (D.sp === 'guarda' && st === 3) summon(b, FAC_SAM, 2);
-  else if (D.sp === 'esporos' && st === 2) summon(b, FAC_ROT, 3);
+  else if (D.sp === 'sangue') { if (st === 2) summon(b, FAC_CUL, 3); else b.furyLock = true; }
   else if (D.sp === 'ninhada' && st === 3) for (const pl of activePlayers()) for (let k = 0; k < 3; k++) { const a = Math.random() * 6.283, r = 0.25 + Math.random() * 0.5; zoneAdd(3, pl.pos.x + Math.sin(a) * r, pl.pos.z + Math.cos(a) * r, 0.2); }
 }
 function freeSlots(n) { // lugares de minions livres (abatidos há algum tempo ou fora da vaga) para invocações
@@ -3987,9 +4006,9 @@ function updateBoss(b, dt) {
   const D = BOSS[b.bk];
   const f = b.hp / b.maxHp, want = f <= 0.25 ? 3 : f <= 0.5 ? 2 : 1; // fases aos 50% e 25%
   if (want > (b.stg || 1)) { while ((b.stg || 1) < want) { b.stg = (b.stg || 1) + 1; bossStage(b, D); } stageUI(b); }
-  const st = b.stg || 1, rg = [1, 0.78, 0.6][st - 1], spd = b.speed * [1, 1.2, 1.45][st - 1];
+  const st = b.stg || 1, rg = [1, 0.78, 0.6][st - 1] * (1 - 0.08 * (b.fury || 0)), spd = b.speed * [1, 1.2, 1.45][st - 1] * (1 + 0.08 * (b.fury || 0));
   if (b.shd > 0 && ((b.shd -= dt) <= 0 || (b.guards && !b.guards.some((m) => m.alive && m.fac === FAC_FEI)))) { b.shd = 0; b.guards = null; if (D.sp === 'guarda') bossDash(b, true); else feedAll('✨ o ESCUDO MÁGICO do ARQUIMAGO caiu!'); }
-  if (b.vulT > 0 && (b.vulT -= dt) <= 0) b.vul = false; // RONIN exposto / FLOR aberta
+  if (b.vulT > 0 && (b.vulT -= dt) <= 0) b.vul = false; // RONIN exposto / LÂMINA sem fôlego
   if (D.blink && b.hp < (b.blinkHp == null ? b.maxHp : b.blinkHp) - b.maxHp * 0.15) { b.blinkHp = b.hp; bossBlink(b); }
   if (b.ring) bertsScream(b, dt);
   if (b.chan > 0) { // ARCANJO a curar: parado, a brilhar e vulnerável
@@ -4000,6 +4019,18 @@ function updateBoss(b, dt) {
     }
     if (b.tag) b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
     return;
+  }
+  if (b.combo > 0) { // LÂMINA ESCARLATE: DANÇA DE SANGUE, investidas seguidas; no fim fica sem fôlego (vulnerável)
+    if ((b.comboT -= dt) <= 0) { bossDash(b, false, true); b.combo--; b.comboT = 0.45;
+      if (!b.combo) { b.vul = true; b.vulT = 2.2; feedAll('🩸 a LÂMINA ESCARLATE ficou SEM FÔLEGO: é agora!'); } }
+    if (b.tag) b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
+    return;
+  }
+  if (D.fury) { // fica mais forte a cada golpe que acerta: mais dano, mais rápida; a fúria baixa se passar 4 s sem acertar (menos na fase 3)
+    if (b.dmg0 == null) b.dmg0 = b.dmg;
+    if (b.fury > 0 && !b.furyLock && (b.furyT += dt) > 4) { b.fury--; b.furyT = 2.5; }
+    b.dmg = Math.round(b.dmg0 * (1 + 0.1 * b.fury) * 10) / 10;
+    if (b.fury && Math.random() < dt * 4 * b.fury) { _tmp.set(b.pos.x + (Math.random() - 0.5) * 0.15, b.pos.y + Math.random() * b.hh, b.pos.z + (Math.random() - 0.5) * 0.15); fxAll(_tmp, 0xff2030, 2, 0.4); }
   }
   b.look -= dt;
   if (b.look <= 0) {
@@ -4023,7 +4054,11 @@ function updateBoss(b, dt) {
       slideStep(b, b.pos.x + Math.cos(b.yaw) * b.side * 0.3, b.pos.z - Math.sin(b.yaw) * b.side * 0.3, spd * 0.8, dt); }
     b.cd -= dt;
     const burst = (D.burst || 1) + (D.sp === 'salva' && st === 3 ? 2 : 0);
-    if (b.cd <= 0 && Math.abs(da) < 0.35 && d < D.range) { bossVolley(b, tp); b.bq = burst - 1; b.bqT = 0.13; b.cd = D.cd * rg * Math.max(0.6, 1 - 0.04 * (VAGA.w - 1)) * (0.85 + Math.random() * 0.3); }
+    if (D.far && d > D.range * 1.5 && Math.abs(da) < 0.4 && (b.farT -= dt) <= 0) { // ERRANTE ESCRAVO: ONDAS DE CORTE contra quem foge para longe
+      const F = D.far, s0 = b.sty, s1 = b.ss; b.farT = F.t * rg; b.sty = F.sty; b.ss = F.ss;
+      for (let i = 0; i < F.n; i++) botShoot(b, tp, (i / (F.n - 1) - 0.5) * F.arc); b.sty = s0; b.ss = s1;
+    }
+    if (b.cd <= 0 && Math.abs(da) < 0.35 && d < D.range) { if (D.fury && d < D.range * 0.95) { b.furyT = 0; if (b.fury < 5 && ++b.fury % 2 === 1 && b.fury > 1) feedAll('🩸 a LÂMINA ESCARLATE está mais forte a cada golpe (fúria ' + b.fury + '/5)'); } bossVolley(b, tp); b.bq = burst - 1; b.bqT = 0.13; b.cd = D.cd * rg * Math.max(0.6, 1 - 0.04 * (VAGA.w - 1)) * (0.85 + Math.random() * 0.3); }
     else if (b.bq > 0 && (b.bqT -= dt) <= 0) { bossVolley(b, tp); b.bq--; b.bqT = 0.13; }
   } else {
     const dx = b.tgt.x - b.pos.x, dz = b.tgt.z - b.pos.z;
@@ -4081,22 +4116,20 @@ function bossSpecial(b, D, tp) {
     const L = summon(b, FAC_OCO, 2); if (L.length) { VAGA.calls++; feedAll('🔔 o ERRANTE ESCRAVO chamou os VAZIOS!'); }
   } else if (D.sp === 'guarda') { // guarda (não sente tiros) e depois contra-ataca; da fase 2 em diante alterna com investidas
     if (!tp) { b.spT = 1; return; }
-    if (st >= 2 && (b.alt = !b.alt)) { bossDash(b, false); return; }
+    if ((st >= 2 && (b.alt = !b.alt)) || b.pos.distanceTo(tp.pos) > 0.9) { bossDash(b, false); return; } // longe: vai buscá-lo com uma investida
     b.shd = st === 3 ? 1.6 : 2.2; feedAll('🗡 o RONIN pôs-se em GUARDA: espera pelo contra-ataque!');
-  } else if (D.sp === 'esporos') { // poças podres onde estão os jogadores; depois a flor abre (vulnerável)
-    if (!pl.length) return;
-    for (const q of pl) for (let k = 0; k < st; k++) { const a = Math.random() * 6.283, r = k ? 0.2 + Math.random() * 0.3 : Math.random() * 0.1; zoneAdd(1, q.pos.x + Math.sin(a) * r, q.pos.z + Math.cos(a) * r, 0.18); }
-    if (st === 3) for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283; zoneAdd(1, b.pos.x + Math.sin(a) * 0.4, b.pos.z + Math.cos(a) * 0.4, 0.16); }
-    b.vul = true; b.vulT = 2.5; feedAll('🍄 a LÂMINA ESCARLATE largou esporos: a FLOR abriu!');
+  } else if (D.sp === 'sangue') { // DANÇA DE SANGUE: 3 investidas seguidas (4 na fase 3), depois fica sem fôlego
+    if (!tp && !pl.length) { b.spT = 1; return; }
+    b.combo = st === 3 ? 4 : 3; b.comboT = 0.2; feedAll('🩸 DANÇA DE SANGUE da LÂMINA ESCARLATE: foge!');
   }
 }
-function bossDash(b, counter) { // RONIN: investe para ao pé do jogador mais perto e corta em leque; no contra-ataque fica exposto
+function bossDash(b, counter, quiet) { // RONIN (e LÂMINA ESCARLATE na dança): investe para ao pé do jogador mais perto e corta em leque; no contra-ataque fica exposto
   const pl = b.tp || nearestPlayer(b.pos); if (!pl) return;
   const dx = b.pos.x - pl.pos.x, dz = b.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1, x = pl.pos.x + dx / d * 0.35, z = pl.pos.z + dz / d * 0.35;
   if (!botBlocked(b, x, z)) { fxAll(b.pos, 0xeef6ff, 14, 1); b.pos.set(x, b.pos.y, z); b.tgt.copy(b.pos); b.npos.copy(b.pos); }
   b.yaw = Math.atan2(pl.pos.x - b.pos.x, pl.pos.z - b.pos.z);
-  for (let i = 0; i < 3; i++) botShoot(b, pl, (i - 1) * 0.35);
-  if (counter) { b.vul = true; b.vulT = 1.8; feedAll('🗡 CONTRA-ATAQUE do RONIN: agora está EXPOSTO!'); } else feedAll('🗡 INVESTIDA do RONIN!');
+  if ((SHOT_STY[b.sty] || {}).life) botShoot(b, pl); else for (let i = 0; i < 3; i++) botShoot(b, pl, (i - 1) * 0.35); // corpo a corpo: um golpe só
+  if (counter) { b.vul = true; b.vulT = 1.8; feedAll('🗡 CONTRA-ATAQUE do RONIN: agora está EXPOSTO!'); } else if (!quiet) feedAll('🗡 INVESTIDA do RONIN!');
 }
 // pontos fracos: quem dispara calcula o multiplicador com a sua posição (como já faz com o dano). 0 = protegido
 function hitMul(b, from) {
@@ -4108,14 +4141,14 @@ function hitMul(b, from) {
     if (wk === 'costas') return front > 0.3 ? 0.35 : front < -0.3 ? 2 : 1;
     if (wk === 'cura') return b.vul ? 2.5 : 0.5;
     if (wk === 'exposto') return b.vul ? 2 : 1;
-    if (wk === 'flor') return b.vul ? 2.2 : 0.5;
+    if (wk === 'cansada') return b.vul ? 2.2 : 0.6;
     return 1;
   }
   return 1;
 }
 const WEAK_TIP = { costas: 'o EXTERMINADOR só sente tiros nas COSTAS (núcleo laranja)', cura: 'o ARCANJO só fica vulnerável enquanto cura',
   escudo: 'ESCUDO MÁGICO: mata os feiticeiros que protegem o ARQUIMAGO',
-  guarda: 'o RONIN em GUARDA não sente os tiros: espera pelo contra-ataque', flor: 'a LÂMINA ESCARLATE só sente a sério quando a FLOR abre' };
+  guarda: 'o RONIN em GUARDA não sente os tiros: espera pelo contra-ataque', cansada: 'a LÂMINA ESCARLATE só sente a sério quando fica SEM FÔLEGO, depois da DANÇA DE SANGUE' };
 let weakT = -99;
 function weakFX(b, k) { // faíscas cinzentas = protegido, amarelas = ponto fraco; uma dica no feed de vez em quando
   if (k > 0.99 && k < 1.01) return;
@@ -6134,6 +6167,7 @@ function mkTaken(i, g, by) { // o servidor (ou o jogo offline) deu o medkit i a 
   if (!NET.on || by === NET.id) mkHeal();
 }
 function mkHeal() {
+  if (P.hemo) { P.hemo = false; addFeed('✚ o medkit fechou a ferida'); }
   P.hp = Math.min(maxHp(), P.hp + MK_HP); updateHUD(); SFX.heal(); setTimeout(() => SFX.heal(), 110);
   _tmp.set(P.pos.x, P.pos.y + 0.03, P.pos.z); sparks(_tmp, 0x60ff80, 14, 0.6);
   MK.txtT = 1.6; healEl.textContent = '✚ MEDKIT: +' + MK_HP + ' de vida';
@@ -9914,6 +9948,7 @@ function walk(dt) {
   const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd * BON.spd;
   let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;
   sporeTick(dt);
+  if (P.hemo) { if (!(P.hp > 0)) P.hemo = false; else if ((P.hemoT = (P.hemoT || 0) + dt) >= 1) { P.hemoT = 0; hurt(HEMO_DPS, 0, P.hemoSrc || { name: 'a HEMORRAGIA', bi: -1 }); } } // só um medkit a fecha
   if (P.bleed > 0) { P.bleed -= dt; if ((P.bleedT = (P.bleedT || 0) + dt) >= 1) { P.bleedT = 0; hurt(modOf().bleed || 1.5, 0, P.bleedSrc); } } // a sangrar
   if (P.web > 0) { P.web -= dt; wx *= 0.18; wz *= 0.18; input.jump = false; } // preso numa teia
   else if (P.pois > 0) { P.pois -= dt; wx *= modOf().slow || 1; wz *= modOf().slow || 1; } // envenenado
