@@ -2116,7 +2116,7 @@ const allyEl = $('allies'), lockHint = $('lockHint');
 const hpTxt = $('hpTxt'), countEl = $('count'), dmgEl = $('dmg'), crossEl = $('cross');
 let hudT = 0, radarT = 0;
 function updateAllyHUD() {
-  allyEl.textContent = isFFA() ? '' : allies.map((a) => a.def.name.padEnd(6) + (a.dead ? 'MORTO' : a.ko > 0 ? 'KO ' + Math.ceil(a.ko) + 's' : 'OK')).join('\n');
+  allyEl.textContent = isFFA() ? '' : allies.filter((a) => !a.off).map((a) => a.def.name.padEnd(6) + (a.dead ? 'MORTO' : a.ko > 0 ? 'KO ' + Math.ceil(a.ko) + 's' : 'OK')).join('\n');
   updateBossBar(); updatePlayersHUD();
   if (NET.want && !$('ovStart').hidden) renderLobby();
 }
@@ -2154,7 +2154,7 @@ function resetWorld() {
   bots.forEach(retireBot); // raid: os bots chegam por vagas (deathmatch e companhia: zero bots, aliados e bosses; o Chipmunk e a carga ficam)
   if (isFFA()) { /* sem vagas */ } else if (isAuth()) vagaReset(); else { VAGA.w = 0; VAGA.ph = 0; VAGA.ui = ''; } // o convidado recebe o estado no snap
   resetAllies();
-  for (const a of allies) a.mesh.visible = !isFFA();
+  for (const a of allies) { a.off = isFFA() || a.i >= allyN(); allyVis(a); } // RAID: só os bots aliados que faltam para a equipa
   for (const th of throwsPool) { th.m.visible = false; th.life = 0; }
   resetRaid(); resetCargo();
   for (const b of bots) b.screamT = 10;
@@ -2460,6 +2460,7 @@ function vagaStart(w) {
   const on = new Set([...Array(BOSS_I).keys()].sort((a, b) => far[b] - far[a]).slice(0, VAGA.n));
   for (let i = 0; i < BOSS_I; i++) { const b = bots[i]; b.inW = on.has(i); if (b.inW) resetBot(b); else retireBot(b); }
   retireBot(bots[BOSS_I]);
+  for (const a of allies) if (!a.off && (a.dead || a.ko > 0)) { a.dead = false; a.ko = 0; a.rv = 0; a.retarget = 0; } // aliados abatidos voltam na vaga nova
   vagaUI();
 }
 function bossIn() { // o boss entra no sítio do chão mais longe dos jogadores
@@ -2520,7 +2521,7 @@ function vagaRevive() { // online: quem foi abatido volta ao combate na vaga seg
 }
 // RAID online: um colega vivo que fique ao pé do teu corpo REV_T segundos revive-te ali, com metade da vida.
 // Quem está abatido decide (vê as posições dos colegas); quem revive só mostra o progresso. Não precisa de nada no servidor.
-const REV_T = 3, REV_R = 0.13, REV_HP = 50, REV = { me: 0, by: '', peers: new Map() }; // REV.peers: id -> segundos ao pé do corpo desse colega
+const REV_T = 3, REV_R = 0.13, REV_HP = 50, REV = { me: 0, by: '', peers: new Map(), al: new Map() }; // REV.peers: id -> segundos ao pé do corpo desse colega
 const revEl = $('revTxt');
 function revNear(a, b) { return Math.hypot(a.x - b.x, a.z - b.z) < REV_R && Math.abs(a.y - b.y) < 0.12; }
 function reviveTick(dt) {
@@ -2535,7 +2536,16 @@ function reviveTick(dt) {
       resetPlayer(); P.pos.copy(b); P.hp = REV_HP; startPlay(); updateHUD();
       feedAll('✚ ' + who + ' reviveu ' + NET.name + '!'); if (SFX.ctx) SFX.ready();
     } else if (REV.me > 0) txt = '✚ ' + REV.by + ' está a reviver-te ' + Math.floor(REV.me / REV_T * 100) + '%';
-  } else if (state === 'play' && P.hp > 0 && !P.inPlane) { // vivo: ao pé do corpo de um colega abatido
+  }
+  if (state === 'play' && P.hp > 0 && !P.inPlane && !isFFA()) { // vivo: ao pé de um bot aliado abatido ou KO (quem simula decide; aqui só se mostra o progresso)
+    for (const a of allies) {
+      const t = !a.off && (a.dead || a.ko > 0) && revNear(P.pos, a.pos) ? (REV.al.get(a.i) || 0) + dt : 0;
+      if (t > 0) { REV.al.set(a.i, t); if (!txt) txt = '✚ A REVIVER ' + a.def.name + ' ' + Math.min(99, Math.floor(t / REV_T * 100)) + '% · fica ao pé dele'; } else REV.al.delete(a.i);
+    }
+  } else REV.al.clear();
+  if (!NET.on || isFFA()) { /* nada */ }
+  else if (P.out && P.played && ['dead', 'lose', 'spec'].includes(state)) { /* tratado acima */ }
+  else if (state === 'play' && P.hp > 0 && !P.inPlane) { // vivo: ao pé do corpo de um colega abatido
     for (const [id, p] of NET.peers) {
       const near = p.st === 'dead' && revNear(P.pos, p.pos), t = near ? (REV.peers.get(id) || 0) + dt : 0;
       if (t > 0) { REV.peers.set(id, t); if (!txt) txt = '✚ A REVIVER ' + p.name + ' ' + Math.min(99, Math.floor(t / REV_T * 100)) + '% · fica ao pé dele'; } else REV.peers.delete(id);
@@ -2761,6 +2771,19 @@ const allies = ALLY_DEFS.map((d, i) => {
     pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028, h: 0.123 * d.scale, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
 });
+// RAID: bots aliados só para completar a equipa: TEAM_N lugares, menos os jogadores que estão na sala (a solo: 3; com 2 jogadores: 2; com 3: 1)
+const TEAM_N = 4;
+function allyN() { return Math.max(0, TEAM_N - (NET.on ? NET.peers.size + 1 : 1)); }
+function allyVis(a) { const on = !a.off; a.mesh.visible = a.tag.visible = on; if (!on) a.aura.visible = a.zzz.visible = false; }
+function allySync() { // anfitrião / offline, a cada frame: alguém entrou ou saiu da sala -> sai ou entra um aliado
+  const n = allyN();
+  for (const a of allies) {
+    const off = a.i >= n; if (off === !!a.off) continue;
+    a.off = off;
+    if (!off) { const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], 0, s[1]); a.vel.set(0, 0, 0); a.dead = false; a.ko = 0; a.target = null; a.retarget = 0; rigReset(a.mesh); }
+    allyVis(a); updateAllyHUD();
+  }
+}
 function resetAllies() {
   for (const a of allies) {
     const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], 0, s[1]); a.vel.set(0, 0, 0);
@@ -2770,6 +2793,7 @@ function resetAllies() {
 }
 function placeAlly(a, dt = 0) {
   const m = a.mesh;
+  if (a.off) { if (m.visible || a.tag.visible) allyVis(a); return; } // fora da equipa (há jogadores no lugar dele)
   m.position.copy(a.pos); m.rotation.set(0, a.yaw, 0, 'YXZ');
   if (a.ko > 0 || a.dead) { // KO ou abatido: cai em ragdoll (para longe de quem bateu, ou para trás)
     if (!m.rig.rag) { const h = a.hT && elapsed - a.hT < 0.6; rigFall(m, h ? a.hx : -Math.sin(a.yaw), h ? a.hz : -Math.cos(a.yaw), a.dead ? 5 : undefined); }
@@ -2865,6 +2889,15 @@ function updateAllies(dt) {
   for (const a of allies) {
     a.vel.y = Math.max(-6, a.vel.y - CFG.gravity * dt);
     a.cd -= dt;
+    if (a.off) continue;
+    if (a.dead || a.ko > 0) { // um jogador vivo ao pé do corpo REV_T segundos levanta-o (como aos colegas)
+      let by = null; for (const pl of activePlayers()) if (!(pl === P ? P.inPlane : pl.fly) && revNear(pl.pos, a.pos)) { by = pl; break; }
+      a.rv = by ? (a.rv || 0) + dt : Math.max(0, (a.rv || 0) - dt * 2);
+      if (a.rv >= REV_T) {
+        a.rv = 0; a.dead = false; a.ko = 0; a.retarget = 0; a.target = null; SFX.wake(sfxVol(a.pos));
+        feedAll('✚ ' + (by === P ? (NET.on ? NET.name : 'TU') : by.name) + ' reviveu ' + a.def.name + '!'); updateAllyHUD();
+      }
+    }
     if (a.dead) { a.vel.x *= 0.9; a.vel.z *= 0.9; moveBody(a, dt); placeAlly(a, dt); continue; } // morto pelo avião
     if (a.ko > 0) { // inconsciente
       a.ko -= dt; a.vel.x = a.vel.z = 0; moveBody(a, dt);
@@ -2971,7 +3004,7 @@ function updateThrows(dt) {
         continue;
       }
       for (const a of allies) {
-        if (a.ko > 0 || a.dead) continue;
+        if (a.ko > 0 || a.dead || a.off) continue;
         if (Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z) < 0.055) {
           th.m.visible = false; if (isAuth()) { a.ko = 15; a.vel.set(0, 0, 0); a.leap = false; a.target = null; }
           a.hT = elapsed; a.hx = th.v.x; a.hz = th.v.z; // cai para onde a conta o empurrou
@@ -3058,7 +3091,7 @@ function updateBerts(b, dt) {
       if (dP < 2.6 && dP * 0.8 < best && lineClear(b.pos.x, b.pos.y + 0.3, b.pos.z, pl.pos.x, pl.pos.y + 0.05, pl.pos.z)) { best = dP * 0.8; b.prey = pl; }
     }
     for (const a of allies) {
-      if (a.ko > 0 || a.dead) continue;
+      if (a.ko > 0 || a.dead || a.off) continue;
       const d = b.pos.distanceTo(a.pos);
       if (d < best && lineClear(b.pos.x, b.pos.y + 0.3, b.pos.z, a.pos.x, a.pos.y + a.h * 0.5, a.pos.z)) { best = d; b.prey = a; }
     }
@@ -3081,7 +3114,7 @@ function updateBerts(b, dt) {
   } else {
     // vai ao encontro do aliado consciente mais próximo, se estiver a menos de 4 m
     let near = null, nd = 4;
-    for (const a of allies) { const d = a.ko > 0 || a.dead ? 99 : b.pos.distanceTo(a.pos); if (d < nd && Math.abs(a.pos.y - b.pos.y) < 0.1) { nd = d; near = a; } }
+    for (const a of allies) { const d = a.ko > 0 || a.dead || a.off ? 99 : b.pos.distanceTo(a.pos); if (d < nd && Math.abs(a.pos.y - b.pos.y) < 0.1) { nd = d; near = a; } }
     if (near && (b.hunt -= dt) <= 0) { b.hunt = 1.5; const k = Math.min(1, 0.6 / nd); b.tgt.set(b.pos.x + (near.pos.x - b.pos.x) * k, b.pos.y, b.pos.z + (near.pos.z - b.pos.z) * k); if (botBlocked(b, b.tgt.x, b.tgt.z)) b.tgt.copy(b.pos); }
     patrolBot(b, dt);
   }
@@ -3186,7 +3219,7 @@ function startRaid() { // quem simula o mundo escolhe a rota e os alvos e manda 
   else { const z = 1 + Math.random() * (D - 2); A[0] = d ? -0.3 : W + 0.3; A[2] = z; Bp[0] = d ? W + 0.3 : -0.3; Bp[2] = z + (Math.random() - 0.5) * 1.5; }
   const pts = [], pl = activePlayers().slice();
   for (let k = 0; k < 3 && pl.length; k++) { const q = pl[k % pl.length].pos, ang = Math.random() * 6.28, r = 0.1 + Math.random() * 0.5; pts.push([q.x + Math.sin(ang) * r, q.z + Math.cos(ang) * r]); }
-  const live = allies.filter((a) => !a.dead);
+  const live = allies.filter((a) => !a.dead && !a.off);
   if (live.length) { const a = live[(Math.random() * live.length) | 0]; pts.push([a.pos.x + (Math.random() - 0.5) * 0.2, a.pos.z + (Math.random() - 0.5) * 0.2]); }
   while (pts.length < 7) pts.push([0.2 + Math.random() * (W - 0.4), 0.2 + Math.random() * (D - 0.4)]);
   const tg = pts.sort(() => Math.random() - 0.5).map(([x, z], k) => {
@@ -3220,7 +3253,7 @@ function explode(p) {
     if (covered) addFeed('abrigado! dano reduzido');
   }
   if (isAuth()) for (const a of allies) {
-    if (a.dead) continue;
+    if (a.dead || a.off) continue;
     const d = Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z);
     const cov = !lineClear(p.x, p.y + 0.06, p.z, a.pos.x, a.pos.y + 0.06, a.pos.z);
     if (d < R && !cov) { a.hT = elapsed; a.hx = a.pos.x - p.x; a.hz = a.pos.z - p.z; } // o sopro atira-o para longe
@@ -5419,7 +5452,7 @@ function radarDraw() {
     else g.rect(px - r, py - r, r * 2, r * 2);
     g.closePath(); g.fill(); g.stroke();
   };
-  if (!isFFA()) for (const a of allies) dot(a.pos.x, a.pos.y, a.pos.z, a.dead ? '#555' : a.ko > 0 ? '#888' : a.def.css, 3.5);
+  if (!isFFA()) for (const a of allies) if (!a.off) dot(a.pos.x, a.pos.y, a.pos.z, a.dead ? '#555' : a.ko > 0 ? '#888' : a.def.css, 3.5);
   for (const b of bots) if (b.alive) dot(b.pos.x, b.pos.y, b.pos.z, b.big ? b.css : '#ff3030', b.big ? 6 : 4);
   if (NET.on) for (const p of NET.peers.values()) if (p.st === 'play' || p.st === 'dead') dot(p.pos.x, p.pos.y, p.pos.z, p.st === 'dead' ? '#555' : p.color, 4.5);
   if (CHIP.state === 'parked') dot(chip.position.x, chip.position.y, chip.position.z, '#7fd8ff', 5.5);
@@ -5445,7 +5478,7 @@ function updateShadows() {
   let n = 0;
   const put = (x, y, z, r) => { _m4.makeScale(r, 1, r); _m4.setPosition(x, y + 0.0015, z); shadowMesh.setMatrixAt(n++, _m4); };
   for (const b of bots) if (b.alive) put(b.pos.x, b.pos.y, b.pos.z, b.big ? b.hr * 1.1 : 0.022);
-  for (const a of allies) if (a.ko <= 0 && !a.dead) put(a.pos.x, a.pos.y, a.pos.z, 0.026);
+  for (const a of allies) if (a.ko <= 0 && !a.dead && !a.off) put(a.pos.x, a.pos.y, a.pos.z, 0.026);
   if (NET.on) for (const p of NET.peers.values()) if (p.mesh.visible && p.st === 'play' && n < 46) put(p.pos.x, p.pos.y, p.pos.z, 0.024);
   if (chip.visible) put(chip.position.x, groundBelow(chip.position.x, chip.position.y, chip.position.z), chip.position.z, 0.13);
   if (plane.visible) put(plane.position.x, surfaceY(plane.position.x, plane.position.z), plane.position.z, 0.09);
@@ -6351,7 +6384,7 @@ function makeSnap() { // só manda o que mudou; estado completo 1x por segundo
   const dz = (arr, off) => arr.map((v, i) => { const k = v.join(); if (!full && L[off + i] === k) return 0; L[off + i] = k; return v; });
   return { t: 'snap',
     b: dz(bots.map((b) => [r3(b.pos.x), r3(b.pos.y), r3(b.pos.z), r3(b.yaw), Math.round(b.hp * 10) / 10, b.alive ? 1 : 0, b.flash > 0.03 ? 1 : 0, b.off ? 1 : 0]), 0),
-    a: dz(allies.map((a) => [r3(a.pos.x), r3(a.pos.y), r3(a.pos.z), r3(a.yaw), Math.ceil(a.ko), a.dead ? 1 : 0]), 100),
+    a: dz(allies.map((a) => [r3(a.pos.x), r3(a.pos.y), r3(a.pos.z), r3(a.yaw), Math.ceil(a.ko), a.dead ? 1 : 0, a.off ? 1 : 0]), 100),
     sc: r3(bots[bots.length - 1].screamT || 10), rw: [VAGA.w, VAGA.fac, VAGA.bk, VAGA.ph, VAGA.bmax, VAGA.n] };
 }
 function applySnap(m) {
@@ -6372,6 +6405,7 @@ function applySnap(m) {
   if (Array.isArray(m.a)) allies.forEach((a, i) => {
     const s = nums(m.a[i], 6); if (!s) return;
     a.npos.set(s[0], s[1], s[2]); a.yaw = s[3]; a.ko = s[4]; a.dead = !!s[5];
+    const off = +m.a[i][6] === 1; if (off !== !!a.off) { a.off = off; a.pos.copy(a.npos); allyVis(a); updateAllyHUD(); }
   });
   const sc = +m.sc; if (Number.isFinite(sc)) bots[bots.length - 1].screamT = sc;
 }
@@ -6951,7 +6985,7 @@ function netOn(m) {
     case 'chipType': chipType(m.ct | 0); break;
     case 'wins': setWins(m); break;
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
-    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev), m.old === 1); break;
+    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev)); break;
     case 'feats': renderFeats(m); break;
     case 'prof': renderProf(m); break;
     case 'coopRec': coopRec(m); break;
@@ -7513,7 +7547,6 @@ function renderProf(m) {
   const dr = m.devRounds || {}; c('JOGA EM', dr.m || dr.p ? '📱 ' + nf(dr.m) + ' · 💻 ' + nf(dr.p) + ' rondas' : m.dev ? DEV[cleanDev(m.dev) || 'p'].join(' ') : 'Ainda não se sabe.');
   c('POSTO', 'Máximo ' + nf(m.rpPeak) + ' pts · ' + nf(m.rpGames) + ' free for all');
   c('MELHOR SÉRIE', nf(m.bestStreak) + ' abates seguidos', 'good');
-  if (m.coopOld && m.coopOld.t) c('RECORDE CO-OP (antigo)', fmtT(m.coopOld.t) + ' · ' + (m.coopOld.acc | 0) + '% precisão · ' + cleanTxt(m.coopOld.at, 10), '', m.coopOld.dev);
   if (m.coop && m.coop.t) c('RECORDE RAID', recTxt(m.coop) + ' · ' + (m.coop.acc | 0) + '% precisão · ' + nf(m.coopRuns) + (m.coopRuns === 1 ? ' raid' : ' raids'), '', m.coop.dev);
   const T = m.today; c('HOJE', T ? nf(T.k) + ' abates · ' + nf(T.d) + ' mortes · ' + nf(T.dmg) + ' dano · série ' + nf(T.bs) : 'Ainda não jogou hoje.');
   const bs = Array.isArray(m.bestSkin) && m.bestSkin;
@@ -7568,18 +7601,12 @@ function fmtT(t) { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t
 function openLb() {
   $('lbBody').textContent = ''; $('lbMine').textContent = NET.conn ? 'a carregar…' : 'Sem ligação ao servidor: os recordes só existem online.';
   for (const b of $('lbDev').children) { const on = b.dataset.d === LB_DEV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  for (const b of $('lbKind').children) { const on = !!b.dataset.k === LB_OLD; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  $('lbTitle').textContent = LB_OLD ? '🏆 RECORDES CO-OP (antigo)' : '🏆 RECORDES RAID'; $('lbTab').classList.toggle('old', LB_OLD);
-  { const th = $('lbTab').querySelector('th:nth-child(8)'); th.textContent = LB_OLD ? 'Rondas' : 'Raids'; th.title = LB_OLD ? 'rondas ganhas que contaram' : 'raids que contaram'; }
-  $('lbNote').textContent = LB_OLD ? 'Os recordes do co-op de antes do RAID, como estavam: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda. Já não mudam.'
-    : 'Melhor raid de cada conta: mais vagas limpas (de 10), depois menos tempo, depois mais precisão.';
-  netRaw({ t: 'lb', dev: LB_DEV, old: LB_OLD ? 1 : 0 }); $('ovLb').hidden = false;
+  netRaw({ t: 'lb', dev: LB_DEV }); $('ovLb').hidden = false;
 }
-let LB_DEV = '', LB_OLD = false; // filtro: '' todos, 'm' telemóvel, 'p' PC · LB_OLD: tabela do antigo co-op
+let LB_DEV = ''; // filtro: '' todos, 'm' telemóvel, 'p' PC
 for (const b of $('lbDev').children) b.addEventListener('click', () => { LB_DEV = b.dataset.d; openLb(); });
-for (const b of $('lbKind').children) b.addEventListener('click', () => { LB_OLD = !!b.dataset.k; openLb(); });
-function fillLb(list, dev, old) {
-  if ((dev || '') !== LB_DEV || old !== LB_OLD) return; // resposta a um filtro já trocado
+function fillLb(list, dev) {
+  if ((dev || '') !== LB_DEV) return; // resposta a um filtro já trocado
   const tb = $('lbBody'), me = ACC.me ? ACC.me.name.toLowerCase() : ''; tb.textContent = ''; let mine = 0;
   list.slice(0, 25).forEach((r, i) => {
     if (!Array.isArray(r)) return;
@@ -7588,7 +7615,6 @@ function fillLb(list, dev, old) {
     const tdv = el('td', '', cleanDev(r[6]) ? null : '—'); tdv.appendChild(devIcon(r[6])); if (!cleanDev(r[6])) tdv.title = 'recorde anterior a este registo'; tr.insertBefore(tdv, tr.children[2]);
     tb.appendChild(tr);
   });
-  if (old) { $('lbMine').textContent = !list.length ? 'Não há recordes do antigo co-op' + (dev ? ' feitos no ' + DEV[dev][1] : '') + '.' : mine ? 'Estavas em #' + mine + '.' : ''; return; }
   $('lbMine').textContent = !list.length && dev ? 'Ainda não há recordes feitos no ' + DEV[dev][1] + '.' : !list.length ? 'Ainda não há recordes: joga um RAID (com conta) para seres o primeiro.'
     : !ACC.me ? 'Entra numa conta (Nome + PIN) para os teus tempos contarem.'
     : mine ? 'Estás em #' + mine + '.' : dev ? 'O teu recorde não está neste filtro.' : ACC.me.coop ? 'O teu recorde: ' + recTxt(ACC.me.coop) + ' · ' + (ACC.me.coop.acc | 0) + '% (fora do top 25).' : 'Ainda não tens recorde: limpa pelo menos uma vaga num RAID.';
@@ -7998,7 +8024,7 @@ const keysEl = $('keysHud'), btnExit = $('btnExit');
 function worldRunning() { return NET.on || state === 'play' || state === 'dead'; }
 function worldUpdate(dt) {
   elapsed += dt;
-  if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt);
+  if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { allySync(); updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt);
   vagaFx(dt);
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);

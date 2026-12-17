@@ -18,8 +18,10 @@ function load() {
   let txt;
   try { fs.mkdirSync(DIR, { recursive: true }); txt = fs.readFileSync(FILE, 'utf8'); }
   catch (e) { if (e.code !== 'ENOENT') { readOnly = true; L.err('SYS', `contas: não consigo ler ${FILE} (${e.code}); nada será gravado`); } return; }
+  let old = 0;
   try {
     for (const [k, p] of Object.entries(JSON.parse(txt).profiles)) if (p && p.name && p.pinHash) {
+      if (p.coop !== undefined || p.coopRuns !== undefined) { delete p.coop; delete p.coopRuns; old++; } // recordes do antigo co-op: limpos (só contam os do RAID)
       if (!p.createdAt) { p.createdAt = p.created || new Date().toISOString(); delete p.created; } // contas antigas
       if (!p.lastSeen) p.lastSeen = p.createdAt;
       p.unlockedOutfits = [...new Set([...(p.unlockedOutfits || []), ...IDS])]; // uniformes novos ficam logo disponíveis
@@ -27,6 +29,7 @@ function load() {
       profiles.set(k, p);
     }
     L.info('SYS', `contas: ${profiles.size} perfil(s) carregado(s)`);
+    if (old) { L.info('SYS', `recordes: ${old} recorde(s) do antigo co-op apagado(s); ficam só os do RAID`); save(); }
   } catch (e) { // ficheiro estragado: guarda-o à parte em vez de o apagar
     const bad = FILE + '.estragado-' + Date.now();
     try { fs.renameSync(FILE, bad); L.err('SYS', `contas: profiles.json inválido, guardado em ${bad}`); } catch (er) { readOnly = true; L.err('SYS', 'contas: profiles.json inválido; nada será gravado'); }
@@ -189,19 +192,13 @@ function setPrefs(key, o) {
 }
 
 // ---------------- recordes do RAID (melhor raid de cada conta: mais vagas limpas, depois menos tempo, depois mais precisão) ----------------
-// Ficam em p.raid / p.raidRuns. Os recordes do antigo co-op (p.coop: tempo a limpar o quarto) ficam no ficheiro mas já não contam.
+// Ficam em p.raid / p.raidRuns. Os recordes do antigo co-op (p.coop / p.coopRuns) são apagados ao arrancar (load).
 // Para o cliente continuam a chamar-se "coop" (coop, coopRuns, mensagem coopRec), que é o id interno do modo.
 const better = (a, b) => !b || a.w > b.w || (a.w === b.w && (a.t < b.t || (a.t === b.t && a.acc > b.acc)));
 function coopTop(n = 25, dev) { // dev: só recordes feitos nesse aparelho
   return [...profiles.entries()].filter(([, p]) => p.raid && p.raid.w > 0 && (!dev || p.raid.dev === dev))
     .sort(([, a], [, b]) => b.raid.w - a.raid.w || a.raid.t - b.raid.t || b.raid.acc - a.raid.acc || String(a.raid.at).localeCompare(String(b.raid.at)))
     .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, w: p.raid.w, t: p.raid.t, acc: p.raid.acc, n: p.raid.n, runs: p.raidRuns || 1, at: p.raid.at, dev: p.raid.dev || '' }));
-}
-function oldTop(n = 25, dev) { // recordes do antigo co-op (tempo a limpar o quarto), tal como estavam, com as datas originais
-  const better0 = (a, b) => a.t - b.t || b.acc - a.acc || String(a.at).localeCompare(String(b.at));
-  return [...profiles.entries()].filter(([, p]) => p.coop && p.coop.t > 0 && (!dev || p.coop.dev === dev))
-    .sort(([, a], [, b]) => better0(a.coop, b.coop))
-    .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, t: p.coop.t, acc: p.coop.acc, n: p.coop.n, runs: p.coopRuns || 1, at: p.coop.at, dev: p.coop.dev || '' }));
 }
 function coopRun(key, run) { // run = { w (vagas limpas), t (s), acc (%), n (jogadores), dev }
   const p = profiles.get(key); if (!p) return null;
@@ -226,10 +223,10 @@ function arsenal(key) { // objeto vivo do inventário da conta (criado na 1.ª v
   return p.arsenal;
 }
 function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens, ntfy nem preferências)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.raid || null, coopRuns: p.raidRuns || 0, coopOld: p.coop || null, coopOldRuns: p.coopRuns || 0,
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.raid || null, coopRuns: p.raidRuns || 0,
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, dev: p.dev || '', devRounds: p.devRounds || null, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
 }
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load(); upgrade();
-module.exports = { recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, oldTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
