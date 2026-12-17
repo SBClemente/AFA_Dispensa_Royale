@@ -101,6 +101,7 @@ sudo ufw allow 8080/tcp
   Afinar em `src/game.html`, secção "RAID": `FAC` (fações), `BOSS` (bosses), `VAGA_N`, `VAGA_PAUSE`, `BERTS_P` e `vagaStart()` (quantos bots e vida do boss). O anfitrião decide as vagas e manda o estado no snap (`rw`).
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
   No cartão RAID escolhes **1, 2 ou 3 jogadores**: o servidor não deixa entrar mais.
+  **Bots aliados** (Texas, Clems, Mats, Carms) só completam a equipa até 4 (`TEAM_N`): a solo vêm 3, com 2 jogadores na sala 2, com 3 jogadores 1. Quem entra ou sai da sala troca de lugar com um aliado (`allySync()`). Um aliado abatido (avião) ou KO (conta da Berts) também se levanta se um jogador ficar 3 s ao pé dele, e os abatidos voltam na vaga seguinte.
 - **FREE FOR ALL** (`ffa`, antes chamado Deathmatch): todos contra todos, só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.

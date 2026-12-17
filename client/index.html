@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-UjxAnhTnukJvqUffdn2Hl5cZBvP0M9UPNBDa7+Tiax0=' 'sha256-JVDqGLpPip4wnViCcOaK4RlqijDOV1ZkddKBwLLe0eU='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-UjxAnhTnukJvqUffdn2Hl5cZBvP0M9UPNBDa7+Tiax0=' 'sha256-QBe6wR26VV+W45rITZDo56utryZJimaBHFplcko0wQQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="340abef8790b">
+<meta name="dr-build" content="07f43cc43ce4">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -518,7 +518,7 @@ html,body{overscroll-behavior:none}
     <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (robôs, zombies, militares, demónios, anjos) traz o seu boss; às vezes aparece a BERTS</div>
     <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta stamina) · C/Ctrl agachar · Z/X deitar · Tab quadro · H mostrar/esconder controlos · M micro on/off (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · espaço saltar · no RAID: Q ou clique na roda escudo, e fica ao pé de um colega abatido para o reviver</span></div>
     <div><b>ARMA</b>Headshot ×2 · perde força à distância · sobreaquece aos 30 tiros</div>
-    <div><b>ALIADOS</b>Texas, Clems, Mats e Carms lutam contigo</div>
+    <div><b>ALIADOS</b>Bots (Texas, Clems, Mats, Carms) completam a equipa até 4. Fica 3 s ao pé de um colega ou aliado caído para o reviver</div>
     <div><b>PERIGO</b>Avião a cada 30 s: abriga-te atrás de móveis. Berro da Berts e onda de fogo do Senhor do Inferno: salta por cima da onda, abriga-te ou ergue o escudo</div>
     <div><b>CONVITES</b>No painel JOGADORES carrega em Convidar. Se receberes um convite a meio do jogo, aceita com a tecla J</div>
     <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no free for all e no deathmatch). Dá para aterrar em cima do roupeiro</div>
@@ -540,6 +540,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Aliados à medida da sala · 17/12</h3><ul><li>No RAID, os <b>bots aliados</b> só completam a equipa até 4: a solo tens 3, com 2 jogadores na sala 2 e com 3 jogadores 1. Se alguém entra, sai um aliado; se alguém sai, volta um.</li><li><b>Reviver também os aliados</b>: fica 3 s ao pé de um aliado abatido ou KO e ele levanta-se. Os que ficarem caídos voltam na vaga seguinte.</li><li>Os <b>recordes</b> ficam só com os do RAID: os do antigo co-op foram apagados.</li></ul></article>
   <article><h3>Escudo e reviver no RAID · 17/12</h3><ul><li><b>O escudo voltou, mas só no RAID</b>: nos modos contra jogadores continua desligado, porque tornava muito difícil causar dano.</li><li>Teclado e rato: <b>Q</b> ou <b>clique na roda do rato</b> ergue e baixa o escudo. O Q e o E já não rodam a câmara a pé (as setas continuam); no avião o Q continua a lançar flares e o E a arma secundária.</li><li>Comando: <b>D-pad ↓</b> no RAID; clicar o analógico direito (R3) deita sempre.</li><li>Telemóvel: o botão <b>ESCUDO</b> volta a aparecer a pé, só no RAID.</li><li><b>Reviver colegas</b>: online no RAID, fica ao pé do corpo de um colega abatido durante 3 segundos e ele volta ao combate ali mesmo, com metade da vida. Se ninguém o reviver, volta na vaga seguinte como antes.</li><li>O escudo continua a proteger só de frente e a gastar stamina a bloquear: a zero, GUARD BREAK. As skins de escudo voltam ao arsenal e às caixas.</li></ul></article>
   <article><h3>RAID · 17/12</h3><ul><li><b>O co-op passou a chamar-se RAID</b>: 10 vagas de bots, cada uma mais difícil (mais bots, mais vida, mais dano, disparam mais depressa e com melhor pontaria). Mais jogadores na sala = mais bots e bosses mais fortes.</li><li><b>Cinco fações</b>, baralhadas em cada raid: <b>robôs</b> (rajadas de laser azul), <b>zombies</b> (correm para ti e vomitam de perto), <b>militares</b>, <b>demónios</b> (bolas de fogo) e <b>anjos</b> (pairam e disparam raios de luz).</li><li><b>Um boss por fação</b>, que chega quando restam poucos minions: o <b>EXTERMINADOR</b> (salvas em leque), a <b>ABOMINAÇÃO</b> (persegue-te, vomita e regenera), o <b>GENERAL</b> (chama reforços), o <b>SENHOR DO INFERNO</b> (onda de fogo: salta por cima) e o <b>ARCANJO</b> (cura os anjos).</li><li>A <b>BERTS</b> continua, mas agora é rara: às vezes aparece como boss de uma vaga, no lugar do boss da fação.</li><li>Limpar uma vaga devolve a vida toda. Online, quem foi abatido volta ao combate na vaga seguinte; a equipa só perde se cair toda ao mesmo tempo.</li><li><b>Recordes RAID</b>: contam as vagas limpas (de 10) e depois o tempo, mesmo que o raid acabe em derrota. Os tempos do antigo co-op deixaram de contar.</li></ul></article>
   <article><h3>A-10 Thunderbolt II e som de cinema · 17/12</h3><ul><li>Aeronave nova: <b>A-10C Thunderbolt II</b> da USAF (tecla 0 na escolha), com a boca de tubarão dos Flying Tigers, insígnias e código FT nas derivas.</li><li><b>GAU-8/A Avenger</b> de 30 mm: 3900 tiros/min, granadas explosivas, o canhão mais forte do jogo. Fixo no nariz (aponta-se o avião), demora meio segundo a ganhar rotação, aquece em rajadas longas, trava o avião com o recuo e deixa a nuvem de fumo à frente. O <b>BRRRT</b> dos outros chega depois das granadas, como na vida real.</li><li>Voa muito devagar sem entrar em perda, vira apertado a baixa velocidade, é blindado (220 de vida), tem 7 rockets Hydra 70, 4 bombas Mk 82 e flares.</li><li>Toda a frota: luzes anticolisão a piscar (estrobos brancos nas pontas e farol vermelho), dispersão das armas que cresce com o calor do cano e cadência certa mesmo com poucos FPS.</li><li>Som: mais graves em tudo, Doppler completo (conta a tua velocidade e a do outro) e passagens rasantes com o rugido a cair de tom e murro no peito.</li></ul></article>
@@ -3541,7 +3542,7 @@ const allyEl = $('allies'), lockHint = $('lockHint');
 const hpTxt = $('hpTxt'), countEl = $('count'), dmgEl = $('dmg'), crossEl = $('cross');
 let hudT = 0, radarT = 0;
 function updateAllyHUD() {
-  allyEl.textContent = isFFA() ? '' : allies.map((a) => a.def.name.padEnd(6) + (a.dead ? 'MORTO' : a.ko > 0 ? 'KO ' + Math.ceil(a.ko) + 's' : 'OK')).join('\n');
+  allyEl.textContent = isFFA() ? '' : allies.filter((a) => !a.off).map((a) => a.def.name.padEnd(6) + (a.dead ? 'MORTO' : a.ko > 0 ? 'KO ' + Math.ceil(a.ko) + 's' : 'OK')).join('\n');
   updateBossBar(); updatePlayersHUD();
   if (NET.want && !$('ovStart').hidden) renderLobby();
 }
@@ -3579,7 +3580,7 @@ function resetWorld() {
   bots.forEach(retireBot); // raid: os bots chegam por vagas (deathmatch e companhia: zero bots, aliados e bosses; o Chipmunk e a carga ficam)
   if (isFFA()) { /* sem vagas */ } else if (isAuth()) vagaReset(); else { VAGA.w = 0; VAGA.ph = 0; VAGA.ui = ''; } // o convidado recebe o estado no snap
   resetAllies();
-  for (const a of allies) a.mesh.visible = !isFFA();
+  for (const a of allies) { a.off = isFFA() || a.i >= allyN(); allyVis(a); } // RAID: só os bots aliados que faltam para a equipa
   for (const th of throwsPool) { th.m.visible = false; th.life = 0; }
   resetRaid(); resetCargo();
   for (const b of bots) b.screamT = 10;
@@ -3885,6 +3886,7 @@ function vagaStart(w) {
   const on = new Set([...Array(BOSS_I).keys()].sort((a, b) => far[b] - far[a]).slice(0, VAGA.n));
   for (let i = 0; i < BOSS_I; i++) { const b = bots[i]; b.inW = on.has(i); if (b.inW) resetBot(b); else retireBot(b); }
   retireBot(bots[BOSS_I]);
+  for (const a of allies) if (!a.off && (a.dead || a.ko > 0)) { a.dead = false; a.ko = 0; a.rv = 0; a.retarget = 0; } // aliados abatidos voltam na vaga nova
   vagaUI();
 }
 function bossIn() { // o boss entra no sítio do chão mais longe dos jogadores
@@ -3945,7 +3947,7 @@ function vagaRevive() { // online: quem foi abatido volta ao combate na vaga seg
 }
 // RAID online: um colega vivo que fique ao pé do teu corpo REV_T segundos revive-te ali, com metade da vida.
 // Quem está abatido decide (vê as posições dos colegas); quem revive só mostra o progresso. Não precisa de nada no servidor.
-const REV_T = 3, REV_R = 0.13, REV_HP = 50, REV = { me: 0, by: '', peers: new Map() }; // REV.peers: id -> segundos ao pé do corpo desse colega
+const REV_T = 3, REV_R = 0.13, REV_HP = 50, REV = { me: 0, by: '', peers: new Map(), al: new Map() }; // REV.peers: id -> segundos ao pé do corpo desse colega
 const revEl = $('revTxt');
 function revNear(a, b) { return Math.hypot(a.x - b.x, a.z - b.z) < REV_R && Math.abs(a.y - b.y) < 0.12; }
 function reviveTick(dt) {
@@ -3960,7 +3962,16 @@ function reviveTick(dt) {
       resetPlayer(); P.pos.copy(b); P.hp = REV_HP; startPlay(); updateHUD();
       feedAll('✚ ' + who + ' reviveu ' + NET.name + '!'); if (SFX.ctx) SFX.ready();
     } else if (REV.me > 0) txt = '✚ ' + REV.by + ' está a reviver-te ' + Math.floor(REV.me / REV_T * 100) + '%';
-  } else if (state === 'play' && P.hp > 0 && !P.inPlane) { // vivo: ao pé do corpo de um colega abatido
+  }
+  if (state === 'play' && P.hp > 0 && !P.inPlane && !isFFA()) { // vivo: ao pé de um bot aliado abatido ou KO (quem simula decide; aqui só se mostra o progresso)
+    for (const a of allies) {
+      const t = !a.off && (a.dead || a.ko > 0) && revNear(P.pos, a.pos) ? (REV.al.get(a.i) || 0) + dt : 0;
+      if (t > 0) { REV.al.set(a.i, t); if (!txt) txt = '✚ A REVIVER ' + a.def.name + ' ' + Math.min(99, Math.floor(t / REV_T * 100)) + '% · fica ao pé dele'; } else REV.al.delete(a.i);
+    }
+  } else REV.al.clear();
+  if (!NET.on || isFFA()) { /* nada */ }
+  else if (P.out && P.played && ['dead', 'lose', 'spec'].includes(state)) { /* tratado acima */ }
+  else if (state === 'play' && P.hp > 0 && !P.inPlane) { // vivo: ao pé do corpo de um colega abatido
     for (const [id, p] of NET.peers) {
       const near = p.st === 'dead' && revNear(P.pos, p.pos), t = near ? (REV.peers.get(id) || 0) + dt : 0;
       if (t > 0) { REV.peers.set(id, t); if (!txt) txt = '✚ A REVIVER ' + p.name + ' ' + Math.min(99, Math.floor(t / REV_T * 100)) + '% · fica ao pé dele'; } else REV.peers.delete(id);
@@ -4186,6 +4197,19 @@ const allies = ALLY_DEFS.map((d, i) => {
     pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028, h: 0.123 * d.scale, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
 });
+// RAID: bots aliados só para completar a equipa: TEAM_N lugares, menos os jogadores que estão na sala (a solo: 3; com 2 jogadores: 2; com 3: 1)
+const TEAM_N = 4;
+function allyN() { return Math.max(0, TEAM_N - (NET.on ? NET.peers.size + 1 : 1)); }
+function allyVis(a) { const on = !a.off; a.mesh.visible = a.tag.visible = on; if (!on) a.aura.visible = a.zzz.visible = false; }
+function allySync() { // anfitrião / offline, a cada frame: alguém entrou ou saiu da sala -> sai ou entra um aliado
+  const n = allyN();
+  for (const a of allies) {
+    const off = a.i >= n; if (off === !!a.off) continue;
+    a.off = off;
+    if (!off) { const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], 0, s[1]); a.vel.set(0, 0, 0); a.dead = false; a.ko = 0; a.target = null; a.retarget = 0; rigReset(a.mesh); }
+    allyVis(a); updateAllyHUD();
+  }
+}
 function resetAllies() {
   for (const a of allies) {
     const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], 0, s[1]); a.vel.set(0, 0, 0);
@@ -4195,6 +4219,7 @@ function resetAllies() {
 }
 function placeAlly(a, dt = 0) {
   const m = a.mesh;
+  if (a.off) { if (m.visible || a.tag.visible) allyVis(a); return; } // fora da equipa (há jogadores no lugar dele)
   m.position.copy(a.pos); m.rotation.set(0, a.yaw, 0, 'YXZ');
   if (a.ko > 0 || a.dead) { // KO ou abatido: cai em ragdoll (para longe de quem bateu, ou para trás)
     if (!m.rig.rag) { const h = a.hT && elapsed - a.hT < 0.6; rigFall(m, h ? a.hx : -Math.sin(a.yaw), h ? a.hz : -Math.cos(a.yaw), a.dead ? 5 : undefined); }
@@ -4290,6 +4315,15 @@ function updateAllies(dt) {
   for (const a of allies) {
     a.vel.y = Math.max(-6, a.vel.y - CFG.gravity * dt);
     a.cd -= dt;
+    if (a.off) continue;
+    if (a.dead || a.ko > 0) { // um jogador vivo ao pé do corpo REV_T segundos levanta-o (como aos colegas)
+      let by = null; for (const pl of activePlayers()) if (!(pl === P ? P.inPlane : pl.fly) && revNear(pl.pos, a.pos)) { by = pl; break; }
+      a.rv = by ? (a.rv || 0) + dt : Math.max(0, (a.rv || 0) - dt * 2);
+      if (a.rv >= REV_T) {
+        a.rv = 0; a.dead = false; a.ko = 0; a.retarget = 0; a.target = null; SFX.wake(sfxVol(a.pos));
+        feedAll('✚ ' + (by === P ? (NET.on ? NET.name : 'TU') : by.name) + ' reviveu ' + a.def.name + '!'); updateAllyHUD();
+      }
+    }
     if (a.dead) { a.vel.x *= 0.9; a.vel.z *= 0.9; moveBody(a, dt); placeAlly(a, dt); continue; } // morto pelo avião
     if (a.ko > 0) { // inconsciente
       a.ko -= dt; a.vel.x = a.vel.z = 0; moveBody(a, dt);
@@ -4396,7 +4430,7 @@ function updateThrows(dt) {
         continue;
       }
       for (const a of allies) {
-        if (a.ko > 0 || a.dead) continue;
+        if (a.ko > 0 || a.dead || a.off) continue;
         if (Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z) < 0.055) {
           th.m.visible = false; if (isAuth()) { a.ko = 15; a.vel.set(0, 0, 0); a.leap = false; a.target = null; }
           a.hT = elapsed; a.hx = th.v.x; a.hz = th.v.z; // cai para onde a conta o empurrou
@@ -4483,7 +4517,7 @@ function updateBerts(b, dt) {
       if (dP < 2.6 && dP * 0.8 < best && lineClear(b.pos.x, b.pos.y + 0.3, b.pos.z, pl.pos.x, pl.pos.y + 0.05, pl.pos.z)) { best = dP * 0.8; b.prey = pl; }
     }
     for (const a of allies) {
-      if (a.ko > 0 || a.dead) continue;
+      if (a.ko > 0 || a.dead || a.off) continue;
       const d = b.pos.distanceTo(a.pos);
       if (d < best && lineClear(b.pos.x, b.pos.y + 0.3, b.pos.z, a.pos.x, a.pos.y + a.h * 0.5, a.pos.z)) { best = d; b.prey = a; }
     }
@@ -4506,7 +4540,7 @@ function updateBerts(b, dt) {
   } else {
     // vai ao encontro do aliado consciente mais próximo, se estiver a menos de 4 m
     let near = null, nd = 4;
-    for (const a of allies) { const d = a.ko > 0 || a.dead ? 99 : b.pos.distanceTo(a.pos); if (d < nd && Math.abs(a.pos.y - b.pos.y) < 0.1) { nd = d; near = a; } }
+    for (const a of allies) { const d = a.ko > 0 || a.dead || a.off ? 99 : b.pos.distanceTo(a.pos); if (d < nd && Math.abs(a.pos.y - b.pos.y) < 0.1) { nd = d; near = a; } }
     if (near && (b.hunt -= dt) <= 0) { b.hunt = 1.5; const k = Math.min(1, 0.6 / nd); b.tgt.set(b.pos.x + (near.pos.x - b.pos.x) * k, b.pos.y, b.pos.z + (near.pos.z - b.pos.z) * k); if (botBlocked(b, b.tgt.x, b.tgt.z)) b.tgt.copy(b.pos); }
     patrolBot(b, dt);
   }
@@ -4611,7 +4645,7 @@ function startRaid() { // quem simula o mundo escolhe a rota e os alvos e manda 
   else { const z = 1 + Math.random() * (D - 2); A[0] = d ? -0.3 : W + 0.3; A[2] = z; Bp[0] = d ? W + 0.3 : -0.3; Bp[2] = z + (Math.random() - 0.5) * 1.5; }
   const pts = [], pl = activePlayers().slice();
   for (let k = 0; k < 3 && pl.length; k++) { const q = pl[k % pl.length].pos, ang = Math.random() * 6.28, r = 0.1 + Math.random() * 0.5; pts.push([q.x + Math.sin(ang) * r, q.z + Math.cos(ang) * r]); }
-  const live = allies.filter((a) => !a.dead);
+  const live = allies.filter((a) => !a.dead && !a.off);
   if (live.length) { const a = live[(Math.random() * live.length) | 0]; pts.push([a.pos.x + (Math.random() - 0.5) * 0.2, a.pos.z + (Math.random() - 0.5) * 0.2]); }
   while (pts.length < 7) pts.push([0.2 + Math.random() * (W - 0.4), 0.2 + Math.random() * (D - 0.4)]);
   const tg = pts.sort(() => Math.random() - 0.5).map(([x, z], k) => {
@@ -4645,7 +4679,7 @@ function explode(p) {
     if (covered) addFeed('abrigado! dano reduzido');
   }
   if (isAuth()) for (const a of allies) {
-    if (a.dead) continue;
+    if (a.dead || a.off) continue;
     const d = Math.hypot(p.x - a.pos.x, p.y - (a.pos.y + a.h * 0.5), p.z - a.pos.z);
     const cov = !lineClear(p.x, p.y + 0.06, p.z, a.pos.x, a.pos.y + 0.06, a.pos.z);
     if (d < R && !cov) { a.hT = elapsed; a.hx = a.pos.x - p.x; a.hz = a.pos.z - p.z; } // o sopro atira-o para longe
@@ -6844,7 +6878,7 @@ function radarDraw() {
     else g.rect(px - r, py - r, r * 2, r * 2);
     g.closePath(); g.fill(); g.stroke();
   };
-  if (!isFFA()) for (const a of allies) dot(a.pos.x, a.pos.y, a.pos.z, a.dead ? '#555' : a.ko > 0 ? '#888' : a.def.css, 3.5);
+  if (!isFFA()) for (const a of allies) if (!a.off) dot(a.pos.x, a.pos.y, a.pos.z, a.dead ? '#555' : a.ko > 0 ? '#888' : a.def.css, 3.5);
   for (const b of bots) if (b.alive) dot(b.pos.x, b.pos.y, b.pos.z, b.big ? b.css : '#ff3030', b.big ? 6 : 4);
   if (NET.on) for (const p of NET.peers.values()) if (p.st === 'play' || p.st === 'dead') dot(p.pos.x, p.pos.y, p.pos.z, p.st === 'dead' ? '#555' : p.color, 4.5);
   if (CHIP.state === 'parked') dot(chip.position.x, chip.position.y, chip.position.z, '#7fd8ff', 5.5);
@@ -6870,7 +6904,7 @@ function updateShadows() {
   let n = 0;
   const put = (x, y, z, r) => { _m4.makeScale(r, 1, r); _m4.setPosition(x, y + 0.0015, z); shadowMesh.setMatrixAt(n++, _m4); };
   for (const b of bots) if (b.alive) put(b.pos.x, b.pos.y, b.pos.z, b.big ? b.hr * 1.1 : 0.022);
-  for (const a of allies) if (a.ko <= 0 && !a.dead) put(a.pos.x, a.pos.y, a.pos.z, 0.026);
+  for (const a of allies) if (a.ko <= 0 && !a.dead && !a.off) put(a.pos.x, a.pos.y, a.pos.z, 0.026);
   if (NET.on) for (const p of NET.peers.values()) if (p.mesh.visible && p.st === 'play' && n < 46) put(p.pos.x, p.pos.y, p.pos.z, 0.024);
   if (chip.visible) put(chip.position.x, groundBelow(chip.position.x, chip.position.y, chip.position.z), chip.position.z, 0.13);
   if (plane.visible) put(plane.position.x, surfaceY(plane.position.x, plane.position.z), plane.position.z, 0.09);
@@ -7776,7 +7810,7 @@ function makeSnap() { // só manda o que mudou; estado completo 1x por segundo
   const dz = (arr, off) => arr.map((v, i) => { const k = v.join(); if (!full && L[off + i] === k) return 0; L[off + i] = k; return v; });
   return { t: 'snap',
     b: dz(bots.map((b) => [r3(b.pos.x), r3(b.pos.y), r3(b.pos.z), r3(b.yaw), Math.round(b.hp * 10) / 10, b.alive ? 1 : 0, b.flash > 0.03 ? 1 : 0, b.off ? 1 : 0]), 0),
-    a: dz(allies.map((a) => [r3(a.pos.x), r3(a.pos.y), r3(a.pos.z), r3(a.yaw), Math.ceil(a.ko), a.dead ? 1 : 0]), 100),
+    a: dz(allies.map((a) => [r3(a.pos.x), r3(a.pos.y), r3(a.pos.z), r3(a.yaw), Math.ceil(a.ko), a.dead ? 1 : 0, a.off ? 1 : 0]), 100),
     sc: r3(bots[bots.length - 1].screamT || 10), rw: [VAGA.w, VAGA.fac, VAGA.bk, VAGA.ph, VAGA.bmax, VAGA.n] };
 }
 function applySnap(m) {
@@ -7797,6 +7831,7 @@ function applySnap(m) {
   if (Array.isArray(m.a)) allies.forEach((a, i) => {
     const s = nums(m.a[i], 6); if (!s) return;
     a.npos.set(s[0], s[1], s[2]); a.yaw = s[3]; a.ko = s[4]; a.dead = !!s[5];
+    const off = +m.a[i][6] === 1; if (off !== !!a.off) { a.off = off; a.pos.copy(a.npos); allyVis(a); updateAllyHUD(); }
   });
   const sc = +m.sc; if (Number.isFinite(sc)) bots[bots.length - 1].screamT = sc;
 }
@@ -9415,7 +9450,7 @@ const keysEl = $('keysHud'), btnExit = $('btnExit');
 function worldRunning() { return NET.on || state === 'play' || state === 'dead'; }
 function worldUpdate(dt) {
   elapsed += dt;
-  if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt);
+  if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { allySync(); updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt);
   vagaFx(dt);
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);
