@@ -78,7 +78,7 @@ sudo ufw allow 8080/tcp
 ### Comando (Xbox / PlayStation)
 
 - Liga o comando por USB ou Bluetooth e carrega num botão: aparece "🎮 comando ligado" e a ajuda (H) passa a mostrar os botões do teu comando. Mexer no rato volta à ajuda do teclado.
-- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** mira (AWP, G3 e G36) · **A/✕** salta · **B/○** agacha (manter) · clicar **R3** ou D-pad ↓ deita (no RAID o D-pad ↓ é o escudo e deita-se só com o R3) · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← menu de armas (B: escolhe com o D-pad, **A/✕** equipa, **B/○** fecha) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
+- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** mira (AWP, G3 e G36) · **A/✕** salta · **B/○** agacha (manter) · clicar **R3** ou D-pad ↓ deita (no RAID o D-pad ↓ é o escudo e deita-se só com o R3) · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← menu de armas (B: escolhe com o D-pad, **A/✕** equipa, **B/○** fecha) · **X/□** entra/sai do avião (F; ao pé dele a dica mostra "X · PILOTAR O …" ou "□ · …") · **RB/R1** = tecla R (recarrega) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
 - **Ajuda à mira** (só com comando, a pé): com um inimigo visível perto da mira (~7°), o analógico direito abranda e, enquanto te mexes ou disparas, a mira é puxada um pouco para ele. Empurrar o analógico para longe do alvo manda sempre. Contra jogadores a ajuda é metade (como no telemóvel); com a mira da AWP só abranda. Desliga-se em **Definições** ou na **Pausa** ("🎮 Ajuda à mira", aparece quando há um comando ligado).
 - No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária (nos pesados sem mísseis/rockets, bomba) · **Y/△** flares ou Rajada Ás (Q) · D-pad ← bomba (B) · **RB/R1** = tecla R (trem) · **X/□** sai
 - Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nos sliders da pausa, ←/→ muda o valor. A ajuda dos controlos no ecrã (tecla H) liga e desliga na **Pausa** ("Mostrar os controlos no ecrã").
@@ -105,7 +105,7 @@ sudo ufw allow 8080/tcp
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
   No cartão RAID escolhes **1, 2 ou 3 jogadores**: o servidor não deixa entrar mais.
   **Bots aliados** (Texas, Clems, Mats, Carms) só completam a equipa até 4 (`TEAM_N`): a solo vêm 3, com 2 jogadores na sala 2, com 3 jogadores 1. Quem entra ou sai da sala troca de lugar com um aliado (`allySync()`). Um aliado abatido (avião) ou KO (conta da Berts) também se levanta se um jogador ficar 3 s ao pé dele, e os abatidos voltam na vaga seguinte.
-- **FREE FOR ALL** (`ffa`, antes chamado Deathmatch): todos contra todos, só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
+- **FREE FOR ALL** (`ffa`, antes chamado Deathmatch): todos contra todos, só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e os medkits ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
   Quando alguém pega na aeronave, ela desaparece da secretária para toda a gente, também para quem entra na sala a meio (e quem entra depois de ela aterrar vê-a onde o piloto a deixou).
@@ -172,11 +172,11 @@ Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** 
 
 Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` e `FLEET`; `gearUp`, `gearT` e `brake` em `FM`, `heat` em `GUN`). No RAID o Chipmunk continua a ser o avião da secretária.
 
-## Carga do C-130, AWP e estações de cura (os dois modos)
+## Carga do C-130, AWP e medkits (os dois modos)
 - Aos 45 s (e 60 s depois de cada caixa ser apanhada) passa um **C-130 da FAP** que larga uma caixa de paraquedas na cama 1, na cama 2 ou na secretária (aparece no radar a amarelo).
 - Quem lhe tocar primeiro fica com a **AWP**: substitui a arma principal até morreres. Um tiro mata (os bosses aguentam vários: 20 de dano cada). Sem mira é muito imprecisa; com mira e parado é certeira. Depois de cada tiro manobra a culatra (1,45 s) e volta à mira sozinha.
-- **Estações de cura** (✚ verdes, também no radar): no chão junto ao roupeiro, no chão a meio do quarto, em cima da cama 2 e em cima do roupeiro. Em cima delas recuperas 10 de vida por segundo.
-- **Cimo do roupeiro**: só lá se chega de Chipmunk. Tem pista marcada (aterra no sentido do comprimento), uma mala e uma caixa como cobertura e uma estação de cura.
+- **Medkits** (estojos brancos com cruz verde, também no radar): aparecem em sítios ao calhas onde se anda (6 no quarto, 6 nas casas de banho, 9 no anfiteatro). Por cima de cada um há um ícone que se vê de longe e através das paredes (mais apagado quando está tapado). Tocar num dá **+40 de vida** (com a vida cheia não o gastas). Depois de apanhado volta 14 s depois noutro sítio. Online o servidor decide quem chegou primeiro e todos veem os medkits nos mesmos sítios (secção MEDKITS em `src/game.html`, mensagens `mk`/`mkT`/`mkS` em `server/server.js`).
+- **Cimo do roupeiro**: só lá se chega de Chipmunk. Tem pista marcada (aterra no sentido do comprimento), uma mala e uma caixa como cobertura.
 
 ## Vitórias e campeão da sala
 - O quadro (Tab e fim da partida) tem a coluna **V**: vitórias de cada jogador nesta sala (RAID: a equipa toda, quando limpa as 10 vagas; DEATHMATCH: acabar em 1.º com pelo menos 1 abate). Sair da sala põe a contagem a zero.

@@ -14,6 +14,7 @@ const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 3, MAX_ROOMS = 20, MAX_MSG = 2
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
 // eventos do mundo que só o anfitrião da sala pode mandar
+const mkOf = (r) => r.mk || (r.mk = { s: (Math.random() * 1e9) | 0, g: [] }); // medkits da sala: semente dos sítios e quantos já se apanharam em cada slot
 const HOST_EVENTS = new Set(['shot', 'throw', 'scream', 'raid', 'feed', 'win', 'reset', 'cargo', 'zone', 'zc', 'kz', 'sp']); // zone/zc/kz/sp: zonas no chão, kamikazes e faíscas do RAID
 
 const clients = new Map(); // todos os ligados (id -> cliente)
@@ -440,7 +441,7 @@ function joinRoom(c, r) {
   c.tm = teams(r) ? payTeam(r, c) : undefined; c.px = c.pz = undefined;
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
   pickHost(r);
-  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, ts: r.ts, dk: r.dark ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
+  send(c, { t: 'welcome', id: c.id, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, ts: r.ts, dk: r.dark ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, mk: mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info) });
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c), sk: c.sk, dv: c.dev, tm: c.tm }, c);
   pushWins(r); if (r.mode === 'gun') sendGr(r, {});
   L.info(rc(r), `▶ ${c.name} entrou na sala "${r.name}" · ${r.clients.size} na sala`);
@@ -573,6 +574,12 @@ function onMsg(c, txt) {
     case 'board': // TAB: quadro ao vivo (co-op: abates/mortes/precisão)
       send(c, { t: 'board', board: pvp(r) ? board(r) : [...r.clients.values()].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths)
         .map((o) => [o.name, o.color, o.kills, o.deaths, 0, 0, o.sf ? Math.round(100 * o.sh / o.sf) : 0, o.id, o.wins || 0, rpOf(o), null, o.dev]) }); break;
+    case 'mk': { // tocou num medkit (slot i, geração g): o primeiro fica com ele; quem chegou tarde recebe o estado certo
+      const i = m.i | 0, g = m.g | 0, k = mkOf(r);
+      if (i < 0 || i >= 16 || c.s !== 1) break;
+      if ((k.g[i] | 0) === g) { k.g[i] = g + 1; toRoom(r, { t: 'mkT', i, g: g + 1, by: c.id }); } else send(c, { t: 'mkS', s: k.s, g: k.g });
+      break;
+    }
     case 'cargoTake': // tocou na caixa do C-130
       if (r.cargo && !r.cargo.taken && (m.id | 0) === r.cargo.id) {
         r.cargo.taken = true; toRoom(r, { t: 'cargoTaken', id: r.cargo.id, by: c.id });
