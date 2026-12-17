@@ -1527,7 +1527,7 @@ function blockFX(p, cost) {
   P.sta -= cost || 0.15; P.staT = 0; // bloquear gasta stamina
   if (P.sta <= 0) { // GUARD BREAK: o escudo cai e fica bloqueado 1,2 s
     P.sta = 0; P.staLock = true; P.shield = false; P.gb = 1.2; P.shake = 0.35;
-    SFX.overheat(); addFeed('GUARD BREAK!');
+    SFX.overheat(); addFeed('DEFESA QUEBRADA!');
   }
 }
 
@@ -2656,10 +2656,10 @@ setInterval(() => {
   if (s < IDLE_S || IDLE.n < IDLE_WARN) return; // o aviso aparece sempre antes
   active(); quitToMenu(); toast('Voltaste ao menu: ' + IDLE_S + ' s sem jogar.', 'bad', 12);
 }, 1000);
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: sprint) · direito aponta · controlos simples: dispara e salta sozinho, no RAID ESCUDO liga/desliga, ⋯ agachar, deitar e faca (muda em Definições) · FOGO: manter premido, arrastar também aponta · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · controlos simples: dispara e salta sozinho, no RAID ESCUDO liga/desliga, ⋯ agachar, deitar e faca (muda em Definições) · FOGO: manter premido, arrastar também aponta · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
-  MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'ON' : 'OFF');
+  MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'LIGADA' : 'DESLIGADA');
   if (MUSIC.on) { SFX.init(); musicStart(); } else musicStop();
 });
 // o browser só deixa tocar som depois do primeiro toque/tecla: arranca a música do menu nesse momento
@@ -2799,11 +2799,11 @@ function killBot(b, by) {
   if (b.tag) b.tag.visible = false;
   if (b.arrow) b.arrow.visible = false;
   by = by || 'TU';
-  const what = ' eliminou ' + (b.big ? (b.art || 'a') + ' ' + b.label + '!' : (b.un || 'um') + ' ' + b.label.toLowerCase());
-  addFeed(by + what);
+  const what = b.big ? (b.art || 'a') + ' ' + b.label + '!' : (b.un || 'um') + ' ' + b.label.toLowerCase();
+  addFeed(killLine(by, what));
   const own = OWN_HITS.includes(by);
   if (own) P.kills++;
-  if (NET.on) netEv({ e: 'feed', txt: (own ? NET.name + (by === 'TU' ? '' : ' · ' + by) : by) + what });
+  if (NET.on) netEv({ e: 'feed', txt: killLine(own ? (by === 'TU' ? NET.name : NET.name + ' · ' + by) : by, what) });
   _tmp.copy(b.pos); _tmp.y += 0.05; sparks(_tmp, 0xff9030, 18, 1.2); sparks(_tmp, 0x5a7a2e, 10, 0.9);
   updateHUD();
   if (aliveCount() === 0) setTimeout(() => {
@@ -2945,7 +2945,7 @@ const BONUS = [
   { id: 'regen', ico: '✚', name: 'REGENERAÇÃO', txt: '+2 de vida por segundo, 3 s depois do último dano' },
   { id: 'vamp', ico: '🩸', name: 'VAMPIRO', txt: '+6 de vida por cada inimigo que abates' },
   { id: 'pele', ico: '🛡', name: 'PELE DURA', txt: 'levas menos 15% de dano' },
-  { id: 'folego', ico: '💨', name: 'FÔLEGO', txt: 'o sprint gasta metade da stamina' },
+  { id: 'folego', ico: '💨', name: 'FÔLEGO', txt: 'correr gasta metade da energia' },
 ];
 const BON = { hp: 0, dmg: 1, spd: 1, regen: 0, vamp: 0, armor: 1, stam: 1, got: [] };
 const BONP = { open: false, opts: [], el: $('bonus') };
@@ -3078,7 +3078,7 @@ function reviveTick(dt) {
       const b = DC.body.clone(), who = REV.by; REV.me = 0;
       killEl.hidden = true; killTag.visible = false; meBody.visible = false; DC.t = 0;
       resetPlayer(); P.pos.copy(b); P.hp = REV_HP; startPlay(); updateHUD();
-      feedAll('✚ ' + who + ' reviveu ' + NET.name + '!'); if (SFX.ctx) SFX.ready();
+      addFeed('✚ ' + who + ' reviveu-te!'); if (NET.on) netEv({ e: 'feed', txt: '✚ ' + who + ' reviveu ' + NET.name + '!' }); if (SFX.ctx) SFX.ready();
     } else if (REV.me > 0) txt = '✚ ' + REV.by + ' está a reviver-te ' + Math.floor(REV.me / REV_T * 100) + '%';
   }
   if (state === 'play' && P.hp > 0 && !P.inPlane && !isFFA()) { // vivo: ao pé de um bot aliado abatido ou KO (quem simula decide; aqui só se mostra o progresso)
@@ -3507,7 +3507,9 @@ function updateAllies(dt) {
       a.rv = by ? (a.rv || 0) + dt : Math.max(0, (a.rv || 0) - dt * 2);
       if (a.rv >= REV_T) {
         a.rv = 0; a.dead = false; a.ko = 0; a.retarget = 0; a.target = null; SFX.wake(sfxVol(a.pos));
-        feedAll('✚ ' + (by === P ? (NET.on ? NET.name : 'TU') : by.name) + ' reviveu ' + a.def.name + '!'); updateAllyHUD();
+        if (by === P) { addFeed('✚ Reviveste ' + a.def.name + '!'); if (NET.on) netEv({ e: 'feed', txt: '✚ ' + NET.name + ' reviveu ' + a.def.name + '!' }); }
+        else feedAll('✚ ' + by.name + ' reviveu ' + a.def.name + '!');
+        updateAllyHUD();
       }
     }
     if (a.dead) { a.vel.x *= 0.9; a.vel.z *= 0.9; moveBody(a, dt); placeAlly(a, dt); continue; } // morto pelo avião
@@ -4547,22 +4549,22 @@ const GUN = { // c = tipo de traçador na rede; dmg = × (10 de dano por bala a 
 // bala explosiva a rebentar no alvo, por calibre (c da arma): 1 = 7,62 mm, 4 = 12,7 mm (.50), 5 = 20 mm
 const HEI = { 17: { s: 0.16, n: 10, l: 1.6, sm: 0.1 }, 1: { s: 0.06, n: 5, l: 0.6, sm: 0.04 }, 4: { s: 0.095, n: 7, l: 1.0, sm: 0.06 }, 5: { s: 0.12, n: 8, l: 1.3, sm: 0.075 } };
 const SEC = {
-  msl: { kind: 'msl', n: 2, reload: 4.5, dmg: 45, txt: '2 mísseis AIM-9 (lock rápido)' },
-  rkt: { kind: 'rkt', n: 4, reload: 4, dmg: 22, txt: '4 rockets' },
-  rkt6: { kind: 'rkt', n: 6, reload: 4, dmg: 26, txt: '6 rockets' },
-  sneb: { kind: 'rkt', n: 6, reload: 3.5, dmg: 26, txt: '6 rockets SNEB' }, // TB-30
-  hydra: { kind: 'rkt', n: 7, reload: 5, dmg: 24, txt: '7 rockets Hydra 70' }, // casulo LAU-131 do A-10
+  msl: { kind: 'msl', n: 2, reload: 4.5, dmg: 45, txt: '2 mísseis AIM-9 (trancam depressa)' },
+  rkt: { kind: 'rkt', n: 4, reload: 4, dmg: 22, txt: '4 foguetes' },
+  rkt6: { kind: 'rkt', n: 6, reload: 4, dmg: 26, txt: '6 foguetes' },
+  sneb: { kind: 'rkt', n: 6, reload: 3.5, dmg: 26, txt: '6 foguetes SNEB' }, // TB-30
+  hydra: { kind: 'rkt', n: 7, reload: 5, dmg: 24, txt: '7 foguetes Hydra 70' }, // casulo LAU-131 do A-10
 };
 const BOMB = { n: 6, reload: 4, dmg: 55, txt: '6 bombas Mk 82 (B)' }; // bombas ar-terra dos aviões grandes
 // real = envergadura (ou rotor) em metros; vmax m/s, viragem rad/s, perda m/s (à escala da sala)
 const FLEET = [
   { id: 'f16', name: 'F-16AM', short: 'F-16', cls: 'jet', real: 9.96, vmax: 3.0, turn: 2.0, stall: 1.0, hp: 80, gun: GUN.cannon, sec: SEC.msl, mdl: mF16, fbw: true, gold: true, gun1: true, tag: 'Caça (Esq. 201/301) · FBW 9 G · pós-combustão · Auto-GCAS' },
   { id: 'chip', name: 'CHIPMUNK Mk20', short: 'CHIPMUNK', cls: 'prop', real: 10.45, vmax: 1.8, turn: 2.55, stall: 0.42, hp: 100, gun: GUN.mg, sec: null, mdl: mChip, gearFix: true, abil: 'duo', tag: 'Hélice · o mais ágil · botão direito: tonneau + barragem de mísseis a 2 inimigos' },
-  { id: 'tb30', name: 'EPSILON TB-30', short: 'TB-30', cls: 'prop', real: 7.92, vmax: 2.35, turn: 2.75, stall: 0.42, hp: 115, gun: GUN.mgP, sec: SEC.sneb, mdl: mTB30, abil: 'flare', arm: 0.9, tag: 'Hélice · ágil · 6 rockets SNEB · flares' },
+  { id: 'tb30', name: 'EPSILON TB-30', short: 'TB-30', cls: 'prop', real: 7.92, vmax: 2.35, turn: 2.75, stall: 0.42, hp: 115, gun: GUN.mgP, sec: SEC.sneb, mdl: mTB30, abil: 'flare', arm: 0.9, tag: 'Hélice · ágil · 6 foguetes SNEB · flares' },
   { id: 'koala', name: 'AW119 KOALA', short: 'KOALA', cls: 'heli', real: 10.83, vmax: 1.8, gearFix: true, turn: 2.55, stall: 0, hp: 135, gun: GUN.hmgL, sec: SEC.rkt6, mdl: mKoala, heli: true, acc: 2.4, climb: 1.55, strafe: 1.1, abil: 'flare', arm: 0.85, tag: 'Helicóptero · paira estável · lateral rápido · flares' },
   { id: 'merlin', name: 'EH-101 MERLIN', short: 'MERLIN', cls: 'heli', real: 18.59, vmax: 1.5, turn: 1.8, stall: 0, hp: 235, gun: GUN.door, sec: null, mdl: mMerlin, heli: true, acc: 1.5, climb: 1.25, strafe: 0.95, abil: 'flare', arm: 0.8, tag: 'Helicóptero pesado · 2 × .50 nas portas · flares' },
   { id: 'c295', name: 'C-295M', short: 'C-295', cls: 'heavy', real: 25.81, vmax: 1.8, turn: 1.45, stall: 0.12, hp: 245, arm: 0.8, gun: GUN.hmg, sec: null, mdl: mC295, bomb: BOMB, abil: 'flare', tag: 'Pesado · .50 · resistente' },
-  { id: 'p3', name: 'P-3C ORION', short: 'P-3C', cls: 'heavy', real: 30.37, vmax: 2.0, turn: 1.35, stall: 0.12, hp: 255, arm: 0.8, gun: GUN.hmg, sec: SEC.rkt, mdl: mP3, bomb: BOMB, abil: 'flare', tag: 'Pesado · .50 + rockets' },
+  { id: 'p3', name: 'P-3C ORION', short: 'P-3C', cls: 'heavy', real: 30.37, vmax: 2.0, turn: 1.35, stall: 0.12, hp: 255, arm: 0.8, gun: GUN.hmg, sec: SEC.rkt, mdl: mP3, bomb: BOMB, abil: 'flare', tag: 'Pesado · .50 + foguetes' },
   { id: 'kc390', name: 'KC-390', short: 'KC-390', cls: 'heavy', real: 35.05, vmax: 2.45, turn: 1.3, stall: 0.14, hp: 265, arm: 0.8, gun: GUN.hmg, sec: null, mdl: mKC390, bomb: BOMB, abil: 'flare', tag: 'Pesado a jato · rápido em reta' },
   { id: 'c130', name: 'C-130H', short: 'C-130', cls: 'heavy', real: 40.41, vmax: 1.75, turn: 1.3, stall: 0.1, hp: 300, arm: 0.8, gun: GUN.hmg, sec: null, mdl: mC130, bomb: BOMB, abil: 'flare', tag: 'Pesado · o mais resistente' },
   { id: 'a10', name: 'A-10C THUNDERBOLT II', short: 'A-10', cls: 'attack', real: 17.53, vmax: 2.0, turn: 2.35, stall: 0.28, hp: 220, arm: 0.75, gun: GUN.gau8, sec: SEC.hydra, mdl: mA10, bomb: BOMB, abil: 'flare', tag: 'Ataque ao solo (USAF) · GAU-8 · blindado · voa muito devagar' },
@@ -4687,7 +4689,7 @@ function enterChip() {
   CHIP.gp = CHIP.gt = 1; CHIP.heat = 0; CHIP.hot = false; CHIP.abF = 1; CHIP.abLock = false; GEAR = CHIP.spec.gear; CH_PROBES = CHIP.spec.probes; gearPose(chipGear, 1);
   P.yaw = P.cy = CHIP.yaw + Math.PI; P.pitch = P.cp = 0; P.vel.set(0, 0, 0); input.fire = false;
   chipTag.visible = false; promptEl.hidden = true; chipHud.hidden = false;
-  const S = CHIP.spec, sec = S.sec ? (IS_TOUCH_ACTIVE ? ' · ' : ' · botão direito/E: ') + (S.sec.kind === 'msl' ? 'mísseis' : 'rockets') : '';
+  const S = CHIP.spec, sec = S.sec ? (IS_TOUCH_ACTIVE ? ' · ' : ' · botão direito/E: ') + (S.sec.kind === 'msl' ? 'mísseis' : 'foguetes') : '';
   const gr = (S.retract ? (IS_TOUCH_ACTIVE ? ' · TREM recolhe' : ' · R trem') : '') + (S.abil && !IS_TOUCH_ACTIVE ? ' · Q ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && !IS_TOUCH_ACTIVE ? ' · B bomba' : '');
   if (S.heli) addFeed(IS_TOUCH_ACTIVE ? S.name + ': joystick move · direita aponta (para cima/baixo sobe/desce)' + sec + gr : S.name + ': W/S frente/trás · A/D lados · Espaço/C sobe/desce · rato aponta' + sec + gr);
   else addFeed((IS_TOUCH_ACTIVE ? S.name + ': joystick acelera · direita aponta' : S.name + ': W acelera · S travão · rato aponta' + (S.fm.ab ? ' · Shift pós-combustão' : '') + (isAir() ? '' : ' · F sai')) + sec + gr);
@@ -5205,7 +5207,7 @@ function chipFly(dt) {
   chipBar.style.width = (hf * 100).toFixed(0) + '%';
   chipBar.style.background = hf > 0.5 ? '#7fd8ff' : hf > 0.25 ? '#ffd23a' : '#ff4a3a';
   const st = C.ground ? (S.retract && C.gp < 0.6 ? 'DE BARRIGA!' : C.brk ? 'TRAVÕES' : 'NO CHÃO') : heli ? (C.spd < 0.12 && Math.abs(C.vy) < 0.1 ? 'A PAIRAR' : '') : C.ab ? 'PÓS-COMBUSTÃO' : C.brk ? 'AEROFREIO' : ''; // velocidade, altitude, G e motor estão no HUD de voo
-  const W2 = S.sec ? ' · ' + (S.sec.kind === 'msl' ? 'MÍSSEIS ' : 'ROCKETS ') + C.ammo + (C.ammo < S.sec.n ? ' (' + Math.ceil(C.rl) + 's)' : '') : '';
+  const W2 = S.sec ? ' · ' + (S.sec.kind === 'msl' ? 'MÍSSEIS ' : 'FOGUETES ') + C.ammo + (C.ammo < S.sec.n ? ' (' + Math.ceil(C.rl) + 's)' : '') : '';
   const GR = S.retract ? ' · TREM ' + (C.gp !== C.gt ? (C.gt ? '▼…' : '▲…') : C.gt ? '▼' : '▲') + (C.gwarn ? ' (BAIXA O TREM!)' : '') : '';
   const HT = C.heat > 0.6 && !C.hot ? ' · ARMA ' + Math.round(C.heat * 100) + '%' : '';
   const AB = S.fm.ab && (C.abF < 1 || C.ab) ? ' · PC ' + Math.round(C.abF * 100) + '%' + (C.abLock ? ' (a recuperar)' : '') : '';
@@ -5565,7 +5567,7 @@ function chipSecondary() {
 function secBtn() { // telemóvel: o botão ESCUDO só aparece a pé no RAID; no avião dispara mísseis/rockets (ou larga bombas)
   const b = $('btnShield'), C = CHIP, on = C.state === 'flying' && !!(C.spec.sec || C.spec.bomb);
   touchLayer.classList.toggle('sec', on); touchLayer.classList.toggle('raid', raidOn());
-  const t = on ? (!C.spec.sec ? 'BOMBA ' + C.bombs : (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'ROCKET ') + C.ammo) : 'ESCUDO';
+  const t = on ? (!C.spec.sec ? 'BOMBA ' + C.bombs : (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'FOGUETE ') + C.ammo) : 'ESCUDO';
   if (b.textContent !== t) b.textContent = t;
   const g = C.state === 'flying' && !!C.spec.retract; touchLayer.classList.toggle('gear', g); // botão do trem
   const tg = C.gt ? 'TREM ▲' : 'TREM ▼'; if (g && btnGear.textContent !== tg) btnGear.textContent = tg;
@@ -6688,7 +6690,15 @@ function nums(a, n) {
 function cleanName(s) { return String(s || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 12) || 'Soldado'; }
 function cleanTxt(s, n) { return String(s || '').replace(/[\u0000-\u001f]/g, '').slice(0, n); }
 // "por" + artigo: por a BERTS -> pela BERTS, por o BERRO -> pelo BERRO
-function por(n) { return n.replace(/^a /, 'pela ').replace(/^o /, 'pelo ').replace(/^(?!pel)/, 'por '); }
+function por(n) { const m = /^(as|os|a|o) (.*)$/i.exec(n); return m ? 'pel' + m[1].toLowerCase() + ' ' + m[2] : 'por ' + n; } // «por o ATAQUE AÉREO» -> «pelo ATAQUE AÉREO», «pelos DESTROÇOS»
+// linha de abate no feed, com o verbo certo: «Eliminaste um zombie», «O CHIPMUNK eliminou…», «OS DESTROÇOS eliminaram…», «A HÉLICE de Fulano eliminou…»
+function killLine(by, what) {
+  if (by === 'TU') return 'Eliminaste ' + what;
+  const i = by.indexOf(' · '), who = i > 0 ? by.slice(i + 3) + ' de ' + by.slice(0, i) : by; // «Fulano · O CHIPMUNK» vem da rede
+  const sub = i > 0 ? by.slice(i + 3) : by;
+  if (sub === 'TU') return by.slice(0, i) + ' eliminou ' + what;
+  return who + (/^(os|as) /i.test(sub) ? ' eliminaram ' : ' eliminou ') + what;
+}
 function safeColor(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : '#ffffff'; }
 function requestRound() { if (isAuth()) newRound(); else netSend({ t: 'reset' }); }
 function newRound() { resetWorld(); netEv({ e: 'reset' }); roundRestart(); }
@@ -7676,7 +7686,10 @@ function netEvent(m) {
     }
     case 'feed': {
       let txt = cleanTxt(m.txt, 90);
-      if (txt.startsWith(NET.name + ' ')) { if (txt.includes(' eliminou ')) P.kills++; txt = 'TU' + txt.slice(NET.name.length); }
+      if (txt.startsWith(NET.name + ' eliminou ')) { P.kills++; txt = 'Eliminaste ' + txt.slice(NET.name.length + 10); } // o anfitrião conta o abate que foi meu
+      else { const dm = ' de ' + NET.name + ' elimin'; const i = txt.indexOf(dm); if (i > 0) { P.kills++; txt = txt.slice(0, i) + txt.slice(i + dm.length - 7); } } // «O CHIPMUNK de Fulano eliminou…» -> «O CHIPMUNK eliminou…»
+      if (txt.startsWith(NET.name + ' reviveu ')) txt = 'Reviveste ' + txt.slice(NET.name.length + 9);
+      else if (txt.startsWith('✚ ' + NET.name + ' reviveu ')) txt = '✚ Reviveste ' + txt.slice(NET.name.length + 11);
       addFeed(txt); break;
     }
     case 'fire': { // tiros dos outros jogadores (só visual + som)
@@ -7706,7 +7719,7 @@ function netEvent(m) {
     case 'died': {
       const p = NET.peers.get(m.from | 0); if (!p) break;
       if (isFFA() && !mate(p)) spawnSkull(p.pos.x, p.pos.y + 0.14 * BODY, p.pos.z); // jogadores contra jogadores: caveira nos inimigos
-      if ((m.kp | 0) === NET.id) { P.kills++; SFX.kill(); hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; if (isFFA() && state === 'play') { P.hp = Math.min(CFG.hp, P.hp + 20); updateHUD(); addFeed('+20 HP'); } addFeed('✝ ELIMINASTE ' + p.name + '!'); voiceDeath(p.id, p.name); }
+      if ((m.kp | 0) === NET.id) { P.kills++; SFX.kill(); hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; if (isFFA() && state === 'play') { P.hp = Math.min(CFG.hp, P.hp + 20); updateHUD(); addFeed('+20 de vida'); } addFeed('✝ ELIMINASTE ' + p.name + '!'); voiceDeath(p.id, p.name); }
       else addFeed('✝ ' + p.name + ' foi abatido ' + por(cleanTxt(m.by, 40)));
       break;
     }
@@ -8206,7 +8219,7 @@ function netOn(m) {
       if (FFA.join && state === 'board') { FFA.join = false; resetPlayer(); startPlay(); } // nova ronda sem a sala cheia: volta ao aquecimento
       ffaClock(); renderLobby(); if (TDM.n > was) addFeed('⏳ ' + TDM.n + '/' + TDM.max + ' na sala · o deathmatch começa quando encher'); break; }
     case 'ts': if (Array.isArray(m.ts)) { TDM.ts = [m.ts[0] | 0, m.ts[1] | 0]; tdmHud(); } break;
-    case 'plCp': { const n = m.n | 0; PAY.cp = Math.max(PAY.cp, n); FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); ffaClock(); addFeed('🚩 CHECKPOINT ' + n + ' · +1:00 no relógio'); SFX.bugle(); break; }
+    case 'plCp': { const n = m.n | 0; PAY.cp = Math.max(PAY.cp, n); FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); ffaClock(); addFeed('🚩 PONTO DE CONTROLO ' + n + ' · +1:00 no relógio'); SFX.bugle(); break; }
     case 'ffaEnd': FFA.over = true; ffaClock(); menuClose();
       if (Array.isArray(m.ts)) TDM.ts = [m.ts[0] | 0, m.ts[1] | 0];
       if (isTdm()) addFeed('🏆 ' + TDM.ts[0] + ' - ' + TDM.ts[1] + ' · ' + (m.tw === 0 ? 'ganharam os DUCHES!' : m.tw === 1 ? 'ganharam as SANITAS!' : 'empate!'));
@@ -8424,7 +8437,7 @@ function renderAcct() {
   const me = ACC.me; if (!me) return;
   const s = me.stats, n = (k) => Math.round(+s[k] || 0);
   $('meName').textContent = me.name;
-  $('acctWho').textContent = `K/D ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2)} (${n('totalKills')}/${n('totalDeaths')}) · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}` +
+  $('acctWho').textContent = `Abates/mortes ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2).replace('.', ',')} (${n('totalKills')}/${n('totalDeaths')}) · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}` +
     (me.coop && +me.coop.t > 0 ? ` · recorde raid ${recTxt(me.coop)}` : '');
   const mr = $('meRank'); mr.textContent = ''; mr.appendChild(rankBox(myRp()));
 }
@@ -8750,7 +8763,7 @@ function renderProf(m) {
   const G = $('pfGrid'); G.textContent = '';
   const c = (t, txt, cls, dv) => featCard(G, cls || '', t, txt, dv);
   c('CARREIRA', nf(k) + ' abates · ' + nf(d) + ' mortes · ' + nf(S.totalAssists) + ' assist.');
-  c('K/D', d ? (k / d).toFixed(2) : k ? '∞' : '0.00', k >= d ? 'good' : 'bad');
+  c('ABATES/MORTES', d ? (k / d).toFixed(2).replace('.', ',') : k ? '∞' : '0,00', k >= d ? 'good' : 'bad');
   c('DANO TOTAL', nf(S.totalDamage));
   c('RONDAS', nf(S.roundsPlayed) + ' jogadas · ' + nf(S.wins) + ' vitórias (' + (S.roundsPlayed ? Math.round(100 * S.wins / S.roundsPlayed) : 0) + '%)');
   const dr = m.devRounds || {}; c('JOGA EM', dr.m || dr.p ? '📱 ' + nf(dr.m) + ' · 💻 ' + nf(dr.p) + ' rondas' : m.dev ? DEV[cleanDev(m.dev) || 'p'].join(' ') : 'Ainda não se sabe.');
@@ -9073,10 +9086,10 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
     const S = CHIP.spec;
     return (S.heli ? 'Analógico esq.: frente/trás/lados\nAnalógico dir.: virar · ' + n.a + '/' + n.b + ' subir/descer\n'
       : 'Analógico esq.: ↕ motor · ↔ leme\nAnalógico dir.: apontar o avião\n' + n.a + '/' + n.b + ' subir/descer' + (S.fm.ab ? '\n' + n.lb + ' pós-combustão' : '') + '\n')
-      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n← bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
+      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n← bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
-  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ↓ escudo' : ' ou ↓ deitar') + '\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ↓ escudo' : ' ou ↓ deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
     + (isGun() ? '' : '→ trocar de arma · ← menu de armas\n')
     + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' lanterna ou avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
@@ -9359,9 +9372,9 @@ function museumBuild() {
     let y = muWrap(g, 'Começou a 14 de dezembro de 2026 como um protótipo simples: um FPS à escala 1:18 dentro de um quarto da academia, para jogar a partir de um link. ' +
       'Em poucos dias passou a projeto de equipa no GitHub: servidor na rede local, RAID co-op contra a Berts, Deathmatch, Dogfight na Sala 1 com a frota da FAP, ' +
       'contas, arsenal, postos e voz por proximidade. Feito por quatro DEVs: João Teixeira, Simão Clemente, Miguel Matias e Pedro Carmo.', W / 2, 168, W - 150, 50);
-    y += 26; g.fillStyle = '#e0b44a'; g.font = 'bold 46px ' + MU_FONT; g.fillText('UM OBRIGADO ESPECIAL AOS BETA TESTERS', W / 2, y);
+    y += 26; g.fillStyle = '#e0b44a'; g.font = 'bold 46px ' + MU_FONT; g.fillText('UM OBRIGADO ESPECIAL A QUEM TESTOU O JOGO', W / 2, y);
     y += 78; g.fillStyle = '#ffffff'; g.font = 'bold 66px ' + MU_FONT; g.fillText('JOÃO BERLIM  ·  PEDRO BERNARDO  ·  JOÃO BELO', W / 2, y);
-    y += 58; g.fillStyle = '#c9c0ae'; g.font = 'bold 32px ' + MU_FONT; g.fillText('Por cada bug encontrado, cada ronda jogada e cada ideia que tornou o jogo melhor.', W / 2, y);
+    y += 58; g.fillStyle = '#c9c0ae'; g.font = 'bold 32px ' + MU_FONT; g.fillText('Por cada erro encontrado, cada ronda jogada e cada ideia que tornou o jogo melhor.', W / 2, y);
   });
   panel.position.set(MU_X - 0.019, 0.235, 0); panel.rotation.y = -Math.PI / 2;
   // --- placas discretas na parede sul: assistência e atribuições ---
@@ -9525,8 +9538,8 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   lockHint.hidden = locked || IS_TOUCH_ACTIVE || PAD.on || elapsed - P.t0 > 8;
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
     ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nS no mínimo: travões/aerofreio\nRato ou Espaço/C: subir/descer\n')
-      + (CHIP.spec.retract ? 'R trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./E ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + (CHIP.spec.abil ? '\nQ ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\nB bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
-    : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · R recarregar\n3 faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + '3 faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? 'Q ou clique na roda: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · B armas' : '') + '\nF lanterna | N visão noturna\nF avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
+      + (CHIP.spec.retract ? 'R trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./E ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : '') + (CHIP.spec.abil ? '\nQ ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\nB bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
+    : 'WASD mover · Espaço saltar\nShift correr · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · R recarregar\n3 faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + '3 faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? 'Q ou clique na roda: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · B armas' : '') + '\nF lanterna | N visão noturna\nF avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
@@ -9659,7 +9672,7 @@ function updateFX(dt) {
   setKit(meBody, CHAMP.me, false, P.awp, P.knife, P.wpn);
   updateSkulls(dt);
   shieldTxt.hidden = !((P.shield || P.gb > 0) && state === 'play');
-  shieldTxt.textContent = P.gb > 0 && !P.shield ? 'GUARD BREAK!' : P.swap < 1 ? 'A ERGUER…' : 'ESCUDO ERGUIDO';
+  shieldTxt.textContent = P.gb > 0 && !P.shield ? 'DEFESA QUEBRADA!' : P.swap < 1 ? 'A ERGUER…' : 'ESCUDO ERGUIDO';
   shieldTxt.style.color = P.gb > 0 && !P.shield ? '#f53' : P.swap < 1 ? '#ffd23a' : '';
   crossEl.style.visibility = P.swap > 0.5 || P.scope ? 'hidden' : '';
 }

@@ -23,7 +23,7 @@ Copia a pasta para o Lenovo (por exemplo para `~/dispensa-online`) e:
 cd ~/dispensa-online
 node server/server.js        # ou: npm start
 ```
-Aparece algo como `http://192.168.1.50:8080/`. É esse o endereço que os outros abrem no browser
+Aparece algo como `http://192.168.1.50:8080/`. É esse o endereço que os outros abrem no navegador
 (PC ou telemóvel, ligados à mesma rede Wi-Fi/cabo). Outra porta: `PORT=9000 node server/server.js`.
 
 Se tiveres firewall ligada:
@@ -34,17 +34,17 @@ sudo ufw allow 8080/tcp
 ## 3. Ver quem entra e quem está a jogar
 - No terminal do servidor aparece tudo: quem entra/sai, quem morreu e porquê, que bosses caíram, vagas e raids ganhos.
 - `http://<ip>:8080/status` — carga do PC (CPU, RAM, temperatura, rede, lag) + salas e jogadores (atualiza sozinha).
-- `http://<ip>:8080/status.json` — o mesmo em JSON (CPU/RAM/temp/rede/lag, salas, K/D/A, anfitrião ⚑, piloto ✈, timer FFA, uptime).
+- `http://<ip>:8080/status.json` — o mesmo em JSON (CPU/RAM/temp/rede/lag, salas, abates/mortes/assistências, anfitrião ⚑, piloto ✈, timer FFA, uptime).
 - **Monitor no terminal** (no Lenovo, com o servidor manual ou via systemd):
   ```bash
   dispensa monitor                # atalho (também: dispensa logs · restart · estado) · ou deploy/monitor
   ```
   Barras de CPU/RAM/temperatura/rede/lag (verde <60 %, amarelo 60–85 %, vermelho >85 %), salas e jogadores ao vivo e as últimas linhas de `logs/server.log`. Ctrl+C sai.
-- No próprio Lenovo, abre `http://localhost:8080/` e carrega em **ESPECTAR**: a câmara segue os jogadores
-  em 3ª pessoa (clique/espaço troca de jogador, ESC sai). Dá para pôr na TV.
+- No próprio Lenovo, abre `http://localhost:8080/` e carrega em **ASSISTIR**: a câmara segue os jogadores
+  na 3.ª pessoa (clique/espaço troca de jogador, ESC sai). Dá para pôr na TV.
 
 ## Contas e skins
-- **Conta obrigatória**: o primeiro ecrã é **Entrar** ou **Criar conta** (nome único + PIN ou palavra-passe com 6 ou mais caracteres; os PIN antigos de 4 e 5 dígitos continuam a entrar). Sem conta não há menu nem salas. O browser entra sozinho da próxima vez; **Sair da conta** está no topo do menu.
+- **Conta obrigatória**: o primeiro ecrã é **Entrar** ou **Criar conta** (nome único + PIN ou palavra-passe com 6 ou mais caracteres; os PIN antigos de 4 e 5 dígitos continuam a entrar). Sem conta não há menu nem salas. O navegador entra sozinho da próxima vez; **Sair da conta** está no topo do menu.
 - O nome não distingue maiúsculas e o servidor guarda só o hash do PIN (scrypt com sal). Cada conta tem `createdAt` e `lastSeen` em `data/profiles.json`.
 - Fica guardado: skin, sensibilidade e volumes, e a carreira (abates, mortes, assistências, dano, rondas e vitórias). Assistências e dano só contam no Deathmatch.
 - **Código de recuperação**: aparece uma vez ao criar a conta; quem já tinha conta cria-o no aviso do menu. Perdeste o PIN? **Entrar → Esqueci-me do PIN**, nome + código + PIN novo. Isso fecha todas as sessões e dá um código novo.
@@ -64,13 +64,13 @@ sudo ufw allow 8080/tcp
 - `PUBLIC_URL` (variável de ambiente opcional) fixa o endereço usado nos links do ntfy.
 
 ## Controlos
-- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP, G3 e G36) · **R** recarrega · **B** menu de armas · só no RAID: **Q** ou **clique na roda do rato** escudo (o Q/E já não rodam a câmara a pé; as setas sim) (protege de frente e gasta stamina a bloquear; a 0 = GUARD BREAK)
-- Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F lanterna (ao pé de um avião: entrar/sair)
+- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP, G3 e G36) · **R** recarrega · **B** menu de armas · só no RAID: **Q** ou **clique na roda do rato** escudo (o Q/E já não rodam a câmara a pé; as setas sim) (protege de frente e gasta energia a bloquear; a 0 = DEFESA QUEBRADA)
+- Shift correr (gasta energia) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem correr) · F lanterna (ao pé de um avião: entrar/sair)
 - **Modo noite** (só no quarto): dispara no interruptor da parede, ao pé da porta, para apagar ou acender a luz de toda a sala (espera de 4 s). **F** lanterna: vês melhor, mas os outros veem o facho. Apontada à cara de um adversário que esteja a olhar para ti, cega-o. Às escuras, os adversários sem lanterna não aparecem no radar nem com o nome por cima.
 - **N** visão noturna: só muda o teu ecrã, desliga a lanterna e encandeia com as luzes acesas. No telemóvel: botões LUZ e NVG.
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
-- Nas outras aeronaves (Dogfight, Free for all e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
+- Nas outras aeronaves (Dogfight, Free for all e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; foguetes: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 volta à arma) · no telemóvel, botão FACA
 - **2** ou **rodar a roda do rato** troca entre todas as armas (menos a AWP; no telemóvel, botão ARMA ⇄). **B** abre o menu de armas: o número escolhe (no telemóvel, botão 🔫 em cima). **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR).
 - Com a AWP, a G3 ou a G36: **botão direito** = mira (AWP: 1.º clique zoom, 2.º mais zoom, 3.º sai; G3 e G36: liga/desliga) · no telemóvel, botão MIRA
@@ -80,33 +80,33 @@ sudo ufw allow 8080/tcp
 - Liga o comando por USB ou Bluetooth e carrega num botão: aparece "🎮 comando ligado" e a ajuda (H) passa a mostrar os botões do teu comando. Mexer no rato volta à ajuda do teclado.
 - A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** mira (AWP, G3 e G36) · **A/✕** salta · **B/○** agacha (manter) · clicar **R3** ou D-pad ↓ deita (no RAID o D-pad ↓ é o escudo e deita-se só com o R3) · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← menu de armas (B: escolhe com o D-pad, **A/✕** equipa, **B/○** fecha) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
 - **Ajuda à mira** (só com comando, a pé): com um inimigo visível perto da mira (~7°), o analógico direito abranda e, enquanto te mexes ou disparas, a mira é puxada um pouco para ele. Empurrar o analógico para longe do alvo manda sempre. Contra jogadores a ajuda é metade (como no telemóvel); com a mira da AWP só abranda. Desliga-se em **Definições** ou na **Pausa** ("🎮 Ajuda à mira", aparece quando há um comando ligado).
-- No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária (nos pesados sem mísseis/rockets, bomba) · **Y/△** flares ou Rajada Ás (Q) · D-pad ← bomba (B) · **RB/R1** = tecla R (trem) · **X/□** sai
-- Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nos sliders da pausa, ←/→ muda o valor. A ajuda dos controlos no ecrã (tecla H) liga e desliga na **Pausa** ("Mostrar os controlos no ecrã").
+- No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária (nos pesados sem mísseis/foguetes, bomba) · **Y/△** flares ou Rajada Ás (Q) · D-pad ← bomba (B) · **RB/R1** = tecla R (trem) · **X/□** sai
+- Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nas barras da pausa, ←/→ muda o valor. A ajuda dos controlos no ecrã (tecla H) liga e desliga na **Pausa** ("Mostrar os controlos no ecrã").
 - Cada botão envia a mesma tecla que o teclado, por isso faz sempre o mesmo que essa tecla. Chrome e Edge: funciona em http. Firefox: só com https ou em `localhost`.
 - Código: secção COMANDO em `src/game.html` (`padPoll`, chamada no início de cada frame).
 
 ### Telemóvel
 
-- Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: sprint), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ⋯ abre AGACHAR, DEITAR e FACA. FOGO e SALTO continuam a funcionar à mão.
+- Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: corre), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ⋯ abre AGACHAR, DEITAR e FACA. FOGO e SALTO continuam a funcionar à mão.
 - Cada ajuda desliga-se em **Definições** ou na **Pausa**. Sem "Controlos simples" tudo é manual (FOGO: manter premido).
 - A pé há botões para tudo o que o teclado faz: FOGO, SALTO, MIRA, RECARREGAR, troca de arma, FACA, AGACHAR, DEITAR, AVIÃO e 🔫 menu de armas (em cima). No RAID aparece também o ESCUDO (controlos simples: um toque liga, outro desliga; sem eles: manter premido).
-- No avião: joystick acelera e vira (todo para a frente: pós-combustão), SOBE/DESCE, FOGO (manual), MÍSSIL/ROCKET, FLARES ou RAJADA ÁS, 💣 bomba, TREM (nas aeronaves com trem recolhível), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
-- Sem barra de endereços: no menu do browser (iPhone: Partilhar) escolhe **Adicionar ao Ecrã Principal** e abre o jogo pelo ícone. No iPhone é a forma mais segura de ter ecrã inteiro.
+- No avião: joystick acelera e vira (todo para a frente: pós-combustão), SOBE/DESCE, FOGO (manual), MÍSSIL/FOGUETE, FLARES ou RAJADA ÁS, 💣 bomba, TREM (nas aeronaves com trem recolhível), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
+- Sem barra de endereços: no menu do navegador (iPhone: Partilhar) escolhe **Adicionar ao Ecrã Principal** e abre o jogo pelo ícone. No iPhone é a forma mais segura de ter ecrã inteiro.
 - Código: `client/mobile.js` (embutido no `index.html` por `node src/build.js`).
 - H mostra/esconde o bloco de controlos (canto inferior direito; muda sozinho a pé / no avião)
-- Tab (manter) quadro ao vivo · M micro on/off · ESC pausa: volume de efeitos, volume do Game Chat, sensibilidade (desde 0,05) e SAIR PARA O MENU
+- Tab (manter) quadro ao vivo · M liga/desliga o micro · ESC pausa: volume de efeitos, volume da voz, sensibilidade (desde 0,05) e SAIR PARA O MENU
 
 ## Modos (salas separadas)
 - **RAID** (id interno `coop`, antes chamado co-op; `/?join=raid` também serve): todos juntos contra **10 vagas** de bots. Zero fogo amigo (cliente e servidor). É o único modo com **escudo** (nos outros tornava muito difícil causar dano). Online, ficar **3 s ao pé do corpo de um colega abatido** revive-o ali com metade da vida (`REV_T`, `REV_R`, `REV_HP` e `reviveTick()` em `src/game.html`); quem ninguém reviver volta na vaga seguinte. Cada colega abatido e cada aliado caído tem um ✚ verde por cima (através das paredes, `revMarks()`) e no radar (`revDown()`). Ataques aéreos de 20 em 20 s.
   Cada vaga é de uma fação (as 8 baralhadas): **robôs** (rajadas de laser azul), **zombies** (correm para ti e vomitam de perto), **militares**, **demónios** (bolas de fogo), **anjos** (pairam, raios de luz), **aliens** (rápidos, saltam e cospem ácido), **cavaleiros** (os de escudo aguentam tiros de frente; os magos disparam rajadas) e **insetos** (aranhas que correm para ti e vespas que pairam; vêm em maior número). Quando restam 30% dos minions chega o **boss** da fação: EXTERMINADOR (salvas; só leva dano a sério nas costas), ABOMINAÇÃO (persegue, vomita ácido e regenera), GENERAL (reforços e ataques aéreos), SENHOR DO INFERNO (onda de fogo e chamas no chão), ARCANJO (cura e só aí fica vulnerável), RAINHA-MÃE (põe ovos que chocam aliens; protegida enquanto houver ovos), REI-FEITICEIRO (raios onde estás, teletransporta-se, escudo mágico com guardas) e ARANHA-RAINHA (teias que prendem, chama a ninhada). Todos mudam aos 50% e aos 25% da vida (`bossStage()`). Na **10.ª vaga** chegam **dois bosses**. A **BERTS** é rara: 12% de hipótese por vaga (a partir da 2.ª, no máximo uma vez por raid) de ser ela o boss.
   **Modificadores** (`MODS`, a partir da 3.ª vaga, 65%): escuridão, chuva ácida, frenesim, blindados, kamikaze e nevoeiro. **Zonas no chão** (fogo, ácido, raios, teias: `ZK`, `zoneAdd()`): o anfitrião cria-as e cada um sofre o efeito no próprio boneco.
-  Cada vaga é mais forte: mais bots (4 + nº da vaga, +2 por jogador extra, até 15; insetos ×1,6), mais vida, dano, cadência e pontaria; o boss tem mais vida por vaga e por jogador. Limpar uma vaga devolve a vida toda e dá 9 s de pausa, em que cada jogador escolhe **1 de 3 bónus** só para si (`BONUS`, teclas 1/2/3, toque ou D-pad ← ↑ →; sem escolha, sai um ao acaso). Online, quem foi abatido volta na vaga seguinte; a equipa perde se cair toda ao mesmo tempo e ganha ao limpar a 10.ª vaga.
+  Cada vaga é mais forte: mais bots (4 + n.º da vaga, +2 por jogador extra, até 15; insetos ×1,6), mais vida, dano, cadência e pontaria; o boss tem mais vida por vaga e por jogador. Limpar uma vaga devolve a vida toda e dá 9 s de pausa, em que cada jogador escolhe **1 de 3 bónus** só para si (`BONUS`, teclas 1/2/3, toque ou D-pad ← ↑ →; sem escolha, sai um ao acaso). Online, quem foi abatido volta na vaga seguinte; a equipa perde se cair toda ao mesmo tempo e ganha ao limpar a 10.ª vaga.
   Afinar em `src/game.html`, secção "RAID": `FAC` (fações), `BOSS` (bosses), `MODS`, `BONUS`, `VAGA_N`, `VAGA_PAUSE`, `BERTS_P`, `MOD_P` e `vagaStart()` (quantos bots e vida do boss). O anfitrião decide as vagas e manda o estado no snap (`rw`, e o 9.º campo de cada bot com ovo/fação/fase: `botFlagsOf()`).
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
   No cartão RAID escolhes **1, 2 ou 3 jogadores**: o servidor não deixa entrar mais.
   **Bots aliados** (Texas, Clems, Mats, Carms) só completam a equipa até 4 (`TEAM_N`): a solo vêm 3, com 2 jogadores na sala 2, com 3 jogadores 1. Quem entra ou sai da sala troca de lugar com um aliado (`allySync()`). Um aliado abatido (avião) ou KO (conta da Berts) também se levanta se um jogador ficar 3 s ao pé dele, e os abatidos voltam na vaga seguinte.
 - **FREE FOR ALL** (`ffa`, antes chamado Deathmatch): todos contra todos, só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
-  Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
+  Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: A (abates) / M (mortes) / As (assistências) / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
   Quando alguém pega na aeronave, ela desaparece da secretária para toda a gente, também para quem entra na sala a meio (e quem entra depois de ela aterrar vê-a onde o piloto a deixou).
 - **DEATHMATCH** (`tdm`, por equipas, como no CS): **1v1, 2v2, 3v3, 4v4 ou 5v5**, escolhido ao criar a sala (lotação = 2 × equipa). Enquanto a sala não enche é **aquecimento**: podes andar e disparar, mas nada conta, e o HUD mostra quantos faltam (ex.: 3/4). Quando entra o último jogador, a partida começa para todos: estatísticas a zero e cada equipa nasce na sua metade do mapa.
@@ -116,7 +116,7 @@ sudo ufw allow 8080/tcp
 
 ## Vida, cobertura e tamanho
 - **Barras de vida**: a tua é a barra fina em baixo ao centro. Ao apontares a um adversário, ou ao acertares-lhe, o nome e a vida dele aparecem por cima da tua e somem 1,5 s depois. A lista à direita só mostra colegas.
-- **Cobertura**: com um móvel inteiro entre ti e a explosão (ataque aéreo, mísseis, rockets, bombas e balas explosivas) o dano é 0 e aparece "COBERTURA". Se se vir parte do corpo, o dano é normal. Os rockets do ataque aéreo rebentam no primeiro móvel que encontram.
+- **Cobertura**: com um móvel inteiro entre ti e a explosão (ataque aéreo, mísseis, foguetes, bombas e balas explosivas) o dano é 0 e aparece "COBERTURA". Se se vir parte do corpo, o dano é normal. Os foguetes do ataque aéreo rebentam no primeiro móvel que encontram.
 - O servidor não conhece os mapas: quem calcula a cobertura é o jogo (quem dispara ou, no ataque aéreo, quem é atingido).
 - **Tamanho**: jogadores, bots e aliados estão à escala 1,2 (de pé 12 cm, agachado 7,4 cm, deitado 3,6 cm). Muda-se em `BODY`, igual em `src/game.html` e `server/server.js`.
 - **SAIR PARA O MENU** a meio de uma partida pede confirmação; no fim da ronda sai logo.
@@ -152,11 +152,11 @@ Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** 
 |---|---|---|---|
 | F-16M | jato | canhão M61 20 mm + 2 mísseis AIM-9 (guiados) | 80 |
 | Chipmunk Mk20 | hélice | metralhadoras | 100 |
-| Epsilon TB-30 | hélice | metralhadoras + 4 rockets | 85 |
-| AW119 Koala | helicóptero | metralhadora 12,7 mm + 6 rockets | 100 |
+| Epsilon TB-30 | hélice | metralhadoras + 4 foguetes | 85 |
+| AW119 Koala | helicóptero | metralhadora 12,7 mm + 6 foguetes | 100 |
 | EH-101 Merlin | helicóptero | duas M3M .50 nas portas (alternam esquerda/direita, disparam até 90° para os lados, mais cadência e precisão) | 180 |
 | C-295M | pesado | metralhadoras pesadas .50 | 185 |
-| P-3C Orion | pesado | .50 + 4 rockets | 200 |
+| P-3C Orion | pesado | .50 + 4 foguetes | 200 |
 | KC-390 | pesado a jato | metralhadoras pesadas .50 | 210 |
 | C-130H | pesado | metralhadoras pesadas .50 | 240 |
 - As torres dos aviões disparam **balas explosivas**: rebentam onde batem com clarão, bola de fogo, faíscas e fumo (também nos tiros dos outros jogadores), maiores e mais graves conforme o calibre: 7,62 mm (Chipmunk, TB-30), .50 (helicópteros e pesados) e 20 mm (F-16).
@@ -184,12 +184,12 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - Nos outros jogadores vê-se a arma que têm na mão.
 - Cada inimigo abatido mostra uma caveira vermelha por cima durante 4 s, que depois desvanece.
 
-## Postos (ranks da Força Aérea)
+## Postos da Força Aérea
 
-- Todos começam a **Soldado**. Há 23 postos, como na FAP: Praças (Soldado → Cabo-Adjunto), Sargentos (2º Furriel → Sargento-Mor), Capitães e Subalternos (Aspirante → Capitão), Oficiais Superiores (Major → Coronel) e Oficiais Generais (Brigadeiro-General → Marechal). Botão **🎖 POSTOS** no menu mostra todos, com as divisas e os pontos de cada um.
+- Todos começam a **Soldado**. Há 23 postos, como na FAP: Praças (Soldado → Cabo-Adjunto), Sargentos (2.º Furriel → Sargento-Mor), Capitães e Subalternos (Aspirante → Capitão), Oficiais Superiores (Major → Coronel) e Oficiais Generais (Brigadeiro-General → Marechal). Botão **🎖 POSTOS** no menu mostra todos, com as divisas e os pontos de cada um.
 - Sobe-se a jogar **FREE FOR ALL** com conta. No fim de cada ronda o servidor compara cada jogador com cada adversário pela classificação final (Elo): ganhar a quem tem posto mais alto dá muitos pontos (até ~48), ganhar a quem está muito abaixo quase nada; perder para quem está muito abaixo custa muito. Para contar é preciso pelo menos 2 jogadores e 1 abate. Convidados contam como adversários de 0 pontos, mas não ganham posto.
-- Limiares: 2º Cabo 100 · 1º Cabo 220 · Cabo-Adjunto 360 · 2º Furriel 520 · Furriel 700 · 2º Sargento 900 · 1º Sargento 1120 · Sargento-Ajudante 1360 · Sargento-Chefe 1620 · Sargento-Mor 1900 · Aspirante 2200 · Alferes 2520 · Tenente 2860 · Capitão 3220 · Major 3600 · Tenente-Coronel 4000 · Coronel 4450 · Brigadeiro-General 4950 · Major-General 5500 · Tenente-General 6100 · General 6800 · Marechal 7600. Afinar em `client/ranks.js` (`LIST` e `ELO`).
-- O posto aparece na conta (com barra até ao próximo), nas salas do lobby, na lista de jogadores da sala, por cima da cabeça dos jogadores e nos quadros (TAB e fim da partida, com os pontos ganhos/perdidos). Fica guardado na conta (`rp` em `data/profiles.json`).
+- Limiares: 2.º Cabo 100 · 1.º Cabo 220 · Cabo-Adjunto 360 · 2.º Furriel 520 · Furriel 700 · 2.º Sargento 900 · 1.º Sargento 1120 · Sargento-Ajudante 1360 · Sargento-Chefe 1620 · Sargento-Mor 1900 · Aspirante 2200 · Alferes 2520 · Tenente 2860 · Capitão 3220 · Major 3600 · Tenente-Coronel 4000 · Coronel 4450 · Brigadeiro-General 4950 · Major-General 5500 · Tenente-General 6100 · General 6800 · Marechal 7600. Afinar em `client/ranks.js` (`LIST` e `ELO`).
+- O posto aparece na conta (com barra até ao próximo), na lista de salas, na lista de jogadores da sala, por cima da cabeça dos jogadores e nos quadros (TAB e fim da partida, com os pontos ganhos/perdidos). Fica guardado na conta (`rp` em `data/profiles.json`).
 
 ## Arsenal: caixas, skins, facas e trocas
 
@@ -198,34 +198,34 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Duas caixas**: **Caixa Esquadra** (militar a sério: camuflados, digital, carbono, Esquadrilha, Cruz de Cristo, Marechal, Águia Real) e **Caixa Delírio** (troll e fantástica: pastilha elástica, cartão, pizza, banana, néon, galáxia, unicórnio, holograma, **Androide** para a AWP, inspirada na Asiimov, e **Lenda do Dragão** para a AWP, inspirada na Dragon Lore).
 - **Probabilidades** (iguais nas duas caixas; dentro de cada raridade, todas as skins têm a mesma chance): Comum 55% · Invulgar 25% · Rara 13% · Épica 5,5% · Lendária 1,2% · **★ Faca 0,3%** (a mais rara). Lenda do Dragão: 0,6% por caixa; uma faca concreta (modelo + acabamento): 0,015%.
 - **Facas**: Karambit, Borboleta, Baioneta e Faca da Messe (de cozinha). Acabamentos na Esquadra: Têmpera, Teia Carmesim, Matança, Noturna. No Delírio: Fade, Doppler, Fade Mármore, Dente de Tigre, Ultravioleta. Quem não tem faca usa a **Faca de Combate** (aço) de série.
-- Abrir uma caixa mostra a fita a rodar até ao item. **O sorteio é feito no servidor** (`crypto.randomInt`), não no browser. Vender dá: Comum 8 · Invulgar 20 · Rara 50 · Épica 140 · Lendária 400 · Faca 1500 🪙.
+- Abrir uma caixa mostra a fita a rodar até ao item. **O sorteio é feito no servidor** (`crypto.randomInt`), não no navegador. Vender dá: Comum 8 · Invulgar 20 · Rara 50 · Épica 140 · Lendária 400 · Faca 1500 🪙.
 - **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), Glock 18 (4 skins próprias), Mauser C96, Scorpion Evo, Benelli Supernova (4 skins próprias), AK-47 (4 skins próprias), HK416, G36, G3, Laser, AWP, espada longa, escudo (só se usa no RAID) e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada do campeão** passa por cima da skin.
 - **Trocas**: em Trocas › Nova proposta escolhe um jogador, toca nos teus itens e nos dele (até 12 de cada lado), junta créditos e uma mensagem. Quem recebe vê um número vermelho no botão Arsenal e pode **Aceitar** ou **Recusar**; quem propôs pode **Cancelar**. Ao aceitar, o servidor volta a confirmar que os itens e os créditos ainda existem. As propostas duram 24 h e perdem-se se o servidor reiniciar (os itens nunca se perdem).
 - Fica guardado na conta (`arsenal` em `data/profiles.json`). Afinar raridades, preços e skins em `client/skins.js`; créditos e caixa grátis em `server/inventory.js` (`EARN`, `CRATE_EVERY`).
 
-## Recordes RAID (leaderboard)
+## Recordes RAID
 
 - Botão **Recordes** no menu: o melhor raid de cada **conta**, ordenado pelas **vagas limpas** (de 10), depois pelo tempo (menos é melhor), depois pela precisão. Mostra também quantos jogadores tinha a equipa e quantos raids contaram.
-- O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo e pára quando o raid acaba (10.ª vaga limpa ou equipa toda abatida). Conta a partir de 1 vaga limpa, também nas derrotas, para todos os que jogaram, cada um com a sua precisão.
+- O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo e para quando o raid acaba (10.ª vaga limpa ou equipa toda abatida). Conta a partir de 1 vaga limpa, também nas derrotas, para todos os que jogaram, cada um com a sua precisão.
 - No fim aparece o teu resultado e se foi **novo recorde pessoal** (com a posição na tabela).
 - Fica em `data/profiles.json` (campo `raid` de cada conta; os recordes do antigo co-op foram apagados: o servidor limpa o campo `coop` ao arrancar). Também em `http://<ip>:8080/leaderboard.json` (lista `raid`).
 - **Aparelho**: 📱 telemóvel, 💻 PC, 📱💻 os dois na mesma ronda. Aparece nos recordes (com filtro), feitos do dia, perfis, salas e quadros. É o que o próprio jogo indica. Recordes anteriores a este registo mostram "—".
 
-## Menu: feitos do dia, perfis, dev notes e música
+## Menu: feitos do dia, perfis, novidades e música
 - **Feitos do dia**: os melhores e os piores de hoje no servidor (mais abates, maior série, mais dano, mais vitórias, melhor ala, sorte e azar nas caixas, mais mortes, pacifista, quem mais jogou…), com uma frase para cada um, e os **recordes de sempre** do servidor. O dia é o de Lisboa: à meia-noite os feitos recomeçam, os recordes ficam. Guardado em `data/daily.json` (`server/daily.js`).
 - **Perfil de jogador**: clica num nome no painel JOGADORES para ver a carreira, o dia de hoje, o posto e o arsenal dessa conta.
-- **Dev notes**: o que mudou em cada versão, escrito em `src/partA.html` (`#devList`). Quem fizer uma alteração visível acrescenta lá uma entrada.
-- **Música**: tema de guerra no menu, gerado no browser (sem ficheiros de áudio). Liga/desliga em **Definições** (♪ MÚSICA).
+- **Novidades**: o que mudou em cada versão, escrito em `src/partA.html` (`#devList`). Quem fizer uma alteração visível acrescenta lá uma entrada.
+- **Música**: tema de guerra no menu, gerado no navegador (sem ficheiros de áudio). Liga/desliga em **Definições** (♪ MÚSICA).
 
-## Voz (Proximity Chat)
+## Voz por proximidade
 - Voz por proximidade entre jogadores da mesma sala (direto P2P; se não ligar, passa pelo servidor).
-- Death comms: quem te mata ouve-te a volume total durante 2,5 s.
+- Últimas palavras: quem te mata ouve-te a volume total durante 2,5 s.
 
 ## Como funciona o online
-- Um dos browsers é o "anfitrião do mundo" (marcado com ⚑): é ele que simula bots, bosses, vagas, aliados e avião.
+- Um dos navegadores é o "anfitrião do mundo" (marcado com ⚑): é ele que simula bots, bosses, vagas, aliados e avião.
   Se fechar ou esconder a janela, outro jogador passa a anfitrião automaticamente.
-  Dica: uma janela ESPECTAR aberta no Lenovo é um bom anfitrião estável.
-- Na pausa (ESC) online o jogo não pára: ficas parado e vulnerável.
+  Dica: uma janela ASSISTIR aberta no Lenovo é um bom anfitrião estável.
+- Na pausa (ESC) online o jogo não para: ficas parado e vulnerável.
 - Morrer: RENASCER volta ao jogo; quando a sala limpa o quarto, NOVA RONDA recomeça para todos.
 
 ## Arrancar sozinho no arranque (opcional)
@@ -249,7 +249,7 @@ tail -f logs/server.log              # ou: journalctl --user -u dispensa -f
 
 <sub>Conceito e protótipo inicial: João Teixeira.</sub>
 
-- **Beta testers:** João Berlim, Pedro Bernardo e João Belo.
+- **Quem testou o jogo:** João Berlim, Pedro Bernardo e João Belo.
 - **Assistência de programação:** Claude (Anthropic).
 - **Three.js r149** (MIT, © 2010-2023 three.js authors), embutido em `src/partA.html`.
 - **Chipmunk 1319 "70 Aniversário"**: pintura comemorativa recriada a partir de fotos públicas do [scramble.nl](https://www.scramble.nl/) (nenhuma foto está incluída no jogo).
