@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-mOVTi1nw45t3l7mhlJrSFmNQKy2iinuh60zXG5rjlpo=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-B2kZwelMtyLOL/tV8L4R2UIa2lO7/E/9cv1yVY14tcc=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-TAEpy5kf8GJnyyagfEd5yD6JJWXkg+Si+HsNUejc4tQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-mOVTi1nw45t3l7mhlJrSFmNQKy2iinuh60zXG5rjlpo=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-B2kZwelMtyLOL/tV8L4R2UIa2lO7/E/9cv1yVY14tcc=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-HSENxNPGUPscs482EqzSP8QtD/ppte7tKaKTqUFEBkQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="1a48c7d84fd7">
+<meta name="dr-build" content="2deb0fb31182">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -538,7 +538,7 @@ html,body{overscroll-behavior:none}
       <div id="lbHome">
         <h2>ESCOLHE O MODO</h2>
         <div id="modeTiles">
-          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de 10 fações (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais e podres), do boss mais fácil ao mais difícil, e no fim o DEVORADOR.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de 10 fações (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais e podres), do boss mais fácil ao mais difícil, e no fim o DEVORADOR.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option><option value="4">4 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
@@ -589,6 +589,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>RAID: bots de apoio mais fracos e à medida da equipa · 17/12</h3><ul><li>Os <b>BOT 1, 2, 3</b> acertavam quase tudo. Agora falham mais (sobretudo ao longe), disparam mais devagar, tiram menos vida por tiro e demoram um pouco a reagir a um alvo novo, como um jogador normal.</li><li>O número de bots acompanha a <b>Equipa</b> escolhida no cartão do RAID: completam a equipa até esse número (equipa de 3 a solo: 2 bots; equipa de 1: nenhum). Há agora também equipa de 4.</li></ul></article>
   <article><h3>Mapas: janela fechada com rua lá fora, anfiteatro só no dogfight · 17/12</h3><ul><li><b>Quarto</b>: a janela sem estore deixou de parecer aberta: tem vidro e caixilho, e lá fora há uma rua a sério (relva, passeio, parque de estacionamento com carros, árvores, candeeiros, prédios ao fundo e céu).</li><li>O <b>Anfiteatro</b> fica só para o <b>Dogfight</b>.</li><li><b>Corredor</b>: o vidro fosco já não tem separações pretas.</li><li><b>Sanitas</b>: o lavatório ficou mais curto, como na foto: acaba antes das cabines, com azulejo branco, risca vermelha e toalhas penduradas.</li></ul></article>
   <article><h3>RAID: castigos por fação, feiticeiros e ataques aéreos só com o General · 17/12</h3><ul><li><b>Boss final: o DEVORADOR</b>. Depois da 10.ª vaga vem uma massa enorme que engoliu um bocado de cada fação. Em cada fase usa três poderes de bosses que já derrotaste, à vez: esporos do ASCO, salva do EXTERMINADOR e teias da ARANHA-RAINHA; depois raios do ARQUIMAGO, fogo do SENHOR DO INFERNO e o sino do ERRANTE ESCRAVO; no fim ataques aéreos do GENERAL, minions de todas as fações e mais raios. O raid só fica completo quando ele cai.</li><li><b>Vagas por ordem</b>, do boss mais fácil ao mais difícil: infetados, robôs, militares, insetos, demónios, feiticeiros, podres, anjos, vazios e samurais.</li><li><b>Os zombies passaram a INFETADOS</b>: pessoas tomadas por um bolor amarelado que lhes cresce pelo ombro e pela cara, e cospem esporos. O boss deles é o <b>ASCO</b>, um infetado inchado com sacos de esporos às costas. Os <b>OCOS</b> chamam-se agora <b>VAZIOS</b>.</li><li><b>Três fações novas</b> (e saíram os aliens com a RAINHA-MÃE: ficam 10 fações, uma por vaga):<ul><li><b>VAZIOS</b>: mortos-vivos de trapos, uns com espada partida e outros com besta. Castigo <b>MORTOS-VIVOS</b>: metade levanta-se uma vez depois de cair. Boss: o <b>ERRANTE ESCRAVO</b>, um oco gigante com um sino às costas. Toca o sino (salta a onda), chama vazios e, na fase 3, levanta-se uma vez depois de morrer.</li><li><b>SAMURAIS</b>: de katana (correm para ti) e arqueiros. Castigo <b>SANGRAMENTO</b>: cada golpe deixa-te a sangrar 3 s. Boss: o <b>RONIN</b>. Põe-se em GUARDA (não sente tiros) e depois contra-ataca com uma investida; logo a seguir fica EXPOSTO e leva o dobro.</li><li><b>PODRES</b>: corpos cobertos de fungos vermelhos, uns corpo a corpo e outros a lançar esporos. Castigo <b>ESPOROS</b>: cada um que cai deixa uma poça podre. Boss: a <b>LÂMINA ESCARLATE</b>, uma espadachim tomada pelos fungos, de lâmina carmesim e com uma flor enorme às costas. Larga esporos onde estás e a flor abre: só aí leva dano a sério.</li></ul></li><li><b>Cada fação traz sempre o seu castigo</b>: robôs <b>blindados</b> (+60% vida), infetados <b>kamikaze</b> (rebentam ao morrer), militares em <b>frenesim</b>, demónios com <b>escuridão</b> (nevoeiro fora do quarto), anjos com <b>bênção</b> (curam-se se os deixares em paz), feiticeiros com <b>maldição</b> (o teu dano -25%) e insetos com <b>veneno</b> (cada picada abranda-te). Os bónus que escolhes entre vagas compensam.</li><li><b>Os cavaleiros passaram a feiticeiros</b>: bruxos que levitam e feiticeiros de barba com rajadas de magia, de túnica, chapéu bicudo e cajado. O boss deles é agora o <b>ARQUIMAGO</b> (raios, teletransporte e escudo mágico com feiticeiros a protegê-lo).</li><li>Saiu a <b>chuva ácida</b>.</li><li><b>Ataques aéreos só com o GENERAL</b>: já não há avião de x em x segundos; o General chama-o no máximo a cada 25 s. Cada foguete tira no máximo 36 de vida (antes 65), e os aliados ficam KO menos tempo.</li></ul></article>
   <article><h3>Tudo em português de Portugal · 17/12</h3><ul><li>Os avisos de abate já falam contigo: <b>Eliminaste um zombie</b>, <b>Reviveste o Texas</b>, <b>O João reviveu-te</b> (acabou o «TU eliminou»). Também «OS DESTROÇOS eliminaram» e «abatido pelos DESTROÇOS».</li><li><b>Espectar</b> passou a <b>Assistir</b>, <b>Dev notes</b> a <b>Novidades</b>, stamina a <b>energia</b>, rockets a <b>foguetes</b>, GUARD BREAK a <b>DEFESA QUEBRADA</b> e o quadro mostra <b>A / M / As</b> (abates, mortes, assistências).</li><li>Os nomes dos modos e os avisos de cabina dos aviões continuam em inglês.</li></ul></article>
@@ -4949,10 +4950,10 @@ function humanGeo(shirt, pants, hair, extra) {
 // bots de apoio do RAID (17/12, Miguel: "de acordo com os jogadores, sem personagens fictícios"): o mesmo boneco e a mesma arma laser
 // de um jogador, com farda diferente; disparam rajadas, procuram sítio com linha de tiro e vão reviver quem está caído
 const ALLY_DEFS = [
-  { name: 'BOT 1', css: '#7fd8ff', type: 'gun', outfit: 'campanha', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
-  { name: 'BOT 2', css: '#9fe070', type: 'gun', outfit: 'tripulante', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
-  { name: 'BOT 3', css: '#ffd23a', type: 'gun', outfit: 'desporto', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
-  { name: 'BOT 4', css: '#ff9a6a', type: 'gun', outfit: 'servico_interno', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
+  { name: 'BOT 1', css: '#7fd8ff', type: 'gun', outfit: 'campanha', dmg: 0.55, range: 3.0, cd: 1.5, speed: 0.95, scale: 1 },
+  { name: 'BOT 2', css: '#9fe070', type: 'gun', outfit: 'tripulante', dmg: 0.55, range: 3.0, cd: 1.5, speed: 0.95, scale: 1 },
+  { name: 'BOT 3', css: '#ffd23a', type: 'gun', outfit: 'desporto', dmg: 0.55, range: 3.0, cd: 1.5, speed: 0.95, scale: 1 },
+  { name: 'BOT 4', css: '#ff9a6a', type: 'gun', outfit: 'servico_interno', dmg: 0.55, range: 3.0, cd: 1.5, speed: 0.95, scale: 1 },
 ];
 const allyMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const auraTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
@@ -4969,9 +4970,11 @@ const allies = ALLY_DEFS.map((d, i) => {
     pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028 * BODY, h: CFG.ph, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
 });
-// RAID: bots aliados só para completar a equipa: TEAM_N lugares, menos os jogadores que estão na sala (a solo: 3; com 2 jogadores: 2; com 3: 1)
+// RAID: bots de apoio só para completar a equipa escolhida no cartão do RAID (Equipa 1-4, Miguel 17/12): lugares menos os jogadores que estão na sala
+// (equipa de 3 a solo: 2 bots; com 2 jogadores: 1; equipa de 1: nenhum)
 const TEAM_N = 4;
-function allyN() { return Math.max(0, TEAM_N - (NET.on ? NET.peers.size + 1 : 1)); }
+function teamN() { const v = NET.on ? TDM.max : +((document.querySelector('#modeTiles .mode.coop select') || {}).value || 0); return v >= 1 && v <= TEAM_N ? v : 3; }
+function allyN() { return Math.max(0, Math.min(allies.length, teamN() - (NET.on ? NET.peers.size + 1 : 1))); }
 function allyVis(a) { const on = !a.off; a.mesh.visible = a.tag.visible = on; if (!on) a.aura.visible = a.zzz.visible = false; }
 function allySync() { // anfitrião / offline, a cada frame: alguém entrou ou saiu da sala -> sai ou entra um aliado
   const n = allyN();
@@ -5142,7 +5145,7 @@ function allyGun(a, t, d, dt) { // rajadas de 3 com a arma laser; falham mais ao
   else if (a.cd <= 0) { a.bq = 2; a.bqT = 0.11; a.cd = a.def.cd * (0.85 + Math.random() * 0.3); }
   else return;
   const from = _tmp.set(a.pos.x + Math.sin(a.yaw) * 0.03, a.pos.y + a.h * 0.72, a.pos.z + Math.cos(a.yaw) * 0.03);
-  const acc = Math.max(0.35, (t.big ? 0.92 : 0.82) - d * 0.12), hit = Math.random() < acc;
+  const acc = Math.max(0.2, (t.big ? 0.62 : 0.5) - d * 0.12), hit = Math.random() < acc; // ao nível de um jogador médio (Miguel: "acertam tudo")
   const to = _tmp2.set(t.pos.x, t.pos.y + t.hh * (0.35 + Math.random() * 0.4), t.pos.z);
   if (!hit) to.x += (Math.random() - 0.5) * 0.2, to.y += (Math.random() - 0.5) * 0.1, to.z += (Math.random() - 0.5) * 0.2;
   spawnBeam(from, to, 0x40f0ff, 0.0035); SFX.laser(Math.max(0.08, 1 - from.distanceTo(P.pos) / 3) * 0.5);
@@ -5172,7 +5175,7 @@ function updateAllies(dt) {
       placeAlly(a, dt); continue;
     }
     a.retarget -= dt;
-    if (a.ground && (a.retarget <= 0 || (a.target && !a.target.alive))) { a.retarget = 1.2 + Math.random() * 0.4; a.target = chooseTarget(a); }
+    if (a.ground && (a.retarget <= 0 || (a.target && !a.target.alive))) { a.retarget = 1.2 + Math.random() * 0.4; const was = a.target; a.target = chooseTarget(a); if (a.target && a.target !== was) a.cd = Math.max(a.cd, 0.6); } // tempo de reação a um alvo novo
     const t = a.target && a.target.alive ? a.target : null;
     const hero = heroPos(a.pos); let gx = hero.x, gz = hero.z, stop = false;
     const dn = downNear(a), rescue = !!dn; // alguém caído por perto: vai lá reviver (e dispara pelo caminho)
