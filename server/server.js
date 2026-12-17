@@ -637,7 +637,7 @@ setInterval(() => {
 }, 15000).unref();
 
 server.listen(PORT, '0.0.0.0', () => {
-  L.info('SYS', `Dispensa Royale a correr na porta ${PORT}. Abre num browser:`);
+  L.info('SYS', `Dispensa Royale a correr na porta ${PORT}. Abre num navegador:`);
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || [])
     if (a.family === 'IPv4' || a.family === 4) L.info('SYS', `     http://${a.address}:${PORT}/${a.internal ? '   (só neste PC)' : ''}`);
   L.info('SYS', `   salas + carga: http://<ip>:${PORT}/status (JSON: /status.json) · monitor: deploy/monitor · Ctrl+C para parar`);

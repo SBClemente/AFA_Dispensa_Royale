@@ -11,7 +11,7 @@ git clone ENDERECO_DO_REPO dispensa-royale
 cd dispensa-royale
 node server/server.js
 ```
-Abre http://localhost:8080. Para testar o online sozinho, abre duas janelas. Ctrl+C pára o servidor.
+Abre http://localhost:8080. Para testar o online sozinho, abre duas janelas. Ctrl+C para o servidor.
 
 ## 2. Onde mexer
 | Queres mudar | Ficheiro |
@@ -25,7 +25,7 @@ Depois de mexer em `src/`, corre isto e recarrega a página:
 ```bash
 node src/build.js
 ```
-Se mexeste em `server/`, pára o servidor e arranca-o outra vez.
+Se mexeste em `server/`, para o servidor e arranca-o outra vez.
 
 ## 3. Enviar a alteração
 Nunca faças push direto para `main`. Cada alteração vai numa branch nova:
@@ -55,7 +55,7 @@ Só o servidor e o `node src/build.js` continuam a precisar do terminal.
 - O jogo abre e testaste o que mudaste, sem erros na consola (F12).
 - Se mexeste em `src/`, o `client/index.html` novo vai no commit.
 - Se mudaste controlos ou modos, atualizaste o `LEIA-ME.md`.
-- Se a alteração se vê no jogo, acrescentaste uma entrada nas **Dev notes** (`#devList` em `src/partA.html`).
+- Se a alteração se vê no jogo, acrescentaste uma entrada nas **Novidades** (`#devList` em `src/partA.html`).
 
 ## Verificação automática
 Cada Pull Request (e cada push para `main`) corre o `tools/check.js` no GitHub Actions. O resultado aparece no fundo do PR: ✔ verde pode ser aceite, ✘ vermelho tem um problema. Carrega em **Details** para ver qual; quase sempre é o `client/index.html` desatualizado (corre `node src/build.js` e faz commit).
