@@ -6951,7 +6951,7 @@ function netOn(m) {
     case 'chipType': chipType(m.ct | 0); break;
     case 'wins': setWins(m); break;
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
-    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev)); break;
+    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev), m.old === 1); break;
     case 'feats': renderFeats(m); break;
     case 'prof': renderProf(m); break;
     case 'coopRec': coopRec(m); break;
@@ -7513,6 +7513,7 @@ function renderProf(m) {
   const dr = m.devRounds || {}; c('JOGA EM', dr.m || dr.p ? '📱 ' + nf(dr.m) + ' · 💻 ' + nf(dr.p) + ' rondas' : m.dev ? DEV[cleanDev(m.dev) || 'p'].join(' ') : 'Ainda não se sabe.');
   c('POSTO', 'Máximo ' + nf(m.rpPeak) + ' pts · ' + nf(m.rpGames) + ' free for all');
   c('MELHOR SÉRIE', nf(m.bestStreak) + ' abates seguidos', 'good');
+  if (m.coopOld && m.coopOld.t) c('RECORDE CO-OP (antigo)', fmtT(m.coopOld.t) + ' · ' + (m.coopOld.acc | 0) + '% precisão · ' + cleanTxt(m.coopOld.at, 10), '', m.coopOld.dev);
   if (m.coop && m.coop.t) c('RECORDE RAID', recTxt(m.coop) + ' · ' + (m.coop.acc | 0) + '% precisão · ' + nf(m.coopRuns) + (m.coopRuns === 1 ? ' raid' : ' raids'), '', m.coop.dev);
   const T = m.today; c('HOJE', T ? nf(T.k) + ' abates · ' + nf(T.d) + ' mortes · ' + nf(T.dmg) + ' dano · série ' + nf(T.bs) : 'Ainda não jogou hoje.');
   const bs = Array.isArray(m.bestSkin) && m.bestSkin;
@@ -7567,12 +7568,18 @@ function fmtT(t) { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t
 function openLb() {
   $('lbBody').textContent = ''; $('lbMine').textContent = NET.conn ? 'a carregar…' : 'Sem ligação ao servidor: os recordes só existem online.';
   for (const b of $('lbDev').children) { const on = b.dataset.d === LB_DEV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  netRaw({ t: 'lb', dev: LB_DEV }); $('ovLb').hidden = false;
+  for (const b of $('lbKind').children) { const on = !!b.dataset.k === LB_OLD; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  $('lbTitle').textContent = LB_OLD ? '🏆 RECORDES CO-OP (antigo)' : '🏆 RECORDES RAID'; $('lbTab').classList.toggle('old', LB_OLD);
+  { const th = $('lbTab').querySelector('th:nth-child(8)'); th.textContent = LB_OLD ? 'Rondas' : 'Raids'; th.title = LB_OLD ? 'rondas ganhas que contaram' : 'raids que contaram'; }
+  $('lbNote').textContent = LB_OLD ? 'Os recordes do co-op de antes do RAID, como estavam: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda. Já não mudam.'
+    : 'Melhor raid de cada conta: mais vagas limpas (de 10), depois menos tempo, depois mais precisão.';
+  netRaw({ t: 'lb', dev: LB_DEV, old: LB_OLD ? 1 : 0 }); $('ovLb').hidden = false;
 }
-let LB_DEV = ''; // filtro: '' todos, 'm' telemóvel, 'p' PC
+let LB_DEV = '', LB_OLD = false; // filtro: '' todos, 'm' telemóvel, 'p' PC · LB_OLD: tabela do antigo co-op
 for (const b of $('lbDev').children) b.addEventListener('click', () => { LB_DEV = b.dataset.d; openLb(); });
-function fillLb(list, dev) {
-  if ((dev || '') !== LB_DEV) return; // resposta a um filtro já trocado
+for (const b of $('lbKind').children) b.addEventListener('click', () => { LB_OLD = !!b.dataset.k; openLb(); });
+function fillLb(list, dev, old) {
+  if ((dev || '') !== LB_DEV || old !== LB_OLD) return; // resposta a um filtro já trocado
   const tb = $('lbBody'), me = ACC.me ? ACC.me.name.toLowerCase() : ''; tb.textContent = ''; let mine = 0;
   list.slice(0, 25).forEach((r, i) => {
     if (!Array.isArray(r)) return;
@@ -7581,6 +7588,7 @@ function fillLb(list, dev) {
     const tdv = el('td', '', cleanDev(r[6]) ? null : '—'); tdv.appendChild(devIcon(r[6])); if (!cleanDev(r[6])) tdv.title = 'recorde anterior a este registo'; tr.insertBefore(tdv, tr.children[2]);
     tb.appendChild(tr);
   });
+  if (old) { $('lbMine').textContent = !list.length ? 'Não há recordes do antigo co-op' + (dev ? ' feitos no ' + DEV[dev][1] : '') + '.' : mine ? 'Estavas em #' + mine + '.' : ''; return; }
   $('lbMine').textContent = !list.length && dev ? 'Ainda não há recordes feitos no ' + DEV[dev][1] + '.' : !list.length ? 'Ainda não há recordes: joga um RAID (com conta) para seres o primeiro.'
     : !ACC.me ? 'Entra numa conta (Nome + PIN) para os teus tempos contarem.'
     : mine ? 'Estás em #' + mine + '.' : dev ? 'O teu recorde não está neste filtro.' : ACC.me.coop ? 'O teu recorde: ' + recTxt(ACC.me.coop) + ' · ' + (ACC.me.coop.acc | 0) + '% (fora do top 25).' : 'Ainda não tens recorde: limpa pelo menos uma vaga num RAID.';
