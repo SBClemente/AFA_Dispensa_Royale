@@ -113,6 +113,14 @@ const server = http.createServer((req, res) => {
       res.end(data);
     });
   }
+  const sfx = /^\/sfx\/(sfx\.mp3|sfx\.json)$/.exec(url); // sons gravados (CC0) num só ficheiro + mapa
+  if (sfx) {
+    return fs.readFile(path.join(path.dirname(GAME), 'sfx', sfx[1]), (err, data) => {
+      if (err) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': sfx[1].endsWith('.mp3') ? 'audio/mpeg' : 'application/json; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+      res.end(data);
+    });
+  }
   if (url === '/status.json') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(statusJson()));
