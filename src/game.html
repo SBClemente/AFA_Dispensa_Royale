@@ -44,7 +44,9 @@ const gunCam = new T.PerspectiveCamera(60, 1, 0.01, 2);
 
 // pós-processamento: nitidez, brilho largo (bloom em 2 anéis), aberração de lente nas bordas, cor cinematográfica
 // (menos saturada, sombras frias e luzes âmbar, contraste filmico), vinheta e grão de filme
-const rt = new T.WebGLRenderTarget(4, 4, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true });
+// stencilBuffer: sem ele o three (r149) cria o depth do render target em 16 bits (DEPTH_COMPONENT16): z-fighting e malhas a piscar/desaparecer ao longe.
+// Com stencil passa a DEPTH24_STENCIL8 (24 bits de profundidade), suportado em todos os browsers/telemóveis com WebGL.
+const rt = new T.WebGLRenderTarget(4, 4, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true, stencilBuffer: true });
 const postMat = new T.ShaderMaterial({
   uniforms: { tDiff: { value: rt.texture }, px: { value: new T.Vector2(1, 1) }, time: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -1694,6 +1696,7 @@ function dmgSmoke(p, sev, vx, vy, vz) { // sev 0..1: fio de fumo claro -> fumo n
   const g = 0.7 - sev * 0.58;
   fxAdd(SMOKE, p.x, p.y, p.z, (vx || 0) * 0.15, 0.03 + (vy || 0) * 0.15, (vz || 0) * 0.15, 1.2 + sev * 1.4, 0.012, 0.05 + sev * 0.05, g, g * 0.97, g * 0.94, 0.35 + sev * 0.35, 1.2, 0.04, sev > 0.7 ? 0.8 : 0);
   if (sev > 0.7) fxAdd(FIRE, p.x, p.y, p.z, 0, 0, 0, 0.12, 0.03, 0.02, 1, 0.55, 0.2, 0.8, 0, 0);
+  if (sev > 0.4 && Math.random() < 0.12 + sev * 0.2) sparks(p, Math.random() < 0.5 ? 0xffd080 : 0xff9a40, 1 + (sev * 3 | 0), 0.3); // curto-circuitos: faíscas a saltar da peça danificada
   return 0.09 - sev * 0.065;
 }
 // vapor nas pontas das asas em curvas apertadas (k 0..1): dois fios brancos finos que ficam no ar um instante
@@ -1796,7 +1799,8 @@ function peerSmoke(dt) { // as aeronaves dos outros com menos de 3/4 da vida dei
     const hp = q.ahp != null ? q.ahp : isAir() ? q.hp : 100;
     if (!q.plane || !q.plane.visible || q.st !== 'play' || hp >= 75) continue;
     if ((q.smk = (q.smk || 0) - dt) > 0) continue;
-    const v = q.plane.vel; q.smk = dmgSmoke(q.plane.position, 1 - hp / 75, -v.x, -v.y, -v.z);
+    const v = q.plane.vel, Vp = q.plane.V, at = Vp && Vp.smk ? _wt.fromArray(Vp.smk).applyQuaternion(q.plane.quaternion).add(q.plane.position) : q.plane.position; // fumo a sair do motor/peça, não do centro
+    q.smk = dmgSmoke(at, 1 - hp / 75, -v.x, -v.y, -v.z);
   }
 }
 function fxClear() {
@@ -4278,6 +4282,37 @@ function finP(g, r, t, ta, tb, col, tipCol, f, x = 0) { // deriva: r/t = [y, zBo
   const L = (p, q) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f], Bm = L(B, Cc), Am = L(A, Dd), tm = ta + (tb - ta) * f;
   return g.slab(A, B, Bm, Am, ta, tm, [1, 0, 0], col).slab(Am, Bm, Cc, Dd, tm, tb, [1, 0, 0], tipCol);
 }
+// matrícula FAP em 7 segmentos na deriva (nos dois lados, a ler da frente para trás); cada segmento assenta no perfil da deriva
+const SEG7 = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+function finHalf(F, y, z) { // meia-espessura da deriva (slab de finP; F = [raiz, ponta, espRaiz, espPonta]) no ponto (y, z)
+  const [r, t, ta, tb] = F, f = Math.max(0, Math.min(1, (y - r[0]) / (t[0] - r[0]))), le = r[1] + (t[1] - r[1]) * f, te = r[2] + (t[2] - r[2]) * f;
+  const c = Math.max(0, Math.min(1, (le - z) / (le - te || 1))), pr = c < 0.3 ? 0.45 + 0.55 * c / 0.3 : 1 - 0.88 * (c - 0.3) / 0.7;
+  return pr * (ta + (tb - ta) * f) / 2;
+}
+function finSerial(g, F, y0, zc, txt, h, col) { // y0 = base dos algarismos, zc = centro do texto, h = altura (metros reais)
+  const w = h * 0.5, th = h * 0.13, adv = w + h * 0.3, L = txt.length * adv - h * 0.3, d = 0.0012 * TK;
+  const S = { a: [0, h - th, w, h], b: [w - th, h / 2, w, h], c: [w - th, 0, w, h / 2], d: [0, 0, w, th], e: [0, 0, th, h / 2], f: [0, h / 2, th, h], g: [0, (h - th) / 2, w, (h + th) / 2] };
+  for (const k of [-1, 1]) for (let i = 0; i < txt.length; i++) for (const sg of SEG7[txt[i]] || '') {
+    const o1 = txt[i] === '1' ? (w - th) / 2 : 0, [u0, v0, u1, v1] = S[sg].map((v, j) => (j & 1 ? v : v - o1)), za = zc + k * (L / 2 - i * adv - u0), zb = zc + k * (L / 2 - i * adv - u1), ya = y0 + v0, yb = y0 + v1;
+    const x = Math.max(finHalf(F, ya, za), finHalf(F, ya, zb), finHalf(F, yb, za), finHalf(F, yb, zb)) + 0.004;
+    g.box(Math.min(k * x, k * (x + d)), ya, Math.min(za, zb), Math.max(k * x, k * (x + d)), yb, Math.max(za, zb), col);
+  }
+}
+// pintura na casca de uma fuselagem (lista [z, yc, meia-largura, meia-altura] por z crescente): janelas, portas
+function secAt(F, z) {
+  let i = 0; while (i < F.length - 2 && F[i + 1][0] < z) i++;
+  const a = F[i], b = F[i + 1], f = Math.max(0, Math.min(1, (z - a[0]) / (b[0] - a[0])));
+  return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+}
+const hullP = (F, z, ang, k, o) => { const [yc, w, h] = secAt(F, z); return [k * Math.cos(ang) * w * (1 + o), yc + Math.sin(ang) * h * (1 + o), z]; };
+const hullAng = (F, z, y) => { const [yc, , h] = secAt(F, z); return Math.asin(Math.max(-1, Math.min(1, (y - yc) / h))); };
+function hullBand(g, F, k, z0, z1, a0, a1, col, o = 0.045) { // retângulo em (z, ângulo da secção) feito de quadrículas pequenas que seguem a curva (nunca enterra)
+  const nz = Math.max(1, Math.ceil(Math.abs(z1 - z0) / 0.5)), na = Math.max(1, Math.ceil(Math.abs(a1 - a0) / 0.25));
+  for (let i = 0; i < nz; i++) for (let j = 0; j < na; j++) {
+    const za = z0 + (z1 - z0) * i / nz, zb = z0 + (z1 - z0) * (i + 1) / nz, aa = a0 + (a1 - a0) * j / na, ab = a0 + (a1 - a0) * (j + 1) / na;
+    g.oq(hullP(F, za, aa, k, o), hullP(F, zb, aa, k, o), hullP(F, zb, ab, k, o), hullP(F, za, ab, k, o), col, [0, secAt(F, (za + zb) / 2)[0], (za + zb) / 2]);
+  }
+}
 let GEAR_TO = null; // acMake: com um Geo aqui, rodas e pernas do trem vão para ele (malha à parte, que recolhe)
 const wheel = (g, x, y, z, r, w) => (GEAR_TO || g).cyl('x', x, y, z, r, w, TYR, 10).cyl('x', x, y, z, r * 0.45, w * 1.08, 0x8a8e92, 8);
 const strut = (g, x, y0, y1, z, r) => (GEAR_TO || g).cyl('y', x, (y0 + y1) / 2, z, r, y1 - y0, STR, 6);
@@ -4289,7 +4324,7 @@ function roundW(g, w, f, s) { // cruzes no extradorso das asas, a uma fração f
 // radome cinzento, canopy em bolha com o tom dourado do revestimento, antenas IFF "bird-slicer" à frente da canopy (marca do MLU),
 // sonda pitot, M61 na raiz da asa esquerda, 2 depósitos de 370 gal, AIM-9 nas pontas e AIM-120 nos pilones
 function mF16(g) {
-  const C = 0x929a9f, D = 0x6e767b, R = 0x868e93, K = 0x2e3134, W = 0xe6e6e2, U = 0xb0b5b8, Ti = 0x8c8070;
+  const C = 0x7f878d, D = 0x5c6369, R = 0x464c50, K = 0x2e3134, W = 0xe6e6e2, U = 0x959ca1, Ti = 0x8c8070; // Have Glass V: FS 36270 / 36118, radome escuro
   g.loft([[7.55, 0.02, 0, 0, R], [6.9, 0.0, 0.26, 0.28, R], [6.2, 0.0, 0.44, 0.47, R], [5.75, 0.02, 0.5, 0.54, C], [4.4, 0.05, 0.6, 0.66, C], [3.0, 0.0, 0.76, 0.72, C],
     [1.0, -0.05, 0.96, 0.76, C], [-1.6, -0.02, 0.9, 0.76, C], [-4.3, 0.06, 0.72, 0.66, C], [-6.3, 0.12, 0.56, 0.56, D], [-6.75, 0.14, 0.52, 0.52, Ti], [-7.1, 0.15, 0.5, 0.5, K], [-7.9, 0.15, 0.42, 0.42, K]], 12);
   g.cyl('z', 0, 0.02, 7.85, 0.025, 0.6, 0xc8ccce, 6);                                                          // sonda pitot
@@ -4298,7 +4333,7 @@ function mF16(g) {
     g.quad([ca * r0 - sa * 0.11, 0.15 + sa * r0 + ca * 0.11, -7.1], [ca * r0 + sa * 0.11, 0.15 + sa * r0 - ca * 0.11, -7.1], [ca * r1 + sa * 0.095, 0.15 + sa * r1 - ca * 0.095, -7.95], [ca * r1 - sa * 0.095, 0.15 + sa * r1 + ca * 0.095, -7.95], i & 1 ? 0x34363a : 0x2a2b2e); }
   g.cyl('z', 0, 0.15, -7.55, 0.4, 0.06, 0x141210, 14).cyl('z', 0, 0.15, -7.5, 0.22, 0.07, 0x7a3a18, 10).cyl('z', 0, 0.15, -7.47, 0.1, 0.08, 0xc06a28, 8);
   for (const k of [-1, 1]) g.slab([k * 0.6, 0.15, -6.3], [k * 0.6, 0.15, -7.05], [k * 0.9, 0.12, -7.0], [k * 0.9, 0.12, -6.45], 0.1, 0.06, [0, 1, 0], D);
-  for (const z of [6.35, 6.05]) for (const k of [-1, 1]) g.box(k * 0.12 - 0.006, 0.38, z - 0.04, k * 0.12 + 0.006, 0.5, z + 0.04, R); // antenas IFF (MLU)
+  for (const z of [6.35, 6.05]) for (const k of [-1, 1]) g.box(k * 0.12 - 0.006, 0.38, z - 0.04, k * 0.12 + 0.006, 0.5, z + 0.04, C); // antenas IFF (MLU)
   g.loft([[5.55, 0.55, 0, 0, GLS], [5.0, 0.62, 0.3, 0.3, GLS], [4.2, 0.7, 0.42, 0.42, GLS], [3.3, 0.68, 0.39, 0.37, GLS], [2.4, 0.6, 0.22, 0.2, GLS]], 10);
   g.loft([[2.7, 0.62, 0.0, 0.0, D], [1.6, 0.64, 0.36, 0.22, D], [-2.6, 0.6, 0.42, 0.26, D], [-4.2, 0.58, 0.24, 0.14, D]], 8); // dorso (36118)
   g.loft([[-1.2, -0.42, 0.4, 0.32, U], [0.8, -0.62, 0.5, 0.4, U], [3.2, -0.82, 0.52, 0.38, U], [3.35, -0.84, 0.5, 0.35, K]], 10); // entrada de ar (36375)
@@ -4308,7 +4343,8 @@ function mF16(g) {
   for (const k of [-1, 1]) g.slab([k * 0.72, -0.05, 4.1], [k * 0.8, -0.05, 0.4], [k * 1.4, -0.07, 0.4], [k * 1.05, -0.06, 2.1], 0.12, 0.08, [0, 1, 0], C); // LERX
   const WG = [[0.9, -0.08, 1.45, -2.6], [4.7, -0.08, -1.8, -2.9], 0.26, 0.08]; wingP(g, ...WG, D, C, 0.55);
   wingP(g, [0.55, -0.02, -4.9, -6.95], [2.85, -0.16, -6.45, -7.3], 0.14, 0.05, D);
-  finP(g, [0.6, -3.5, -6.95], [3.65, -6.0, -7.15], 0.2, 0.07, C, D, 0.85);
+  const FN = [[0.6, -3.5, -6.95], [3.65, -6.0, -7.15], 0.2, 0.07]; finP(g, ...FN, C, D, 0.85);
+  finSerial(g, FN, 1.05, -5.15, '15106', 0.28, 0x1f2224);                                              // matrícula FAP na deriva
   for (const k of [-1, 1]) {
     g.slab([k * 0.55, -0.55, -4.2], [k * 0.55, -0.55, -5.4], [k * 0.62, -1.05, -5.55], [k * 0.62, -1.05, -4.85], 0.06, 0.04, [1, 0, 0], D); // aletas ventrais
     g.cyl('z', k * 4.87, -0.08, -1.6, 0.085, 2.9, W, 8).cyl('z', k * 4.87, -0.08, -0.1, 0.05, 0.25, 0x30343a, 6);     // AIM-9 nas pontas
@@ -4363,16 +4399,17 @@ function mChip(g, o) { // medidas do DHC-1 T.20: 7,75 m de comprido, 10,45 m de 
   return { spins: [{ p: [0, 0.2, 3.98], ax: 'z', r: 1.04, n: 2, ch: 0.2, col: K, tip: 0xffd000 }], muz: [[1.85, -0.5, 0.9]], sec: [[3.1, -0.38, 0.9], [-3.1, -0.38, 0.9]],
     probes: [[0, 0.2, 4.1], [5.22, 0.06, 0.2], [-5.22, 0.06, 0.2], [0, 1.45, -3.6], [0, 0.36, -3.85], [1.7, 0.32, -3.4], [-1.7, 0.32, -3.4], [0, 1.12, 0.4], [0, -1.24, 0.95]] };
 }
-// Socata TB-30 Epsilon: asa baixa, canopy em bolha, trem triciclo, hélice tripá
+// Socata TB-30 Epsilon (Esq. 101 "Roncos"): asa baixa, canopy em bolha, trem triciclo, hélice tripá;
+// cinzento escuro com laranja de alta visibilidade no nariz, pontas das asas, estabilizador, faixa da cauda e topo da deriva
 function mTB30(g) {
-  const W = 0xf0f0ec, O = CK_O, K = CK_K;
+  const W = 0x4e5459, O = 0xff6418, K = CK_K;
   g.loft([[3.55, 0.2, 0.19, 0.19, O], [3.88, 0.2, 0, 0, O]], 10);
   g.loft([[-3.72, 0.3, 0.08, 0.14, O], [-2.4, 0.22, 0.24, 0.32, O], [-2.2, 0.2, 0.27, 0.36, W], [-1.0, 0.15, 0.42, 0.52, W], [0.3, 0.1, 0.55, 0.62, W],
-    [1.8, 0.12, 0.55, 0.6, W], [3.0, 0.15, 0.48, 0.52, W], [3.55, 0.2, 0.34, 0.36, W]], 10);
+    [1.8, 0.12, 0.55, 0.6, W], [2.55, 0.14, 0.51, 0.55, W], [2.7, 0.14, 0.5, 0.54, O], [3.0, 0.15, 0.48, 0.52, O], [3.55, 0.2, 0.34, 0.36, O]], 10);
   g.loft([[-1.35, 0.6, 0, 0, GLS], [-0.5, 0.72, 0.35, 0.44, GLS], [0.7, 0.74, 0.4, 0.47, GLS], [1.7, 0.64, 0.32, 0.3, GLS], [2.05, 0.58, 0, 0, GLS]], 10);
   g.loft([[0.52, 0.74, 0.41, 0.48, K], [0.6, 0.74, 0.41, 0.48, K]], 10);
   const WG = [[0.5, -0.32, 1.1, -0.75], [3.96, 0.05, 0.6, -0.15], 0.3, 0.12]; wingP(g, ...WG, W, O, 0.84);
-  wingP(g, [0.15, 0.25, -2.75, -3.6], [1.55, 0.25, -3.15, -3.65], 0.12, 0.05, O);
+  wingP(g, [0.15, 0.25, -2.75, -3.6], [1.55, 0.25, -3.15, -3.65], 0.12, 0.05, W, O, 0.55);
   finP(g, [0.38, -2.2, -3.72], [1.5, -3.15, -3.78], 0.14, 0.06, W, O, 0.6);
   for (const k of [-1, 1]) {
     g.cyl('z', k * 2.3, -0.58, 0.05, 0.13, 1.4, 0x5a5e62, 8).cyl('z', k * 2.3, -0.58, 0.76, 0.1, 0.04, 0x222222, 8); // casulos de rockets
@@ -4386,9 +4423,9 @@ function mTB30(g) {
 }
 // AW119 Kx Koala (Esq. 552): cabine envidraçada, motor no dorso, cauda fina com estabilizador e derivas, esquis
 function mKoala(g) {
-  const C = 0xe9ecee, A = 0xd8401c, K = 0x2a2c2e;
-  g.loft([[-6.95, 1.3, 0.11, 0.13, C], [-6.3, 1.26, 0.15, 0.17, C], [-4.6, 1.22, 0.18, 0.2, A], [-4.0, 1.2, 0.19, 0.21, A], [-2.3, 1.12, 0.26, 0.28, C], [-1.8, 1.0, 0.45, 0.5, C],
-    [-1.0, 0.76, 0.78, 0.85, C], [0.2, 0.65, 0.86, 0.92, C], [1.4, 0.6, 0.86, 0.9, A], [1.9, 0.6, 0.84, 0.86, C], [2.6, 0.55, 0.74, 0.76, GLS], [3.2, 0.5, 0.42, 0.45, GLS], [3.42, 0.52, 0, 0, GLS]], 12);
+  const C = 0x41474b, A = 0xff6a1a, K = 0x2a2c2e; // cinzento escuro tático + laranja de alta visibilidade
+  g.loft([[-6.95, 1.3, 0.11, 0.13, C], [-5.0, 1.24, 0.17, 0.19, C], [-4.85, 1.23, 0.17, 0.19, A], [-3.95, 1.2, 0.19, 0.21, A], [-3.8, 1.19, 0.2, 0.22, C], [-2.3, 1.12, 0.26, 0.28, C], [-1.8, 1.0, 0.45, 0.5, C],
+    [-1.0, 0.76, 0.78, 0.85, C], [0.2, 0.65, 0.86, 0.92, C], [1.4, 0.6, 0.86, 0.9, C], [1.9, 0.6, 0.84, 0.86, C], [2.6, 0.55, 0.74, 0.76, GLS], [3.2, 0.5, 0.42, 0.45, GLS], [3.42, 0.52, 0, 0, GLS]], 12);
   g.loft([[-2.0, 1.55, 0.2, 0.16, C], [-1.4, 1.62, 0.52, 0.32, C], [0.7, 1.62, 0.52, 0.3, C], [1.05, 1.56, 0, 0, C]], 10);   // carenagem do motor
   g.cyl('z', 0.3, 1.6, -2.05, 0.14, 0.3, K, 8);                                                                                 // escape
   g.cyl('y', 0, 1.95, 0, 0.12, 0.42, K, 8).cyl('y', 0, 2.2, 0, 0.32, 0.12, 0x6a6e72, 10);                                       // mastro + cubo
@@ -4410,7 +4447,7 @@ function mKoala(g) {
 }
 // AgustaWestland EH-101 Merlin (Esq. 751): fuselagem larga com rampa, 3 motores no dorso, 5 pás, trem com sponsons
 function mMerlin(g) {
-  const C = 0x6d7a6a, D = 0x56614f, K = 0x26282a;
+  const C = 0x5a6165, D = 0x474d51, K = 0x26282a; // cinzento escuro tático da FAP (dois tons)
   g.loft([[-10.7, 3.2, 0.32, 0.38, C], [-9.6, 3.0, 0.42, 0.48, C], [-6.8, 2.7, 0.62, 0.58, C], [-5.0, 2.1, 1.12, 0.98, C], [-2.5, 1.4, 1.42, 1.52, C],
     [6.5, 1.4, 1.42, 1.52, C], [8.3, 1.2, 1.2, 1.25, C], [9.1, 1.0, 0.72, 0.76, D], [9.45, 1.0, 0, 0, D]], 12);
   g.box(-1.0, 1.75, 7.55, 1.0, 2.4, 8.5, GLS);                                                                                       // para-brisas
@@ -4438,15 +4475,19 @@ function mMerlin(g) {
 }
 // transporte genérico de asa alta/baixa (C-295M, P-3C, KC-390, C-130H): secções e superfícies por parâmetros
 function mTransport(g, o) {
-  const C = o.c, D = o.d, R = o.r || D, K = 0x26282a;
+  const C = o.c, D = o.d, R = o.r || D, K = 0x26282a, F = o.fus;
   g.loft(o.fus, 12);
   for (const k of [-1, 1]) {
-    g.box(k * o.win[0] - 0.04, o.win[1], o.win[3], k * o.win[0] + 0.04, o.win[2], o.win[4], GLS);                  // janelas laterais do cockpit
-    for (let z = o.cab[0]; z > o.cab[1]; z -= o.cab[2]) g.box(k * o.cab[3] - 0.03, o.cab[4] - 0.18, z - 0.2, k * o.cab[3] + 0.03, o.cab[4] + 0.18, z + 0.2, GLS); // vigias
+    const zm = (o.win[3] + o.win[4]) / 2, wa0 = hullAng(F, zm, o.win[1]), wa1 = hullAng(F, zm, o.win[2]), gz = (o.win[4] - o.win[3]) * 0.07;
+    hullBand(g, F, k, o.win[3], zm - gz, wa0, wa1, GLS); hullBand(g, F, k, zm + gz, o.win[4], wa0, wa1, GLS);           // janelas laterais do cockpit (2 painéis, na casca)
+    for (let z = o.cab[0]; z > o.cab[1]; z -= o.cab[2]) { const a = hullAng(F, z, o.cab[4]), da = 0.17 / secAt(F, z)[2]; hullBand(g, F, k, z - 0.19, z + 0.19, a - da, a + da, GLS); } // vigias
     if (o.spon) g.loft(o.spon.map((s) => [s[0], s[1], s[2], s[3], C, k * o.sponX]), 8);
     for (const z of o.mainZ) { wheel(g, k * o.mainX, o.gy, z, o.wr, o.wr * 0.7); strut(g, k * o.mainX, o.gy, o.gy + o.wr * 1.6, z, o.wr * 0.18); }
   }
-  g.box(-o.win[0] * 0.8, o.win[2] - 0.12, o.win[4] - 0.05, o.win[0] * 0.8, o.win[2] + 0.06, o.win[4] + 0.25, GLS);    // para-brisas
+  { const z0 = o.win[4] + 0.04, z1 = o.win[4] + (o.wsL || 0.45), a0 = hullAng(F, z1, o.win[1]) + 0.12, a1 = Math.PI / 2 - 0.05; // para-brisas: 4 painéis à frente, sobre o nariz
+    for (const k of [-1, 1]) { hullBand(g, F, k, z0, z1, a0, (a0 + a1) / 2 - 0.035, GLS, 0.05); hullBand(g, F, k, z0, z1, (a0 + a1) / 2 + 0.035, a1, GLS, 0.05); } }
+  { const z1 = o.win[3] - 0.7, z0 = z1 - (o.door || 0.85); hullBand(g, F, 1, z0, z1, -0.62, 0.42, 0x4a5156, 0.045); hullBand(g, F, 1, z0 + 0.06, z1 - 0.06, -0.58, 0.38, C, 0.055); } // porta da tripulação (bombordo, à frente)
+  if (o.ser) finSerial(g, o.fin, o.ser[0], o.ser[1], o.ser[2], o.ser[3], 0x1f2224);                                    // matrícula FAP na deriva
   wheel(g, 0, o.gy, o.noseZ, o.wr * 0.72, o.wr * 0.9); strut(g, 0, o.gy, o.gy + o.wr * 2.2, o.noseZ, o.wr * 0.14);
   if (o.fair) g.loft(o.fair, 8);
   wingP(g, o.wing[0], o.wing[1], o.wing[2], o.wing[3], C);
@@ -4470,43 +4511,43 @@ function mTransport(g, o) {
   if (o.ramp) g.slab([-1.3, o.ramp[0], o.ramp[1]], [-1.3, o.ramp[0] - 1.6, o.ramp[2]], [1.3, o.ramp[0] - 1.6, o.ramp[2]], [1.3, o.ramp[0], o.ramp[1]], 0.18, 0.18, [0, 1, 0], K); // rampa aberta
   return { spins, noz, muz: o.muz, probes: o.probes };
 }
-const mC295 = (g) => mTransport(g, { c: 0x9aa3a6, d: 0x7d878b, r: 0x6a7378,
-  fus: [[-12.15, 2.0, 0.22, 0.25], [-8.8, 1.55, 0.62, 0.6], [-5.5, 0.75, 1.15, 1.05], [-2.5, 0.2, 1.4, 1.45], [9.8, 0.15, 1.38, 1.42], [11.2, 0.05, 1.12, 1.18], [11.95, -0.05, 0.55, 0.6, 0x6a7378], [12.25, -0.05, 0, 0, 0x6a7378]].map((s) => s[4] ? s : s.concat(0x9aa3a6)),
+const mC295 = (g) => mTransport(g, { c: 0x939ba0, d: 0x737b80, r: 0x3c4245, ser: [3.2, -9.9, '16707', 0.5],
+  fus: [[-12.15, 2.0, 0.22, 0.25], [-8.8, 1.55, 0.62, 0.6], [-5.5, 0.75, 1.15, 1.05], [-2.5, 0.2, 1.4, 1.45], [9.8, 0.15, 1.38, 1.42], [11.2, 0.05, 1.12, 1.18], [11.95, -0.05, 0.55, 0.6, 0x3c4245], [12.25, -0.05, 0, 0, 0x3c4245]].map((s) => s[4] ? s : s.concat(0x939ba0)),
   win: [1.12, 0.55, 1.05, 10.3, 11.25], cab: [8.4, -3.4, 1.55, 1.38, 0.55], spon: [[-3.7, -0.85, 0, 0], [-2.9, -0.9, 0.48, 0.55], [1.2, -0.9, 0.48, 0.55], [1.9, -0.85, 0, 0]], sponX: 1.45,
   mainX: 1.65, mainZ: [-0.3, -1.5], gy: -1.6, wr: 0.42, noseZ: 9.4,
-  fair: [[-1.7, 1.45, 0, 0, 0x9aa3a6], [-1.0, 1.52, 1.0, 0.35, 0x9aa3a6], [2.0, 1.52, 1.0, 0.35, 0x9aa3a6], [2.6, 1.45, 0, 0, 0x9aa3a6]],
+  fair: [[-1.7, 1.45, 0, 0, 0x939ba0], [-1.0, 1.52, 1.0, 0.35, 0x939ba0], [2.0, 1.52, 1.0, 0.35, 0x939ba0], [2.6, 1.45, 0, 0, 0x939ba0]],
   wing: [[1.3, 1.5, 2.0, -0.7], [12.9, 1.78, 1.15, -0.35], 0.5, 0.18], ht: [[0.2, 2.05, -10.0, -11.7], [4.3, 2.15, -10.9, -12.0], 0.22, 0.1],
-  fin: [[2.2, -7.6, -11.95], [8.4, -10.8, -12.3], 0.32, 0.14], finTip: 0x7d878b, fill: [[1.6, -5.2, -8.0], [2.6, -7.6, -8.2], 0.2, 0.2],
+  fin: [[2.2, -7.6, -11.95], [8.4, -10.8, -12.3], 0.32, 0.14], finTip: 0x737b80, fill: [[1.6, -5.2, -8.0], [2.6, -7.6, -8.2], 0.2, 0.2],
   eng: [{ x: 3.9, y: 1.12, r: 0.6, z0: 4.1, z1: -2.2, pr: 1.95, blades: 6 }],
   rnd: [0.68, 1.5], rndF: [0.99, 1.02, -6.6, 1.1], muz: [[1.25, -0.45, 10.4]],
   probes: [[0, -0.05, 12.25], [12.9, 1.78, 0.4], [-12.9, 1.78, 0.4], [0, 8.4, -11.5], [0, 2.0, -12.15], [4.3, 2.15, -11.4], [-4.3, 2.15, -11.4], [0, 1.3, 10.6], [0, -2.0, 0]] });
-const mP3 = (g) => mTransport(g, { c: 0xc4c9cc, d: 0x8a9296, r: 0x5a6266,
-  fus: [[-19.9, 1.0, 0, 0, 0x8a9296], [-19.5, 1.0, 0.18, 0.18, 0x8a9296], [-17.2, 1.0, 0.22, 0.22, 0x8a9296], [-17.0, 1.0, 0.32, 0.32], [-15.5, 0.95, 0.6, 0.62], [-11.5, 0.5, 1.25, 1.25],
-    [-6.0, 0.0, 1.68, 1.72], [14.5, 0.0, 1.65, 1.72], [16.0, -0.15, 1.3, 1.35], [16.9, -0.35, 0.65, 0.7, 0x5a6266], [17.35, -0.4, 0, 0, 0x5a6266]].map((s) => s[4] ? s : s.concat(0xc4c9cc)),
+const mP3 = (g) => mTransport(g, { c: 0xa2a9ad, d: 0x7f878b, r: 0x3c4245, ser: [2.4, -13.4, '14808', 0.55],
+  fus: [[-19.9, 1.0, 0, 0, 0x2e3236], [-19.5, 1.0, 0.18, 0.18, 0x2e3236], [-19.3, 1.0, 0.2, 0.2, 0x8f979b], [-17.2, 1.0, 0.22, 0.22, 0x8f979b], [-17.0, 1.0, 0.32, 0.32], [-15.5, 0.95, 0.6, 0.62], [-11.5, 0.5, 1.25, 1.25],
+    [-6.0, 0.0, 1.68, 1.72], [14.5, 0.0, 1.65, 1.72], [16.0, -0.15, 1.3, 1.35], [16.9, -0.35, 0.65, 0.7, 0x3c4245], [17.35, -0.4, 0, 0, 0x3c4245]].map((s) => s[4] ? s : s.concat(0xa2a9ad)),
   win: [1.22, 0.6, 1.22, 14.6, 15.9], cab: [12.0, -9.0, 2.2, 1.66, 0.5], mainX: 4.6, mainZ: [-0.5], gy: -2.65, wr: 0.55, noseZ: 13.5,
   wing: [[1.6, -0.85, 3.2, -1.9], [15.2, 0.35, 0.4, -1.1], 0.62, 0.22], ht: [[0.5, 1.25, -13.6, -16.0], [7.0, 1.8, -15.4, -16.6], 0.3, 0.12],
-  fin: [[1.4, -10.5, -16.7], [9.2, -15.3, -17.1], 0.36, 0.14], finTip: 0x8a9296, fill: [[1.5, -6.5, -11.0], [2.4, -10.5, -11.0], 0.22, 0.22],
+  fin: [[1.4, -10.5, -16.7], [9.2, -15.3, -17.1], 0.36, 0.14], finTip: 0x7f878b, fill: [[1.5, -6.5, -11.0], [2.4, -10.5, -11.0], 0.22, 0.22],
   eng: [{ x: 4.6, y: -0.22, r: 0.62, z0: 5.5, z1: -2.8, pr: 2.05, blades: 4 }, { x: 9.4, y: 0.02, r: 0.6, z0: 5.0, z1: -2.6, pr: 2.05, blades: 4 }],
   rnd: [0.72, 1.7], rndF: [1.47, 0.3, -9.0, 1.3], muz: [[1.45, -0.75, 14.0]],
   probes: [[0, -0.4, 17.35], [15.2, 0.35, -0.4], [-15.2, 0.35, -0.4], [0, 9.2, -16.4], [0, 1.0, -19.9], [7.0, 1.8, -16.0], [-7.0, 1.8, -16.0], [0, 1.3, 15.2], [0, -3.2, -0.5]] });
-const mKC390 = (g) => mTransport(g, { c: 0xa4abb0, d: 0x7d868c, r: 0x4e555a,
-  fus: [[-17.4, 3.2, 0.25, 0.25], [-14.5, 2.7, 0.85, 0.75], [-10.5, 1.4, 1.65, 1.45], [-5.5, 0.25, 2.2, 2.2], [14.2, 0.25, 2.1, 2.15], [16.0, 0.0, 1.6, 1.65], [17.1, -0.25, 0.72, 0.78, 0x4e555a], [17.55, -0.3, 0, 0, 0x4e555a]].map((s) => s[4] ? s : s.concat(0xa4abb0)),
+const mKC390 = (g) => mTransport(g, { c: 0x989fa4, d: 0x778086, r: 0x3c4245, ser: [3.6, -12.4, '26901', 0.6],
+  fus: [[-17.4, 3.2, 0.25, 0.25], [-14.5, 2.7, 0.85, 0.75], [-10.5, 1.4, 1.65, 1.45], [-5.5, 0.25, 2.2, 2.2], [14.2, 0.25, 2.1, 2.15], [16.0, 0.0, 1.6, 1.65], [17.1, -0.25, 0.72, 0.78, 0x3c4245], [17.55, -0.3, 0, 0, 0x3c4245]].map((s) => s[4] ? s : s.concat(0x989fa4)),
   win: [1.42, 1.1, 1.75, 14.6, 15.9], cab: [12.0, -5.0, 2.4, 2.17, 0.9], spon: [[-4.4, -1.35, 0, 0], [-3.5, -1.45, 0.58, 0.62], [1.2, -1.45, 0.58, 0.62], [2.0, -1.4, 0, 0]], sponX: 2.0,
   mainX: 2.15, mainZ: [-0.5, -1.9], gy: -2.35, wr: 0.55, noseZ: 13.0,
-  fair: [[-4.0, 2.05, 0, 0, 0xa4abb0], [-2.5, 2.2, 1.5, 0.5, 0xa4abb0], [3.6, 2.2, 1.5, 0.5, 0xa4abb0], [4.5, 2.05, 0, 0, 0xa4abb0]],
+  fair: [[-4.0, 2.05, 0, 0, 0x989fa4], [-2.5, 2.2, 1.5, 0.5, 0x989fa4], [3.6, 2.2, 1.5, 0.5, 0x989fa4], [4.5, 2.05, 0, 0, 0x989fa4]],
   wing: [[1.9, 2.1, 3.6, -2.2], [17.5, 1.45, -3.6, -5.4], 0.75, 0.25], ht: [[0.3, 10.95, -14.4, -16.5], [6.4, 10.95, -16.0, -17.2], 0.3, 0.12],
-  fin: [[2.6, -9.0, -15.6], [11.0, -14.5, -16.8], 0.42, 0.22], finTip: 0x7d868c,
+  fin: [[2.6, -9.0, -15.6], [11.0, -14.5, -16.8], 0.42, 0.22], finTip: 0x778086,
   eng: [{ x: 6.4, y: 0.72, r: 1.0, z0: 0.2, z1: 6.3, py: 1.9, jet: true }],
   rnd: [0.68, 2.0], rndF: [1.84, 1.05, -9.0, 1.4], muz: [[1.6, -0.6, 14.4]],
   probes: [[0, -0.3, 17.55], [17.5, 1.45, -4.5], [-17.5, 1.45, -4.5], [0, 11.0, -15.6], [0, 3.2, -17.4], [6.4, 10.95, -16.6], [-6.4, 10.95, -16.6], [0, 2.0, 15.0], [0, -2.9, -1.2]] });
 function mC130(g, o) {
-  return mTransport(g, { c: 0x8a9080, d: 0x6c7266, r: 0x4a4e48,
-    fus: [[-14.8, 2.8, 0.32, 0.32], [-12.0, 2.2, 0.95, 0.8], [-8.0, 1.0, 1.75, 1.5], [-4.0, 0.2, 2.15, 2.1], [12.6, 0.2, 2.0, 2.05], [13.9, -0.05, 1.45, 1.5, 0x4a4e48], [14.6, -0.3, 0.62, 0.62, 0x4a4e48], [14.9, -0.35, 0, 0, 0x4a4e48]].map((s) => s[4] ? s : s.concat(0x8a9080)),
+  return mTransport(g, { c: 0x8a9095, d: 0x6b7277, r: 0x3c4245, ser: [3.8, -11.4, '16805', 0.6], wsL: 0.25,
+    fus: [[-14.8, 2.8, 0.32, 0.32], [-12.0, 2.2, 0.95, 0.8], [-8.0, 1.0, 1.75, 1.5], [-4.0, 0.2, 2.15, 2.1], [12.6, 0.2, 2.0, 2.05], [13.9, -0.05, 1.45, 1.5, 0x3c4245], [14.6, -0.3, 0.62, 0.62, 0x3c4245], [14.9, -0.35, 0, 0, 0x3c4245]].map((s) => s[4] ? s : s.concat(0x8a9095)),
     win: [1.3, 1.05, 1.7, 12.5, 13.6], cab: [10.5, -4.0, 2.4, 2.12, 0.7], spon: [[-4.0, -1.15, 0, 0], [-3.2, -1.3, 0.58, 0.66], [1.8, -1.3, 0.58, 0.66], [2.5, -1.25, 0, 0]], sponX: 2.05,
     mainX: 2.15, mainZ: [0.3, -1.6], gy: -2.0, wr: 0.6, noseZ: 11.0,
-    fair: [[-3.0, 2.1, 0, 0, 0x8a9080], [-2.2, 2.25, 1.3, 0.45, 0x8a9080], [2.8, 2.25, 1.3, 0.45, 0x8a9080], [3.4, 2.1, 0, 0, 0x8a9080]],
+    fair: [[-3.0, 2.1, 0, 0, 0x8a9095], [-2.2, 2.25, 1.3, 0.45, 0x8a9095], [2.8, 2.25, 1.3, 0.45, 0x8a9095], [3.4, 2.1, 0, 0, 0x8a9095]],
     wing: [[2.0, 2.15, 2.5, -2.4], [20.2, 2.35, 1.2, -0.9], 0.8, 0.28], ht: [[0.5, 2.85, -11.2, -14.1], [7.9, 2.85, -12.7, -14.3], 0.3, 0.12],
-    fin: [[2.9, -8.4, -14.6], [11.0, -12.4, -14.4], 0.4, 0.2], finTip: 0x6c7266, fill: [[2.3, -5.5, -9.5], [3.2, -8.4, -9.0], 0.25, 0.25],
+    fin: [[2.9, -8.4, -14.6], [11.0, -12.4, -14.4], 0.4, 0.2], finTip: 0x6b7277, fill: [[2.3, -5.5, -9.5], [3.2, -8.4, -9.0], 0.25, 0.25],
     eng: [{ x: 5.0, y: 1.45, r: 0.65, z0: 5.0, z1: -2.4, pr: 2.05, blades: 4 }, { x: 10.2, y: 1.55, r: 0.65, z0: 4.8, z1: -2.2, pr: 2.05, blades: 4 }],
     rnd: [0.7, 2.2], rndF: [1.82, 0.9, -7.5, 1.4], muz: [[1.9, -0.6, 12.6]], ramp: o && o.ramp ? [0.6, -9.0, -12.2] : null,
     probes: [[0, -0.35, 14.9], [20.2, 2.35, 0.1], [-20.2, 2.35, 0.1], [0, 11.0, -13.4], [0, 2.8, -14.8], [7.9, 2.85, -13.5], [-7.9, 2.85, -13.5], [0, 1.9, 13.0], [0, -2.6, -0.6]] });
@@ -4552,21 +4593,21 @@ function usafStar(g, R, map, ctr, o) { // insígnia da USAF: disco azul, estrela
   flatFan(g, st, d(0.018), WH, ctr);
 }
 function mA10(g) {
-  const C = 0x545b62, D = 0x474d54, L = 0x5f666d, K = 0x26282a, WH = 0xf2f2ee, RD = 0xc4161c, BK = 0x141414;
+  const C = 0x666e75, D = 0x4b5258, L = 0x6f777e, K = 0x26282a, WH = 0xf2f2ee, RD = 0xc4161c, BK = 0x141414; // dois cinzentos: 36270 (fuselagem) e 36118 (asas, cauda)
   g.loft(A10F.map((s) => s.concat(s[0] < -6.9 ? D : C)), 14);
   g.loft([[6.45, 0.72, 0, 0, GLS], [6.0, 0.9, 0.36, 0.3, GLS], [5.2, 1.05, 0.46, 0.42, GLS], [4.3, 1.06, 0.45, 0.41, GLS], [3.6, 0.93, 0.3, 0.26, GLS], [3.3, 0.86, 0, 0, GLS]], 12); // canopy em bolha
   g.loft([[5.05, 1.06, 0.47, 0.43, K], [5.12, 1.06, 0.47, 0.43, K]], 12);                                                       // arco do para-brisas
   g.loft([[3.45, 0.86, 0, 0, C], [2.8, 0.9, 0.4, 0.28, C], [0.0, 0.95, 0.42, 0.28, C], [-2.0, 0.88, 0.3, 0.2, C], [-3.0, 0.8, 0, 0, C]], 10); // dorso atrás da cabine
   // GAU-8/A Avenger: carenagem por baixo do nariz e os 7 canos de 30 mm (o cano que dispara fica no eixo)
   g.loft([[6.6, -0.6, 0, 0, D], [7.1, -0.62, 0.24, 0.2, D], [7.95, -0.64, 0.22, 0.19, D], [8.12, -0.65, 0.2, 0.17, K]], 10);
-  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.2832; g.cyl('z', -0.06 + Math.cos(a) * 0.105, -0.66 + Math.sin(a) * 0.105, 8.42, 0.038, 0.66, 0x3a3c3e, 6); }
-  g.cyl('z', -0.06, -0.66, 8.62, 0.17, 0.07, 0x2c2e30, 12).cyl('z', -0.06, -0.66, 8.2, 0.17, 0.06, 0x2c2e30, 12);               // abraçadeiras dos canos
+  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.2832; g.cyl('z', Math.cos(a) * 0.105, -0.66 + Math.sin(a) * 0.105, 8.42, 0.038, 0.66, 0x3a3c3e, 6); }
+  g.cyl('z', 0, -0.66, 8.62, 0.17, 0.07, 0x2c2e30, 12).cyl('z', 0, -0.66, 8.2, 0.17, 0.06, 0x2c2e30, 12);               // abraçadeiras dos canos
   // asa reta: secção central sem diedro + painéis exteriores com diedro; casulos do trem principal à frente da asa
-  wingP(g, [0.7, -0.55, 1.6, -1.4], [2.5, -0.55, 1.5, -1.35], 0.55, 0.5, C);
-  const WO = [[2.5, -0.55, 1.5, -1.35], [8.76, 0.2, 0.95, -0.85], 0.5, 0.22]; wingP(g, ...WO, C);
-  wingP(g, [0.25, 0.62, -5.4, -7.0], [2.95, 0.62, -5.75, -7.15], 0.22, 0.1, C);                                                // estabilizador
+  wingP(g, [0.7, -0.55, 1.6, -1.4], [2.5, -0.55, 1.5, -1.35], 0.55, 0.5, D);
+  const WO = [[2.5, -0.55, 1.5, -1.35], [8.76, 0.2, 0.95, -0.85], 0.5, 0.22]; wingP(g, ...WO, D);
+  wingP(g, [0.25, 0.62, -5.4, -7.0], [2.95, 0.62, -5.75, -7.15], 0.22, 0.1, D);                                                // estabilizador
   for (const k of [-1, 1]) {
-    finP(g, [-0.35, -5.5, -7.05], [2.45, -5.95, -7.35], 0.2, 0.08, C, null, 0, k * 2.85);                                       // derivas nas pontas
+    finP(g, [-0.35, -5.5, -7.05], [2.45, -5.95, -7.35], 0.2, 0.08, D, null, 0, k * 2.85);                                       // derivas nas pontas
     const x = k * 1.3; // TF34 nas naceles do dorso (entrada escura, saída escura) + pilone
     g.loft([[-4.3, 1.25, 0.36, 0.36, K, x], [-4.05, 1.25, 0.5, 0.5, D, x], [-3.2, 1.25, 0.6, 0.6, L, x], [-1.4, 1.25, 0.66, 0.66, L, x], [-0.95, 1.25, 0.62, 0.62, L, x], [-0.9, 1.25, 0.56, 0.56, K, x]], 12);
     g.slab([k * 0.3, 0.8, -1.5], [k * 0.3, 0.8, -3.5], [k * 1.2, 0.75, -3.5], [k * 1.2, 0.75, -1.5], 0.24, 0.2, [0, 1, 0], C);
@@ -4605,7 +4646,7 @@ function mA10(g) {
   usafStar(g, 0.42, (u, v, o) => [-6.1 + u, wy(-6.1 + u) + 0.17 + o * 0.5, 0.1 + v], [-6.1, -2, 0.1], 0);
   usafStar(g, 0.42, (u, v, o) => [6.1 + u, wy(6.1 + u) - 0.17 - o * 0.5, 0.1 + v], [6.1, 2, 0.1], 0);
   strut(g, 0.35, -1.62, -0.5, 6.0, 0.07); wheel(g, 0.35, -1.66, 6.0, 0.32, 0.2); // roda do nariz desviada para a direita (o canhão ocupa o eixo)
-  return { seats: 1, muz: [[0, -0.66, 8.75]], sec: [[3.4, -1.1, 1.3], [-3.4, -1.1, 1.3]],
+  return { seats: 1, smk: [1.3, 1.25, -1.0], muz: [[0, -0.66, 8.75]], sec: [[3.4, -1.1, 1.3], [-3.4, -1.1, 1.3]],
     probes: [[0, -0.66, 8.75], [8.76, 0.2, 0.05], [-8.76, 0.2, 0.05], [2.85, 2.45, -7.0], [0, 0.6, -7.95], [-2.85, 2.45, -7.0], [0, 1.47, 4.8], [0, 1.9, -2.6], [0, -2.0, 1.95]] };
 }
 // constrói o modelo à escala do jogo: corpo, versão estacionada (com pás), 4 fotogramas das pás e disco translúcido
@@ -4634,7 +4675,7 @@ function pilotsOf(gl, seats) {
 function acMake(model, real, span, o) {
   const gl = new Geo(); GLASS_TO = gl;
   const g = new Geo(), info = model(g, o) || {}, s = span / real, S3 = (p) => p.map((v) => v * s), spins = info.spins || [];
-  GLASS_TO = null; const pp = pilotsOf(gl, info.seats), tips = !info.heli && info.probes ? [info.probes[1], info.probes[2]] : [], ls = real * 0.012;
+  GLASS_TO = null; const pp = pilotsOf(gl, info.seats), tips = !info.heli && info.probes ? [info.probes[1], info.probes[2]] : [], ls = 0.08 + real * 0.003; // luzes de navegação: nos pesados já não parecem blocos
   const pil = (q) => { pp(q); for (const t of tips) q.box(t[0] - ls, t[1] - ls * 0.6, t[2] - ls, t[0] + ls, t[1] + ls * 0.6, t[2] + ls, t[0] > 0 ? 0xff2a1a : 0x28ff5a); }; // luzes de navegação: bombordo vermelha, estibordo verde
   pil(g);
   const glass = gl.p.length ? gl.build().scale(s, s, s) : null;
@@ -4652,6 +4693,7 @@ function acMake(model, real, span, o) {
   const probes = (info.probes || []).map(S3), bot = body.boundingBox.min.y;
   return { geo, parked, frames, disc, glass, heli: !!info.heli, nB: spins.length ? spins[0].n : 2, bb: geo.boundingBox,
     muz: (info.muz || [[0, 0, real * 0.4]]).map(S3), secP: (info.sec || []).map(S3), noz: (info.noz || []).map(S3), probes,
+    smk: info.smk ? S3(info.smk) : info.noz && info.noz[0] ? S3(info.noz[0].slice(0, 3)) : spins.length ? S3([spins[0].p[0], spins[0].p[1] * (info.heli ? 0.85 : 1), spins[0].p[2]]) : null, // de onde sai o fumo do dano
     body, gearG, belly: -bot, probesUp: probes.map((q) => (q[1] < bot ? [q[0], bot + 0.002, q[2]] : q)) }; // sonda das rodas sobe para a barriga
 }
 // pás a girar + disco translúcido (2 malhas por avião, partilhadas por tipo)
@@ -4666,10 +4708,10 @@ const coreMat = new T.MeshBasicMaterial({ color: 0xd6e4ff, transparent: true, op
 const strobeMat = new T.SpriteMaterial({ map: auraTex, color: 0xffffff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false });
 const beaconMat = new T.SpriteMaterial({ map: auraTex, color: 0xff2a1a, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false });
 function mkSpin(obj, mat) {
-  const sp = { b: new T.Mesh(new T.BufferGeometry(), mat), d: new T.Mesh(new T.BufferGeometry(), discMat), f: new T.Mesh(flameGeo, flameMat), gl: new T.Mesh(new T.BufferGeometry(), glassMat), ph: Math.random(), V: null };
+  const sp = { b: new T.Mesh(new T.BufferGeometry(), mat), d: new T.Mesh(new T.BufferGeometry(), discMat), f: new T.Mesh(flameGeo, flameMat.clone()), gl: new T.Mesh(new T.BufferGeometry(), glassMat), ph: Math.random(), V: null };
   sp.lt = [new T.Sprite(strobeMat), new T.Sprite(strobeMat), new T.Sprite(beaconMat)]; sp.lph = Math.random() * 2;
   for (const s of sp.lt) { s.visible = false; s.renderOrder = 5; obj.add(s); }
-  sp.core = new T.Mesh(flameGeo, coreMat); sp.core.scale.set(0.45, 0.45, 0.55); sp.core.renderOrder = 4; sp.f.add(sp.core);
+  sp.core = new T.Mesh(flameGeo, coreMat.clone()); sp.core.scale.set(0.45, 0.45, 0.55); sp.core.renderOrder = 4; sp.f.add(sp.core);
   sp.dia = [0, 1, 2, 3].map((i) => { const m = new T.Mesh(diaGeo, diaMat); m.position.z = -0.14 - i * 0.17; m.renderOrder = 5; sp.f.add(m); return m; }); // diamantes de choque
   sp.glow = new T.Sprite(new T.SpriteMaterial({ map: auraTex, color: 0xffa050, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); sp.glow.visible = false; sp.glow.renderOrder = 5; obj.add(sp.glow); // clarão na tubeira
   sp.b.visible = sp.d.visible = sp.f.visible = sp.gl.visible = false; sp.d.renderOrder = 2; sp.f.renderOrder = 3; sp.gl.renderOrder = 2; obj.add(sp.b, sp.d, sp.f, sp.gl); return sp;
@@ -4697,20 +4739,23 @@ function spinTick(sp, dt, thr, ab) {
   if (V.noz.length && V.fm.ab) { // chama da pós-combustão (F-16)
     const n = V.noz[0], k = ab ? 1 : thr > 0.6 ? 0.35 * (thr - 0.6) / 0.4 : 0;
     sp.f.visible = k > 0.02; if (sp.f.visible) sp.f.scale.set(n[3] * 0.95, n[3] * 0.95, n[3] * (1.5 + 3.5 * k) * (0.85 + Math.random() * 0.3));
-    flameMat.opacity = 0.3 + 0.3 * k; // translúcida: não tapa o avião visto de trás
-    coreMat.opacity = 0.35 + 0.5 * k; sp.core.scale.z = 0.5 + 0.12 * Math.sin(elapsed * 47); // núcleo azulado a pulsar
+    sp.f.material.opacity = 0.3 + 0.3 * k; // material de cada avião (partilhado, o último a atualizar mandava em todos); translúcida: não tapa o avião visto de trás
+    sp.core.material.opacity = 0.35 + 0.5 * k; sp.core.scale.z = 0.5 + 0.12 * Math.sin(elapsed * 47); // núcleo azulado a pulsar
     // pós-combustão: 4 diamantes de choque (cada vez mais pequenos e ténues) e o clarão laranja-branco na boca da tubeira
     for (let i = 0; i < sp.dia.length; i++) { const d = sp.dia[i]; d.visible = ab; if (ab) { const w = (1 - i * 0.18) * (0.9 + 0.2 * Math.sin(elapsed * 60 + i * 1.7)); d.scale.set(w * 0.6, w * 0.6, w * 0.5); } }
     diaMat.opacity = 0.75;
     sp.glow.visible = k > 0.05; if (sp.glow.visible) { sp.glow.position.set(n[0], n[1], n[2] - n[3] * 0.25); sp.glow.scale.setScalar(n[3] * (ab ? 7 : 3.5) * (0.9 + Math.random() * 0.2)); sp.glow.material.opacity = ab ? 0.85 : 0.35 * k / 0.35; sp.glow.material.color.setHex(ab ? 0xffb070 : 0xff6a30); }
   } else if (sp.glow) sp.glow.visible = false;
 }
-// ---- dano físico visível (17/12): queimaduras, buracos de bala com o metal à vista e chapas arrancadas, por cima da pintura ----
-// 3 estádios (abaixo de 75%, 50% e 25% de vida), cada um com mais marcas; colocadas em triângulos ao acaso da própria malha (ficam na superfície)
-const dmgMat = std(new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+// ---- dano físico visível: escoriações, fuligem e furos de bala, por cima da pintura (sem blocos pretos) ----
+// 3 estádios (abaixo de 75%, 50% e 25% de vida). Cada marca fica DENTRO de um triângulo da própria malha (pontos recortados às
+// coordenadas baricêntricas), com a cor e a normal interpoladas da pintura por baixo: assenta na superfície, não sai da silhueta
+// e escurece/clareia a cor do avião em vez de a tapar. Usa o corpo sem trem (bodyGeo) para não deixar marcas no ar com o trem recolhido.
+const dmgMat = std(new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+const DMG_SOOT = new T.Color(0x2e2a26), DMG_ALU = new T.Color(0xb4b8ba), DMG_HOLE = new T.Color(0x141312);
 function dmgGeo(V, st) {
-  V._dmg = V._dmg || []; if (V._dmg[st]) return V._dmg[st];
-  const src = V.geo, P0 = src.attributes.position.array, ix = src.index.array, nT = ix.length / 3, g = new Geo(), sz = V.span * 0.05;
+  V._dmg = V._dmg || []; if (V._dmg[st] !== undefined) return V._dmg[st];
+  const src = bodyGeo(V), P0 = src.attributes.position.array, N0 = src.attributes.normal.array, C0 = src.attributes.color.array, ix = src.index.array, nT = ix.length / 3;
   if (!V._dmgA) { // áreas acumuladas: as marcas caem mais nas peças grandes (fuselagem, asas), não nos parafusos
     const A = new Float32Array(nT), p = new T.Vector3(), q = new T.Vector3(), r = new T.Vector3(); let acc = 0;
     for (let t = 0; t < nT; t++) { p.fromArray(P0, ix[t * 3] * 3); q.fromArray(P0, ix[t * 3 + 1] * 3).sub(p); r.fromArray(P0, ix[t * 3 + 2] * 3).sub(p); acc += q.cross(r).length(); A[t] = acc; }
@@ -4718,18 +4763,43 @@ function dmgGeo(V, st) {
   }
   const AC = V._dmgA, pick = (x) => { let lo = 0, hi = nT - 1; x *= AC[nT - 1]; while (lo < hi) { const m = (lo + hi) >> 1; if (AC[m] < x) lo = m + 1; else hi = m; } return lo; };
   let seed = (V.i + 1) * 7919 + 13; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; // sempre as mesmas marcas por tipo
-  const n = [0, 8, 18, 32][st], a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), nn = new T.Vector3(), u = new T.Vector3(), w = new T.Vector3();
+  const g = new Geo(), sz = V.span * 0.027, eps = V.span * 0.0009, n = [0, 7, 15, 26][st];
+  const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), e0 = new T.Vector3(), e1 = new T.Vector3(), nn = new T.Vector3(), u = new T.Vector3(), w = new T.Vector3(), q = new T.Vector3(), col = new T.Color();
   for (let k = 0; k < n; k++) {
-    const t = pick(rnd()), i0 = ix[t * 3] * 3, i1 = ix[t * 3 + 1] * 3, i2 = ix[t * 3 + 2] * 3;
-    a.fromArray(P0, i0); b.fromArray(P0, i1); c.fromArray(P0, i2);
-    nn.subVectors(b, a).cross(w.subVectors(c, a)); if (nn.lengthSq() < 1e-12) continue; nn.normalize();
-    const ctr = a.add(b).add(c).multiplyScalar(1 / 3).addScaledVector(nn, sz * 0.04);
-    u.set(nn.y, nn.z, nn.x).cross(nn); if (u.lengthSq() < 1e-8) u.set(0, 1, 0).cross(nn); u.normalize(); w.crossVectors(nn, u); // eixos do remendo no plano da face
-    const kind = rnd(), r = sz * (0.5 + rnd() * (st > 2 ? 1.6 : 1));
-    const patch = (rr, col, dz) => { const q = []; for (let j = 0; j < 4; j++) { const an = j / 4 * 6.2832 + rnd() * 0.6, rj = rr * (0.7 + rnd() * 0.5); q.push([ctr.x + (u.x * Math.cos(an) + w.x * Math.sin(an)) * rj + nn.x * dz, ctr.y + (u.y * Math.cos(an) + w.y * Math.sin(an)) * rj + nn.y * dz, ctr.z + (u.z * Math.cos(an) + w.z * Math.sin(an)) * rj + nn.z * dz]); } g.quad(q[0], q[1], q[2], q[3], col); };
-    if (kind < 0.45) patch(r * 1.5, 0x1c1915, 0);                                            // queimadura / fuligem
-    else if (kind < 0.85) { patch(r * 0.75, 0x8d8f8c, 0); patch(r * 0.38, 0x070707, sz * 0.02); } // buraco com o metal à vista
-    else { patch(r * 1.1, 0x5a5c5c, sz * 0.05); patch(r * 0.6, 0x26241f, sz * 0.07); }           // chapa arrancada / amolgada
+    const t = pick(rnd()), I = [ix[t * 3], ix[t * 3 + 1], ix[t * 3 + 2]];
+    a.fromArray(P0, I[0] * 3); b.fromArray(P0, I[1] * 3); c.fromArray(P0, I[2] * 3);
+    e0.subVectors(b, a); e1.subVectors(c, a); nn.crossVectors(e0, e1); const ar = nn.length(); if (ar < 1e-10) continue; nn.multiplyScalar(1 / ar);
+    const d00 = e0.dot(e0), d01 = e0.dot(e1), d11 = e1.dot(e1), den = d00 * d11 - d01 * d01; if (Math.abs(den) < 1e-14) continue;
+    const bary = (p) => { q.subVectors(p, a); const d20 = q.dot(e0), d21 = q.dot(e1), l1 = (d11 * d20 - d01 * d21) / den, l2 = (d00 * d21 - d01 * d20) / den; return [1 - l1 - l2, l1, l2]; };
+    // centro: ponto ao acaso puxado para o meio do triângulo (as marcas nunca ficam na aresta)
+    let r1 = rnd(), r2 = rnd(); if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+    const L = [0.5 / 3 + 0.5 * (1 - r1 - r2), 0.5 / 3 + 0.5 * r1, 0.5 / 3 + 0.5 * r2];
+    const ctr = new T.Vector3().addScaledVector(a, L[0]).addScaledVector(b, L[1]).addScaledVector(c, L[2]);
+    u.copy(e0).normalize(); w.crossVectors(nn, u); // eixos da marca no plano da face (u x w = normal: mesma volta que a face)
+    const inTri = (x, y) => { // ponto (x, y) do plano da face, recortado para dentro do triângulo -> baricêntricas
+      const p = new T.Vector3().copy(ctr).addScaledVector(u, x).addScaledVector(w, y), lp = bary(p); let s = 1;
+      for (let j = 0; j < 3; j++) if (lp[j] < 0) s = Math.min(s, L[j] / (L[j] - lp[j]));
+      return lp.map((v, j) => L[j] + (v - L[j]) * s * 0.92);
+    };
+    const poly = (pts, tint, mix, dz) => { // leque: cor = pintura por baixo misturada com o tom do dano; normal interpolada
+      const base = g.p.length / 3, m = pts.reduce((o, v) => [o[0] + v[0] / pts.length, o[1] + v[1] / pts.length], [0, 0]);
+      for (const [x, y] of [m].concat(pts)) {
+        const l = inTri(x, y); let px = 0, py = 0, pz = 0, nx = 0, ny = 0, nz = 0, cr = 0, cg = 0, cb = 0;
+        for (let j = 0; j < 3; j++) { const o = I[j] * 3; px += P0[o] * l[j]; py += P0[o + 1] * l[j]; pz += P0[o + 2] * l[j]; nx += N0[o] * l[j]; ny += N0[o + 1] * l[j]; nz += N0[o + 2] * l[j]; cr += C0[o] * l[j]; cg += C0[o + 1] * l[j]; cb += C0[o + 2] * l[j]; }
+        col.setRGB(cr, cg, cb).lerp(tint, mix);
+        g.p.push(px + nn.x * dz, py + nn.y * dz, pz + nn.z * dz); const nl = Math.hypot(nx, ny, nz) || 1; g.n.push(nx / nl, ny / nl, nz / nl); g.u.push(0, 0); g.c.push(col.r, col.g, col.b);
+      }
+      for (let j = 1; j <= pts.length; j++) g.i.push(base, base + j, base + (j % pts.length) + 1);
+    };
+    const blob = (rr, m) => { const P = []; for (let j = 0; j < 7; j++) { const an = j / 7 * 6.2832 + rnd() * 0.5, rj = rr * (0.65 + rnd() * 0.5); P.push([Math.cos(an) * rj, Math.sin(an) * rj]); } return P; };
+    const kind = rnd(), r = sz * (0.55 + rnd() * (0.35 + 0.3 * st));
+    if (kind < 0.4) { poly(blob(r * 1.3), DMG_SOOT, 0.5, eps); poly(blob(r * 0.6), DMG_SOOT, 0.74, eps * 1.6); }        // fuligem: escurece a pintura, mais forte no meio
+    else if (kind < 0.8) { // escoriação: risco fino de metal à vista, com o furo da bala numa ponta
+      const an = rnd() * 3.1416, ca = Math.cos(an), sa = Math.sin(an), l2 = r * 1.4, h2 = r * 0.16;
+      poly([[-l2 * ca + h2 * sa, -l2 * sa - h2 * ca], [l2 * ca + h2 * sa, l2 * sa - h2 * ca], [l2 * ca - h2 * sa, l2 * sa + h2 * ca], [-l2 * ca - h2 * sa, -l2 * sa + h2 * ca]], DMG_ALU, 0.55, eps);
+      const hx = l2 * ca * 0.85, hy = l2 * sa * 0.85, hr = r * 0.2, H = []; for (let j = 0; j < 6; j++) H.push([hx + Math.cos(j / 6 * 6.2832) * hr, hy + Math.sin(j / 6 * 6.2832) * hr]);
+      poly(H, DMG_HOLE, 0.72, eps * 1.6);
+    } else poly(blob(r), DMG_SOOT, 0.22, eps);                                                                             // chapa amolgada: só um pouco mais escura
   }
   return (V._dmg[st] = g.p.length ? g.build() : null);
 }
@@ -5409,7 +5479,7 @@ function chipFly(dt) {
     if (C.hp <= 0) { chipDestroy(false); return; }
   }
   dmgMeshSet(chipDmg, S, C.hp / C.maxHp);
-  if (C.hp < C.maxHp * 0.75 && (C.smk = (C.smk || 0) - dt) <= 0) { _cv.set(0, 0.02, 0.12).applyQuaternion(_cq).add(chip.position); C.smk = dmgSmoke(_cv, 1 - C.hp / (C.maxHp * 0.75)); } // danificado: fumo progressivo (claro -> negro -> chamas)
+  if (C.hp < C.maxHp * 0.75 && (C.smk = (C.smk || 0) - dt) <= 0) { (S.smk ? _cv.fromArray(S.smk) : _cv.set(0, 0.02, 0.12)).applyQuaternion(_cq).add(chip.position); C.smk = dmgSmoke(_cv, 1 - C.hp / (C.maxHp * 0.75)); } // danificado: fumo progressivo (claro -> negro -> chamas)
   if (!heli) wingTrails(chip, S, Math.max(0, (Math.abs(C.yr) / S.turn - 0.45) / 0.55) * Math.min(1, C.spd / (S.vmax * 0.6)));
   SFX.chipEngine(0.16 + C.thr * 0.12, C.thr, S, C.ab, C.spd / S.vmax);
   // câmara de perseguição (atrás e acima), sem atravessar paredes; caças mais "soltos", pesados mais lentos
@@ -10066,6 +10136,8 @@ function frame() {
   if (SALAG.visible) salaRefl();
   nightTick();
   postMat.uniforms.time.value = elapsed % 60;
+  const nearT = CHIP.state === 'flying' ? 0.012 : 0.004; // em voo a câmara nunca está a menos de 4 cm de nada: near maior = 3x mais precisão de profundidade ao longe
+  if (camera.near !== nearT) { camera.near = nearT; camera.updateProjectionMatrix(); }
   renderer.setRenderTarget(rt);
   renderer.clear();
   renderer.render(state === 'museum' ? MU.scene : scene, camera);
