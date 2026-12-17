@@ -145,13 +145,14 @@ window.MOBILE = (() => {
       if (!OPT.simple || P.inPlane || P.chute || P.hp <= 0) { hitT = 0; return; }
       const mag = Math.hypot(input.mx, input.mz);
       if (OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
-      const a = (OPT.fire || OPT.aim) && !P.knife ? G.target(0.105) : null; // cone de ~6°
+      const A = G.aim || { cone: 0.11, slow: 0.42, k: 3.8, cap: 0.95, peer: 0.5 }; // os mesmos valores do comando (AIM em game.html)
+      const a = (OPT.fire || OPT.aim) && !P.knife ? G.target(A.cone) : null;
       if (OPT.aim && a && a.near) {
-        const w = a.peer ? 0.5 : 1; // contra jogadores: metade da ajuda
-        slow = 1 - 0.45 * w;
+        const w = a.peer ? A.peer : 1; // contra jogadores: metade da ajuda
+        slow = 1 - A.slow * w;
         const looking = now - lookT < 300, away = now - lookT < 90 && lookDx * a.dy > 0.2 * Math.abs(a.dy); // arrastar para longe do alvo manda sempre
         if ((looking || mag > 0.1) && !away && !P.scope) {
-          const k = Math.min(1, dt * 3.5 * w), m = dt * 0.9 * w, c = (v) => Math.max(-m, Math.min(m, v * k));
+          const k = Math.min(1, dt * A.k * w), m = dt * A.cap * w, c = (v) => Math.max(-m, Math.min(m, v * k));
           P.yaw += c(a.dy); P.pitch += c(a.dp);
         }
       }
