@@ -1966,7 +1966,7 @@ function archGeo() { // ARCANJO: armadura dourada, asas enormes, auréola e espa
     .box(-0.0012, 0.0625, 0.068, 0.0012, 0.0655, 0.076, 0xffffff)
     .build();
 }
-// fações novas (17/12): aliens, cavaleiros com magia e insetos gigantes; e os seus bosses
+// fações novas (17/12): aliens, feiticeiros e insetos gigantes; e os seus bosses
 function alienGeo(skin, dark) { // alien magro de cabeça enorme: salta e cospe ácido
   const eye = 0x0a0a12, acid = 0xb8ff30;
   return new Geo()
@@ -1985,23 +1985,29 @@ function alienGeo(skin, dark) { // alien magro de cabeça enorme: salta e cospe 
     .box(0.0105, 0.056, 0.004, 0.0165, 0.06, 0.02, dark).box(-0.0165, 0.056, 0.004, -0.0105, 0.06, 0.02, dark)   // garras
     .build();
 }
-function knightGeo(tab, plume, mage) { // cavaleiro de armadura: espada de luz e escudo, ou (mage) cajado com orbe
-  const steel = 0xa8adb6, dark = 0x5a5f68, gold = 0xd8b040, magic = 0xd090ff;
+function sorcererGeo(robe, trim, orb, beard) { // feiticeiro de túnica e chapéu bicudo, com cajado e orbe (beard: barba branca)
+  const skin = 0xe2b48c, shoe = 0x2a1e18, wood = 0x5a3a1a;
   const g = new Geo()
-    .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, 0x3a3a44)
-    .box(-0.011, 0.004, -0.006, -0.002, 0.046, 0.006, steel).box(0.002, 0.004, -0.006, 0.011, 0.046, 0.006, steel)
-    .box(-0.0115, 0.004, -0.007, -0.0015, 0.012, 0.009, dark).box(0.0015, 0.004, -0.007, 0.0115, 0.012, 0.009, dark) // botas de ferro
-    .box(-0.0135, 0.046, -0.0085, 0.0135, 0.078, 0.0085, steel)      // couraça
-    .box(-0.009, 0.046, 0.0085, 0.009, 0.074, 0.0095, tab)           // sobreveste com as cores
-    .box(-0.0015, 0.056, 0.0095, 0.0015, 0.07, 0.01, gold).box(-0.005, 0.0615, 0.0095, 0.005, 0.0645, 0.01, gold) // cruz
-    .box(-0.008, 0.078, -0.008, 0.008, 0.095, 0.008, steel)          // elmo
-    .box(-0.006, 0.085, 0.008, 0.006, 0.0875, 0.0088, mage ? magic : 0x111111) // viseira (os magos brilham)
-    .box(-0.0015, 0.095, -0.007, 0.0015, 0.104, 0.005, plume)        // penacho
-    .box(0.0135, 0.07, -0.006, 0.0215, 0.078, 0.008, dark).box(-0.0215, 0.07, -0.006, -0.0135, 0.078, 0.008, dark) // ombreiras
-    .box(0.0135, 0.056, -0.004, 0.0205, 0.07, 0.016, steel).box(-0.0205, 0.056, -0.004, -0.0135, 0.07, 0.016, steel);
-  if (mage) g.box(0.0155, 0.06, 0.008, 0.0185, 0.064, 0.046, 0x5a3a1a).box(0.0135, 0.057, 0.046, 0.0205, 0.067, 0.054, magic); // cajado e orbe
-  else g.box(0.0135, 0.059, 0.014, 0.0205, 0.066, 0.018, gold).box(0.0158, 0.0605, 0.018, 0.0182, 0.0645, 0.052, 0xe6d8ff) // espada encantada
-    .box(-0.0265, 0.048, 0.004, -0.0215, 0.075, 0.024, tab).box(-0.027, 0.058, 0.01, -0.0265, 0.066, 0.018, gold); // escudo no braço esquerdo
+    .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, 0x2a2238)
+    .box(-0.0125, 0.004, -0.009, -0.0005, 0.046, 0.009, robe).box(0.0005, 0.004, -0.009, 0.0125, 0.046, 0.009, robe) // saia da túnica
+    .box(-0.011, 0.004, 0.009, -0.002, 0.009, 0.014, shoe).box(0.002, 0.004, 0.009, 0.011, 0.009, 0.014, shoe)     // sapatos
+    .box(-0.0125, 0.046, -0.008, 0.0125, 0.078, 0.008, robe)          // túnica
+    .box(-0.0128, 0.05, -0.0083, 0.0128, 0.054, 0.0083, trim)         // cinto
+    .box(-0.002, 0.054, 0.008, 0.002, 0.078, 0.009, trim)             // debrum da frente
+    .box(-0.003, 0.062, 0.009, 0.003, 0.068, 0.0098, orb)             // runa a brilhar
+    .box(-0.0075, 0.078, -0.007, 0.0075, 0.093, 0.0075, skin)         // cabeça
+    .box(-0.0055, 0.086, 0.0075, -0.0015, 0.089, 0.0085, orb).box(0.0015, 0.086, 0.0075, 0.0055, 0.089, 0.0085, orb) // olhos mágicos
+    .box(-0.014, 0.092, -0.013, 0.014, 0.0955, 0.013, robe)           // aba do chapéu
+    .box(-0.0085, 0.0955, -0.0085, 0.0085, 0.104, 0.0085, robe)       // chapéu bicudo
+    .box(-0.0088, 0.0955, -0.0088, 0.0088, 0.0985, 0.0088, trim)
+    .box(-0.0055, 0.104, -0.0065, 0.0055, 0.111, 0.0045, robe)
+    .box(-0.003, 0.111, -0.0075, 0.003, 0.117, -0.0015, robe)
+    .box(0.0125, 0.06, -0.005, 0.02, 0.077, 0.006, robe).box(-0.02, 0.06, -0.005, -0.0125, 0.077, 0.006, robe) // mangas largas
+    .box(0.0125, 0.056, -0.005, 0.02, 0.06, 0.006, trim).box(-0.02, 0.056, -0.005, -0.0125, 0.06, 0.006, trim)
+    .box(0.0135, 0.057, 0.006, 0.019, 0.063, 0.012, skin).box(-0.019, 0.057, 0.006, -0.0135, 0.063, 0.012, skin) // mãos
+    .box(0.015, 0.058, 0.012, 0.0175, 0.062, 0.05, wood).box(0.0132, 0.0555, 0.05, 0.0193, 0.0645, 0.058, orb);  // cajado e orbe
+  if (beard) g.box(-0.0065, 0.07, 0.0075, 0.0065, 0.0835, 0.0098, 0xe8e8e0).box(-0.0035, 0.064, 0.0085, 0.0035, 0.07, 0.0098, 0xe8e8e0);
+  else g.box(-0.0076, 0.08, -0.0076, 0.0076, 0.092, -0.004, 0x2a1a14); // cabelo
   return g.build();
 }
 function spiderGeo(body, mark) { // aranha: corpo baixo e oito patas (as patas são as pernas do esqueleto: correm a passo miúdo)
@@ -2068,26 +2074,32 @@ function queenGeo() { // RAINHA-MÃE: alien enorme com crista, quatro braços, c
     .box(0.014, 0.048, -0.002, 0.019, 0.056, 0.014, sk).box(-0.019, 0.048, -0.002, -0.014, 0.056, 0.014, sk) // braços de baixo
     .build();
 }
-function sorcKingGeo() { // REI-FEITICEIRO: armadura negra, capa, coroa e cajado com orbe
-  const arm = 0x464a62, trim = 0x9a6ae8, gold = 0xffc838, cape = 0x6a2a9a, orb = 0xe0a0ff;
+function archmageGeo() { // ARQUIMAGO: túnica comprida com estrelas, capa, chapéu enorme, barba até à cintura e cajado com orbe grande
+  const robe = 0x3a2a8a, trim = 0xffc838, cape = 0x6a2a9a, orb = 0xe0a0ff, skin = 0xe2b48c, beard = 0xf0f0ea;
   return new Geo()
     .box(-0.02, 0, -0.017, 0.02, 0.004, 0.017, 0x1a1424)
-    .box(-0.011, 0.004, -0.006, -0.002, 0.046, 0.006, arm).box(0.002, 0.004, -0.006, 0.011, 0.046, 0.006, arm)
-    .box(-0.0115, 0.004, -0.007, -0.0015, 0.013, 0.009, 0x111118).box(0.0015, 0.004, -0.007, 0.0115, 0.013, 0.009, 0x111118)
-    .box(-0.014, 0.046, -0.009, 0.014, 0.078, 0.009, arm)
-    .box(-0.01, 0.048, 0.009, 0.01, 0.074, 0.0105, trim)             // sobreveste
-    .box(-0.004, 0.06, 0.0105, 0.004, 0.068, 0.0115, orb)            // runa
-    .box(-0.016, 0.024, -0.013, 0.016, 0.078, -0.009, cape)          // capa
-    .box(-0.0085, 0.078, -0.0085, 0.0085, 0.096, 0.0085, arm)        // elmo
-    .box(-0.0065, 0.086, 0.0085, 0.0065, 0.089, 0.0095, orb)         // olhos a brilhar
-    .box(-0.009, 0.096, -0.009, 0.009, 0.099, 0.009, gold)           // coroa
-    .box(-0.009, 0.099, -0.009, -0.006, 0.104, -0.006, gold).box(0.006, 0.099, -0.009, 0.009, 0.104, -0.006, gold)
-    .box(-0.009, 0.099, 0.006, -0.006, 0.104, 0.009, gold).box(0.006, 0.099, 0.006, 0.009, 0.104, 0.009, gold)
-    .box(0.014, 0.07, -0.007, 0.023, 0.079, 0.009, trim).box(-0.023, 0.07, -0.007, -0.014, 0.079, 0.009, trim) // ombreiras
-    .box(0.014, 0.056, -0.004, 0.021, 0.07, 0.016, arm).box(-0.021, 0.056, -0.004, -0.014, 0.07, 0.016, arm)
-    .box(0.016, 0.06, 0.006, 0.019, 0.064, 0.05, 0x3a2a1a)           // cajado
-    .box(0.0145, 0.057, 0.05, 0.0205, 0.067, 0.058, orb)             // orbe
-    .box(-0.0225, 0.05, 0.012, -0.0175, 0.068, 0.026, 0x5a2a1a)      // grimório
+    .box(-0.013, 0.004, -0.01, -0.0005, 0.046, 0.01, robe).box(0.0005, 0.004, -0.01, 0.013, 0.046, 0.01, robe)
+    .box(-0.0132, 0.004, -0.0102, -0.0005, 0.008, 0.0102, trim).box(0.0005, 0.004, -0.0102, 0.0132, 0.008, 0.0102, trim) // barra dourada
+    .box(-0.0135, 0.046, -0.009, 0.0135, 0.078, 0.009, robe)
+    .box(-0.0138, 0.05, -0.0093, 0.0138, 0.054, 0.0093, trim)         // cinto
+    .box(-0.016, 0.022, -0.014, 0.016, 0.078, -0.009, cape)           // capa
+    .box(-0.008, 0.06, -0.0145, -0.004, 0.064, -0.014, trim).box(0.004, 0.04, -0.0145, 0.008, 0.044, -0.014, trim) // estrelas na capa
+    .box(-0.0078, 0.078, -0.0075, 0.0078, 0.094, 0.0078, skin)        // cabeça
+    .box(-0.0058, 0.087, 0.0078, -0.0018, 0.09, 0.0088, orb).box(0.0018, 0.087, 0.0078, 0.0058, 0.09, 0.0088, orb) // olhos a brilhar
+    .box(-0.007, 0.056, 0.0078, 0.007, 0.085, 0.011, beard)           // barba até à cintura
+    .box(-0.004, 0.05, 0.009, 0.004, 0.056, 0.011, beard)
+    .box(-0.016, 0.093, -0.015, 0.016, 0.097, 0.015, robe)            // aba
+    .box(-0.0095, 0.097, -0.0095, 0.0095, 0.107, 0.0095, robe)        // chapéu
+    .box(-0.0098, 0.097, -0.0098, 0.0098, 0.1, 0.0098, trim)
+    .box(-0.0065, 0.107, -0.0075, 0.0065, 0.116, 0.005, robe)
+    .box(-0.0035, 0.116, -0.0095, 0.0035, 0.124, -0.002, robe)
+    .box(-0.002, 0.104, 0.0095, 0.002, 0.108, 0.0102, trim)           // estrela no chapéu
+    .box(0.0135, 0.06, -0.006, 0.022, 0.078, 0.007, robe).box(-0.022, 0.06, -0.006, -0.0135, 0.078, 0.007, robe) // mangas
+    .box(0.0135, 0.056, -0.006, 0.022, 0.06, 0.007, trim).box(-0.022, 0.056, -0.006, -0.0135, 0.06, 0.007, trim)
+    .box(0.0145, 0.057, 0.007, 0.021, 0.063, 0.013, skin).box(-0.021, 0.057, 0.007, -0.0145, 0.063, 0.013, skin)
+    .box(0.0165, 0.059, 0.013, 0.019, 0.063, 0.054, 0x3a2a1a)         // cajado
+    .box(0.0135, 0.0555, 0.054, 0.022, 0.0665, 0.064, orb)            // orbe
+    .box(-0.0235, 0.05, 0.013, -0.0175, 0.068, 0.028, 0x5a2a1a)       // grimório
     .build();
 }
 function spiderQueenGeo() { // ARANHA-RAINHA: aranha enorme com coroa, presas de veneno e marca a brilhar
@@ -2123,13 +2135,13 @@ const FAC = [
   // vars: o que muda em cada variante (lugar par / ímpar); hf = altura do corpo (aranhas baixinhas); many = mais bots por vaga
   { id: 'alien', name: 'ALIENS', one: 'ALIEN', css: '#9aff5a', rig: RIG.soldier, geos: [alienGeo(0x7a9a8a, 0x2a3a32), alienGeo(0x8a7aa8, 0x3a2a4a)],
     hp: 0.8, dmg: 1.1, cd: 0.85, spread: 1.0, speed: 1.6, range: 2.0, ss: 3.4, sty: 5, hop: true },
-  { id: 'cav', name: 'CAVALEIROS', one: 'CAVALEIRO', css: '#c890ff', rig: RIG.soldier, geos: [knightGeo(0x2a4ac0, 0xe03030), knightGeo(0x5a2a8a, 0xffd24a, true)],
-    hp: 1.5, dmg: 1.2, cd: 1.15, spread: 0.85, speed: 0.85, range: 2.5, ss: 3.8, sty: 6, vars: [{ shield: true }, { burst: 2, range: 3.0 }] },
+  { id: 'fei', name: 'FEITICEIROS', one: 'FEITICEIRO', css: '#c890ff', rig: RIG.soldier, geos: [sorcererGeo(0x4a2a6e, 0xc090ff, 0xd080ff), sorcererGeo(0x2a4ac0, 0xffd24a, 0x90d0ff, true)],
+    hp: 1.0, dmg: 1.3, cd: 1.1, spread: 0.8, speed: 1.0, range: 2.8, ss: 3.8, sty: 6, vars: [{ hover: true, one: 'BRUXO' }, { burst: 2, range: 3.1 }] },
   { id: 'ins', name: 'INSETOS', one: 'INSETO', css: '#ffd040', rig: RIG.soldier, geos: [spiderGeo(0x2a1a14, 0xc02020), waspGeo(0xffc020, 0x1a1a10)],
     hp: 0.55, dmg: 0.8, cd: 0.8, spread: 1.1, speed: 1.4, range: 2.2, ss: 4.2, sty: 8, many: 1.6,
     vars: [{ chase: true, range: 0.8, sight: 3.2, hf: 0.42, one: 'ARANHA', un: 'uma' }, { hover: true, one: 'VESPA', un: 'uma' }] },
 ];
-const FAC_MIL = 2, FAC_ALIEN = 5, FAC_CAV = 6, FAC_INS = 7;
+const FAC_MIL = 2, FAC_ALIEN = 5, FAC_FEI = 6, FAC_INS = 7;
 // bosses: um por fação (mesmo índice) + a BERTS (rara). sc = escala da malha; sp = ataque especial a cada spT s
 // weak: ponto fraco (costas: só leva dano a sério por trás; cura: só enquanto cura; ovos: protegida enquanto houver ovos)
 // todos mudam aos 50% e aos 25% da vida (fases 2 e 3: bossStage)
@@ -2146,7 +2158,7 @@ const BOSS = [
     sp: 'luz', spT: 7, hover: true, weak: 'cura' },
   { name: 'RAINHA-MÃE', art: 'a', css: '#9aff5a', geo: queenGeo(), rig: RIG.soldier, sc: 2.8, hp: 50, dmg: 12, sty: 5, ss: 3.4, burst: 1, fan: 3, cd: 1.6, speed: 0.16, range: 3.2,
     sp: 'ovos', spT: 7, weak: 'ovos' },
-  { name: 'REI-FEITICEIRO', art: 'o', css: '#c890ff', geo: sorcKingGeo(), rig: RIG.soldier, sc: 2.7, hp: 52, dmg: 12, sty: 6, ss: 4.0, burst: 3, cd: 1.7, speed: 0.24, range: 3.4,
+  { name: 'ARQUIMAGO', art: 'o', css: '#c890ff', geo: archmageGeo(), rig: RIG.soldier, sc: 2.7, hp: 52, dmg: 12, sty: 6, ss: 4.0, burst: 3, cd: 1.7, speed: 0.24, range: 3.4,
     sp: 'raios', spT: 6, blink: true },
   { name: 'ARANHA-RAINHA', art: 'a', css: '#ffd040', geo: spiderQueenGeo(), rig: RIG.soldier, sc: 4.2, hf: 0.42, hp: 48, dmg: 6, sty: 7, ss: 3.0, burst: 1, fan: 3, cd: 1.4, speed: 0.34, range: 2.8,
     sp: 'ninhada', spT: 9 },
@@ -2167,7 +2179,7 @@ const MODS = [
   { id: 'veneno', name: 'VENENO', ico: '🧪', css: '#ffd040', txt: 'cada picada abranda-te um pouco', slow: 0.7 },
 ];
 // o debuff de cada fação (mesma ordem que FAC): robôs blindados, zombies kamikaze, militares em frenesim, demónios às escuras,
-// anjos com bênção, aliens no nevoeiro, cavaleiros com maldição, insetos com veneno
+// anjos com bênção, aliens no nevoeiro, feiticeiros com maldição, insetos com veneno
 const FAC_MOD = ['blind', 'kamikaze', 'frenesim', 'escuro', 'bencao', 'nevoa', 'maldicao', 'veneno'];
 const VAGA = { w: 0, fac: FAC_MIL, bk: BERTS_K, bk2: -1, bmax2: 60, mod: 0, ph: 0, t: 0, order: [], n: 0, calls: 0, berts: false, bmax: 60, ui: '', bannerT: 0 }; // ph: 0 pausa · 1 minions · 2 boss · 3 raid completo
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
@@ -2206,7 +2218,7 @@ function botFac(b, f, w = 1) {
   const cd = F.cd * Math.max(0.55, 1 - 0.05 * k) * (M.cd || 1); b.cdA = B.cdMin * cd; b.cdB = B.cdMax * cd;
   b.spr = B.spread * F.spread * Math.max(0.5, 1 - 0.06 * k); b.speed = B.speed * F.speed * (1 + 0.04 * k) * (M.spd || 1);
   b.rng = F.range; b.sight = F.sight || F.range; b.ss = F.ss; b.sty = F.sty; b.burst = F.burst || 1; b.chase = !!F.chase; b.hov = !!F.hover;
-  b.hop0 = !!F.hop; b.shieldF = !!F.shield; b.hh = 0.105 * BODY * (F.hf || 1);
+  b.hop0 = !!F.hop; b.hh = 0.105 * BODY * (F.hf || 1);
 }
 const bots = SPAWNS.map((s, i) => {
   const b = { kind: 'soldier', maxHp: CFG.bot.hp, hr: 0.022 * BODY, hh: 0.105 * BODY, br: 0.018 * BODY, idx: i, label: 'SOLDADO', npos: new T.Vector3(), nyaw: 0, meshes: {}, mesh: null, fac: -1,
@@ -2274,7 +2286,7 @@ function pickTarget(b) {
 const shots = [];
 const shotMat = new T.MeshBasicMaterial({ color: 0xff3020, fog: false });
 // estilos de tiro das fações: 0 laser vermelho (militares), 1 laser azul (robôs), 2 vómito (zombies), 3 bola de fogo (demónios), 4 luz (anjos),
-// 5 ácido (aliens), 6 magia (cavaleiros), 7 teia (Aranha-Rainha: prende-te), 8 ferrão (insetos)
+// 5 ácido (aliens), 6 magia (feiticeiros), 7 teia (Aranha-Rainha: prende-te), 8 ferrão (insetos)
 const SHOT_STY = [[0xff3020, 0.005, 0.06], [0x40c8ff, 0.005, 0.07], [0x8fe040, 0.016, 0.022], [0xff7a20, 0.02, 0.026], [0xfff0a0, 0.0045, 0.09],
   [0xb8ff30, 0.014, 0.02], [0xc070ff, 0.009, 0.05], [0xf4f4f4, 0.022, 0.022], [0xffe040, 0.004, 0.045]]
   .map(([c, w, l]) => ({ mat: c === 0xff3020 ? shotMat : new T.MeshBasicMaterial({ color: c, fog: false }), w, l, c }));
@@ -3675,12 +3687,12 @@ function updateBerts(b, dt) {
 // ================= BOSSES DO RAID (o anfitrião simula; a Berts tem o updateBerts) =================
 // Andam pelo chão do quarto, procuram o jogador mais perto (mesmo sem o ver), disparam rajadas/leques e têm um ataque especial:
 // salva (Exterminador), vómito ácido + regenera (Abominação), reforços + ataque aéreo (General), onda de fogo + chamas no chão
-// (Senhor do Inferno), cura (Arcanjo, só aí vulnerável), ovos (Rainha-Mãe), raios + teletransporte (Rei-Feiticeiro), teias + crias
+// (Senhor do Inferno), cura (Arcanjo, só aí vulnerável), ovos (Rainha-Mãe), raios + teletransporte (Arquimago), teias + crias
 // (Aranha-Rainha). Aos 50% e aos 25% da vida passam à fase 2 e 3: mais rápidos, atacam mais vezes e ganham um truque (bossStage).
 const STAGE_TXT = { salva: ['SALVAS EM TODAS AS DIREÇÕES', 'FÚRIA: corre e dispara rajadas longas'], vomito: ['rebentou e largou zombies', 'FÚRIA: deixou de regenerar mas corre'],
   reforcos: ['chamou um ATAQUE AÉREO', 'ataques aéreos a cada ordem'], chamas: ['mais fogo no chão', 'INFERNO: ondas de fogo seguidas'],
   luz: ['cura mais vezes', 'chamou anjos da guarda'], ovos: ['põe mais ovos', 'FÚRIA: ovos sem parar'],
-  raios: ['chamou cavaleiros', 'ESCUDO MÁGICO: mata os cavaleiros que o protegem'], ninhada: ['teias em leque', 'cobriu o chão de teias'] };
+  raios: ['chamou feiticeiros', 'ESCUDO MÁGICO: mata os feiticeiros que o protegem'], ninhada: ['teias em leque', 'cobriu o chão de teias'] };
 function stageUI(b) { // anfitrião e convidados: aviso da fase nova
   const D = BOSS[b.bk], t = (STAGE_TXT[D.sp] || [])[b.stg - 2] || 'ficou mais forte';
   banner(D.name + ' · FASE ' + b.stg, D.css, t); addFeed('⚠ ' + D.name + ' · FASE ' + b.stg + ': ' + t); if (SFX.ctx) SFX.scream(0.25); updateBossBar();
@@ -3691,7 +3703,7 @@ function bossStage(b, D) { // anfitrião: o truque de cada boss ao entrar na fas
   else if (D.sp === 'reforcos') callAir();
   else if (D.sp === 'chamas') b.ring = Math.round(D.ring * (st === 2 ? 0.8 : 0.6));
   else if (D.sp === 'luz' && st === 3) summon(b, 4, 3);
-  else if (D.sp === 'raios') { const g = summon(b, FAC_CAV, st === 2 ? 2 : 3); if (st === 3 && g.length) { b.guards = g; b.shd = 14; } }
+  else if (D.sp === 'raios') { const g = summon(b, FAC_FEI, st === 2 ? 2 : 3); if (st === 3 && g.length) { b.guards = g; b.shd = 14; } }
   else if (D.sp === 'ninhada' && st === 3) for (const pl of activePlayers()) for (let k = 0; k < 3; k++) { const a = Math.random() * 6.283, r = 0.25 + Math.random() * 0.5; zoneAdd(3, pl.pos.x + Math.sin(a) * r, pl.pos.z + Math.cos(a) * r, 0.2); }
 }
 function freeSlots(n) { // lugares de minions livres (abatidos há algum tempo ou fora da vaga) para ovos e invocações
@@ -3709,11 +3721,11 @@ function summon(b, f, n) { const L = freeSlots(n); for (const m of L) { botFac(m
 function eggSet(b, on) { // ovo da Rainha-Mãe: um lugar de minion que não anda nem dispara e choca um alien ao fim de EGG_T s
   if (!on) { b.egg = false; return; }
   swapMesh(b, botMesh(b, 'egg', EGG_GEO, RIG.soldier)); b.egg = true; b.label = 'OVO'; b.un = 'um';
-  b.maxHp = Math.round((2 + 0.25 * (VAGA.w || 1)) * 10) / 10; b.hh = 0.036 * BODY; b.hov = b.chase = b.hop0 = b.shieldF = false; b.hatch = EGG_T;
+  b.maxHp = Math.round((2 + 0.25 * (VAGA.w || 1)) * 10) / 10; b.hh = 0.036 * BODY; b.hov = b.chase = b.hop0 = false; b.hatch = EGG_T;
 }
 const EGG_GEO = eggGeo(), EGG_T = 7;
 function callAir() { const t = elapsed - (RAID.t0 || -99); if (!RAID.on && (t > AIR_GEN || t < 0)) { startRaid(); feedAll('📻 o GENERAL chamou um ATAQUE AÉREO!'); } } // no máximo um a cada AIR_GEN s
-function bossBlink(b) { // REI-FEITICEIRO: teletransporta-se para o sítio mais longe dos jogadores
+function bossBlink(b) { // ARQUIMAGO: teletransporta-se para o sítio mais longe dos jogadores
   const pl = playerSpots(); let best = null, bd = -1;
   for (const c of BOSS_SPOTS) {
     if (Math.hypot(c[0] - b.pos.x, c[1] - b.pos.z) < 0.8 || botBlocked(b, c[0], c[1])) continue;
@@ -3721,14 +3733,14 @@ function bossBlink(b) { // REI-FEITICEIRO: teletransporta-se para o sítio mais 
   }
   if (!best) return;
   fxAll(b.pos, 0xc890ff, 24, 1.4); b.pos.set(best[0], 0, best[1]); b.tgt.copy(b.pos); b.npos.copy(b.pos); fxAll(b.pos, 0xc890ff, 24, 1.4);
-  feedAll('✨ o REI-FEITICEIRO teletransportou-se!');
+  feedAll('✨ o ARQUIMAGO teletransportou-se!');
 }
 function updateBoss(b, dt) {
   const D = BOSS[b.bk];
   const f = b.hp / b.maxHp, want = f <= 0.25 ? 3 : f <= 0.5 ? 2 : 1; // fases aos 50% e 25%
   if (want > (b.stg || 1)) { while ((b.stg || 1) < want) { b.stg = (b.stg || 1) + 1; bossStage(b, D); } stageUI(b); }
   const st = b.stg || 1, rg = [1, 0.78, 0.6][st - 1], spd = b.speed * [1, 1.2, 1.45][st - 1];
-  if (b.shd > 0 && ((b.shd -= dt) <= 0 || (b.guards && !b.guards.some((m) => m.alive && m.fac === FAC_CAV)))) { b.shd = 0; b.guards = null; feedAll('✨ o ESCUDO MÁGICO do REI-FEITICEIRO caiu!'); }
+  if (b.shd > 0 && ((b.shd -= dt) <= 0 || (b.guards && !b.guards.some((m) => m.alive && m.fac === FAC_FEI)))) { b.shd = 0; b.guards = null; feedAll('✨ o ESCUDO MÁGICO do ARQUIMAGO caiu!'); }
   if (D.blink && b.hp < (b.blinkHp == null ? b.maxHp : b.blinkHp) - b.maxHp * 0.15) { b.blinkHp = b.hp; bossBlink(b); }
   if (b.ring) bertsScream(b, dt);
   if (b.chan > 0) { // ARCANJO a curar: parado, a brilhar e vulnerável
@@ -3803,7 +3815,7 @@ function bossSpecial(b, D, tp) {
   } else if (D.sp === 'raios') { // um raio em cima de cada jogador (e mais à volta nas fases seguintes)
     if (!pl.length) return;
     for (const q of pl) for (let k = 0; k < st; k++) { const a = Math.random() * 6.283, r = k ? 0.25 + Math.random() * 0.3 : Math.random() * 0.08; zoneAdd(2, q.pos.x + Math.sin(a) * r, q.pos.z + Math.cos(a) * r, 0.2); }
-    feedAll('⚡ o REI-FEITICEIRO invocou raios: sai das marcas!');
+    feedAll('⚡ o ARQUIMAGO invocou raios: sai das marcas!');
   } else if (D.sp === 'ninhada') { // crias (aranhas e vespas)
     if (VAGA.calls >= 2 + st) return;
     const L = summon(b, FAC_INS, 3); if (L.length) { VAGA.calls++; feedAll('🕷 a ARANHA-RAINHA chamou a ninhada!'); }
@@ -3821,18 +3833,18 @@ function hitMul(b, from) {
     if (wk === 'ovos') return eggsAlive() ? 0.3 : 1.25;
     return 1;
   }
-  return b.shieldF && front > 0.4 ? 0.45 : 1; // cavaleiros com escudo: de frente quase não levam dano
+  return 1;
 }
 function eggsAlive() { for (let i = 0; i < BOSS_I; i++) if (bots[i].egg && bots[i].alive) return true; return false; }
 const WEAK_TIP = { costas: 'o EXTERMINADOR só sente tiros nas COSTAS (núcleo laranja)', cura: 'o ARCANJO só fica vulnerável enquanto cura',
-  ovos: 'a RAINHA-MÃE está protegida enquanto houver OVOS', escudo: 'ESCUDO MÁGICO: mata os cavaleiros que protegem o REI-FEITICEIRO', cav: 'o escudo do cavaleiro aguenta os tiros de frente' };
+  ovos: 'a RAINHA-MÃE está protegida enquanto houver OVOS', escudo: 'ESCUDO MÁGICO: mata os feiticeiros que protegem o ARQUIMAGO' };
 let weakT = -99;
 function weakFX(b, k) { // faíscas cinzentas = protegido, amarelas = ponto fraco; uma dica no feed de vez em quando
   if (k > 0.99 && k < 1.01) return;
   _tmp.copy(b.pos); _tmp.y += b.hh * 0.6;
   if (k > 1) { sparks(_tmp, 0xffe040, 8, 0.9); return; }
   sparks(_tmp, 0x9ab0c0, 4, 0.5);
-  if (elapsed - weakT > 8 || elapsed < weakT) { weakT = elapsed; const w = b.shd ? 'escudo' : b.kind === 'boss' ? BOSS[b.bk].weak : 'cav'; if (WEAK_TIP[w]) addFeed('🛡 ' + WEAK_TIP[w]); }
+  if (elapsed - weakT > 8 || elapsed < weakT) { weakT = elapsed; const w = b.shd ? 'escudo' : b.kind === 'boss' ? BOSS[b.bk].weak : ''; if (WEAK_TIP[w]) addFeed('🛡 ' + WEAK_TIP[w]); }
 }
 
 // ================= ATAQUE AÉREO: mini avião a cada 30 s =================
