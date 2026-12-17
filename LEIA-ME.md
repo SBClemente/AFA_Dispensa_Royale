@@ -111,6 +111,13 @@ sudo ufw allow 8080/tcp
 - **DOGFIGHT**: combate aéreo entre jogadores noutro mapa, a **Sala 1** (sala de aula com 7 filas de bancadas em 2 blocos). Antes de entrar escolhes a aeronave (teclas 1–9 ou clique; ao fim de uns segundos escolhe sozinho) e nasces já dentro dela, estacionada numa bancada longe dos outros. Não há ejeção: ser abatido (ou cair) é morrer, e o abate vai para o último que te acertou. Ao renascer escolhes outra vez, mas não podes repetir a da vida anterior. Duração e quadro como no Deathmatch, e as vitórias contam para o campeão da sala. Os postos (Elo) só contam no Deathmatch.
 - **GUN RACE**: só jogadores, como no Deathmatch, mas cada abate passa-te para a arma seguinte: **AK-47 → G36 → G3 → Benelli Supernova → Scorpion Evo 3 → AWP → USP → Mauser C96 → Glock 18 → espada longa → faca**. Quem fizer o último abate com a faca ganha logo a ronda (como o Arms Race do CS). A faca (3) está sempre à mão: matar alguém à facada também te faz subir e rouba-lhe um nível. Não há troca de arma, avião nem caixa da AWP. Se o relógio acabar antes, ganha quem estiver no nível mais alto (depois abates). O nível de cada um aparece no quadro; não conta para os postos (Elo). Duração escolhida ao criar (10 min por defeito).
 
+## Vida, cobertura e tamanho
+- **Barras de vida**: a tua é a barra fina em baixo ao centro. Ao apontares a um adversário, ou ao acertares-lhe, o nome e a vida dele aparecem por cima da tua e somem 1,5 s depois. A lista à direita só mostra colegas.
+- **Cobertura**: com um móvel inteiro entre ti e a explosão (ataque aéreo, mísseis, rockets, bombas e balas explosivas) o dano é 0 e aparece "COBERTURA". Se se vir parte do corpo, o dano é normal. Os rockets do ataque aéreo rebentam no primeiro móvel que encontram.
+- O servidor não conhece os mapas: quem calcula a cobertura é o jogo (quem dispara ou, no ataque aéreo, quem é atingido).
+- **Tamanho**: jogadores, bots e aliados estão à escala 1,2 (de pé 12 cm, agachado 7,4 cm, deitado 3,6 cm). Muda-se em `BODY`, igual em `src/game.html` e `server/server.js`.
+- **SAIR PARA O MENU** a meio de uma partida pede confirmação; no fim da ronda sai logo.
+
 ## Armas
 | Arma | Tipo | Dano (corpo) | Cadência | Carregador | Recarga |
 |---|---|---|---|---|---|
