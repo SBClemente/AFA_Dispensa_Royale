@@ -14,7 +14,7 @@ const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 3, MAX_ROOMS = 20, MAX_MSG = 2
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
 // eventos do mundo que só o anfitrião da sala pode mandar
-const HOST_EVENTS = new Set(['shot', 'throw', 'scream', 'raid', 'feed', 'win', 'reset', 'cargo']);
+const HOST_EVENTS = new Set(['shot', 'throw', 'scream', 'raid', 'feed', 'win', 'reset', 'cargo', 'zone', 'zc', 'kz', 'sp']); // zone/zc/kz/sp: zonas no chão, kamikazes e faíscas do RAID
 
 const clients = new Map(); // todos os ligados (id -> cliente)
 const rooms = new Map();   // id -> { id, name, clients: Map, hostId, round }

@@ -25,7 +25,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #hpWrap,#foeWrap{position:relative;height:6px;border-radius:3px;overflow:hidden;background:rgba(0,0,0,.6);box-shadow:0 0 0 1px rgba(0,0,0,.7)}
 #foe{position:absolute;left:0;right:0;bottom:calc(100% + 7px);text-align:center;font-size:13px;font-weight:bold;line-height:1.3;color:#fff;text-shadow:1px 1px 0 #000;white-space:nowrap;opacity:0}#foeWrap{height:4px;margin-top:2px}#foeBar{display:block;height:100%;background:#ff4a3a}
 #hpWrap i{position:absolute;left:0;top:0;bottom:0;width:100%}#hpLag{background:#ffe9a0}#hpBar{background:var(--hc)}
-#bossWrap:after,#chipWrap:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 55%),repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.55) calc(10% - 2px) 10%)}
+#bossWrap:after,#boss2Wrap:after,#chipWrap:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 55%),repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.55) calc(10% - 2px) 10%)}
 #hpTxt{position:absolute;right:calc(100% + 7px);top:50%;transform:translateY(-50%);font:bold 13px "Courier New",monospace;color:#fff;text-shadow:1px 1px 0 #000}
 #hpBox.hit #hpBar{background:#fff}#hpBox.low #hpWrap{animation:hpLow .8s ease-in-out infinite}#hpBox.low #hpTxt{color:#ff5a48}
 @keyframes hpLow{50%{box-shadow:0 0 0 2px #ff3b30}}
@@ -67,11 +67,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #board i,#tabB i{display:inline-block;width:10px;height:10px;margin-right:6px}
 #board .crown,#tabB .crown{margin-left:6px;color:#ffd23a;text-shadow:0 0 6px #ffb000}
 #board td.w,#tabB td.w{color:#ffd23a;font-weight:bold}
-#boss{--bc:#ff6ad5;position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(46vw,300px);text-align:center;font-size:13px;font-weight:bold;letter-spacing:2px;text-shadow:1px 1px 0 #000;color:var(--bc)}
-#bossWrap{position:relative;height:9px;border:2px solid #fff;box-shadow:0 0 0 1px #000;background:#301028;margin-top:3px}
-#bossBar{height:100%;width:100%;background:linear-gradient(var(--bc),color-mix(in srgb,var(--bc) 45%,#000))}
+#boss,#boss2{--bc:#ff6ad5;position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(46vw,300px);text-align:center;font-size:13px;font-weight:bold;letter-spacing:2px;text-shadow:1px 1px 0 #000;color:var(--bc)}
+#boss2{top:58px}
+#boss.vul #bossWrap,#boss2.vul #boss2Wrap{border-color:#fff27a;box-shadow:0 0 8px 2px #fff27a}
+#boss.shd #bossWrap,#boss2.shd #boss2Wrap{border-color:#c890ff;box-shadow:0 0 8px 2px #c890ff}
+#bossWrap,#boss2Wrap{position:relative;height:9px;border:2px solid #fff;box-shadow:0 0 0 1px #000;background:#301028;margin-top:3px}
+#bossBar,#boss2Bar{height:100%;width:100%;background:linear-gradient(var(--bc),color-mix(in srgb,var(--bc) 45%,#000))}
 #vagaTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;white-space:pre;font-size:clamp(18px,3.8vw,30px);font-weight:bold;letter-spacing:3px;text-shadow:2px 2px 0 #000;color:var(--vc,#fff);pointer-events:none}
 #vagaTxt small{display:block;font-size:.5em;letter-spacing:2px;color:#fff;margin-top:4px}
+#bonus{position:absolute;left:50%;top:41%;transform:translateX(-50%);text-align:center;font-weight:bold;letter-spacing:2px;text-shadow:1px 1px 0 #000;color:#ffd23a;pointer-events:auto}
+#bonus .bt{font-size:14px;margin-bottom:6px}#bonus .bt small{display:block;font-size:11px;color:#fff;letter-spacing:1px}
+#bonus .bl{display:flex;gap:8px;justify-content:center}
+#bonus button{width:min(28vw,170px);padding:8px 6px;font:inherit;font-size:12px;letter-spacing:1px;color:#fff;background:rgba(0,0,0,.65);border:2px solid #fff;box-shadow:0 0 0 1px #000;cursor:pointer;text-shadow:1px 1px 0 #000}
+#bonus button b{display:block;font-size:20px;color:#ffd23a}#bonus button i{display:block;font-style:normal;font-weight:normal;font-size:11px;color:#ddd;letter-spacing:0;margin-top:4px}
+#bonus button:hover,#bonus button:focus{border-color:#ffd23a}
 #scream small{display:block;font-size:.55em;letter-spacing:1px;color:#fff}
 #scream{position:absolute;left:50%;top:38%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:clamp(16px,3.4vw,26px);font-weight:bold;color:#ff6ad5;text-shadow:2px 2px 0 #000;letter-spacing:2px}
 #hitm{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0}
@@ -305,7 +314,7 @@ html,body{overscroll-behavior:none}
 #ovStart,.ov{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
 #feed,#allies,#micTxt{margin-left:var(--sl)}
 #radar,#fps,#keysHud,#count,#players{margin-right:var(--sr)}
-#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#tdmHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
+#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#tdmHud,#boss,#boss2,#chipHud,#tabB,#killcam{margin-top:var(--st)}
 #fps,#keysHud,#micTxt,#lockHint,#hpBox,#wpnTxt,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
@@ -349,7 +358,7 @@ html,body{overscroll-behavior:none}
 @media (max-height:500px),(max-width:900px){
   .ov table,#tabB#tabB table{font-size:12px;margin:4px auto 8px}#board td,#board th,#tabB td,#tabB th,#lbTab td,#lbTab th{padding:3px 7px}
   .touch #radar{width:104px;height:104px;top:54px}.touch #players{top:162px;font-size:11px}.touch #count{font-size:15px}
-  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpBox{bottom:46px;width:min(150px,30vw)}.touch #foe{font-size:12px}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
+  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss,.touch #boss2{width:min(26vw,200px);top:46px}.touch #boss2{top:78px}.touch #hpBox{bottom:46px;width:min(150px,30vw)}.touch #foe{font-size:12px}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
   .touch #chipHud{width:min(34vw,240px);font-size:11px;top:78px}
   .touch #fhud{font-size:11px}.touch #fhSpd{right:84px}.touch #fhAlt{left:84px}.touch #fhG{right:84px}.touch #fhThr{left:84px;width:40px}
 }
@@ -423,6 +432,8 @@ html,body{overscroll-behavior:none}
   <div id="keysHud" hidden></div><div id="micTxt" hidden>🎙 MICRO (M)</div>
   <div id="dcTxt" hidden></div>
   <div id="boss"><span id="bossName">BERTS</span><div id="bossWrap"><div id="bossBar"></div></div></div>
+  <div id="boss2" hidden><span id="boss2Name">BERTS</span><div id="boss2Wrap"><div id="boss2Bar"></div></div></div>
+  <div id="bonus" hidden></div>
   <div id="raid" hidden>ATAQUE AÉREO!</div>
   <div id="vagaTxt" hidden></div>
   <div id="scream" hidden>A BERTS VAI BERRAR!<small>SALTA por cima da onda · abriga-te atrás de um móvel · ou ergue o escudo</small></div>
@@ -511,7 +522,7 @@ html,body{overscroll-behavior:none}
       <div id="lbHome">
         <h2>ESCOLHE O MODO</h2>
         <div id="modeTiles">
-          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de robôs, zombies, militares, demónios e anjos, cada uma com o seu boss.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de 8 fações (robôs, zombies, militares, demónios, anjos, aliens, cavaleiros e insetos), cada uma com o seu boss.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
@@ -537,7 +548,7 @@ html,body{overscroll-behavior:none}
     </div>
   </div>
   <div id="help" hidden>
-    <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (robôs, zombies, militares, demónios, anjos) traz o seu boss; às vezes aparece a BERTS</div>
+    <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (robôs, zombies, militares, demónios, anjos, aliens, cavaleiros, insetos) traz o seu boss; na última vêm dois. Entre vagas escolhes um bónus; às vezes aparece a BERTS</div>
     <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta stamina) · C/Ctrl agachar · Z/X deitar · Tab quadro · H mostrar/esconder controlos · M micro on/off (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · F lanterna | N visão noturna · espaço saltar · no RAID: Q ou clique na roda escudo, e fica ao pé de um colega abatido para o reviver</span></div>
     <div><b>ARMA</b>Headshot ×2 · perde força à distância · sobreaquece aos 30 tiros</div>
     <div><b>ALIADOS</b>Bots (Texas, Clems, Mats, Carms) completam a equipa até 4. Fica 3 s ao pé de um colega ou aliado caído para o reviver</div>
@@ -562,6 +573,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>RAID: fações novas, bosses com fases, modificadores e bónus · 17/12</h3><ul><li><b>Três fações novas</b>: <b>aliens</b> (rápidos, saltam para cima de ti e cospem ácido), <b>cavaleiros</b> com magia (os de escudo aguentam os tiros de frente; os magos disparam rajadas roxas) e <b>insetos</b> gigantes (aranhas que correm para ti e vespas que pairam, em maior número).</li><li><b>Bosses novos</b>: a <b>RAINHA-MÃE</b> põe ovos que chocam aliens e está protegida enquanto houver ovos; o <b>REI-FEITICEIRO</b> chama raios para onde estás e teletransporta-se; a <b>ARANHA-RAINHA</b> lança teias que te prendem e chama a ninhada.</li><li><b>Todos os bosses mudam aos 50% e aos 25% da vida</b> (fase 2 e 3): ficam mais rápidos e ganham um truque novo.</li><li><b>Pontos fracos</b>: o EXTERMINADOR só leva dano a sério nas costas (núcleo laranja) e o ARCANJO só fica vulnerável enquanto cura. Faíscas amarelas = acertaste no ponto fraco; cinzentas = protegido.</li><li><b>Arena</b>: o SENHOR DO INFERNO deixa fogo no chão, a ABOMINAÇÃO poças de ácido e o GENERAL chama ataques aéreos.</li><li><b>Vaga 10</b>: chegam <b>dois bosses</b> ao mesmo tempo.</li><li><b>Modificadores de vaga</b> (a partir da 3.ª, nem sempre): escuridão, chuva ácida, frenesim, blindados, kamikaze e nevoeiro.</li><li><b>Bónus entre vagas</b>: escolhe 1 de 3 (teclas 1/2/3, toque ou D-pad ← ↑ →): vida, dano, velocidade, regeneração, vampiro, pele dura ou fôlego. Ficam até ao fim do raid.</li></ul></article>
   <article><h3>Frota 2: dano visível, balas incendiárias, barragem do Chipmunk · 17/12</h3><ul><li><b>Chipmunk redesenhado</b>: capota estreita e alta, canopy de estufa com 6 aros, deriva arredondada De Havilland, pontas de asa redondas, escape comprido e pitot. O <b>botão direito</b> faz um tonneau e dispara uma <b>barragem de 6 mísseis guiados</b>, alternados entre os 2 inimigos mais perto.</li><li><b>Buff</b>: pesados com mais vida e blindagem, curvam mais depressa, .50 mais forte, 6 bombas, e voam <b>muito devagar sem entrar em perda</b>; helicópteros mais rápidos, blindados e com flares; Epsilon mais rápido, com 6 rockets SNEB e flares. O GAU-8 do A-10 continua sempre a arma mais forte.</li><li><b>F-16</b>: tubeira com pétalas, interior a brilhar, diamantes de choque e clarão da pós-combustão.</li><li><b>Balas explosivas e incendiárias</b>: brasas a arder, rebentamentos maiores no chão que abanam um pouco a vista, e podem pegar fogo à aeronave atingida.</li><li><b>Dano visível</b>: queimaduras, buracos com o metal à vista e chapas arrancadas a 75%, 50% e 25% de vida, também nos aviões dos outros. Na Sala 1 as <b>cadeiras já não batem</b> nos aviões.</li></ul></article>
   <article><h3>Frota mais real e voo sem frustração · 17/12</h3><ul><li><b>Voar no quarto e nas casas de banho</b>: cada aeronave tem velocidade e raio de curva à medida do mapa (os pesados e o F-16 já dão a volta ao quarto) e o corredor das casas de banho só recebe aeronaves que lá cabem.</li><li><b>Assistência anti-choque</b> em todos os modos: o nariz desvia-se sozinho de móveis, paredes e teto, as asas inclinadas já não raspam nas mesas e o choque de raspão é suave em todos os mapas.</li><li><b>F-16AM mais fiel</b>: cinzentos reais, canopy dourada, antenas IFF do MLU, pitot, depósitos de 370 gal, um só M61 na asa esquerda, FBW que não deixa entrar em perda e <b>Auto-GCAS</b> (recupera sozinho perto do chão).</li><li><b>Chipmunk</b> cinzento e amarelo, com uma hipótese rara (8%) da pintura azul do 70.º aniversário. O Q dispara <b>2 mísseis guiados, um para cada inimigo</b> à frente (no RAID também aos bots).</li><li><b>Cabine</b>: força G (respiração do piloto, fato anti-G, vista a escurecer acima de ~6 G), avisos PULL UP, STALL, MISSILE, GEAR, BINGO e WARNING com voz (só vozes do próprio aparelho) e um HUD de voo pequeno com nós, pés, G e motor.</li></ul></article>
   <article><h3>Aliados à medida da sala · 17/12</h3><ul><li>No RAID, os <b>bots aliados</b> só completam a equipa até 4: a solo tens 3, com 2 jogadores na sala 2 e com 3 jogadores 1. Se alguém entra, sai um aliado; se alguém sai, volta um.</li><li><b>Reviver também os aliados</b>: fica 3 s ao pé de um aliado abatido ou KO e ele levanta-se. Os que ficarem caídos voltam na vaga seguinte.</li><li>Um <b>✚ verde</b> marca cada colega abatido e cada aliado caído: vê-se através das paredes e também aparece no radar (na borda, se estiver longe).</li><li>Os <b>recordes</b> ficam só com os do RAID: os do antigo co-op foram apagados.</li></ul></article>
