@@ -2559,6 +2559,28 @@ function reviveTick(dt) {
   } else REV.peers.clear();
   if (revEl.textContent !== txt) revEl.textContent = txt;
   revEl.hidden = !txt;
+  revMarks();
+}
+// ícone ✚ por cima de cada colega abatido e de cada bot aliado caído (vê-se através das paredes e cresce com a distância), também no radar
+const revTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 32; const g = cv.getContext('2d');
+  g.fillStyle = '#0b2a12'; g.fillRect(10, 2, 12, 28); g.fillRect(2, 10, 28, 12); g.fillStyle = '#40ff70'; g.fillRect(12, 4, 8, 24); g.fillRect(4, 12, 24, 8);
+  const t = new T.CanvasTexture(cv); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; return t; })();
+const REV_MK = [];
+function revDown(cb) { // colegas abatidos e aliados caídos que se podem reviver: cb(posição)
+  if (isFFA() || !RND || RND.over) return;
+  if (NET.on) for (const p of NET.peers.values()) if (p.st === 'dead') cb(p.pos);
+  for (const a of allies) if (!a.off && (a.dead || a.ko > 0)) cb(a.pos);
+}
+function revMarks() {
+  let n = 0;
+  if (state === 'play' || state === 'spec') revDown((pos) => {
+    let s = REV_MK[n++];
+    if (!s) { s = new T.Sprite(new T.SpriteMaterial({ map: revTex, depthTest: false, depthWrite: false, fog: false, transparent: true })); s.renderOrder = 9; scene.add(s); REV_MK.push(s); }
+    const k = Math.max(1, Math.min(10, camera.position.distanceTo(pos) / 0.5)); // longe continua do mesmo tamanho no ecrã
+    s.scale.set(0.03 * k, 0.03 * k, 1); s.position.set(pos.x, pos.y + 0.08 + 0.015 * k + Math.sin(elapsed * 5) * 0.006 * k, pos.z);
+    s.material.opacity = 0.7 + 0.3 * Math.sin(elapsed * 6); s.visible = true;
+  });
+  for (let i = n; i < REV_MK.length; i++) REV_MK[i].visible = false;
 }
 function vagaFx(dt) { if (VAGA.bannerT > 0 && (VAGA.bannerT -= dt) <= 0) vagaEl.hidden = true; }
 function vagaCleared() { return VAGA.ph === 3 ? VAGA_N : Math.max(0, VAGA.w - (VAGA.ph === 0 ? 0 : 1)); } // vagas limpas até agora
@@ -5612,6 +5634,12 @@ function radarDraw() {
   for (const b of bots) if (b.alive) dot(b.pos.x, b.pos.y, b.pos.z, b.big ? b.css : '#ff3030', b.big ? 6 : 4);
   if (NET.on) for (const p of NET.peers.values()) if (p.st === 'play' || p.st === 'dead') dot(p.pos.x, p.pos.y, p.pos.z, p.st === 'dead' ? '#555' : p.color, 4.5);
   if (CHIP.state === 'parked') dot(chip.position.x, chip.position.y, chip.position.z, '#7fd8ff', 5.5);
+  revDown((pos) => { // ✚ verde nos caídos para reviver; fora do alcance fica na borda do radar
+    let [px, py] = tx(pos.x, pos.z); const dx = px - RAD_PX, dy = py - RAD_PX, d = Math.hypot(dx, dy), m = RAD_PX - 8;
+    if (d > m) { px = RAD_PX + dx / d * m; py = RAD_PX + dy / d * m; }
+    g.fillStyle = '#0b2a12'; g.fillRect(px - 2.5, py - 6.5, 5, 13); g.fillRect(px - 6.5, py - 2.5, 13, 5);
+    g.fillStyle = Math.floor(elapsed * 4) % 2 ? '#40ff70' : '#b8ffc8'; g.fillRect(px - 1.5, py - 5.5, 3, 11); g.fillRect(px - 5.5, py - 1.5, 11, 3);
+  });
   for (const h of HEALS) dot(h.x, h.y, h.z, '#40ff70', 3);
   if (CARGO.crate === 'ground' || CARGO.crate === 'fall') dot(crate.position.x, crate.position.y, crate.position.z, '#ffd23a', 5);
   if (CARGO.on) dot(c130.position.x, P.pos.y, c130.position.z, '#cfd6c0', 5);
