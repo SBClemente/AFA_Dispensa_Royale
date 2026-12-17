@@ -32,7 +32,7 @@ sudo ufw allow 8080/tcp
 ```
 
 ## 3. Ver quem entra e quem está a jogar
-- No terminal do servidor aparece tudo: quem entra/sai, quem morreu e porquê, quem abateu a Berts, rondas ganhas.
+- No terminal do servidor aparece tudo: quem entra/sai, quem morreu e porquê, que bosses caíram, vagas e raids ganhos.
 - `http://<ip>:8080/status` — carga do PC (CPU, RAM, temperatura, rede, lag) + salas e jogadores (atualiza sozinha).
 - `http://<ip>:8080/status.json` — o mesmo em JSON (CPU/RAM/temp/rede/lag, salas, K/D/A, anfitrião ⚑, piloto ✈, timer FFA, uptime).
 - **Monitor no terminal** (no Lenovo, com o servidor manual ou via systemd):
@@ -56,8 +56,8 @@ sudo ufw allow 8080/tcp
 - Aberto com duplo clique (sem servidor), o jogo continua a dar para jogar sozinho sem conta.
 
 ## Jogadores e convites
-- O painel **JOGADORES** mostra todas as contas: online primeiro, depois o último acesso. Estado: No Menu, Em Co-op, Em Free for all, Em Deathmatch, Em Dogfight, Em Gun Race, Em Payload ou Offline (há X).
-- **Convidar** alguém online: aparece-lhe um aviso com som e o botão **ACEITAR E ENTRAR** (tecla J a meio do jogo). Se não estiveres numa sala, abre-se uma co-op.
+- O painel **JOGADORES** mostra todas as contas: online primeiro, depois o último acesso. Estado: No Menu, Em Raid, Em Free for all, Em Deathmatch, Em Dogfight, Em Gun Race, Em Payload ou Offline (há X).
+- **Convidar** alguém online: aparece-lhe um aviso com som e o botão **ACEITAR E ENTRAR** (tecla J a meio do jogo). Se não estiveres numa sala, abre-se um RAID.
 - **Convidar** alguém offline: o convite espera 15 min no servidor e o link é copiado para colares numa mensagem (`/?join=<sala>&from=<nome>`).
 - Links diretos: `/?join=coop`, `/?join=ffa` (free for all), `/?join=tdm` (deathmatch 2v2), `/?join=gun`, `/?join=pay` ou `/?join=air` entram logo numa sala desse modo.
 - **Avisos no telemóvel (opcional)**: instala a app [ntfy](https://ntfy.sh), subscreve um tópico difícil de adivinhar e escreve-o em **Definições**. Os convites feitos quando estás offline chegam lá (no máximo 1 por minuto). Quem souber o tópico consegue ler os avisos.
@@ -95,9 +95,12 @@ sudo ufw allow 8080/tcp
 - Tab (manter) quadro ao vivo · M micro on/off · ESC pausa: volume de efeitos, volume do Game Chat, sensibilidade (desde 0,05) e SAIR PARA O MENU
 
 ## Modos (salas separadas)
-- **CO-OP**: todos contra os bots e a Berts. Zero fogo amigo (cliente e servidor). Ataques aéreos de 20 em 20 s.
+- **RAID** (id interno `coop`, antes chamado co-op; `/?join=raid` também serve): todos juntos contra **10 vagas** de bots. Zero fogo amigo (cliente e servidor). Ataques aéreos de 20 em 20 s.
+  Cada vaga é de uma fação (as 5 baralhadas, duas voltas): **robôs** (rajadas de laser azul), **zombies** (correm para ti e vomitam de perto), **militares**, **demónios** (bolas de fogo) e **anjos** (pairam, raios de luz). Quando restam 30% dos minions chega o **boss** da fação: EXTERMINADOR (salvas em leque), ABOMINAÇÃO (persegue, vomita e regenera), GENERAL (chama reforços), SENHOR DO INFERNO (onda de fogo: salta por cima) e ARCANJO (cura os anjos). A **BERTS** é rara: 12% de hipótese por vaga (a partir da 2.ª, no máximo uma vez por raid) de ser ela o boss.
+  Cada vaga é mais forte: mais bots (4 + nº da vaga, +2 por jogador extra, até 15), mais vida, dano, cadência e pontaria; o boss tem mais vida por vaga e por jogador. Limpar uma vaga devolve a vida toda e dá 6 s de pausa. Online, quem foi abatido volta na vaga seguinte; a equipa perde se cair toda ao mesmo tempo e ganha ao limpar a 10.ª vaga.
+  Afinar em `src/game.html`, secção "RAID": `FAC` (fações), `BOSS` (bosses), `VAGA_N`, `VAGA_PAUSE`, `BERTS_P` e `vagaStart()` (quantos bots e vida do boss). O anfitrião decide as vagas e manda o estado no snap (`rw`).
   Um só Chipmunk por sala: o servidor decide quem pilota; os outros veem-no a voar e o avião fica onde ele aterrar.
-  No cartão CO-OP escolhes **1, 2 ou 3 jogadores**: o servidor não deixa entrar mais. A equipa ganha ao eliminar todos os inimigos e perde quando todos os jogadores forem abatidos.
+  No cartão RAID escolhes **1, 2 ou 3 jogadores**: o servidor não deixa entrar mais.
 - **FREE FOR ALL** (`ffa`, antes chamado Deathmatch): todos contra todos, só jogadores, sem bots, sem Berts e sem ataques aéreos (o Chipmunk, a carga e as estações de cura ficam). Renasces em pontos próprios dos jogadores (chão, camas, secretária), não nos dos bots. Duração escolhida ao criar (5, 10, 15, 20 ou 30 min).
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
@@ -156,16 +159,16 @@ Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** 
 - **Dano**: abaixo de 40% de vida o motor perde até 15% de potência e de viragem (HUD: DANIFICADO).
 - **Helicópteros**: efeito de solo (perto do chão descem mais devagar e sobem melhor) e sobem melhor quando já vão a andar.
 
-Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` e `FLEET`; `gearUp`, `gearT` e `brake` em `FM`, `heat` em `GUN`). No co-op o Chipmunk continua a ser o avião da secretária.
+Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` e `FLEET`; `gearUp`, `gearT` e `brake` em `FM`, `heat` em `GUN`). No RAID o Chipmunk continua a ser o avião da secretária.
 
 ## Carga do C-130, AWP e estações de cura (os dois modos)
 - Aos 45 s (e 60 s depois de cada caixa ser apanhada) passa um **C-130 da FAP** que larga uma caixa de paraquedas na cama 1, na cama 2 ou na secretária (aparece no radar a amarelo).
-- Quem lhe tocar primeiro fica com a **AWP**: substitui a arma principal até morreres. Um tiro mata (a Berts aguenta 3). Sem mira é muito imprecisa; com mira e parado é certeira. Depois de cada tiro manobra a culatra (1,45 s) e volta à mira sozinha.
+- Quem lhe tocar primeiro fica com a **AWP**: substitui a arma principal até morreres. Um tiro mata (os bosses aguentam vários: 20 de dano cada). Sem mira é muito imprecisa; com mira e parado é certeira. Depois de cada tiro manobra a culatra (1,45 s) e volta à mira sozinha.
 - **Estações de cura** (✚ verdes, também no radar): no chão junto ao roupeiro, no chão a meio do quarto, em cima da cama 2 e em cima do roupeiro. Em cima delas recuperas 10 de vida por segundo.
 - **Cimo do roupeiro**: só lá se chega de Chipmunk. Tem pista marcada (aterra no sentido do comprimento), uma mala e uma caixa como cobertura e uma estação de cura.
 
 ## Vitórias e campeão da sala
-- O quadro (Tab e fim da partida) tem a coluna **V**: vitórias de cada jogador nesta sala (CO-OP: a equipa toda, quando limpa o quarto; DEATHMATCH: acabar em 1.º com pelo menos 1 abate). Sair da sala põe a contagem a zero.
+- O quadro (Tab e fim da partida) tem a coluna **V**: vitórias de cada jogador nesta sala (RAID: a equipa toda, quando limpa as 10 vagas; DEATHMATCH: acabar em 1.º com pelo menos 1 abate). Sair da sala põe a contagem a zero.
 - Quem tem mais vitórias é o **campeão** 👑 (coroa no quadro e no nome; em empate, todos os empatados): aura dourada e **G3 dourada** (o laser em ouro) com disparo cintilante.
 - Nos outros jogadores vê-se a arma que têm na mão.
 - Cada inimigo abatido mostra uma caveira vermelha por cima durante 4 s, que depois desvanece.
@@ -189,12 +192,12 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Trocas**: em Trocas › Nova proposta escolhe um jogador, toca nos teus itens e nos dele (até 12 de cada lado), junta créditos e uma mensagem. Quem recebe vê um número vermelho no botão Arsenal e pode **Aceitar** ou **Recusar**; quem propôs pode **Cancelar**. Ao aceitar, o servidor volta a confirmar que os itens e os créditos ainda existem. As propostas duram 24 h e perdem-se se o servidor reiniciar (os itens nunca se perdem).
 - Fica guardado na conta (`arsenal` em `data/profiles.json`). Afinar raridades, preços e skins em `client/skins.js`; créditos e caixa grátis em `server/inventory.js` (`EARN`, `CRATE_EVERY`).
 
-## Recordes co-op (leaderboard)
+## Recordes RAID (leaderboard)
 
-- Botão **Recordes** no menu: a melhor ronda de cada **conta**, ordenada pelo tempo até o quarto ficar limpo (menos é melhor; empate → mais precisão). Mostra também a precisão nessa ronda, quantos jogadores tinha a equipa e quantas rondas ganhas contaram.
-- O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo na ronda e pára quando a ronda é ganha (todos os bots abatidos). Conta para todos os que jogaram essa ronda, cada um com a sua precisão.
-- No fim da ronda aparece o teu tempo e se foi **novo recorde pessoal** (com a posição na tabela).
-- Fica em `data/profiles.json` (campo `coop` de cada conta). Também em `http://<ip>:8080/leaderboard.json`.
+- Botão **Recordes** no menu: o melhor raid de cada **conta**, ordenado pelas **vagas limpas** (de 10), depois pelo tempo (menos é melhor), depois pela precisão. Mostra também quantos jogadores tinha a equipa e quantos raids contaram.
+- O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo e pára quando o raid acaba (10.ª vaga limpa ou equipa toda abatida). Conta a partir de 1 vaga limpa, também nas derrotas, para todos os que jogaram, cada um com a sua precisão.
+- No fim aparece o teu resultado e se foi **novo recorde pessoal** (com a posição na tabela).
+- Fica em `data/profiles.json` (campo `raid` de cada conta; o antigo `coop`, tempo a limpar o quarto, fica no ficheiro mas já não conta). Também em `http://<ip>:8080/leaderboard.json` (lista `raid`).
 - **Aparelho**: 📱 telemóvel, 💻 PC, 📱💻 os dois na mesma ronda. Aparece nos recordes (com filtro), feitos do dia, perfis, salas e quadros. É o que o próprio jogo indica. Recordes anteriores a este registo mostram "—".
 
 ## Menu: feitos do dia, perfis, dev notes e música
@@ -208,7 +211,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - Death comms: quem te mata ouve-te a volume total durante 2,5 s.
 
 ## Como funciona o online
-- Um dos browsers é o "anfitrião do mundo" (marcado com ⚑): é ele que simula bots, aliados, Berts e avião.
+- Um dos browsers é o "anfitrião do mundo" (marcado com ⚑): é ele que simula bots, bosses, vagas, aliados e avião.
   Se fechar ou esconder a janela, outro jogador passa a anfitrião automaticamente.
   Dica: uma janela ESPECTAR aberta no Lenovo é um bom anfitrião estável.
 - Na pausa (ESC) online o jogo não pára: ficas parado e vulnerável.

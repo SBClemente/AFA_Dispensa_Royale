@@ -157,7 +157,7 @@ function resume(name, token) { // auto-login; usar a sessão renova os 90 dias
 }
 function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((x) => x.h !== h); save(); } }
 function view(key) { // o que o próprio jogador pode ver (sem PIN nem tokens)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.coop || null,
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.raid || null,
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, sec: { code: !!p.recHash, weak: !!p.weak } };
 }
 function add(key, delta) { // estatísticas de carreira
@@ -188,20 +188,22 @@ function setPrefs(key, o) {
   save();
 }
 
-// ---------------- recordes co-op (melhor ronda de cada conta: menos tempo, depois mais precisão) ----------------
-const better = (a, b) => !b || a.t < b.t || (a.t === b.t && a.acc > b.acc);
+// ---------------- recordes do RAID (melhor raid de cada conta: mais vagas limpas, depois menos tempo, depois mais precisão) ----------------
+// Ficam em p.raid / p.raidRuns. Os recordes do antigo co-op (p.coop: tempo a limpar o quarto) ficam no ficheiro mas já não contam.
+// Para o cliente continuam a chamar-se "coop" (coop, coopRuns, mensagem coopRec), que é o id interno do modo.
+const better = (a, b) => !b || a.w > b.w || (a.w === b.w && (a.t < b.t || (a.t === b.t && a.acc > b.acc)));
 function coopTop(n = 25, dev) { // dev: só recordes feitos nesse aparelho
-  return [...profiles.entries()].filter(([, p]) => p.coop && p.coop.t > 0 && (!dev || p.coop.dev === dev))
-    .sort(([, a], [, b]) => a.coop.t - b.coop.t || b.coop.acc - a.coop.acc || String(a.coop.at).localeCompare(String(b.coop.at)))
-    .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, t: p.coop.t, acc: p.coop.acc, n: p.coop.n, runs: p.coopRuns || 1, at: p.coop.at, dev: p.coop.dev || '' }));
+  return [...profiles.entries()].filter(([, p]) => p.raid && p.raid.w > 0 && (!dev || p.raid.dev === dev))
+    .sort(([, a], [, b]) => b.raid.w - a.raid.w || a.raid.t - b.raid.t || b.raid.acc - a.raid.acc || String(a.raid.at).localeCompare(String(b.raid.at)))
+    .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, w: p.raid.w, t: p.raid.t, acc: p.raid.acc, n: p.raid.n, runs: p.raidRuns || 1, at: p.raid.at, dev: p.raid.dev || '' }));
 }
-function coopRun(key, run) { // run = { t (s), acc (%), n (jogadores na ronda), dev }
+function coopRun(key, run) { // run = { w (vagas limpas), t (s), acc (%), n (jogadores), dev }
   const p = profiles.get(key); if (!p) return null;
-  const r = { t: Math.round(run.t * 10) / 10, acc: Math.max(0, Math.min(100, run.acc | 0)), n: Math.max(1, run.n | 0), at: new Date().toISOString() }; if (run.dev) r.dev = run.dev;
-  const best = better(r, p.coop); if (best) p.coop = r;
-  p.coopRuns = (p.coopRuns || 0) + 1; save();
+  const r = { w: Math.max(1, Math.min(10, run.w | 0)), t: Math.round(run.t * 10) / 10, acc: Math.max(0, Math.min(100, run.acc | 0)), n: Math.max(1, run.n | 0), at: new Date().toISOString() }; if (run.dev) r.dev = run.dev;
+  const best = better(r, p.raid); if (best) p.raid = r;
+  p.raidRuns = (p.raidRuns || 0) + 1; save();
   const rank = coopTop(MAX_PROFILES).findIndex((e) => e.key === key) + 1;
-  return { best, rank, prev: best ? null : p.coop };
+  return { best, rank, prev: best ? null : p.raid };
 }
 
 // ---------------- postos (pontos de posto do deathmatch, ver client/ranks.js) ----------------
@@ -218,7 +220,7 @@ function arsenal(key) { // objeto vivo do inventário da conta (criado na 1.ª v
   return p.arsenal;
 }
 function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens, ntfy nem preferências)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.coop || null, coopRuns: p.coopRuns || 0,
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.raid || null, coopRuns: p.raidRuns || 0,
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, dev: p.dev || '', devRounds: p.devRounds || null, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
 }
 const nameOf = (key) => (profiles.get(key) || {}).name || '';

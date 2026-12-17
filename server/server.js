@@ -22,7 +22,7 @@ let nextId = 1, nextRoom = 1, colorI = 0;
 const started = Date.now();
 
 const pvp = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'air' || r.mode === 'gun' || r.mode === 'pay'; // free for all, deathmatch, dogfight, gun race e payload: jogadores contra jogadores, com relógio
-const MODE_NAME = { coop: 'co-op', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload' };
+const MODE_NAME = { coop: 'raid', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload' };
 const isMode = (x) => ['coop', 'ffa', 'tdm', 'air', 'gun', 'pay'].includes(x);
 const mapOf = (mode, m) => (mode === 'pay' || ((mode === 'ffa' || mode === 'tdm' || mode === 'gun') && m === 'wc') ? 'wc' : ''); // mapa a pé (free for all, deathmatch e gun race): '' = quarto, 'wc' = casas de banho e corredor; o payload é sempre nas casas de banho
 const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'tdm' ? 'TDM' : r.mode === 'gun' ? 'GUN' : r.mode === 'pay' ? 'PAY' : 'COOP'); // categoria do log de uma sala
@@ -100,11 +100,11 @@ const server = http.createServer((req, res) => {
   }
   if (url === '/leaderboard.json') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ coop: lbList(100).map(([name, t, acc, n, runs, at, dev]) => ({ name, t, acc, n, runs, at, dev })) }));
+    return res.end(JSON.stringify({ raid: lbList(100).map(([name, t, acc, n, runs, at, dev, w]) => ({ name, w, t, acc, n, runs, at, dev })) }));
   }
   if (url === '/status') {
     const loc = !req.headers['x-forwarded-for'] && isLocal(req.socket.remoteAddress); // os IPs só aparecem a quem abre a página no próprio servidor
-    const tables = [...rooms.values()].map((r) => `<h2>sala "${esc(r.name)}" · ${pvp(r) ? MODE_NAME[r.mode] + (r.over ? ' (acabou)' : ' · faltam ' + Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) + ' s') : 'co-op'} · ronda ${r.round}</h2><table><tr><th>jogador</th><th>estado</th><th>vida</th><th>abates</th><th>mortes</th>${loc ? '<th>IP</th>' : ''}<th>ligado há</th></tr>` +
+    const tables = [...rooms.values()].map((r) => `<h2>sala "${esc(r.name)}" · ${pvp(r) ? MODE_NAME[r.mode] + (r.over ? ' (acabou)' : ' · faltam ' + Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) + ' s') : 'raid'} · ronda ${r.round}</h2><table><tr><th>jogador</th><th>estado</th><th>vida</th><th>abates</th><th>mortes</th>${loc ? '<th>IP</th>' : ''}<th>ligado há</th></tr>` +
       [...r.clients.values()].map((c) => `<tr><td><span style="background:${esc(c.color)}"></span>${esc(c.name)}${DEV_TXT[c.dev] || ''}${c.id === r.hostId ? ' ⚑' : ''}</td>` +
         `<td>${esc(STATE[c.s] || '?')}</td><td>${c.s === 1 ? c.hp : '-'}</td><td>${c.kills}</td><td>${c.deaths}</td>${loc ? `<td>${esc(c.ip)}</td>` : ''}<td>${mins(c.joined)}</td></tr>`).join('') + '</table>').join('');
     const lobby = [...clients.values()].filter((c) => c.ready && !c.room).map((c) => esc(c.name)).join(', ');
@@ -213,16 +213,17 @@ function roundDone(r, winner) { // fim de ronda: conta para quem jogou
     c.played = false; sendStats(c);
   }
 }
-const lbList = (n, dev) => PF.coopTop(n, dev).map((e) => [e.name, e.t, e.acc, e.n, e.runs, String(e.at).slice(0, 10), e.dev]);
-function coopRecords(r) { // fim de uma ronda co-op ganha: tempo da ronda + precisão de cada um que jogou
+const lbList = (n, dev) => PF.coopTop(n, dev).map((e) => [e.name, e.t, e.acc, e.n, e.runs, String(e.at).slice(0, 10), e.dev, e.w]);
+const RAID_N = 10; // vagas do raid (VAGA_N no cliente)
+function coopRecords(r, w) { // fim de um raid (ganho, ou perdido com pelo menos 1 vaga limpa): vagas, tempo e precisão de cada um que jogou
   const t = r.t0 ? (Date.now() - r.t0) / 1000 : 0, who = [...r.clients.values()].filter((c) => c.played), out = [];
-  if (t < 3 || !who.length) return out;
+  if (t < 3 || !who.length || w < 1) return out;
   for (const c of who) {
-    const acc = c.sf ? Math.round(100 * c.sh / c.sf) : 0, msg = { t: 'coopRec', time: Math.round(t * 10) / 10, acc, n: who.length };
+    const acc = c.sf ? Math.round(100 * c.sh / c.sf) : 0, msg = { t: 'coopRec', w, time: Math.round(t * 10) / 10, acc, n: who.length };
     if (c.acct) {
-      const res = PF.coopRun(c.acct, { t, acc, n: who.length, dev: c.rdev });
-      if (res) { msg.best = res.best; msg.rank = res.rank; if (res.prev) msg.prev = [res.prev.t, res.prev.acc]; }
-      if (res && res.best) L.info('COOP', `🏆 [${r.name}] ${c.name}: novo recorde pessoal ${msg.time} s · ${acc}% (#${res.rank})`);
+      const res = PF.coopRun(c.acct, { w, t, acc, n: who.length, dev: c.rdev });
+      if (res) { msg.best = res.best; msg.rank = res.rank; if (res.prev) msg.prev = [res.prev.t, res.prev.acc, res.prev.w]; }
+      if (res && res.best) L.info('COOP', `🏆 [${r.name}] ${c.name}: novo recorde pessoal no raid ${w}/${RAID_N} vagas em ${msg.time} s · ${acc}% (#${res.rank})`);
     } else msg.guest = 1;
     out.push([c, msg]);
   }
@@ -481,7 +482,7 @@ function onMsg(c, txt) {
   }
   if (m.t === 'invite') return invite(c, clean(m.name, 12, ''));
   if (m.t === 'ntfy') return PF.setNtfy(c.acct, m.topic) ? toast(c, PF.ntfyOf(c.acct) ? 'Avisos no telemóvel ligados.' : 'Avisos no telemóvel desligados.') : toast(c, 'Tópico inválido: usa letras, números, - e _ (até 64).', 1);
-  if (m.t === 'lb') return send(c, { t: 'lb', dev: devOf(m), list: lbList(25, devOf(m)) }); // recordes co-op (também no menu)
+  if (m.t === 'lb') return send(c, { t: 'lb', dev: devOf(m), list: lbList(25, devOf(m)) }); // recordes do raid (também no menu)
   if (m.t === 'feats') return send(c, DY.feats()); // feitos do dia + recordes de sempre
   if (m.t === 'prof') { // perfil público de um jogador (lista JOGADORES): carreira, hoje e arsenal, sem PIN, tokens nem ntfy
     const key = PF.keyOf(clean(m.name, 12, '')), v = PF.pub(key); if (!v) return toast(c, 'Esse jogador já não existe.', 1);
@@ -547,8 +548,9 @@ function onMsg(c, txt) {
       }
       if (m.e === 'win' && !r.wonRound) { // uma vitória por ronda
         const ok = m.ok === 1; r.wonRound = true; if (ok) for (const o of r.clients.values()) if (o.played) o.wins++;
-        L.info('COOP', `★★ [${r.name}] ronda ${r.round}: ${ok ? 'vitória da equipa' : 'derrota (equipa abatida)'}`);
-        const recs = ok ? coopRecords(r) : []; // quarto limpo (equipa ganhou): conta para os recordes
+        const w = ok ? RAID_N : Math.max(0, Math.min(RAID_N - 1, m.w | 0)); // vagas limpas (o anfitrião conta)
+        L.info('COOP', `★★ [${r.name}] raid ${r.round}: ${ok ? 'RAID COMPLETO' : 'derrota (equipa abatida)'} · ${w}/${RAID_N} vagas`);
+        const recs = coopRecords(r, w); // conta para os recordes a partir de 1 vaga limpa
         roundDone(r, ok ? 'team' : null); toRoom(r, m, c); pushWins(r);
         for (const [o, msg] of recs) if (!o.dead) send(o, msg);
         break;
