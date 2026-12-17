@@ -197,6 +197,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #topBar h1{font:bold 26px "Courier New",monospace;letter-spacing:2px;text-shadow:2px 2px 0 #a0201a}
 #topBar .sub{margin:0;letter-spacing:2px;font-size:11px}
 #topBar nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+/* Museu dos Créditos (easter egg): só uma faixa por cima da cena 3D */
+#muHud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:1px 1px 0 #000}
+#muHud b{position:absolute;left:12px;top:12px;font-size:15px;letter-spacing:2px;color:#e0b44a}
+#muHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:12px;opacity:.85;white-space:nowrap}
+#muFps{position:absolute;right:10px;bottom:6px;font-size:12px;color:#7f7}
+#btnMuExit{position:absolute;right:10px;top:8px;pointer-events:auto}
 .pill{font-weight:600;font-size:12px;padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid #9fd27a;color:#9fd27a}
 .pill.off{border-color:#888;color:#bbb}.pill.room{border-color:#ffd23a;color:#ffd23a}
 .panel{background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:16px}
@@ -486,6 +492,8 @@ html,body{overscroll-behavior:none}
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
 
+<div id="muHud" hidden><b>MUSEU DOS CRÉDITOS</b><span id="muHint"></span><span id="muFps"></span><button id="btnMuExit">✕ SAIR</button></div>
+
 <div id="ovStart" class="ov">
   <header id="topBar">
     <div><h1>QUARTO 1:18</h1><div class="sub">OPERAÇÃO DISPENSA ROYALE</div></div>
@@ -499,6 +507,7 @@ html,body{overscroll-behavior:none}
       <button id="btnHelp" class="ghost">Como jogar</button>
       <button id="btnSet" class="ghost">Definições</button>
       <button id="btnLogout" class="ghost">Sair da conta</button>
+      <button id="btnCred" class="ghost">Créditos</button>
     </nav>
   </header>
   <section id="gate" class="panel" hidden>

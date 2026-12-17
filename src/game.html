@@ -2187,7 +2187,7 @@ let sens = 1, lastMX = -1, lastMY = -1, mouseIn = false;
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('mousemove', (e) => {
   mouseIn = true;
-  if (state !== 'play' || IS_TOUCH_ACTIVE || P.afk) { lastMX = e.clientX; lastMY = e.clientY; return; }
+  if ((state !== 'play' && state !== 'museum') || IS_TOUCH_ACTIVE || P.afk) { lastMX = e.clientX; lastMY = e.clientY; return; } // museu: o rato livre também olha
   let dx = 0, dy = 0;
   if (locked || typeof e.movementX === 'number') { dx = e.movementX || 0; dy = e.movementY || 0; } // deltas brutos
   else if (lastMX >= 0) { dx = e.clientX - lastMX; dy = e.clientY - lastMY; }
@@ -8401,13 +8401,313 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     if (hit(9)) { if (document.exitPointerLock && locked) document.exitPointerLock(); else pause(); } // Start = ESC
   } else {
     if (PAD.held.size || PAD.fire || PAD.mv) padRelease();
-    if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
+    if (state === 'museum') { MU.pad[0] = lx; MU.pad[1] = ly; MU.pad[2] = rx; MU.pad[3] = ry; if (hit(1) || hit(9)) museumExit(); } // museu: analógicos andam/olham, B/Start sai
+    else if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
       if (hit(0) || hit(15)) padTap('Space'); if (hit(14)) padTap('ArrowLeft');
       if (hit(1) || hit(9)) padTap('Escape');
     } else { if (MENU.open) PAD.inMenu = true; padMenu(g, hit, dt); }
   }
   for (let i = 0; i < btn.length; i++) prev[i] = b(i);
 }
+
+// ================= MUSEU DOS CRÉDITOS (easter egg: botão CRÉDITOS do menu) =================
+// cena local à parte, sem sala online: constrói-se na 1.ª visita e fica guardada. Tudo procedural (canvas + caixas):
+// paredes, chão e luz "cozidos" em texturas (MeshBasic, sem custo de luzes); só os bonecos, molduras e o Chipmunk levam luz real
+const MU = { on: false, scene: null, pos: new T.Vector3(), save: null, dist: 0, side: 1, bob: 0, snd: null, tch: new Map(), mx: 0, mz: 0, pad: [0, 0, 0, 0], hint: '', fps: '', plane: null };
+const MU_X = 1.1, MU_Z = 0.65, MU_H = 0.46, MU_EYE = CFG.eye; // meia-largura, meia-profundidade, pé-direito
+const MU_PX = [-0.75, -0.25, 0.25, 0.75]; // retratos na parede norte
+const MU_DEVS = [ // títulos curtos (ESTADO.md): os quatro são DEVs
+  ['João Teixeira', 'joaooctaviot', 'DEV · Conceito e protótipo original', '#1f3a6b'],
+  ['Simão Clemente', 'SBClemente', 'DEV · Dono do repositório (PRs e servidor no Lenovo)', '#6b1f2a'],
+  ['Miguel Matias', 'Miguel-Matias', 'DEV · Programador (modos, armas, comandos, documentação)', '#1f4d3a'],
+  ['Pedro Carmo', 'Pedro14Carmo', 'DEV · Programador (progressão e economia)', '#3b2f5c']
+];
+const MU_FONT = '"Courier New",Courier,monospace';
+function muWrap(g, txt, x, y, maxW, lh) { // escreve com quebra de linha; devolve o y seguinte
+  let line = '';
+  for (const w of txt.split(' ')) {
+    const t = line ? line + ' ' + w : w;
+    if (line && g.measureText(t).width > maxW) { g.fillText(line, x, y); y += lh; line = w; } else line = t;
+  }
+  if (line) { g.fillText(line, x, y); y += lh; }
+  return y;
+}
+function muPool(g, x, y, rx, ry, a) { // poça de luz quente (luz de galeria cozida na textura)
+  g.save(); g.translate(x, y); g.scale(1, ry / rx);
+  const r = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  r.addColorStop(0, `rgba(255,236,200,${a})`); r.addColorStop(0.55, `rgba(255,220,170,${a * 0.35})`); r.addColorStop(1, 'rgba(255,220,170,0)');
+  g.fillStyle = r; g.globalCompositeOperation = 'lighter'; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
+}
+function muPlane(w, h, W, H, draw, basic) { // plano com textura desenhada em canvas (sem luz: texto sempre legível)
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: canvasTex(W, H, draw), toneMapped: false, ...basic }));
+  MU.scene.add(m); return m;
+}
+function muWallTex(g, W, H, base, top) { // estuque com degradê (mais escuro junto ao teto) e lambrim azul FAP com filete dourado
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, top); gr.addColorStop(0.45, base); gr.addColorStop(1, base);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const R = rng(W + H); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(0,0,0,${R() * 0.05})`; g.fillRect(R() * W, R() * H, 2, 2); }
+  const wy = H * (1 - 0.055 / MU_H); g.fillStyle = '#1c2a4a'; g.fillRect(0, wy, W, H - wy);
+  g.fillStyle = '#b8923a'; g.fillRect(0, wy - 3, W, 3); g.fillStyle = '#0c1222'; g.fillRect(0, H - 4, W, 4);
+}
+function museumBuild() {
+  const S = MU.scene = new T.Scene(); S.background = new T.Color(0x07070a);
+  const sx = (x, W) => (x + MU_X) / (2 * MU_X) * W, sy = (y, H) => (MU_H - y) / MU_H * H;
+  // --- paredes (u=0 à esquerda de quem olha para elas) ---
+  const wall = (w, W, H, draw, x, z, ry) => { const m = muPlane(w, MU_H, W, H, draw); m.position.set(x, MU_H / 2, z); m.rotation.y = ry; };
+  wall(2 * MU_X, 2048, 428, (g, W, H) => { // norte: os retratos, parede vinho de museu
+    muWallTex(g, W, H, '#5a1d22', '#2a0e11');
+    for (const x of MU_PX) muPool(g, sx(x, W), sy(0.25, H), 190, 230, 0.55);
+    g.fillStyle = '#d8b25a'; g.font = 'bold 30px ' + MU_FONT; g.textAlign = 'center'; g.fillText('A U T O R E S   ·   D E V S', W / 2, sy(0.395, H));
+  }, 0, -MU_Z, 0);
+  wall(2 * MU_Z, 1280, 452, (g, W, H) => { // este: parede de agradecimento
+    muWallTex(g, W, H, '#25344f', '#10182a'); muPool(g, W / 2, sy(0.25, H), 640, 260, 0.35);
+  }, MU_X, 0, -Math.PI / 2);
+  wall(2 * MU_Z, 1280, 452, (g, W, H) => { // oeste: porta de saída
+    muWallTex(g, W, H, '#5e574d', '#2c2722'); muPool(g, W / 2, sy(0.3, H), 300, 200, 0.2);
+    const dx = W / 2, dw = W * 0.1, dt = sy(0.31, H), db = sy(0.0, H);
+    g.fillStyle = '#b8923a'; g.fillRect(dx - dw - 8, dt - 8, dw * 2 + 16, db - dt + 8);
+    g.fillStyle = '#3a2418'; g.fillRect(dx - dw, dt, dw * 2, db - dt);
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3;
+    for (const s of [-1, 1]) for (const k of [0, 1]) { const x0 = dx + s * dw * 0.12 + (s < 0 ? -dw * 0.8 : 0), y0 = dt + 18 + k * (db - dt) * 0.48; g.strokeRect(x0, y0, dw * 0.68, (db - dt) * 0.42); }
+    g.fillStyle = '#e0b44a'; g.fillRect(dx - 16, sy(0.13, H), 10, 30); g.fillRect(dx + 6, sy(0.13, H), 10, 30);
+  }, -MU_X, 0, Math.PI / 2);
+  wall(2 * MU_X, 2048, 428, (g, W, H) => { // sul: emblema da FAP e placas de apoio
+    muWallTex(g, W, H, '#5e574d', '#2c2722');
+    muPool(g, W / 2, sy(0.24, H), 230, 190, 0.3); for (const x of [-0.55, 0.55]) muPool(g, (MU_X - x) / (2 * MU_X) * W, sy(0.12, H), 150, 120, 0.18);
+  }, 0, MU_Z, Math.PI);
+  // --- teto: caixotões escuros e claraboia ao centro ---
+  const ceil = muPlane(2 * MU_X, 2 * MU_Z, 1024, 606, (g, W, H) => {
+    g.fillStyle = '#211d1a'; g.fillRect(0, 0, W, H); g.strokeStyle = '#141110'; g.lineWidth = 10;
+    for (let x = 0; x <= W; x += W / 11) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 0; y <= H; y += H / 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    const s = g.createLinearGradient(0, H * 0.4, 0, H * 0.6); s.addColorStop(0, '#4a4540'); s.addColorStop(0.5, '#e8e0cf'); s.addColorStop(1, '#4a4540');
+    g.fillStyle = s; g.fillRect(W * 0.12, H * 0.42, W * 0.76, H * 0.16);
+  });
+  ceil.position.y = MU_H; ceil.rotation.x = Math.PI / 2;
+  // --- soalho encerado: tábuas + luz cozida (poças por baixo dos focos, cantos escuros); brilho real com Phong ---
+  const floor = new T.Mesh(new T.PlaneGeometry(2 * MU_X, 2 * MU_Z), new T.MeshPhongMaterial({ shininess: 70, specular: 0x5a4a38,
+    map: canvasTex(1536, 908, (g, W, H) => {
+      const R = rng(118), NR = 46, ph = H / NR;
+      for (let r = 0; r < NR; r++) for (let x = -R() * 300; x < W; ) {
+        const L = 150 + R() * 150, c = 0.78 + R() * 0.22, y = r * ph;
+        g.fillStyle = `rgb(${(150 * c) | 0},${(96 * c) | 0},${(54 * c) | 0})`; g.fillRect(x, y, L, ph);
+        g.strokeStyle = 'rgba(60,32,14,.22)'; g.lineWidth = 1;
+        for (let k = 0; k < 3; k++) { const gy = y + 3 + R() * (ph - 6); g.beginPath(); g.moveTo(x, gy); g.bezierCurveTo(x + L * 0.3, gy + R() * 6 - 3, x + L * 0.7, gy + R() * 6 - 3, x + L, gy); g.stroke(); }
+        g.fillStyle = 'rgba(25,12,5,.7)'; g.fillRect(x, y, 2, ph); x += L;
+      }
+      g.fillStyle = 'rgba(25,12,5,.55)'; for (let r = 0; r <= NR; r++) g.fillRect(0, r * ph, W, 1.5);
+      const v = g.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, W * 0.62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+      g.fillStyle = v; g.fillRect(0, 0, W, H);
+      const fz = (z) => (z + MU_Z) / (2 * MU_Z) * H;
+      for (const x of MU_PX) muPool(g, sx(x, W), fz(-0.56), 130, 90, 0.3);
+      muPool(g, W / 2, H / 2, 300, 300, 0.25); muPool(g, W * 0.96, H / 2, 140, 330, 0.2);
+    }) }));
+  floor.rotation.x = -Math.PI / 2; S.add(floor);
+  // --- peças sólidas: molduras/metais (Phong) e madeira/tecido (Lambert), cada grupo numa só malha ---
+  const met = new Geo(), sol = new Geo(), glow = new Geo(), GOLD = 0xc9a24a, BRASS = 0xb08d3c;
+  MU_PX.forEach((x, i) => {
+    const z0 = -MU_Z, y0 = 0.085, y1 = 0.31, hw = 0.1, d = 0.05, t = 0.013;
+    sol.box(x - hw, y0, z0, x + hw, y1, z0 + 0.004, MU_DEVS[i][3]);                                   // fundo de veludo
+    met.box(x - hw, y0, z0, x + hw, y0 + t, z0 + d, GOLD).box(x - hw, y1 - t, z0, x + hw, y1, z0 + d, GOLD); // moldura funda
+    met.box(x - hw, y0, z0, x - hw + t, y1, z0 + d, GOLD).box(x + hw - t, y0, z0, x + hw, y1, z0 + d, GOLD);
+    met.box(x - 0.045, y1 + 0.012, z0, x + 0.045, y1 + 0.02, z0 + 0.034, BRASS);                          // luz de quadro
+    met.box(x - 0.003, y1, z0, x + 0.003, y1 + 0.014, z0 + 0.006, BRASS);
+    glow.box(x - 0.04, y1 + 0.009, z0 + 0.02, x + 0.04, y1 + 0.012, z0 + 0.032, 0xfff0c8);
+    met.box(x - 0.094, 0.026, z0, x + 0.094, 0.078, z0 + 0.004, BRASS);                                  // base da placa
+  });
+  for (let k = 0; k < 5; k++) { const x = -1.0 + k * 0.5; met.cyl('y', x, 0.036, -0.44, 0.006, 0.072, BRASS, 10).cyl('y', x, 0.074, -0.44, 0.009, 0.008, BRASS, 10).cyl('y', x, 0.001, -0.44, 0.016, 0.003, BRASS, 12); }
+  sol.cyl('x', 0, 0.062, -0.44, 0.0035, 2.0, 0x8a1420, 6);                                             // cordão de veludo
+  met.box(MU_X - 0.016, 0.055, -0.515, MU_X, 0.415, 0.515, GOLD);                                       // moldura do painel
+  // bancos de museu (couro escuro, pés cromados) virados para os retratos
+  for (const x of [-0.5, 0.5]) {
+    sol.box(x - 0.12, 0.034, 0.24, x + 0.12, 0.046, 0.31, 0x2a1d18);
+    for (const s of [-1, 1]) met.box(x + s * 0.1 - 0.004, 0, 0.245, x + s * 0.1 + 0.004, 0.034, 0.305, 0x9aa0a6);
+  }
+  // pedestal do Chipmunk (mármore azul, tampo claro) e haste
+  sol.box(-0.12, 0, -0.12, 0.12, 0.062, 0.12, 0x34487a).box(-0.13, 0.062, -0.13, 0.13, 0.072, 0.13, 0xd9d2c4);
+  met.cyl('y', 0, 0.12, 0, 0.004, 0.1, 0x9aa0a6, 8);
+  // emblema da FAP (Cruz de Cristo) na parede sul
+  const ez = MU_Z - 0.003, ey = 0.24;
+  sol.cyl('z', 0, ey, ez, 0.075, 0.004, 0x1c2a4a, 24);
+  sol.box(-0.055, ey - 0.014, ez - 0.008, 0.055, ey + 0.014, ez - 0.002, 0xc8102e).box(-0.014, ey - 0.055, ez - 0.008, 0.014, ey + 0.055, ez - 0.002, 0xc8102e);
+  for (const s of [-1, 1]) { sol.box(s * 0.055 - 0.008, ey - 0.026, ez - 0.008, s * 0.055 + 0.008, ey + 0.026, ez - 0.002, 0xc8102e); sol.box(-0.026, ey + s * 0.055 - 0.008, ez - 0.008, 0.026, ey + s * 0.055 + 0.008, ez - 0.002, 0xc8102e); }
+  sol.box(-0.04, ey - 0.004, ez - 0.01, 0.04, ey + 0.004, ez - 0.008, 0xf4f4f0).box(-0.004, ey - 0.04, ez - 0.01, 0.004, ey + 0.04, ez - 0.008, 0xf4f4f0);
+  for (const x of [-0.55, 0.55]) met.box(x - 0.1, 0.085, MU_Z - 0.004, x + 0.1, 0.155, MU_Z, BRASS);
+  S.add(new T.Mesh(met.build(), std(new T.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x8a7650 }))));
+  S.add(new T.Mesh(sol.build(), std(new T.MeshLambertMaterial({ vertexColors: true }))));
+  S.add(new T.Mesh(glow.build(), new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
+  // --- retratos: bonecos em Grande Uniforme (mesma malha/material do vestiário, partilhados) ---
+  const gu = RUFA.build(T, 'grande_uniforme');
+  MU_PX.forEach((x, i) => { const m = new T.Mesh(gu.geo, gu.mat); m.scale.setScalar(1.4); m.position.set(x, 0.098, -MU_Z + 0.026); m.rotation.y = (i % 2 ? -1 : 1) * 0.22; S.add(m); });
+  // --- placas dos DEVs (latão gravado) ---
+  MU_DEVS.forEach(([name, gh, role], i) => {
+    const p = muPlane(0.18, 0.045, 1024, 256, (g, W, H) => {
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#e6c574'); gr.addColorStop(0.5, '#c9a24a'); gr.addColorStop(1, '#9c7a2e');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H); g.strokeStyle = '#6e5420'; g.lineWidth = 8; g.strokeRect(8, 8, W - 16, H - 16);
+      g.textAlign = 'center'; g.fillStyle = '#2a1c08';
+      g.font = 'bold 64px ' + MU_FONT; g.fillText(name.toUpperCase(), W / 2, 76);
+      g.font = 'bold 34px ' + MU_FONT; g.fillStyle = '#4a3410'; g.fillText('@' + gh, W / 2, 120);
+      g.font = 'bold 38px ' + MU_FONT; g.fillStyle = '#2a1c08'; muWrap(g, role, W / 2, 172, W - 56, 42);
+    });
+    p.position.set(MU_PX[i], 0.052, -MU_Z + 0.0045);
+  });
+  // --- parede de agradecimento: história curta + beta testers ---
+  const panel = muPlane(1.0, 0.34, 2048, 696, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#16213d'); gr.addColorStop(1, '#0c1326');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H); g.strokeStyle = '#b8923a'; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
+    g.textAlign = 'center'; g.fillStyle = '#e0b44a'; g.font = 'bold 64px ' + MU_FONT; g.fillText('QUARTO 1:18 — OPERAÇÃO DISPENSA ROYALE', W / 2, 104);
+    g.fillStyle = '#efe6d2'; g.font = 'bold 40px ' + MU_FONT;
+    let y = muWrap(g, 'Começou a 14 de dezembro de 2026 como um protótipo simples: um FPS à escala 1:18 dentro de um quarto da academia, para jogar a partir de um link. ' +
+      'Em poucos dias passou a projeto de equipa no GitHub: servidor na rede local, RAID co-op contra a Berts, Deathmatch, Dogfight na Sala 1 com a frota da FAP, ' +
+      'contas, arsenal, postos e voz por proximidade. Feito por quatro DEVs: João Teixeira, Simão Clemente, Miguel Matias e Pedro Carmo.', W / 2, 168, W - 150, 50);
+    y += 26; g.fillStyle = '#e0b44a'; g.font = 'bold 46px ' + MU_FONT; g.fillText('UM OBRIGADO ESPECIAL AOS BETA TESTERS', W / 2, y);
+    y += 78; g.fillStyle = '#ffffff'; g.font = 'bold 66px ' + MU_FONT; g.fillText('JOÃO BERLIM  ·  PEDRO BERNARDO  ·  JOÃO BELO', W / 2, y);
+    y += 58; g.fillStyle = '#c9c0ae'; g.font = 'bold 32px ' + MU_FONT; g.fillText('Por cada bug encontrado, cada ronda jogada e cada ideia que tornou o jogo melhor.', W / 2, y);
+  });
+  panel.position.set(MU_X - 0.019, 0.235, 0); panel.rotation.y = -Math.PI / 2;
+  // --- placas discretas na parede sul: assistência e atribuições ---
+  const small = (x, title, lines) => {
+    const p = muPlane(0.19, 0.06, 1024, 324, (g, W, H) => {
+      g.fillStyle = '#cfc4aa'; g.fillRect(0, 0, W, H); g.strokeStyle = '#8f7434'; g.lineWidth = 6; g.strokeRect(6, 6, W - 12, H - 12);
+      g.textAlign = 'center'; g.fillStyle = '#6e5420'; g.font = 'bold 40px ' + MU_FONT; g.fillText(title, W / 2, 62);
+      g.fillStyle = '#2b2520'; g.font = 'bold 30px ' + MU_FONT; let y = 112; for (const l of lines) y = muWrap(g, l, W / 2, y, W - 60, 38);
+    });
+    p.position.set(x, 0.12, MU_Z - 0.0045); p.rotation.y = Math.PI;
+  };
+  small(0.55, 'ASSISTÊNCIA DE PROGRAMAÇÃO', ['Claude (Anthropic)']);
+  small(-0.55, 'ATRIBUIÇÕES', ['Three.js r149 · MIT · © three.js authors', 'Chipmunk 1319 «70 Aniversário» · fotos públicas do scramble.nl', 'Jogo: CC BY-NC 4.0']);
+  // placa do pedestal (virada para a entrada) e sinal de saída
+  const pp = muPlane(0.17, 0.04, 1024, 240, (g, W, H) => {
+    g.fillStyle = '#d9d2c4'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.fillStyle = '#1c2a4a';
+    g.font = 'bold 54px ' + MU_FONT; g.fillText('DHC-1 CHIPMUNK · 1319', W / 2, 86); g.font = 'bold 36px ' + MU_FONT; g.fillText('Pintura comemorativa', W / 2, 146); g.fillText('«70 Aniversário» · FAP', W / 2, 192);
+  });
+  pp.position.set(-0.1215, 0.033, 0); pp.rotation.y = -Math.PI / 2;
+  const ex = muPlane(0.1, 0.03, 400, 120, (g, W, H) => { g.fillStyle = '#0f7a3a'; g.fillRect(0, 0, W, H); g.fillStyle = '#eaffef'; g.font = 'bold 54px ' + MU_FONT; g.textAlign = 'center'; g.fillText('SAÍDA', W / 2, 62); g.font = 'bold 30px ' + MU_FONT; g.fillText('ESC · B', W / 2, 102); });
+  ex.position.set(-MU_X + 0.004, 0.36, 0); ex.rotation.y = Math.PI / 2;
+  // --- Chipmunk azul do 70.º aniversário a rodar devagar sobre o pedestal ---
+  const ck = FLEET.find((f) => f.id === 'chip').V.quarto, lv = (ck.liv && ck.liv[1]) || ck;
+  const pl = MU.plane = new T.Group(); pl.position.set(0, 0.215, 0); pl.rotation.z = 0.12;
+  pl.add(new T.Mesh(lv.parked || lv.geo, std(new T.MeshLambertMaterial({ vertexColors: true })))); if (lv.glass) pl.add(new T.Mesh(lv.glass, glassMat));
+  S.add(pl);
+  // --- feixes de luz suaves (aditivos, a desvanecer: sem custo de luz real) ---
+  const beam = (r, h, from, to, k) => {
+    const g = new T.ConeGeometry(r, h, 14, 1, true); g.translate(0, -h / 2, 0); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const f = Math.max(0, 1 - p.getZ(i) / h) * k; c.push(f, f * 0.9, f * 0.7); }
+    g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
+    m.position.copy(from); m.lookAt(to); S.add(m);
+  };
+  for (const x of MU_PX) beam(0.085, 0.24, new T.Vector3(x, 0.326, -MU_Z + 0.028), new T.Vector3(x, 0.09, -MU_Z + 0.004), 0.16);
+  beam(0.26, 0.44, new T.Vector3(0, MU_H, 0), new T.Vector3(0, 0, 0), 0.06);
+  // --- luz real (poucas): enche os bonecos, metais e o brilho do soalho ---
+  S.add(new T.HemisphereLight(0xfff1dc, 0x3a3028, 0.8));
+  const sun = new T.DirectionalLight(0xffe9cc, 0.7); sun.position.set(0.3, 1, 1); S.add(sun);
+  for (const [x, z, i] of [[0, 0, 1.1], [-0.5, -0.3, 0.6], [0.5, -0.3, 0.6]]) { const l = new T.PointLight(0xffe2b0, i, 0.95, 1); l.position.set(x, 0.4, z); S.add(l); }
+  S.updateMatrixWorld(true);
+}
+// --- áudio: vácuo (drone grave e abafado) + passos nítidos com eco de galeria; grafo próprio, desligado ao sair ---
+function muAudio() {
+  SFX.init(); const c = SFX.ctx; if (!c || !SFX.noiseBuf) return null;
+  const t = c.currentTime, out = c.createGain(), src = [];
+  out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(0.9 * VOL.sfx, t, 0.5); out.connect(c.destination);
+  const sr = c.sampleRate, n = (sr * 1.7) | 0, ir = c.createBuffer(2, n, sr); // sala grande e vazia: pré-atraso, 2 ecos de parede e cauda escura
+  for (let k = 0; k < 2; k++) {
+    const d = ir.getChannelData(k); let lp = 0;
+    for (let i = 0; i < n; i++) { const s = i / sr; if (s < 0.022) continue; lp += (Math.random() * 2 - 1 - lp) * (0.18 + 0.5 * Math.exp(-s * 5)); d[i] = lp * Math.exp(-(s - 0.022) * 3.4); }
+    for (const [s, a] of [[0.061 + k * 0.007, 0.55], [0.118 - k * 0.009, 0.35]]) d[(s * sr) | 0] += a;
+  }
+  const conv = c.createConvolver(), wet = c.createGain(); conv.buffer = ir; wet.gain.value = 0.42; conv.connect(wet); wet.connect(out);
+  const lp = c.createBiquadFilter(), dr = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 170; lp.Q.value = 0.8; dr.gain.value = 0.34; lp.connect(dr); dr.connect(out);
+  const osc = (type, f, g, to) => { const o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.value = f; v.gain.value = g; o.connect(v); v.connect(to); o.start(t); src.push(o); return o; };
+  osc('sine', 41, 0.9, lp); osc('sine', 41.7, 0.7, lp); osc('sawtooth', 55, 0.3, lp); osc('sawtooth', 55.35, 0.25, lp);
+  const nz = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain(); nz.buffer = SFX.noiseBuf; nz.loop = true; nf.type = 'lowpass'; nf.frequency.value = 260; ng.gain.value = 0.5;
+  nz.connect(nf); nf.connect(ng); ng.connect(lp); nz.start(t); src.push(nz);
+  const lfo = (f, g, to) => { const o = c.createOscillator(), v = c.createGain(); o.frequency.value = f; v.gain.value = g; o.connect(v); v.connect(to); o.start(t); src.push(o); };
+  lfo(0.07, 55, lp.frequency); lfo(0.11, 0.08, dr.gain); // a sala "respira" devagar
+  return { c, out, conv, src };
+}
+function muStep(side, run) { // salto no soalho encerado: estalido do tacão + baque grave, seco e com eco
+  const S = MU.snd; if (!S) return; const c = S.c, t = c.currentTime, k = run ? 1.25 : 1;
+  const pan = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (pan.pan) pan.pan.value = side * 0.18;
+  pan.connect(S.out); pan.connect(S.conv);
+  const n = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+  n.buffer = SFX.noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 2200 + Math.random() * 700; bp.Q.value = 1.4;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5 * k, t + 0.003); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  n.connect(bp); bp.connect(g); g.connect(pan); n.start(t, Math.random() * 0.8, 0.09);
+  const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.07);
+  og.gain.setValueAtTime(0.55 * k, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.09); o.connect(og); og.connect(pan); o.start(t); o.stop(t + 0.1);
+  o.onended = () => pan.disconnect();
+}
+function muAudioOff() {
+  const S = MU.snd; MU.snd = null; if (!S) return;
+  S.out.gain.cancelScheduledValues(S.c.currentTime); S.out.gain.setTargetAtTime(0, S.c.currentTime, 0.05);
+  setTimeout(() => { for (const s of S.src) { try { s.stop(); } catch (e) { /* já parou */ } } S.out.disconnect(); S.conv.disconnect(); }, 350);
+}
+function museumEnter() {
+  if (state !== 'menu' || MU.on) return;
+  if (!MU.scene) museumBuild();
+  SFX.init(); musicStop(); hideOverlays();
+  MU.save = [P.yaw, P.pitch]; P.yaw = -Math.PI / 2 + 0.35; P.pitch = -0.04;
+  MU.pos.set(-1.0, 0, 0.12); MU.dist = 0.09; MU.bob = 0; MU.mx = MU.mz = 0; MU.pad.fill(0); MU.tch.clear(); MU.hint = '';
+  state = 'museum'; MU.on = true; $('muHud').hidden = false;
+  MU.snd = muAudio();
+}
+function museumExit(forced) { // forced: o jogo mudou de estado sozinho (ex.: a ronda online começou)
+  if (!MU.on) return;
+  MU.on = false; $('muHud').hidden = true; muAudioOff(); MU.tch.clear();
+  for (const k in keys) keys[k] = false;
+  if (forced) return;
+  if (MU.save) { P.yaw = MU.save[0]; P.pitch = MU.save[1]; }
+  state = 'menu'; $('ovStart').hidden = false; menuMusicKick();
+}
+function muCollide(p) {
+  const r = 0.04;
+  p.x = Math.max(-MU_X + r, Math.min(MU_X - 0.05, p.x)); p.z = Math.max(-0.41, Math.min(MU_Z - r, p.z)); // cordão à frente dos retratos
+  for (const b of [[-0.13, -0.13, 0.13, 0.13], [-0.62, 0.24, -0.38, 0.31], [0.38, 0.24, 0.62, 0.31]]) { // pedestal e bancos
+    const cx = Math.max(b[0], Math.min(b[2], p.x)), cz = Math.max(b[1], Math.min(b[3], p.z)), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+    if (d < r) { if (d > 1e-6) { p.x = cx + dx / d * r; p.z = cz + dz / d * r; } else p.x = b[0] - r; }
+  }
+}
+function museumUpdate(dt) {
+  if (!$('ovStart').hidden) { museumExit(); return; } // algo voltou a abrir o menu
+  edgeLook(dt);
+  const [px, pz, rx, ry] = MU.pad;
+  if (rx || ry) { P.yaw -= rx * Math.abs(rx) * dt * 3.2 * sens; P.pitch -= ry * Math.abs(ry) * dt * 2.2 * sens; }
+  P.pitch = Math.max(-1.2, Math.min(1.2, P.pitch));
+  let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + MU.mx + px;
+  let mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + MU.mz + pz;
+  const L = Math.hypot(mx, mz); if (L > 1) { mx /= L; mz /= L; }
+  const run = !!(keys.ShiftLeft || keys.ShiftRight), sp = run ? 0.7 : 0.42, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+  const ox = MU.pos.x, oz = MU.pos.z;
+  MU.pos.x += (mx * cy + mz * sy) * sp * dt; MU.pos.z += (-mx * sy + mz * cy) * sp * dt; muCollide(MU.pos);
+  const mv = Math.hypot(MU.pos.x - ox, MU.pos.z - oz);
+  if (mv > 1e-5) { MU.bob += mv * 26; if ((MU.dist += mv) >= 0.12) { MU.dist = 0; MU.side = -MU.side; muStep(MU.side, run); } } else MU.dist = Math.max(MU.dist, 0.09);
+  camera.position.set(MU.pos.x, MU_EYE + Math.abs(Math.sin(MU.bob)) * 0.0016, MU.pos.z);
+  camera.rotation.set(P.pitch, P.yaw, 0);
+  if (MU.plane) MU.plane.rotation.y += dt * 0.25;
+  const h = IS_TOUCH_ACTIVE ? 'esquerda: andar · direita: olhar' : PAD.on ? 'analógico esq. andar · dir. olhar · B sair' : 'WASD andar · Shift correr · rato/bordas olhar · ESC sair';
+  if (h !== MU.hint) { MU.hint = h; $('muHint').textContent = h; }
+  if (fpsEl.textContent !== MU.fps) { MU.fps = fpsEl.textContent; $('muFps').textContent = MU.fps; }
+}
+$('btnCred').addEventListener('click', museumEnter);
+$('btnMuExit').addEventListener('click', () => museumExit());
+addEventListener('keydown', (e) => { if (state === 'museum' && e.code === 'Escape') { e.preventDefault(); museumExit(); } });
+// telemóvel: metade esquerda = joystick, metade direita = olhar (o painel de toque do jogo fica escondido)
+canvas.addEventListener('touchstart', (e) => {
+  if (state !== 'museum') return; e.preventDefault();
+  for (const t of e.changedTouches) MU.tch.set(t.identifier, { x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, stick: t.clientX < innerWidth / 2 });
+}, { passive: false });
+canvas.addEventListener('touchmove', (e) => {
+  if (state !== 'museum') return; e.preventDefault();
+  for (const t of e.changedTouches) {
+    const o = MU.tch.get(t.identifier); if (!o) continue;
+    if (o.stick) { MU.mx = Math.max(-1, Math.min(1, (t.clientX - o.x0) / 50)); MU.mz = Math.max(-1, Math.min(1, (t.clientY - o.y0) / 50)); }
+    else { P.yaw -= (t.clientX - o.x) * 0.006 * sens; P.pitch -= (t.clientY - o.y) * 0.006 * sens; }
+    o.x = t.clientX; o.y = t.clientY;
+  }
+}, { passive: false });
+const muTouchEnd = (e) => { for (const t of e.changedTouches) { const o = MU.tch.get(t.identifier); if (o && o.stick) MU.mx = MU.mz = 0; MU.tch.delete(t.identifier); } };
+canvas.addEventListener('touchend', muTouchEnd); canvas.addEventListener('touchcancel', muTouchEnd);
 
 // ================= LOOP PRINCIPAL =================
 const clock = new T.Clock();
@@ -8573,7 +8873,7 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
   const fps = fpsT.length > 1 ? (fpsT.length - 1) * 1000 / (now - fpsT[0]) : 0;
   fpsEl.textContent = 'FPS ' + Math.round(fps) + (resScale < 1 ? ' · res ' + Math.round(resScale * 100) + '%' : '');
   fpsEl.style.color = fps >= 55 ? '#7f7' : fps >= 40 ? '#ff7' : '#f77';
-  if (state === 'play') { // resolução adaptativa
+  if (state === 'play' || state === 'museum') { // resolução adaptativa
     if (fps < 55) { lowT += win; highT = 0; } else if (fps >= 59) { highT += win; lowT = 0; } else { lowT = highT = 0; }
     if (lowT >= 1.5 && resScale > RES_MIN) { resScale = Math.max(RES_MIN, resScale - 0.1); resize(); lowT = 0; }
     if (highT >= 6 && resScale < 1) { resScale = Math.min(1, resScale + 0.1); resize(); highT = 0; }
@@ -8617,6 +8917,8 @@ function frame() {
   if (state === 'play') localUpdate(dt);
   else if (state === 'dead') updateDeathCam(dt);
   else if (state === 'spec') updateSpec(dt);
+  else if (state === 'museum') museumUpdate(dt);
+  if (MU.on && state !== 'museum') museumExit(true); // a ronda começou (ou outro ecrã) com o museu aberto
   reviveTick(dt); // RAID online: reviver colegas ao pé do corpo
   if (worldRunning()) worldUpdate(dt);
   if (state === 'menu') { // câmara de apresentação
@@ -8636,7 +8938,7 @@ function frame() {
   postMat.uniforms.time.value = elapsed % 60;
   renderer.setRenderTarget(rt);
   renderer.clear();
-  renderer.render(scene, camera);
+  renderer.render(state === 'museum' ? MU.scene : scene, camera);
   if (state === 'play' && CHIP.state !== 'flying') { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);
