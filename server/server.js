@@ -40,7 +40,7 @@ const GUN_N = 11;
 const FLEET_N = 10, CT_MS = 45000;
 const CT_WC = [0, 1, 2, 3, 4, 9]; // casas de banho (corredor de 1,6 m): só aeronaves que dão meia-volta lá dentro (sem os quadrimotores/bimotores de transporte)
 function newCt(r) { const L = r.map === 'wc' ? CT_WC : null; let k; do k = L ? L[Math.floor(Math.random() * L.length)] : Math.floor(Math.random() * FLEET_N); while (k === r.ct); r.ct = k; r.ctAt = Date.now() + CT_MS; return k; }
-const coopMax = (m) => ([1, 2, 3].includes(m.max) ? m.max : 0); // lotação pedida no co-op (0 = tanto faz)
+const coopMax = (m) => ([1, 2, 3, 4].includes(m.max) ? m.max : 0); // lotação pedida no co-op (0 = tanto faz)
 // altura do boneco por postura (0 de pé, 1 agachado, 2 deitado), igual a STANCE em src/game.html; folga para o arredondamento
 const BODY = 1.2, STANCE_H = [0.105, 0.0651, 0.0315].map((h) => h * BODY), STANCE_MS = 300;
 function hitOk(t, y) { // o tiro acertou a uma altura onde o alvo tem corpo? (a postura anterior ainda vale 300 ms, pelo atraso da rede)

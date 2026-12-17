@@ -3464,10 +3464,10 @@ function humanGeo(shirt, pants, hair, extra) {
 // bots de apoio do RAID (17/12, Miguel: "de acordo com os jogadores, sem personagens fictícios"): o mesmo boneco e a mesma arma laser
 // de um jogador, com farda diferente; disparam rajadas, procuram sítio com linha de tiro e vão reviver quem está caído
 const ALLY_DEFS = [
-  { name: 'BOT 1', css: '#7fd8ff', type: 'gun', outfit: 'campanha', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
-  { name: 'BOT 2', css: '#9fe070', type: 'gun', outfit: 'tripulante', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
-  { name: 'BOT 3', css: '#ffd23a', type: 'gun', outfit: 'desporto', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
-  { name: 'BOT 4', css: '#ff9a6a', type: 'gun', outfit: 'servico_interno', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
+  { name: 'BOT 1', css: '#7fd8ff', type: 'gun', outfit: 'campanha', dmg: 0.55, range: 3.0, cd: 1.5, speed: 0.95, scale: 1 },
+  { name: 'BOT 2', css: '#9fe070', type: 'gun', outfit: 'tripulante', dmg: 0.55, range: 3.0, cd: 1.5, speed: 0.95, scale: 1 },
+  { name: 'BOT 3', css: '#ffd23a', type: 'gun', outfit: 'desporto', dmg: 0.55, range: 3.0, cd: 1.5, speed: 0.95, scale: 1 },
+  { name: 'BOT 4', css: '#ff9a6a', type: 'gun', outfit: 'servico_interno', dmg: 0.55, range: 3.0, cd: 1.5, speed: 0.95, scale: 1 },
 ];
 const allyMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const auraTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
@@ -3484,9 +3484,11 @@ const allies = ALLY_DEFS.map((d, i) => {
     pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028 * BODY, h: CFG.ph, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
 });
-// RAID: bots aliados só para completar a equipa: TEAM_N lugares, menos os jogadores que estão na sala (a solo: 3; com 2 jogadores: 2; com 3: 1)
+// RAID: bots de apoio só para completar a equipa escolhida no cartão do RAID (Equipa 1-4, Miguel 17/12): lugares menos os jogadores que estão na sala
+// (equipa de 3 a solo: 2 bots; com 2 jogadores: 1; equipa de 1: nenhum)
 const TEAM_N = 4;
-function allyN() { return Math.max(0, TEAM_N - (NET.on ? NET.peers.size + 1 : 1)); }
+function teamN() { const v = NET.on ? TDM.max : +((document.querySelector('#modeTiles .mode.coop select') || {}).value || 0); return v >= 1 && v <= TEAM_N ? v : 3; }
+function allyN() { return Math.max(0, Math.min(allies.length, teamN() - (NET.on ? NET.peers.size + 1 : 1))); }
 function allyVis(a) { const on = !a.off; a.mesh.visible = a.tag.visible = on; if (!on) a.aura.visible = a.zzz.visible = false; }
 function allySync() { // anfitrião / offline, a cada frame: alguém entrou ou saiu da sala -> sai ou entra um aliado
   const n = allyN();
@@ -3657,7 +3659,7 @@ function allyGun(a, t, d, dt) { // rajadas de 3 com a arma laser; falham mais ao
   else if (a.cd <= 0) { a.bq = 2; a.bqT = 0.11; a.cd = a.def.cd * (0.85 + Math.random() * 0.3); }
   else return;
   const from = _tmp.set(a.pos.x + Math.sin(a.yaw) * 0.03, a.pos.y + a.h * 0.72, a.pos.z + Math.cos(a.yaw) * 0.03);
-  const acc = Math.max(0.35, (t.big ? 0.92 : 0.82) - d * 0.12), hit = Math.random() < acc;
+  const acc = Math.max(0.2, (t.big ? 0.62 : 0.5) - d * 0.12), hit = Math.random() < acc; // ao nível de um jogador médio (Miguel: "acertam tudo")
   const to = _tmp2.set(t.pos.x, t.pos.y + t.hh * (0.35 + Math.random() * 0.4), t.pos.z);
   if (!hit) to.x += (Math.random() - 0.5) * 0.2, to.y += (Math.random() - 0.5) * 0.1, to.z += (Math.random() - 0.5) * 0.2;
   spawnBeam(from, to, 0x40f0ff, 0.0035); SFX.laser(Math.max(0.08, 1 - from.distanceTo(P.pos) / 3) * 0.5);
@@ -3687,7 +3689,7 @@ function updateAllies(dt) {
       placeAlly(a, dt); continue;
     }
     a.retarget -= dt;
-    if (a.ground && (a.retarget <= 0 || (a.target && !a.target.alive))) { a.retarget = 1.2 + Math.random() * 0.4; a.target = chooseTarget(a); }
+    if (a.ground && (a.retarget <= 0 || (a.target && !a.target.alive))) { a.retarget = 1.2 + Math.random() * 0.4; const was = a.target; a.target = chooseTarget(a); if (a.target && a.target !== was) a.cd = Math.max(a.cd, 0.6); } // tempo de reação a um alvo novo
     const t = a.target && a.target.alive ? a.target : null;
     const hero = heroPos(a.pos); let gx = hero.x, gz = hero.z, stop = false;
     const dn = downNear(a), rescue = !!dn; // alguém caído por perto: vai lá reviver (e dispara pelo caminho)
