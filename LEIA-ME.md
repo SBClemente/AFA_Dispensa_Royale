@@ -197,7 +197,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - Botão **Recordes** no menu: o melhor raid de cada **conta**, ordenado pelas **vagas limpas** (de 10), depois pelo tempo (menos é melhor), depois pela precisão. Mostra também quantos jogadores tinha a equipa e quantos raids contaram.
 - O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo e pára quando o raid acaba (10.ª vaga limpa ou equipa toda abatida). Conta a partir de 1 vaga limpa, também nas derrotas, para todos os que jogaram, cada um com a sua precisão.
 - No fim aparece o teu resultado e se foi **novo recorde pessoal** (com a posição na tabela).
-- Fica em `data/profiles.json` (campo `raid` de cada conta; o antigo `coop`, tempo a limpar o quarto, fica no ficheiro mas já não conta). Também em `http://<ip>:8080/leaderboard.json` (lista `raid`).
+- Fica em `data/profiles.json` (campo `raid` de cada conta; os recordes do antigo co-op foram apagados: o servidor limpa o campo `coop` ao arrancar). Também em `http://<ip>:8080/leaderboard.json` (lista `raid`).
 - **Aparelho**: 📱 telemóvel, 💻 PC, 📱💻 os dois na mesma ronda. Aparece nos recordes (com filtro), feitos do dia, perfis, salas e quadros. É o que o próprio jogo indica. Recordes anteriores a este registo mostram "—".
 
 ## Menu: feitos do dia, perfis, dev notes e música
