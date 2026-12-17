@@ -6,7 +6,7 @@ const SK = require('../client/skins.js');
 const PF = require('./profiles'), DY = require('./daily');
 
 const MAX_ITEMS = 400, CRATE_EVERY = 3, TRADE_TTL = 24 * 3600 * 1000, MAX_OUT = 10, MAX_SIDE = 12, MAX_COINS = 1e7;
-const EARN = { kill: 2, round: 10, win: 25, promo: 50 };
+const EARN = { kill: 2, perMin: 4, win: 1.6, loss: 0.8, minRound: 3, maxMin: 30, promo: 50 }; // ronda: perMin por minuto jogado × fator (vitória 1,6 / derrota ou empate 0,8), mínimo minRound, até maxMin minutos
 const rnd = () => crypto.randomInt(0, 2 ** 30) / 2 ** 30; // sorteio com o gerador criptográfico do Node
 let H = null; // { send(c, o), toast(c, msg, bad), clientsOf(key) -> [c], L }
 const trades = new Map(); let nextTrade = 1;
@@ -40,13 +40,14 @@ function dropItem(I, u) { const i = I.items.findIndex((it) => it.u === u); if (i
 
 // ---------------- ganhar créditos e caixas a jogar ----------------
 function kill(key) { const I = A(key); if (I) { I.coins += EARN.kill; PF.dirty(); } }
-function round(key, won) { // fim de ronda jogada: créditos e, a cada 3 rondas, uma caixa
+function round(key, won, secs) { // fim de ronda jogada: créditos pelo tempo de jogo e pelo resultado; a cada 3 rondas, uma caixa
   const I = A(key); if (!I) return null;
-  const coins = EARN.round + (won ? EARN.win : 0); I.coins += coins;
+  const mins = Math.max(0, Math.min(EARN.maxMin, (+secs || 0) / 60)), f = won ? EARN.win : EARN.loss;
+  const coins = Math.max(EARN.minRound, Math.round(EARN.perMin * mins * f)); I.coins += coins;
   let crate = null; I.prog = (I.prog || 0) + 1;
   if (I.prog >= CRATE_EVERY) { I.prog = 0; crate = rnd() < 0.5 ? 'mil' : 'fan'; I.crates[crate] = (I.crates[crate] || 0) + 1; }
   PF.dirty(); push(key);
-  return { coins, crate };
+  return { coins, crate, mins: Math.round(mins), f };
 }
 function promo(key) { const I = A(key); if (I) { I.coins += EARN.promo; PF.dirty(); push(key); } }
 
