@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!--
-  QUARTO 1:18 — OPERAÇÃO DISPENSA ROYALE
+  AFA 1:18 — OPERAÇÃO DISPENSA ROYALE
   © 2026 João Teixeira, Simão Clemente, Miguel Matias e Pedro Carmo — autores e DEVs (conceito inicial: J. Teixeira).
   Licença CC BY-NC 4.0 (ver LICENSE). Three.js r149 embutido: MIT, © three.js authors (ver NOTICE).
 -->
@@ -20,7 +20,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="dr-build" content="">
 <meta name="theme-color" content="#111">
-<title>Dispensa Royale — Quarto 1:18</title>
+<title>Dispensa Royale — AFA 1:18</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
@@ -191,15 +191,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #kcVig{position:fixed;inset:0;background:radial-gradient(transparent 45%,rgba(90,0,0,.55));pointer-events:none}
 #specTxt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;font-weight:bold;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #9fd27a;color:#dfe;pointer-events:none;white-space:nowrap}
 /* ---- menu: entrada (conta) e lobby em painéis ---- */
-#ovStart,#ovWard,#ovSet{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
+#ovStart,#ovWard,#ovSet,#ovKeys{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
 #ovStart{justify-content:flex-start;gap:14px;padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
-#ovStart button,#ovWard button,#ovSet button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
-#ovStart button:hover,#ovWard button:hover,#ovSet button:hover{border-color:#5d6a85}
+#ovStart button,#ovWard button,#ovSet button,#ovKeys button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
+#ovStart button:hover,#ovWard button:hover,#ovSet button:hover,#ovKeys button:hover{border-color:#5d6a85}
 .ov button:focus-visible,.ov input:focus-visible,.ov select:focus-visible{outline:2px solid #ffd23a;outline-offset:2px}
 .ov .padf{outline:3px solid #ffd23a;outline-offset:3px} /* comando: o que está selecionado com o D-pad */
 .padset{display:flex;align-items:center;gap:8px;min-height:28px;font:14px system-ui,"Segoe UI",Roboto,sans-serif}.padset[hidden]{display:none}.padset input{width:20px;height:20px;accent-color:#ffd23a}
 #ovStart button:disabled{opacity:.45;cursor:default}
-#ovStart button.pri,#ovSet button.pri{background:var(--y);border-color:var(--y);color:#17130a}
+#ovStart button.pri,#ovSet button.pri,#ovKeys button.pri{background:var(--y);border-color:var(--y);color:#17130a}
 #ovStart button.ghost{background:transparent;color:var(--mut)}
 #ovStart input,#ovStart select,#ovSet input[type=text],#ovSet input[type=password]{font:15px system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;user-select:text;-webkit-user-select:text}
 #topBar{width:100%;max-width:1060px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -319,6 +319,20 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #wardGrid .sw{display:flex;gap:4px}#wardGrid .sw i{width:18px;height:8px;border-radius:3px}
 #ovSet .panel{width:min(94vw,460px);display:flex;flex-direction:column;gap:14px;font-size:14px}
 #ovSet p{font-size:13px;color:var(--mut)}#ovSet .row{justify-content:flex-start}#ntfyIn{flex:1;min-width:150px}
+.kbOpen[hidden]{display:none}#ovSet .kbOpen{align-self:flex-start}
+#ovKeys{justify-content:flex-start;background:rgba(8,10,16,.97);z-index:30}
+#ovKeys h1{font:700 22px system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-shadow:none;color:var(--tx)}
+#ovKeys .panel{width:min(94vw,560px);display:flex;flex-direction:column;gap:4px;font-size:14px}
+#ovKeys p{font-size:13px;color:var(--mut);margin:2px 0 6px}#ovKeys h2{font-size:16px;margin:14px 0 2px;color:var(--y)}
+#ovKeys h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:10px 0 2px}
+#ovKeys .kbRow{display:grid;grid-template-columns:1fr 92px 92px;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--ln)}
+#kbPad .kbRow{grid-template-columns:1fr 92px}
+#ovKeys .kbRow small{color:var(--mut);font-size:12px}
+#ovKeys button.kbKey{padding:6px 4px;font:700 13px/1.2 ui-monospace,Consolas,monospace;text-align:center;background:#0c0f16}
+#ovKeys button.kbKey.none{color:var(--mut);font-weight:400}#ovKeys button.kbKey.wait{border-color:var(--y);color:var(--y)}
+#ovKeys button.kbKey:disabled{opacity:.45;cursor:default}
+#kbMsg{min-height:18px;color:var(--y);font-size:13px}
+#ovKeys .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 /* ---- telemóvel (client/mobile.js): área visível, margens da notch, ecrãs baixos e botões táteis ---- */
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 html,body{overscroll-behavior:none}
@@ -507,7 +521,7 @@ html,body{overscroll-behavior:none}
 
 <div id="ovStart" class="ov">
   <header id="topBar">
-    <div><h1>QUARTO 1:18</h1><div class="sub">OPERAÇÃO DISPENSA ROYALE</div></div>
+    <div><h1>AFA 1:18</h1><div class="sub">OPERAÇÃO DISPENSA ROYALE</div></div>
     <div id="netStatus" class="pill" role="status">a ligar ao servidor…</div>
     <nav id="topNav" hidden>
       <button id="btnFeats" class="ghost">Feitos do dia</button>
@@ -538,7 +552,7 @@ html,body{overscroll-behavior:none}
       <div id="lbHome">
         <h2>ESCOLHE O MODO</h2>
         <div id="modeTiles">
-          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de 10 fações (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais e podres), do boss mais fácil ao mais difícil, e no fim o DEVORADOR.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option><option value="4">4 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de 10 fações (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais e culto do sangue), do boss mais fácil ao mais difícil, e no fim o DEVORADOR.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option><option value="4">4 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: contra jogadores, bots ou os dois. Começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Bots <select class="botSel"><option value="0">Sem bots</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
@@ -564,8 +578,8 @@ html,body{overscroll-behavior:none}
     </div>
   </div>
   <div id="help" hidden>
-    <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais, podres) traz o seu boss; na 10.ª vêm dois e depois o boss final, o DEVORADOR. Entre vagas escolhes um bónus; às vezes aparece a BERTS</div>
-    <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta energia) · C/Ctrl agachar · Z/X deitar · Tab quadro · H mostrar/esconder controlos · M liga/desliga o micro (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · F lanterna | N visão noturna · espaço saltar · no RAID: Q ou clique na roda escudo, e fica ao pé de um colega abatido para o reviver</span></div>
+    <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais, culto do sangue) traz o seu boss; na 10.ª vêm dois e depois o boss final, o DEVORADOR. Entre vagas escolhes um bónus; às vezes aparece a BERTS</div>
+    <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta energia) · C/Ctrl agachar, deitar e levantar (carrega outra vez) · Tab quadro · H mostrar/esconder controlos · M liga/desliga o micro (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · F lanterna | N visão noturna · espaço saltar · no RAID: Q ou clique na roda escudo, e fica ao pé de um colega abatido para o reviver</span></div>
     <div><b>ARMA</b>Tiro na cabeça ×2 · perde força à distância · sobreaquece aos 30 tiros</div>
     <div><b>ALIADOS</b>Bots de apoio (BOT 1, 2, 3), com o mesmo boneco e a mesma arma de um jogador, completam a equipa até 4 e revivem quem cair. Fica 3 s ao pé de um colega ou bot caído para o reviver</div>
     <div><b>PERIGO</b>Ataques aéreos quando o GENERAL os chama: abriga-te atrás de móveis. Berro da Berts e onda de fogo do Senhor do Inferno: salta por cima da onda, abriga-te ou ergue o escudo</div>
@@ -591,6 +605,7 @@ html,body{overscroll-behavior:none}
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
   <article><h3>Payload: a aeronave serve de abrigo e cura · 17/12</h3><ul><li>A <b>aeronave-bomba</b> passou a ser <b>sólida</b>: o carrinho, a bomba, a fuselagem e as asas param as balas e os jogadores. Os DUCHES podem abrigar-se atrás dela enquanto a empurram, e quem estiver à frente é empurrado quando ela avança.</li><li><b>Cura</b>: os DUCHES dentro do anel da aeronave recuperam <b>3 de vida por segundo</b> (no HUD aparece «✚ a curar»). As SANITAS não curam.</li><li>Continua a dar para ficar <b>deitado debaixo dela</b>: o carrinho é alto o suficiente para passares por baixo a rastejar (de pé ou agachado não cabes).</li></ul></article>
   <article><h3>Deathmatch com bots · 17/12</h3><ul><li>No cartão do <b>DEATHMATCH</b> há agora <b>Bots</b>: escolhe quantos lugares das equipas ficam para bots, de nenhum até todos menos o teu. Dá para jogar sozinho contra bots (1v1 com 1 bot, por exemplo), só com amigos, ou com amigos e bots misturados. A sala começa quando os lugares das pessoas encherem.</li><li>Os bots dividem-se pelas duas equipas, nascem na metade da sua equipa, andam pelo mapa à procura dos inimigos (no quarto e nas casas de banho), disparam rajadas com AK-47, G36 ou Scorpion Evo e falham mais ao longe, como um jogador médio. Os abates deles contam para a equipa e aparecem no quadro (TAB).</li><li>Os bots correm no jogo do anfitrião da sala (⚑). Se ele sair, outro jogador fica com eles e continuam de onde estavam.</li></ul></article>
+  <article><h3>RAID: Culto do Sangue e lutas corpo a corpo · 17/12</h3><ul><li><b>Os PODRES saíram e entrou o CULTO DO SANGUE</b>: fanáticos de manto vermelho e máscara pálida com duas adagas, e sacerdotes com a mão a pingar sangue. Só lutam corpo a corpo. Castigo <b>HEMORRAGIA</b>: cada golpe abre-te uma ferida e perdes vida até apanhares um medkit.</li><li><b>A LÂMINA ESCARLATE é agora a grã-mestra do culto</b>, de capa carmesim, máscara dourada e lâmina de sangue. Só ataca de perto e fica mais forte a cada golpe que te acerta (fúria até 5). Na <b>DANÇA DE SANGUE</b> faz três investidas seguidas e depois fica <b>SEM FÔLEGO</b>: é aí que leva dano a sério.</li><li><b>Vazios corpo a corpo</b>: espadas partidas e um <b>CAVALEIRO VAZIO</b> de couraça e montante (saíram os besteiros). O <b>ERRANTE ESCRAVO</b> esmaga com o malho de perto e, se fugires para longe, lança <b>ONDAS DE CORTE</b>.</li><li><b>Samurais quase todos de katana</b>: dois em cada três vêm a correr para ti; os outros são arqueiros. O <b>RONIN</b> também só luta de perto e vai buscar-te com investidas.</li><li>Quem luta corpo a corpo anda pelo chão todo e o <b>escudo</b> trava os golpes.</li></ul></article>
   <article><h3>Som: mais limpo, eco por sala e balas a rasar · 17/12</h3><ul><li><b>Bugs corrigidos</b>: os motores e os canhões já não ficam a tocar com o separador em segundo plano, ao sair da sala ou ao renascer; o som volta sozinho depois de uma chamada no telemóvel; os filtros de cada tiro são desligados (não se acumulam ao fim de muito tempo de jogo). Há um limitador no fim da cadeia: nada satura, mesmo com o GAU-8, explosões e motores ao mesmo tempo.</li><li><b>Eco de cada espaço</b>: o quarto é seco e curto, a Sala 1 é metálica, as casas de banho têm o eco comprido do azulejo e o anfiteatro é largo. Quanto mais longe está o som, mais eco e menos som direto, também nos motores e no BRRRT dos outros (que continua a chegar com atraso: primeiro ouves os impactos, depois o rugido).</li><li><b>Balas a rasar</b>: os tiros dos bots que te passam rente (a pé ou a voar) fazem o estalo supersónico e o assobio do lado certo; os de .50 e canhão têm um estalo mais grave. As metralhadoras ganharam uma cauda grave a ecoar pela sala.</li></ul></article>
   <article><h3>Pesados mais fortes, ajuda à mira justa e tiros mais certeiros · 17/12</h3><ul><li><b>Pesados</b>: C-295M, P-3C e KC-390 com torre dupla .50 de arco largo (~80°); o C-130H passa a gunship com canhão rotativo de 25 mm a disparar de lado (arco de 90°, granadas explosivas). Todos com 8 bombas Mk 82 mais fortes e de recarga mais rápida, e mais blindagem. O Merlin dispara mais depressa e com mais dano pelas portas.</li><li><b>Ajuda à mira igual</b> no telemóvel e no comando (Xbox/PlayStation): o mesmo cone, a mesma travagem e o mesmo puxão, metade contra jogadores e a mesma tolerância das balas contra bots. No rato não há ajuda.</li><li><b>Menos dispersão</b>: todas as armas de infantaria têm o cone inato 35% mais fechado e abrem 30% menos a cada tiro (a caçadeira só 15%); a andar, a saltar e a correr o cone também fecha. As armas dos aviões dispersam 40% menos. O recuo fica igual.</li></ul></article>
   <article><h3>Gráficos: fim do z-fighting e das manchas pretas, frota com as cores reais da FAP · 17/12</h3><ul><li><b>Imagem estável</b>: a cena era desenhada com profundidade de 16 bits; passou a 24 bits (e a câmara em voo tem mais precisão). Acabaram as malhas a piscar, riscas e peças a desaparecer ao longe, sobretudo na Sala 1.</li><li><b>Dano visível novo</b>: em vez de blocos pretos, escoriações com metal à vista, furos de bala e fuligem por cima da pintura, sempre colados à superfície. O fumo sai do motor danificado e, com pouca vida, saltam faíscas.</li><li><b>Frota</b>: TB-30 cinzento escuro com laranja de alta visibilidade; F-16AM em dois cinzentos (Have Glass) com radome escuro e matrícula 15106; C-130H, C-295M, P-3C e KC-390 em cinzento tático com radome escuro, janelas e para-brisas do cockpit na fuselagem, porta da tripulação e matrícula na deriva (16805, 16707, 14808, 26901); cone MAD do P-3C; Merlin e Koala em cinzento escuro (Koala com faixas laranja); A-10C em dois cinzentos com o GAU-8 ao centro.</li></ul></article>
@@ -637,6 +652,13 @@ html,body{overscroll-behavior:none}
     <div class="row"><button id="btnPin" class="pri">Mudar PIN</button><button id="btnCode">Novo código de recuperação</button><button id="btnOut">Sair dos outros aparelhos</button></div><div id="secMsg" role="status"></div></div>
   <div id="ntfyBox"><b>Convites no telemóvel (opcional)</b><p>Instala a app ntfy, subscreve um tópico com um nome difícil de adivinhar e escreve-o aqui. Quem souber o tópico consegue ler os avisos.</p><div class="row"><input id="ntfyIn" type="text" maxlength="80" placeholder="tópico ntfy" aria-label="Tópico ntfy" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="btnNtfy" class="pri">Guardar</button></div></div>
 </div><button id="btnSetClose">Fechar</button></div>
+<div id="ovKeys" class="ov" role="dialog" aria-modal="true" aria-labelledby="kbT" hidden><h1 id="kbT">Teclas e comando</h1><div class="panel">
+  <p>Clica numa tecla da lista e carrega na que queres usar. Se ela já fizer outra coisa, as duas trocam. A segunda coluna é uma tecla extra (opcional).</p>
+  <div id="kbMsg" role="status"></div>
+  <h2>Teclado e rato</h2><div id="kbList"></div>
+  <p>Fixos: rato ou setas para olhar, clique para disparar, botão direito para a mira, roda para trocar de arma, clique na roda para o escudo no RAID, Esc para a pausa. Os números escolhem sempre no menu de armas e nos bónus.</p>
+  <h2>Comando</h2><p id="kbPadNote"></p><div id="kbPad"></div>
+</div><div class="row"><button id="kbReset">Repor predefinições</button><button id="kbClose" class="pri">Fechar</button></div></div>
 <div id="ovCode" class="ov" hidden><h1>CÓDIGO DE RECUPERAÇÃO</h1><p>Guarda-o agora: não volta a aparecer. Se perderes o PIN, é com ele que recuperas a conta. Não o mostres a ninguém.</p><div id="codeTxt"></div><div class="row"><button id="btnCodeCopy">COPIAR</button><button id="btnCodeFile">GUARDAR FICHEIRO</button><button id="btnCodeOk">JÁ O GUARDEI</button></div></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Voz <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>

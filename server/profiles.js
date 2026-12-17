@@ -9,6 +9,7 @@ const DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), FILE = p
 const MAX_PROFILES = 5000, MAX_TOKENS = 5, MAX_NEW_PER_HOUR = 10;
 const STATS = ['totalKills', 'totalDeaths', 'totalAssists', 'totalDamage', 'roundsPlayed', 'wins'];
 const PREFS = { sens: [0.05, 3], sfx: [0, 1], chat: [0, 1.5] };
+const KEY = /^[A-Za-z0-9]{1,24}$/; // e.code de uma tecla (KeyW, Digit1, Space…) ou Mouse3/Mouse4
 
 const profiles = new Map(); // nome em minúsculas -> perfil
 
@@ -188,6 +189,14 @@ const ntfyOf = (key) => (profiles.get(key) || {}).ntfyTopic || '';
 function setPrefs(key, o) {
   const p = profiles.get(key); if (!p) return;
   for (const [k, [lo, hi]] of Object.entries(PREFS)) if (typeof o[k] === 'number' && Number.isFinite(o[k])) p.prefs[k] = Math.max(lo, Math.min(hi, o[k]));
+  // teclas escolhidas pelo jogador (só as que mudaram: { KeyR: ['KeyT', ''] }) e botões do comando trocados (16 índices); {} / null = predefinições
+  if (o.keys && typeof o.keys === 'object' && !Array.isArray(o.keys)) {
+    const k = {};
+    for (const [a, v] of Object.entries(o.keys).slice(0, 40)) if (KEY.test(a) && Array.isArray(v) && v.length <= 2 && v.every((x) => x === '' || (typeof x === 'string' && KEY.test(x)))) k[a] = v.slice();
+    if (Object.keys(k).length) p.prefs.keys = k; else delete p.prefs.keys;
+  }
+  if (Array.isArray(o.pad) && o.pad.length === 16 && o.pad.every((x) => Number.isInteger(x) && x >= 0 && x < 16) && new Set(o.pad).size === 16) p.prefs.pad = o.pad.slice();
+  else if (o.pad === null) delete p.prefs.pad;
   save();
 }
 
