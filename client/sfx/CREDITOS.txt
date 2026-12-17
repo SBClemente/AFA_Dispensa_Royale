@@ -1,0 +1,16 @@
+Sons gravados (todos CC0 / domínio público, sem obrigação de crédito; fica o agradecimento)
+Juntos em sfx.mp3 (um "sprite": várias fatias seguidas) com o mapa sfx.json (chave -> [início s, duração s]).
+
+Tiros reais: The Free Firearm Sound Library (Prepared), CC0
+  Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney (Still North Media)
+  https://opengameart.org/content/the-free-firearm-sound-library
+  rifle=AR-15 · ak=AK-47 · battle=Springfield 1917 · smg=Carl Gustav M45 · pistol=1911 · glock=Walther PPQ
+  c96=Bersa · shotgun=Benelli Nova · awp=Mosin Nagant · hmg=Tikka T3 · enemy=Norinco SKS
+  g: = perto do atirador · f: = meia distância
+Recargas (OpenGameArt, CC0): "Gun Reload Sounds" (SpringySpringo), "Handgun Reload Sound Effect",
+  "Shotgun Reload Sound Effects"
+Passos (OpenGameArt, CC0): "Different steps on wood, stone, leaves, gravel and mud" (kdd)
+Explosões em camada (OpenGameArt, CC0): "Explosions" (ezduzziteh, GMTK 2020)
+
+O resto (hitmarker, impactos, cápsulas, sub-graves e eco das explosões) continua a ser sintetizado no jogo.
+Se estes ficheiros faltarem (ex.: versão offline), o jogo usa só os sons sintetizados.
