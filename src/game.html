@@ -3169,6 +3169,7 @@ function reviveTick(dt) {
   if (!NET.on || isFFA()) { REV.me = 0; REV.peers.clear(); }
   else if (P.out && P.played && ['dead', 'lose', 'spec'].includes(state)) { // abatido: algum colega vivo ao pé do corpo?
     let by = null; for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !p.fly && revNear(p.pos, DC.body)) { by = p; break; }
+    if (!by) for (const a of allies) if (!a.off && !a.dead && !(a.ko > 0) && revNear(a.pos, DC.body)) { by = { name: a.def.name }; break; }
     REV.me = by ? REV.me + dt : Math.max(0, REV.me - dt * 2); if (by) REV.by = by.name;
     if (REV.me >= REV_T) {
       const b = DC.body.clone(), who = REV.by; REV.me = 0;
@@ -3404,7 +3405,7 @@ function updateShots(dt) {
   }
 }
 
-// ================= ALIADOS (Texas, Clems, Mats, Carms) + BERTS =================
+// ================= ALIADOS (bots de apoio do RAID: BOT 1, 2, 3) + BERTS =================
 function label(text, color, noBg, w = 64) { // etiqueta de nome (canvas -> sprite); w = largura em px (nomes compridos)
   const cv = document.createElement('canvas'); cv.width = w; cv.height = 16;
   const g = cv.getContext('2d');
@@ -3427,17 +3428,13 @@ function humanGeo(shirt, pants, hair, extra) {
   if (extra) extra(g);
   return g.build();
 }
+// bots de apoio do RAID (17/12, Miguel: "de acordo com os jogadores, sem personagens fictícios"): o mesmo boneco e a mesma arma laser
+// de um jogador, com farda diferente; disparam rajadas, procuram sítio com linha de tiro e vão reviver quem está caído
 const ALLY_DEFS = [
-  { name: 'TEXAS', css: '#ff7a6a', type: 'throw', proj: 'dumbbell', dmg: 2, range: 2.3, cd: 3.2, speed: 0.62, scale: 1.18,
-    geo: humanGeo(0xc0392b, 0x2c2c34, 0x1a1a1a, (g) => g.box(-0.024, 0.08, -0.012, 0.024, 0.098, 0.012, 0xc0392b)        // ombros largos
-      .box(0.02, 0.056, 0.004, 0.024, 0.06, 0.03, 0x777777).box(0.016, 0.05, 0.026, 0.028, 0.066, 0.032, 0x222222)) },  // haltere
-  { name: 'CLEMS', css: '#6ab8ff', type: 'ram', dmg: 2, speed: 1.65, scale: 1.0,
-    geo: humanGeo(0x2e86de, 0x1b4f8a, 0x6a4020, (g) => g.box(-0.0095, 0.108, -0.0095, 0.0095, 0.112, 0.0095, 0xffffff)) }, // fita
-  { name: 'MATS', css: '#ffffff', type: 'throw', proj: 'pan', dmg: 1, range: 2.0, cd: 1.8, speed: 0.68, scale: 1.05,
-    geo: humanGeo(0xf2f2f2, 0x333333, 0x2a1a10, (g) => g.box(-0.008, 0.123, -0.008, 0.008, 0.14, 0.008, 0xffffff)        // chapéu de chef
-      .box(0.012, 0.07, 0.006, 0.04, 0.073, 0.034, 0x2a2a2a)) },                                                         // panela
-  { name: 'CARMS', css: '#ffd23a', type: 'kick', dmg: 2, speed: 0.95, scale: 1.08,
-    geo: humanGeo(0xf1c40f, 0x6b4a2a, 0x8a5a2a, (g) => g.box(-0.003, 0.1, -0.02, 0.003, 0.12, -0.009, 0x8a5a2a)) },     // rabo-de-cavalo
+  { name: 'BOT 1', css: '#7fd8ff', type: 'gun', outfit: 'campanha', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
+  { name: 'BOT 2', css: '#9fe070', type: 'gun', outfit: 'tripulante', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
+  { name: 'BOT 3', css: '#ffd23a', type: 'gun', outfit: 'desporto', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
+  { name: 'BOT 4', css: '#ff9a6a', type: 'gun', outfit: 'servico_interno', dmg: 0.9, range: 3.0, cd: 1.0, speed: 0.95, scale: 1 },
 ];
 const allyMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const auraTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
@@ -3449,9 +3446,9 @@ function aura(css) {
 }
 const ALLY_SPAWN = [[1.25, 6.65], [1.75, 6.65], [1.2, 6.15], [1.8, 6.15]]; // [x, z, y] (y só no anfiteatro: patamar do fundo)
 const allies = ALLY_DEFS.map((d, i) => {
-  const mesh = rigMesh(d.geo, allyMat, RIG.human); mesh.scale.setScalar(d.scale * BODY); scene.add(mesh);
+  const mesh = rigMesh(humanGeo(0x777777, 0x444444, 0x222222), allyMat, RIG.human); mesh.scale.setScalar(BODY); scene.add(mesh); // trocado pelo boneco de jogador em allyDress()
   return { def: d, mesh, tag: label(d.name, d.css), zzz: label('zZz KO', '#9cf'), aura: aura(d.css), i,
-    pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028 * BODY, h: 0.123 * d.scale * BODY, ground: false, yaw: Math.PI,
+    pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028 * BODY, h: CFG.ph, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
 });
 // RAID: bots aliados só para completar a equipa: TEAM_N lugares, menos os jogadores que estão na sala (a solo: 3; com 2 jogadores: 2; com 3: 1)
@@ -3470,7 +3467,7 @@ function allySync() { // anfitrião / offline, a cada frame: alguém entrou ou s
 function resetAllies() {
   for (const a of allies) {
     const s = ALLY_SPAWN[a.i]; a.pos.set(s[0], s[2] || 0, s[1]); a.vel.set(0, 0, 0);
-    a.yaw = Math.PI; a.ko = 0; a.dead = false; a.wander = null; a.cd = 1 + a.i * 0.3; a.target = null; a.spot = null; a.retarget = 0; a.stuck = 0; a.detour = 0; a.leap = false;
+    a.yaw = Math.PI; a.ko = 0; a.dead = false; a.wander = null; a.cd = 1 + a.i * 0.3; a.bq = 0; a.target = null; a.spot = null; a.retarget = 0; a.stuck = 0; a.detour = 0; a.leap = false;
     rigReset(a.mesh); placeAlly(a);
   }
 }
@@ -3484,7 +3481,7 @@ function placeAlly(a, dt = 0) {
   rigAnim(m, dt, a.pos.x, a.pos.y, a.pos.z, a.yaw, { ground: a.ground });
   a.tag.position.set(a.pos.x, a.pos.y + (a.ko > 0 || a.dead ? 0.05 : a.h + 0.025), a.pos.z);
   a.zzz.visible = a.ko > 0 && !a.dead;
-  a.aura.visible = !a.dead && a.ko <= 0; // brilho (aura) à volta dos aliados
+  a.aura.visible = false; // parecem jogadores: sem brilho à volta
   a.aura.position.set(a.pos.x, a.pos.y + a.h * 0.55, a.pos.z);
   a.aura.material.opacity = 0.55 + 0.25 * Math.sin(elapsed * 5 + a.i);
   a.zzz.position.set(a.pos.x, a.pos.y + 0.08 * BODY + Math.sin(elapsed * 4) * 0.01, a.pos.z);
@@ -3583,7 +3580,7 @@ function spotOK(a, x, z, t) {
   return lineClear(x, a.h * 0.8, z, t.pos.x, t.pos.y + 0.05, t.pos.z);
 }
 function findSpot(a, t) {
-  const radii = a.def.type === 'throw' ? [1.0, 1.5, 0.7] : [0.55, 0.85, 0.4];
+  const radii = a.def.range ? [1.0, 1.5, 0.7, 2.0] : [0.55, 0.85, 0.4];
   let best = null, bd = Infinity;
   for (const r of radii) for (let k = 0; k < 12; k++) {
     const ang = k / 12 * Math.PI * 2 + a.i;
@@ -3597,16 +3594,42 @@ function findSpot(a, t) {
 function chooseTarget(a) {
   // só combate inimigos perto do herói (esquadrão), ou mesmo ao lado do próprio aliado
   const hp = heroPos(a.pos);
-  const list = bots.filter((b) => b.alive && (Math.hypot(b.pos.x - hp.x, b.pos.z - hp.z) < 2.5 || b.pos.distanceTo(a.pos) < 0.6))
+  const near = a.def.type === 'gun' ? 3.6 : 2.5, self = a.def.type === 'gun' ? 2.6 : 0.6; // os bots de apoio vão mais longe à procura de inimigos
+  const list = bots.filter((b) => b.alive && !b.egg && (Math.hypot(b.pos.x - hp.x, b.pos.z - hp.z) < near || b.pos.distanceTo(a.pos) < self))
     .map((b) => [b, Math.hypot(b.pos.x - a.pos.x, (b.pos.y - a.pos.y) * 1.5, b.pos.z - a.pos.z)])
     .sort((p, q) => p[1] - q[1]);
   for (const [b, d] of list) {
-    if (a.def.type !== 'throw' && b.pos.y - a.pos.y <= 0.05) { a.spot = null; return b; }      // no chão: vai direto
-    if (a.def.type === 'throw' && d < a.def.range &&
+    if (!a.def.range && b.pos.y - a.pos.y <= 0.05) { a.spot = null; return b; }      // no chão: vai direto
+    if (a.def.range && d < a.def.range &&
         lineClear(a.pos.x, a.pos.y + a.h * 0.8, a.pos.z, b.pos.x, b.pos.y + 0.05, b.pos.z)) { a.spot = null; return b; }
     const sp = findSpot(a, b); if (sp) { a.spot = sp; return b; }
   }
   a.spot = null; return null;
+}
+function downNear(a) { // anfitrião: o colega caído (jogador abatido ou outro bot) mais perto, até 3 m
+  let best = null, bd = 3;
+  const see = (p) => { const d = Math.hypot(p.x - a.pos.x, p.z - a.pos.z); if (d < bd) { bd = d; best = p; } };
+  for (const o of allies) if (o !== a && !o.off && (o.dead || o.ko > 0)) see(o.pos);
+  if (NET.on) { for (const p of NET.peers.values()) if (p.st === 'dead') see(p.pos); if (P.out && P.played && ['dead', 'lose', 'spec'].includes(state)) see(DC.body); }
+  return best;
+}
+function pushSpot(a, hero) { // o inimigo vivo mais perto: um ponto entre ti e ele, a até 3 m de ti e a ~2 m dele (com um desvio por bot)
+  let e = null, ed = 9; for (const b of bots) if (b.alive && !b.egg) { const d = Math.hypot(b.pos.x - hero.x, b.pos.z - hero.z); if (d < ed) { ed = d; e = b; } }
+  if (!e) return null;
+  const k = Math.min(3, Math.max(0, ed - 2)) / (ed || 1), sx = Math.sin(a.i * 2.1) * 0.35, sz = Math.cos(a.i * 2.1) * 0.35;
+  return [clamp(hero.x + (e.pos.x - hero.x) * k + sx, 0.1, W - 0.1), clamp(hero.z + (e.pos.z - hero.z) * k + sz, 0.1, D - 0.1)];
+}
+function allyGun(a, t, d, dt) { // rajadas de 3 com a arma laser; falham mais ao longe, acertam mais nos bosses (são maiores)
+  if (a.bq > 0) { if ((a.bqT -= dt) > 0) return; a.bq--; a.bqT = 0.11; }
+  else if (a.cd <= 0) { a.bq = 2; a.bqT = 0.11; a.cd = a.def.cd * (0.85 + Math.random() * 0.3); }
+  else return;
+  const from = _tmp.set(a.pos.x + Math.sin(a.yaw) * 0.03, a.pos.y + a.h * 0.72, a.pos.z + Math.cos(a.yaw) * 0.03);
+  const acc = Math.max(0.35, (t.big ? 0.92 : 0.82) - d * 0.12), hit = Math.random() < acc;
+  const to = _tmp2.set(t.pos.x, t.pos.y + t.hh * (0.35 + Math.random() * 0.4), t.pos.z);
+  if (!hit) to.x += (Math.random() - 0.5) * 0.2, to.y += (Math.random() - 0.5) * 0.1, to.z += (Math.random() - 0.5) * 0.2;
+  spawnBeam(from, to, 0x40f0ff, 0.0035); SFX.laser(Math.max(0.08, 1 - from.distanceTo(P.pos) / 3) * 0.5);
+  if (NET.on) netEv({ e: 'fire', a: [r3(from.x), r3(from.y), r3(from.z)], b: [r3(to.x), r3(to.y), r3(to.z)], c: 0 });
+  if (hit) { sparks(to, 0x40f0ff, 3, 0.4); damageBot(t, a.def.dmg * (1 + 0.06 * Math.max(0, (VAGA.w || 1) - 1)), a.def.name); }
 }
 function updateAllies(dt) {
   for (const a of allies) {
@@ -3615,6 +3638,7 @@ function updateAllies(dt) {
     if (a.off) continue;
     if (a.dead || a.ko > 0) { // um jogador vivo ao pé do corpo REV_T segundos levanta-o (como aos colegas)
       let by = null; for (const pl of activePlayers()) if (!(pl === P ? P.inPlane : pl.fly) && revNear(pl.pos, a.pos)) { by = pl; break; }
+      if (!by) for (const o of allies) if (o !== a && !o.off && !o.dead && !(o.ko > 0) && revNear(o.pos, a.pos)) { by = { name: o.def.name }; break; }
       a.rv = by ? (a.rv || 0) + dt : Math.max(0, (a.rv || 0) - dt * 2);
       if (a.rv >= REV_T) {
         a.rv = 0; a.dead = false; a.ko = 0; a.retarget = 0; a.target = null; SFX.wake(sfxVol(a.pos));
@@ -3631,14 +3655,17 @@ function updateAllies(dt) {
     if (a.ground && (a.retarget <= 0 || (a.target && !a.target.alive))) { a.retarget = 1.2 + Math.random() * 0.4; a.target = chooseTarget(a); }
     const t = a.target && a.target.alive ? a.target : null;
     const hero = heroPos(a.pos); let gx = hero.x, gz = hero.z, stop = false;
+    const dn = downNear(a), rescue = !!dn; // alguém caído por perto: vai lá reviver (e dispara pelo caminho)
     if (t) {
       const dx = t.pos.x - a.pos.x, dz = t.pos.z - a.pos.z, hd = Math.hypot(dx, dz), dy = t.pos.y - a.pos.y;
       gx = t.pos.x; gz = t.pos.z;
       if (a.spot) { gx = a.spot[0]; gz = a.spot[1]; if (Math.hypot(gx - a.pos.x, gz - a.pos.z) < 0.04) stop = true; }
-      if (a.def.type === 'throw') {
-        if (hd < a.def.range && lineClear(a.pos.x, a.pos.y + a.h * 0.8, a.pos.z, t.pos.x, t.pos.y + 0.05, t.pos.z)) {
-          stop = true; a.yaw = Math.atan2(dx, dz);
-          if (a.cd <= 0) { throwAt(a.def.proj, a, _tmp.set(a.pos.x, a.pos.y + a.h * 0.85, a.pos.z), t.pos, 0.05, 2.2); a.cd = a.def.cd; }
+      if (a.def.range) {
+        if (hd < a.def.range && lineClear(a.pos.x, a.pos.y + a.h * 0.8, a.pos.z, t.pos.x, t.pos.y + t.hh * 0.5, t.pos.z)) {
+          stop = !rescue; a.yaw = Math.atan2(dx, dz);
+          if (a.def.type === 'gun') allyGun(a, t, hd, dt);
+          else if (a.cd <= 0) { throwAt(a.def.proj, a, _tmp.set(a.pos.x, a.pos.y + a.h * 0.85, a.pos.z), t.pos, 0.05, 2.2); a.cd = a.def.cd; }
+          if (hd < 0.45 && !rescue) { stop = false; a.spot = null; gx = a.pos.x - dx; gz = a.pos.z - dz; } // perto demais: recua a disparar
         }
       } else if (hd < 0.07 && Math.abs(dy) < 0.09) meleeHit(a, t);
       else if (dy > 0.05 && hd < 1.1 && a.ground && !a.leap &&
@@ -3648,6 +3675,8 @@ function updateAllies(dt) {
         a.vel.set(dx / tt, (dy + 0.03) / tt + 0.5 * CFG.gravity * tt, dz / tt);
         a.ground = false; a.leap = true; SFX.jump();
       }
+    } else if (a.def.type === 'gun' && (a.push = pushSpot(a, hero))) { // bots de apoio: avançam para a frente, para ganhar linha de tiro
+      gx = a.push[0]; gz = a.push[1]; if (Math.hypot(gx - a.pos.x, gz - a.pos.z) < 0.08) stop = true;
     } else {
       // livres num raio moderado à tua volta (não te seguem colados)
       if (!a.wander || (a.wanderT -= dt) <= 0 || Math.hypot(a.wander[0] - hero.x, a.wander[1] - hero.z) > 1.5) {
@@ -3658,6 +3687,7 @@ function updateAllies(dt) {
       gx = a.wander[0]; gz = a.wander[1];
       if (Math.hypot(gx - a.pos.x, gz - a.pos.z) < 0.05) stop = true;
     }
+    if (rescue) { gx = dn.x; gz = dn.z; stop = revNear(a.pos, dn); }
     if (a.detour > 0) { a.detour -= dt; gx = a.dx; gz = a.dz; stop = false; }
     if (!a.leap) {
       const dx = gx - a.pos.x, dz = gz - a.pos.z, hd = Math.hypot(dx, dz);
@@ -7609,6 +7639,12 @@ function nameTag(text, css, rp) {
 function dropTag(s) { scene.remove(s); s.material.map.dispose(); s.material.dispose(); }
 const meBody = rigMesh(null, undefined, RIG.rufa); wear(meBody, RUFA.DEFAULT); meBody.scale.setScalar(0.82 * BODY); meBody.visible = false; scene.add(meBody); addKit(meBody);
 const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
+(function allyDress() { // os bots de apoio vestem o boneco de jogador (farda RUFA + arma laser na mão)
+  for (const a of allies) {
+    const m = rigMesh(null, undefined, RIG.rufa); wear(m, a.def.outfit); m.scale.setScalar(0.82 * BODY); addKit(m); setKit(m, false, false, false, false, 'laser');
+    m.visible = a.mesh.visible; scene.remove(a.mesh); scene.add(m); a.mesh = m;
+  }
+})();
 
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
