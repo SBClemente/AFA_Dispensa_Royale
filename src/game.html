@@ -2223,25 +2223,27 @@ function roninGeo() { // O RONIN: chapéu de palha largo, casaco azul-escuro, fa
     .box(-0.018, 0.043, -0.03, -0.0155, 0.047, 0.018, 0x111114)       // bainha
     .build();
 }
-function gardenerGeo() { // O JARDINEIRO PODRE: gigante coberto de fungos, foice e uma flor enorme às costas que abre e brilha
-  const skin = 0x8a6a6a, cap = 0xc03a2a, dark = 0x3a2424, glow = 0xff8a4a, wood = 0x5a3a1a;
+function scarletGeo() { // A LÂMINA ESCARLATE: espadachim tomada pelos fungos, capuz de cogumelo, flor às costas e uma lâmina carmesim comprida
+  const skin = 0xc8a090, cloak = 0x5a1e22, cap = 0xc03a2a, dark = 0x2a1616, glow = 0xff8a4a, blade = 0xe0283a, gold = 0xd8b040;
   return new Geo()
-    .box(-0.021, 0, -0.018, 0.021, 0.004, 0.018, 0x241818)
-    .box(-0.012, 0.004, -0.006, -0.002, 0.046, 0.006, skin).box(0.002, 0.004, -0.006, 0.012, 0.046, 0.006, skin)
-    .box(-0.014, 0.026, -0.009, 0.014, 0.05, 0.009, 0x4a3a2a)         // avental
-    .box(-0.0145, 0.046, -0.0095, 0.0145, 0.078, 0.0095, skin)
-    .box(-0.008, 0.052, 0.0095, 0.006, 0.062, 0.0125, cap).box(0.0, 0.066, 0.0095, 0.012, 0.075, 0.013, cap) // fungos
-    .box(-0.006, 0.07, -0.024, 0.006, 0.08, -0.0095, 0x4a6a2a)       // caule da flor
-    .box(-0.014, 0.076, -0.03, 0.014, 0.082, -0.012, cap)            // pétalas
-    .box(-0.009, 0.082, -0.026, 0.009, 0.087, -0.016, cap).box(-0.0045, 0.079, -0.024, 0.0045, 0.086, -0.018, glow) // miolo a brilhar
-    .box(-0.0075, 0.078, -0.0075, 0.0075, 0.093, 0.0075, skin)        // cabeça
-    .box(-0.0055, 0.084, 0.0075, -0.0015, 0.087, 0.0085, glow).box(0.0015, 0.084, 0.0075, 0.0055, 0.087, 0.0085, glow)
-    .box(-0.013, 0.093, -0.013, 0.013, 0.097, 0.013, cap).box(-0.008, 0.097, -0.008, 0.008, 0.102, 0.008, cap) // chapéu de cogumelo
-    .box(0.0145, 0.07, -0.007, 0.023, 0.078, 0.007, cap).box(-0.023, 0.07, -0.007, -0.0145, 0.078, 0.007, cap)
-    .box(0.0145, 0.054, -0.005, 0.021, 0.07, 0.005, skin).box(-0.021, 0.054, -0.005, -0.0145, 0.07, 0.005, skin)
-    .box(0.016, 0.03, 0.006, 0.019, 0.09, 0.009, wood)               // cabo da foice
-    .box(0.0165, 0.084, 0.009, 0.0185, 0.09, 0.04, 0xc8ccd4)         // lâmina
-    .box(0.0165, 0.078, 0.034, 0.0185, 0.086, 0.04, 0xc8ccd4)
+    .box(-0.019, 0, -0.016, 0.019, 0.004, 0.016, 0x241414)
+    .box(-0.0105, 0.004, -0.0055, -0.002, 0.046, 0.0055, dark).box(0.002, 0.004, -0.0055, 0.0105, 0.046, 0.0055, dark) // botas altas
+    .box(-0.0125, 0.024, -0.009, -0.0005, 0.046, 0.009, cloak).box(0.0005, 0.024, -0.009, 0.0125, 0.046, 0.009, cloak) // saia da capa
+    .box(-0.0115, 0.046, -0.0075, 0.0115, 0.077, 0.0075, cloak)       // corpete
+    .box(-0.0118, 0.05, -0.0078, 0.0118, 0.053, 0.0078, gold)         // cinto
+    .box(-0.006, 0.058, 0.0075, 0.002, 0.066, 0.0105, cap).box(0.003, 0.068, 0.0075, 0.0095, 0.075, 0.0105, cap) // fungos no peito
+    .box(-0.005, 0.07, -0.022, 0.005, 0.078, -0.0075, 0x4a6a2a)      // caule da flor
+    .box(-0.013, 0.074, -0.028, 0.013, 0.08, -0.011, cap)            // pétalas
+    .box(-0.0085, 0.08, -0.025, 0.0085, 0.085, -0.015, cap).box(-0.004, 0.077, -0.023, 0.004, 0.084, -0.017, glow) // miolo a brilhar
+    .box(-0.0068, 0.077, -0.0068, 0.0068, 0.092, 0.0068, skin)        // cabeça
+    .box(-0.0048, 0.083, 0.0068, -0.0015, 0.0855, 0.0076, glow).box(0.0015, 0.083, 0.0068, 0.0048, 0.0855, 0.0076, glow)
+    .box(-0.0085, 0.086, -0.0085, 0.0085, 0.096, 0.0045, cloak)       // capuz
+    .box(-0.0115, 0.095, -0.0115, 0.0115, 0.099, 0.0115, cap).box(-0.006, 0.099, -0.006, 0.006, 0.103, 0.006, cap) // chapéu de cogumelo
+    .box(0.0115, 0.07, -0.006, 0.019, 0.077, 0.006, cap).box(-0.019, 0.07, -0.006, -0.0115, 0.077, 0.006, cloak) // ombros
+    .box(0.0115, 0.055, -0.0035, 0.0165, 0.07, 0.0035, cloak).box(-0.0165, 0.055, -0.0035, -0.0115, 0.07, 0.0035, cloak)
+    .box(0.0118, 0.0525, -0.0035, 0.0162, 0.056, 0.006, skin).box(-0.0162, 0.0525, -0.0035, -0.0118, 0.056, 0.006, skin)
+    .box(0.0125, 0.0525, 0.006, 0.0155, 0.0565, 0.014, dark).box(0.011, 0.051, 0.014, 0.017, 0.058, 0.0155, gold) // punho e guarda
+    .box(0.013, 0.053, 0.0155, 0.015, 0.0555, 0.066, blade).box(0.0133, 0.0535, 0.066, 0.0147, 0.055, 0.071, blade) // lâmina carmesim
     .build();
 }
 // fações: aspeto (variantes por lugar), alcunha, cor e como lutam. hp/dmg/cd/spread/speed multiplicam CFG.bot; ss = velocidade do tiro; sty = estilo do tiro
@@ -2300,7 +2302,7 @@ const BOSS = [
     chase: true, ring: 8, ringCol: 0xd8a040, ringTxt: 'O SINEIRO VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO', sp: 'sino', spT: 10, rise: true },
   { name: 'RONIN', art: 'o', css: '#ff6a6a', geo: roninGeo(), rig: RIG.soldier, sc: 2.6, hp: 50, dmg: 10, sty: 10, ss: 4.8, burst: 1, cd: 1.8, speed: 0.3, range: 2.6,
     chase: true, sp: 'guarda', spT: 6, weak: 'exposto' },
-  { name: 'JARDINEIRO PODRE', art: 'o', css: '#ff7a4a', geo: gardenerGeo(), rig: RIG.soldier, sc: 2.8, hp: 54, dmg: 11, sty: 11, ss: 3.2, burst: 1, fan: 3, cd: 1.6, speed: 0.22, range: 3.0,
+  { name: 'LÂMINA ESCARLATE', art: 'a', css: '#ff4a5a', geo: scarletGeo(), rig: RIG.soldier, sc: 2.8, hp: 54, dmg: 11, sty: 11, ss: 3.2, burst: 1, fan: 3, cd: 1.6, speed: 0.22, range: 3.0,
     sp: 'esporos', spT: 7, weak: 'flor' },
   { name: 'BERTS', art: 'a', css: '#ff6ad5', berts: true, rig: RIG.berts, sc: 3, hp: 60, ring: 10, ringCol: 0xff4fd0, ringTxt: 'A BERTS VAI BERRAR!', ringHit: 'o BERRO da BERTS' },
 ];
@@ -3997,7 +3999,7 @@ function bossSpecial(b, D, tp) {
     if (!pl.length) return;
     for (const q of pl) for (let k = 0; k < st; k++) { const a = Math.random() * 6.283, r = k ? 0.2 + Math.random() * 0.3 : Math.random() * 0.1; zoneAdd(1, q.pos.x + Math.sin(a) * r, q.pos.z + Math.cos(a) * r, 0.18); }
     if (st === 3) for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283; zoneAdd(1, b.pos.x + Math.sin(a) * 0.4, b.pos.z + Math.cos(a) * 0.4, 0.16); }
-    b.vul = true; b.vulT = 2.5; feedAll('🍄 o JARDINEIRO PODRE largou esporos: a FLOR abriu!');
+    b.vul = true; b.vulT = 2.5; feedAll('🍄 a LÂMINA ESCARLATE largou esporos: a FLOR abriu!');
   }
 }
 function bossDash(b, counter) { // RONIN: investe para ao pé do jogador mais perto e corta em leque; no contra-ataque fica exposto
@@ -4027,7 +4029,7 @@ function hitMul(b, from) {
 function eggsAlive() { for (let i = 0; i < BOSS_I; i++) if (bots[i].egg && bots[i].alive) return true; return false; }
 const WEAK_TIP = { costas: 'o EXTERMINADOR só sente tiros nas COSTAS (núcleo laranja)', cura: 'o ARCANJO só fica vulnerável enquanto cura',
   ovos: 'a RAINHA-MÃE está protegida enquanto houver OVOS', escudo: 'ESCUDO MÁGICO: mata os feiticeiros que protegem o ARQUIMAGO',
-  guarda: 'o RONIN em GUARDA não sente os tiros: espera pelo contra-ataque', flor: 'o JARDINEIRO PODRE só sente a sério quando a FLOR abre' };
+  guarda: 'o RONIN em GUARDA não sente os tiros: espera pelo contra-ataque', flor: 'a LÂMINA ESCARLATE só sente a sério quando a FLOR abre' };
 let weakT = -99;
 function weakFX(b, k) { // faíscas cinzentas = protegido, amarelas = ponto fraco; uma dica no feed de vez em quando
   if (k > 0.99 && k < 1.01) return;
