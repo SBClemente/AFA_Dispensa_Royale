@@ -127,6 +127,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #lockBox{position:fixed;width:38px;height:38px;margin:-19px 0 0 -19px;border:2px dashed #ffd23a;border-radius:50%;pointer-events:none;box-shadow:0 0 6px #000}
 #lockBox.on{border:3px solid #ff3a2a;border-radius:4px;transform:rotate(45deg);animation:pulse .3s steps(2) infinite}
 #mslWarn{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:clamp(16px,3.2vw,26px);font-weight:bold;color:#ff3a2a;text-shadow:2px 2px 0 #000;white-space:nowrap;animation:pulse .35s steps(2) infinite}
+/* HUD de voo (17/12): velocidade à esquerda e altitude à direita da mira, G e motor por baixo, um só aviso de cada vez por cima */
+#fhud{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;font:bold 13px "Courier New",monospace;color:#8dffa8;text-shadow:0 0 3px rgba(0,0,0,.9),1px 1px 0 #000}
+#fhud .fh{position:absolute;white-space:nowrap;border:1px solid rgba(141,255,168,.55);padding:1px 5px;background:rgba(0,20,8,.18)}
+#fhSpd{right:118px;top:-10px}#fhAlt{left:118px;top:-10px}
+#fhG{position:absolute;white-space:nowrap;right:118px;top:16px}#fhG.hi{color:#ffd23a}#fhG.max{color:#ff5a3a}
+#fhThr{position:absolute;left:118px;top:16px;width:52px;height:6px;border:1px solid rgba(141,255,168,.55)}#fhThr i{display:block;height:100%;background:#8dffa8}#fhThr.ab i{background:#ff9a40}
+#fhWarn{position:absolute;left:0;top:-96px;transform:translateX(-50%);font-size:clamp(16px,2.6vw,24px);color:#ff4a3a;white-space:nowrap;animation:pulse .35s steps(2) infinite}
+#fhWarn.amb{color:#ffd23a}
+#gVig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 28%,rgba(18,18,18,.55) 62%,#000 100%);opacity:0}
 #ovPick{gap:10px}#ovPick h1{font-size:clamp(22px,5vw,40px)}
 #pickGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;width:min(980px,96vw)}
 #ovPick button.pk{font:12px/1.25 system-ui,"Segoe UI",Roboto,sans-serif;text-align:left;padding:8px 10px;border:2px solid #3a4a5c;border-radius:8px;background:#141b25;color:#e8ebf2;box-shadow:none;display:flex;flex-direction:column;gap:3px;letter-spacing:0}
@@ -156,7 +165,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #players{position:absolute;right:12px;top:242px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:3px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
 #hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt,#hud.nobody #wpnTxt,#hud.nobody #buyMenu{display:none}
 #hud.nobody #hpBox,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
-#hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
+#hud.nobody #fhud,#hud.nobody #gVig,#hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
 #kcBig{font-size:clamp(20px,4.6vw,40px);font-weight:bold;color:#ff4a3a;letter-spacing:3px}
 #kcSub{font-size:clamp(12px,2.2vw,16px);color:#fff;margin-top:6px}
@@ -335,6 +344,7 @@ html,body{overscroll-behavior:none}
   .touch #radar{width:104px;height:104px;top:54px}.touch #players{top:162px;font-size:11px}.touch #count{font-size:15px}
   .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpWrap{width:150px;height:11px}.touch #hpBox{bottom:46px;padding:3px 7px}.touch #hpTxt{font-size:15px}.touch #hpIco{font-size:16px}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
   .touch #chipHud{width:min(34vw,240px);font-size:11px;top:78px}
+  .touch #fhud{font-size:11px}.touch #fhSpd{right:84px}.touch #fhAlt{left:84px}.touch #fhG{right:84px}.touch #fhThr{left:84px;width:40px}
 }
 @media (max-height:500px){
   #ovStart,.ov{gap:8px;padding-top:calc(8px + var(--st));justify-content:safe center}#ovStart,#ovWard,#ovSet,#ovLb,#ovRanks{justify-content:flex-start}
@@ -425,6 +435,8 @@ html,body{overscroll-behavior:none}
   <div id="chipHud" hidden><div id="chipWrap"><div id="chipBar"></div></div><span id="chipTxt">CHIPMUNK</span></div>
   <div id="lockBox" hidden></div>
   <div id="mslWarn" hidden>⚠ MÍSSIL! FAZ CURVAS APERTADAS</div>
+  <div id="gVig"></div>
+  <div id="fhud" hidden><div id="fhWarn"></div><div id="fhSpd" class="fh"></div><div id="fhAlt" class="fh"></div><div id="fhG"></div><div id="fhThr"><i></i></div></div>
   <div id="prompt" hidden>F · PILOTAR O CHIPMUNK</div>
   <div id="chuteTxt" hidden>PARAQUEDAS · sem armas até aterrares</div>
   <div id="players"></div>
@@ -539,6 +551,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Frota mais real e voo sem frustração · 17/12</h3><ul><li><b>Voar no quarto e nas casas de banho</b>: cada aeronave tem velocidade e raio de curva à medida do mapa (os pesados e o F-16 já dão a volta ao quarto) e o corredor das casas de banho só recebe aeronaves que lá cabem.</li><li><b>Assistência anti-choque</b> em todos os modos: o nariz desvia-se sozinho de móveis, paredes e teto, as asas inclinadas já não raspam nas mesas e o choque de raspão é suave em todos os mapas.</li><li><b>F-16AM mais fiel</b>: cinzentos reais, canopy dourada, antenas IFF do MLU, pitot, depósitos de 370 gal, um só M61 na asa esquerda, FBW que não deixa entrar em perda e <b>Auto-GCAS</b> (recupera sozinho perto do chão).</li><li><b>Chipmunk</b> cinzento e amarelo, com uma hipótese rara (8%) da pintura azul do 70.º aniversário. O Q dispara <b>2 mísseis guiados, um para cada inimigo</b> à frente (no RAID também aos bots).</li><li><b>Cabine</b>: força G (respiração do piloto, fato anti-G, vista a escurecer acima de ~6 G), avisos PULL UP, STALL, MISSILE, GEAR, BINGO e WARNING com voz (só vozes do próprio aparelho) e um HUD de voo pequeno com nós, pés, G e motor.</li></ul></article>
   <article><h3>Escudo no RAID · 17/12</h3><ul><li><b>O escudo voltou, mas só no RAID</b>: nos modos contra jogadores continua desligado, porque tornava muito difícil causar dano.</li><li>Teclado e rato: <b>clique na roda do rato</b> ou <b>G</b> ergue e baixa o escudo.</li><li>Comando: <b>clicar o analógico direito (R3)</b>. No RAID o deitar fica só no D-pad ↓; nos outros modos o R3 continua a deitar.</li><li>Telemóvel: o botão <b>ESCUDO</b> volta a aparecer a pé, só no RAID.</li><li>Continua a proteger só de frente e a gastar stamina a bloquear: a zero, GUARD BREAK. As skins de escudo voltam ao arsenal e às caixas.</li></ul></article>
   <article><h3>RAID · 17/12</h3><ul><li><b>O co-op passou a chamar-se RAID</b>: 10 vagas de bots, cada uma mais difícil (mais bots, mais vida, mais dano, disparam mais depressa e com melhor pontaria). Mais jogadores na sala = mais bots e bosses mais fortes.</li><li><b>Cinco fações</b>, baralhadas em cada raid: <b>robôs</b> (rajadas de laser azul), <b>zombies</b> (correm para ti e vomitam de perto), <b>militares</b>, <b>demónios</b> (bolas de fogo) e <b>anjos</b> (pairam e disparam raios de luz).</li><li><b>Um boss por fação</b>, que chega quando restam poucos minions: o <b>EXTERMINADOR</b> (salvas em leque), a <b>ABOMINAÇÃO</b> (persegue-te, vomita e regenera), o <b>GENERAL</b> (chama reforços), o <b>SENHOR DO INFERNO</b> (onda de fogo: salta por cima) e o <b>ARCANJO</b> (cura os anjos).</li><li>A <b>BERTS</b> continua, mas agora é rara: às vezes aparece como boss de uma vaga, no lugar do boss da fação.</li><li>Limpar uma vaga devolve a vida toda. Online, quem foi abatido volta ao combate na vaga seguinte; a equipa só perde se cair toda ao mesmo tempo.</li><li><b>Recordes RAID</b>: contam as vagas limpas (de 10) e depois o tempo, mesmo que o raid acabe em derrota. Os tempos do antigo co-op deixaram de contar.</li></ul></article>
   <article><h3>A-10 Thunderbolt II e som de cinema · 17/12</h3><ul><li>Aeronave nova: <b>A-10C Thunderbolt II</b> da USAF (tecla 0 na escolha), com a boca de tubarão dos Flying Tigers, insígnias e código FT nas derivas.</li><li><b>GAU-8/A Avenger</b> de 30 mm: 3900 tiros/min, granadas explosivas, o canhão mais forte do jogo. Fixo no nariz (aponta-se o avião), demora meio segundo a ganhar rotação, aquece em rajadas longas, trava o avião com o recuo e deixa a nuvem de fumo à frente. O <b>BRRRT</b> dos outros chega depois das granadas, como na vida real.</li><li>Voa muito devagar sem entrar em perda, vira apertado a baixa velocidade, é blindado (220 de vida), tem 7 rockets Hydra 70, 4 bombas Mk 82 e flares.</li><li>Toda a frota: luzes anticolisão a piscar (estrobos brancos nas pontas e farol vermelho), dispersão das armas que cresce com o calor do cano e cadência certa mesmo com poucos FPS.</li><li>Som: mais graves em tudo, Doppler completo (conta a tua velocidade e a do outro) e passagens rasantes com o rugido a cair de tom e murro no peito.</li></ul></article>
