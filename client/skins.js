@@ -117,7 +117,7 @@ const DEFAULT_KNIFE = { id: 'k_baioneta_aco', w: 'knife', r: -1, knife: 'baionet
 const BY = new Map(LIST.map((s) => [s.id, s])); BY.set(DEFAULT_KNIFE.id, DEFAULT_KNIFE);
 
 // sorteio: primeiro a raridade (pelas probabilidades), depois uma skin dessa raridade dentro da caixa. rnd() -> [0, 1)
-const GONE = new Set(['shield']); // o escudo saiu do jogo (17/12): as skins dele ficam com quem as tem, mas já não saem nas caixas
+const GONE = new Set(); // armas cujas skins deixaram de sair nas caixas (vazio: o escudo voltou no RAID a 17/12)
 const drops = (s) => !GONE.has(s.w);
 function roll(crate, rnd) {
   let x = rnd() * 100, r = 0;

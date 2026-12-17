@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-fXcKhixx7jBnA3tMLs0OAtHNdvk+01uEZzOQPBOVJ+g=' 'sha256-qgygtfC/I8KdFtIQLzaUUrKp8kcVHBQI9PXJHTGG67s='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-UjxAnhTnukJvqUffdn2Hl5cZBvP0M9UPNBDa7+Tiax0=' 'sha256-JR+5PLyeP6WapPVfm9g6whqAScubCgKJ/sHgw3jVA70='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="e88a43e05dea">
+<meta name="dr-build" content="b03cc6180a1b">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -318,7 +318,7 @@ html,body{overscroll-behavior:none}
 .tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch,#touch.fly #btnProne{display:none}
-#touch:not(.fly) #btnShield{display:none} /* o escudo saiu do jogo: o botão só aparece no avião (mísseis/rockets) */
+#touch:not(.fly):not(.raid) #btnShield{display:none} /* o escudo só existe no RAID: nos outros modos o botão só aparece no avião (mísseis/rockets) */
 #touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
 #btnGear{display:none;right:264px;bottom:92px;width:60px;height:60px;background:rgba(110,120,140,.6);font-size:10px}#touch.fly.gear #btnGear{display:flex} /* no avião: trem de aterragem */
 #btnAbil{display:none;right:264px;bottom:160px;width:60px;height:60px;background:rgba(255,140,40,.65);font-size:10px}#touch.fly.abil #btnAbil{display:flex} /* no avião: flares / Rajada Ás (Q) */
@@ -406,7 +406,7 @@ html,body{overscroll-behavior:none}
   <div id="boss"><span id="bossName">BERTS</span><div id="bossWrap"><div id="bossBar"></div></div></div>
   <div id="raid" hidden>ATAQUE AÉREO!</div>
   <div id="vagaTxt" hidden></div>
-  <div id="scream" hidden>A BERTS VAI BERRAR!<small>SALTA por cima da onda · ou abriga-te atrás de um móvel</small></div>
+  <div id="scream" hidden>A BERTS VAI BERRAR!<small>SALTA por cima da onda · abriga-te atrás de um móvel · ou ergue o escudo</small></div>
   <div id="hitm"></div>
   <div id="heat"><div id="heatBar"></div></div>
   <div id="heatTxt" hidden>SOBREAQUECIDO!</div>
@@ -515,10 +515,10 @@ html,body{overscroll-behavior:none}
   </div>
   <div id="help" hidden>
     <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (robôs, zombies, militares, demónios, anjos) traz o seu boss; às vezes aparece a BERTS</div>
-    <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta stamina) · C/Ctrl agachar · Z/X deitar · Tab quadro · H mostrar/esconder controlos · M micro on/off (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · espaço saltar</span></div>
+    <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta stamina) · C/Ctrl agachar · Z/X deitar · Tab quadro · H mostrar/esconder controlos · M micro on/off (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · espaço saltar · no RAID: clique na roda ou G escudo</span></div>
     <div><b>ARMA</b>Headshot ×2 · perde força à distância · sobreaquece aos 30 tiros</div>
     <div><b>ALIADOS</b>Texas, Clems, Mats e Carms lutam contigo</div>
-    <div><b>PERIGO</b>Avião a cada 30 s: abriga-te atrás de móveis. Berro da Berts e onda de fogo do Senhor do Inferno: salta por cima da onda ou abriga-te</div>
+    <div><b>PERIGO</b>Avião a cada 30 s: abriga-te atrás de móveis. Berro da Berts e onda de fogo do Senhor do Inferno: salta por cima da onda, abriga-te ou ergue o escudo</div>
     <div><b>CONVITES</b>No painel JOGADORES carrega em Convidar. Se receberes um convite a meio do jogo, aceita com a tecla J</div>
     <div><b>AVIÃO</b>Aos 20 s aparece um Chipmunk na secretária: F para pilotar (também no free for all e no deathmatch). Dá para aterrar em cima do roupeiro</div>
     <div><b>CARGA</b>Um C-130 larga uma caixa numa cama ou na secretária: toca-lhe para ficar com a AWP (1 tiro = 1 abate, roda do rato = mira) até morreres</div>
@@ -539,6 +539,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 DEV NOTES</h1><div id="devList">
+  <article><h3>Escudo no RAID · 17/12</h3><ul><li><b>O escudo voltou, mas só no RAID</b>: nos modos contra jogadores continua desligado, porque tornava muito difícil causar dano.</li><li>Teclado e rato: <b>clique na roda do rato</b> ou <b>G</b> ergue e baixa o escudo.</li><li>Comando: <b>clicar o analógico direito (R3)</b>. No RAID o deitar fica só no D-pad ↓; nos outros modos o R3 continua a deitar.</li><li>Telemóvel: o botão <b>ESCUDO</b> volta a aparecer a pé, só no RAID.</li><li>Continua a proteger só de frente e a gastar stamina a bloquear: a zero, GUARD BREAK. As skins de escudo voltam ao arsenal e às caixas.</li></ul></article>
   <article><h3>RAID · 17/12</h3><ul><li><b>O co-op passou a chamar-se RAID</b>: 10 vagas de bots, cada uma mais difícil (mais bots, mais vida, mais dano, disparam mais depressa e com melhor pontaria). Mais jogadores na sala = mais bots e bosses mais fortes.</li><li><b>Cinco fações</b>, baralhadas em cada raid: <b>robôs</b> (rajadas de laser azul), <b>zombies</b> (correm para ti e vomitam de perto), <b>militares</b>, <b>demónios</b> (bolas de fogo) e <b>anjos</b> (pairam e disparam raios de luz).</li><li><b>Um boss por fação</b>, que chega quando restam poucos minions: o <b>EXTERMINADOR</b> (salvas em leque), a <b>ABOMINAÇÃO</b> (persegue-te, vomita e regenera), o <b>GENERAL</b> (chama reforços), o <b>SENHOR DO INFERNO</b> (onda de fogo: salta por cima) e o <b>ARCANJO</b> (cura os anjos).</li><li>A <b>BERTS</b> continua, mas agora é rara: às vezes aparece como boss de uma vaga, no lugar do boss da fação.</li><li>Limpar uma vaga devolve a vida toda. Online, quem foi abatido volta ao combate na vaga seguinte; a equipa só perde se cair toda ao mesmo tempo.</li><li><b>Recordes RAID</b>: contam as vagas limpas (de 10) e depois o tempo, mesmo que o raid acabe em derrota. Os tempos do antigo co-op deixaram de contar.</li></ul></article>
   <article><h3>A-10 Thunderbolt II e som de cinema · 17/12</h3><ul><li>Aeronave nova: <b>A-10C Thunderbolt II</b> da USAF (tecla 0 na escolha), com a boca de tubarão dos Flying Tigers, insígnias e código FT nas derivas.</li><li><b>GAU-8/A Avenger</b> de 30 mm: 3900 tiros/min, granadas explosivas, o canhão mais forte do jogo. Fixo no nariz (aponta-se o avião), demora meio segundo a ganhar rotação, aquece em rajadas longas, trava o avião com o recuo e deixa a nuvem de fumo à frente. O <b>BRRRT</b> dos outros chega depois das granadas, como na vida real.</li><li>Voa muito devagar sem entrar em perda, vira apertado a baixa velocidade, é blindado (220 de vida), tem 7 rockets Hydra 70, 4 bombas Mk 82 e flares.</li><li>Toda a frota: luzes anticolisão a piscar (estrobos brancos nas pontas e farol vermelho), dispersão das armas que cresce com o calor do cano e cadência certa mesmo com poucos FPS.</li><li>Som: mais graves em tudo, Doppler completo (conta a tua velocidade e a do outro) e passagens rasantes com o rugido a cair de tom e murro no peito.</li></ul></article>
   <article><h3>Comando, telemóvel, 1v1 · 17/12</h3><ul><li>O comando já faz tudo o que o teclado faz: <b>D-pad ←</b> abre o menu de armas (escolhes com o D-pad e A), no avião <b>Y</b> lança flares (ou a Rajada Ás) e <b>D-pad ←</b> larga bombas. A ajuda dos controlos (H) liga e desliga na pausa. O R continua no RB.</li><li>Telemóvel: botão 💣 próprio nos aviões que têm mísseis/rockets e bombas (A-10, P-3).</li><li><b>DEATHMATCH 1v1</b>.</li><li>A <b>USP</b> entrou no gun race, a seguir à AWP (11 níveis).</li><li>Textos em português de Portugal: a AWP <i>manobra a culatra</i> entre tiros.</li></ul></article>
@@ -1337,7 +1338,7 @@ const DEFAULT_KNIFE = { id: 'k_baioneta_aco', w: 'knife', r: -1, knife: 'baionet
 const BY = new Map(LIST.map((s) => [s.id, s])); BY.set(DEFAULT_KNIFE.id, DEFAULT_KNIFE);
 
 // sorteio: primeiro a raridade (pelas probabilidades), depois uma skin dessa raridade dentro da caixa. rnd() -> [0, 1)
-const GONE = new Set(['shield']); // o escudo saiu do jogo (17/12): as skins dele ficam com quem as tem, mas já não saem nas caixas
+const GONE = new Set(); // armas cujas skins deixaram de sair nas caixas (vazio: o escudo voltou no RAID a 17/12)
 const drops = (s) => !GONE.has(s.w);
 function roll(crate, rnd) {
   let x = rnd() * 100, r = 0;
@@ -2711,7 +2712,7 @@ flash.position.set(0, 0, -0.128); flash.visible = false; gun.add(flash);
 gunScene.add(new T.HemisphereLight(0xffffff, 0x887766, 1.2));
 const gunSun = new T.DirectionalLight(0xfff0dc, 0.9); gunSun.position.set(1, 2, 1.5); gunScene.add(gunSun); // brilho no metal
 
-// mini escudo antimotim (o escudo saiu do jogo a 17/12: o modelo fica só para as skins antigas no arsenal)
+// mini escudo antimotim: moldura escura + painel translúcido (só no RAID: clique na roda, G, R3 ou ESCUDO)
 const shieldVM = new T.Group();
 shieldVM.add(new T.Mesh(new Geo()
   .box(-0.062, -0.085, -0.004, 0.062, -0.077, 0.004, 0x23262c).box(-0.062, 0.077, -0.004, 0.062, 0.085, 0.004, 0x23262c)
@@ -2759,15 +2760,16 @@ function medShield() { // escudo medieval dourado (1 x 1,2): aro, face, cruz e u
 const medVM = new T.Group(), medIn = medShield(); medIn.scale.setScalar(0.135); medVM.add(medIn);
 medVM.scale.setScalar(0.6); medVM.visible = false; gunScene.add(medVM);
 const shieldTxt = $('shieldTxt');
-function toggleShield() { // o escudo saiu do jogo (17/12): este botão/tecla só dispara a arma secundária no avião
+function raidOn() { return !isFFA(); } // o escudo só existe no RAID (17/12): nos modos contra jogadores era difícil causar dano
+function toggleShield() { // RAID: ergue/baixa o escudo (clique na roda, G, R3 no comando, ESCUDO no telemóvel); no avião dispara a arma secundária
   if (typeof CHIP !== 'undefined' && CHIP.state === 'flying') { if (state === 'play') chipSecondary(); return; } // no avião: arma secundária
-  return;
-  if (state !== 'play' || P.chute) return;
+  if (state !== 'play' || P.chute || P.inPlane || !raidOn()) return;
   if (!P.shield && P.gb > 0) return; // guard break: escudo bloqueado
   if (P.knife) { P.knife = false; P.kA = 0; } // o escudo vai para a mão: a faca guarda-se
   P.shield = !P.shield; input.fire = false; SFX.swap();
 }
 addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying')) armReload(); }); // no avião o R é o trem; a pé recarrega
+addEventListener('keydown', (e) => { if (e.code === 'KeyG' && !e.repeat && !(e.target && e.target.tagName === 'INPUT')) toggleShield(); }); // G: escudo (só no RAID)
 // o escudo só protege o que vem da frente (cone de ~150°) e depois de erguido
 function shieldBlocks(dx, dz) {
   if (!P.shield || P.swap < 1) return false; // só depois de erguido (130 ms)
@@ -3497,7 +3499,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (!locked) lockPointer();
   if (e.button === 0) input.fire = true;
   else if (e.button === 2) { if (CHIP.state === 'flying') toggleShield(); else cycleScope(); } // botão direito: mira (AWP e G3); no avião, arma secundária
-  else if (e.button === 1) e.preventDefault(); // clique na roda do rato: nada (rodar a roda troca de arma)
+  else if (e.button === 1) { e.preventDefault(); if (CHIP.state !== 'flying') toggleShield(); } // clique na roda do rato: escudo, só no RAID (rodar a roda troca de arma)
 });
 addEventListener('mouseup', (e) => { if (e.button === 0) input.fire = false; });
 // olhar: com pointer lock usa movementX/Y; sem lock (iframes, alguns browsers) arrasta com o rato
@@ -3694,7 +3696,7 @@ setInterval(() => {
   if (s < IDLE_S || IDLE.n < IDLE_WARN) return; // o aviso aparece sempre antes
   active(); quitToMenu(); toast('Voltaste ao menu: ' + IDLE_S + ' s sem jogar.', 'bad', 12);
 }, 1000);
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: sprint) · direito aponta · controlos simples: dispara e salta sozinho, ESCUDO liga/desliga, ⋯ agachar, deitar e faca (muda em Definições) · FOGO: manter premido, arrastar também aponta · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: sprint) · direito aponta · controlos simples: dispara e salta sozinho, no RAID ESCUDO liga/desliga, ⋯ agachar, deitar e faca (muda em Definições) · FOGO: manter premido, arrastar também aponta · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'ON' : 'OFF');
@@ -5983,9 +5985,9 @@ function chipSecondary() {
   SFX.launch(Wp.kind === 'msl'); P.shake = Math.max(P.shake, 0.1);
   if (Wp.kind === 'msl') addFeed(tg ? '🚀 FOX-2! míssil guiado' : '🚀 míssil sem alvo trancado');
 }
-function secBtn() { // telemóvel: no avião, o botão do antigo escudo dispara mísseis/rockets (ou larga bombas)
+function secBtn() { // telemóvel: o botão ESCUDO só aparece a pé no RAID; no avião dispara mísseis/rockets (ou larga bombas)
   const b = $('btnShield'), C = CHIP, on = C.state === 'flying' && !!(C.spec.sec || C.spec.bomb);
-  touchLayer.classList.toggle('sec', on);
+  touchLayer.classList.toggle('sec', on); touchLayer.classList.toggle('raid', raidOn());
   const t = on ? (!C.spec.sec ? 'BOMBA ' + C.bombs : (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'ROCKET ') + C.ammo) : 'ESCUDO';
   if (b.textContent !== t) b.textContent = t;
   const g = C.state === 'flying' && !!C.spec.retract; touchLayer.classList.toggle('gear', g); // botão do trem
@@ -8675,7 +8677,6 @@ function renderInv(B, I) {
   B.appendChild(el('h3', '', 'EQUIPADO'));
   const row = el('div', 'eqrow');
   for (const slot of SKINS.SLOTS) {
-    if (slot === 'shield') continue; // o escudo saiu do jogo
     const u = I.eq[slot], it = I.items.find((i) => i[0] === u), id = it ? it[1] : slot === 'knife' ? SKINS.DEFAULT_KNIFE.id : null;
     let d;
     if (id) d = itemCard(id); else { d = el('div', 'icard'); const cv = el('canvas'); cv.width = 210; cv.height = 140; d.append(cv, el('b', '', SLOT_PT[slot] + ' de série'), el('span', 'rr', 'sem skin')); itemThumb('', cv, slot); }
@@ -9228,7 +9229,7 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
       + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n← bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
-  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ ou ' + n.rs + ' (clique) deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓' + (raidOn() ? ' deitar · ' + n.rs + ' (clique) escudo' : ' ou ' + n.rs + ' (clique) deitar') + '\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
     + (isGun() ? '' : '→ trocar de arma · ← menu de armas\n')
     + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
@@ -9339,11 +9340,12 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
       if (rx || ry) { const zs = (P.scope ? camera.fov / 72 : 1) * slow; P.yaw -= rx * Math.abs(rx) * dt * 3.2 * sens * zs; P.pitch -= ry * Math.abs(ry) * dt * 2.2 * sens * zs; }
       if (b(7) !== PAD.fire) { PAD.fire = b(7); input.fire = PAD.fire; } // RT/R2 = clique esquerdo
       if (hit(6)) { if (CHIP.state === 'flying') toggleShield(); else cycleScope(); } // LT/L2 = botão direito: mira (AWP, G3, G36); no avião arma secundária
+      if (hit(11) && raidOn() && !P.inPlane) toggleShield(); // R3 (clicar o analógico direito) = escudo no RAID; nos outros modos deita
     }
     if (hit(10)) PAD.run = true; if (ly > -0.3) PAD.run = false; // L3: sprint até largares o analógico
     const want = new Set();
     if (b(0) && !PAD.mute.includes(0)) want.add('Space'); if (b(1) && !PAD.mute.includes(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5)) want.add('KeyR');
-    if (b(4) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12)) want.add('KeyM'); if (b(13) || (b(11) && !P.inPlane)) want.add('KeyZ'); // D-pad ↓ ou clicar o analógico direito (R3): deitar
+    if (b(4) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12)) want.add('KeyM'); if (b(13) || (b(11) && !P.inPlane && !raidOn())) want.add('KeyZ'); // D-pad ↓ deita; R3 também, menos no RAID (aí é o escudo)
     padHold(want);
     if (hit(3)) padTap(P.inPlane ? 'KeyQ' : P.knife ? 'Digit1' : 'Digit3'); // Y/△: arma <-> faca; no avião flares / Rajada Ás (Q)
     if (hit(15)) padTap('Digit2'); if (hit(14)) padTap('KeyB'); // D-pad: → troca de arma · ← menu de armas (B); no avião bomba (B)
@@ -9376,7 +9378,7 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
     ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nS no mínimo: travões/aerofreio\nRato ou Espaço/C: subir/descer\n')
       + (CHIP.spec.retract ? 'R trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./E ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + (CHIP.spec.abil ? '\nQ ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\nB bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
-    : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · R recarregar\n3 faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + '3 faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · B armas' : '') + '\nF avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
+    : 'WASD mover · Espaço saltar\nShift sprint · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · R recarregar\n3 faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + '3 faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? 'Clique na roda ou G: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · B armas' : '') + '\nF avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
@@ -9485,6 +9487,7 @@ function updateFX(dt) {
   P.recoil = Math.max(0, P.recoil - dt * 8);
   P.hurt = Math.max(0, P.hurt - dt * 2.5);
   dmgEl.style.opacity = P.hurt.toFixed(2); hpFX(dt);
+  if (P.shield && !raidOn()) P.shield = false; // fora do RAID não há escudo
   { // erguer/baixar o escudo: 130 ms fixos; pisca ao ficar erguido
     const tg = P.shield ? 1 : 0, was = P.swap, sm = shieldVM.children[1].material;
     P.swap += Math.sign(tg - P.swap) * Math.min(Math.abs(tg - P.swap), dt / 0.13);
