@@ -64,7 +64,7 @@ sudo ufw allow 8080/tcp
 - `PUBLIC_URL` (variável de ambiente opcional) fixa o endereço usado nos links do ntfy.
 
 ## Controlos
-- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP, G3 e G36) · **clique na roda do rato escudo** (gasta stamina; a 0 = GUARD BREAK) · **R** recarrega com uma arma de fogo na mão, senão também é o escudo · **B** menu de compra
+- WASD mover · rato olhar · clique disparar · espaço saltar · **botão direito mira** (AWP, G3 e G36) · **R** recarrega · **B** menu de armas (o escudo saiu do jogo a 17/12)
 - Shift correr (stamina) · C ou Ctrl agachar (mais lento, mais preciso e alvo mais baixo; sem sprint) · F entrar/sair do Chipmunk
 - **Z ou X** deitar/levantar (no telemóvel: ⋯ › DEITAR): muito lento, quase sem imprecisão e com ~30% da altura do alvo. Só te levantas se houver espaço por cima.
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
@@ -76,7 +76,7 @@ sudo ufw allow 8080/tcp
 ### Comando (Xbox / PlayStation)
 
 - Liga o comando por USB ou Bluetooth e carrega num botão: aparece "🎮 comando ligado" e a ajuda (H) passa a mostrar os botões do teu comando. Mexer no rato volta à ajuda do teclado.
-- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** escudo · **A/✕** salta · **B/○** agacha (manter) · D-pad ↓ deita · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← recarrega (1) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega com arma de fogo, senão escudo) · clicar **R3** mira (AWP e G3) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
+- A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** mira (AWP, G3 e G36) · **A/✕** salta · **B/○** agacha (manter) · clicar **R3** ou D-pad ↓ deita · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← recarrega (1) · **X/□** entra/sai do avião (F) · **RB/R1** = tecla R (recarrega) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
 - **Ajuda à mira** (só com comando, a pé): com um inimigo visível perto da mira (~7°), o analógico direito abranda e, enquanto te mexes ou disparas, a mira é puxada um pouco para ele. Empurrar o analógico para longe do alvo manda sempre. Contra jogadores a ajuda é metade (como no telemóvel); com a mira da AWP só abranda. Desliga-se em **Definições** ou na **Pausa** ("🎮 Ajuda à mira", aparece quando há um comando ligado).
 - No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária · **RB/R1** = tecla R · **X/□** sai
 - Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nos sliders da pausa, ←/→ muda o valor.
@@ -85,8 +85,8 @@ sudo ufw allow 8080/tcp
 
 ### Telemóvel
 
-- Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: sprint), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ESCUDO liga/desliga com um toque; ⋯ abre AGACHAR, DEITAR e FACA. FOGO e SALTO continuam a funcionar à mão.
-- Cada ajuda desliga-se em **Definições** ou na **Pausa**. Sem "Controlos simples" tudo é manual (ESCUDO e FOGO: manter premido).
+- Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: sprint), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ⋯ abre AGACHAR, DEITAR e FACA. FOGO e SALTO continuam a funcionar à mão.
+- Cada ajuda desliga-se em **Definições** ou na **Pausa**. Sem "Controlos simples" tudo é manual (FOGO: manter premido).
 - No avião: joystick acelera e vira, SOBE/DESCE, FOGO (manual), TREM (nas aeronaves com trem recolhível), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
 - Sem barra de endereços: no menu do browser (iPhone: Partilhar) escolhe **Adicionar ao Ecrã Principal** e abre o jogo pelo ícone. No iPhone é a forma mais segura de ter ecrã inteiro.
 - Código: `client/mobile.js` (embutido no `index.html` por `node src/build.js`).
@@ -159,14 +159,14 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 
 ## Carga do C-130, AWP e estações de cura (os dois modos)
 - Aos 45 s (e 60 s depois de cada caixa ser apanhada) passa um **C-130 da FAP** que larga uma caixa de paraquedas na cama 1, na cama 2 ou na secretária (aparece no radar a amarelo).
-- Quem lhe tocar primeiro fica com a **AWP**: substitui a arma principal até morreres. Um tiro mata (a Berts aguenta 3). Sem mira é muito imprecisa; com mira e parado é certeira. Depois de cada tiro puxa o ferrolho (1,45 s) e volta à mira sozinha. Um tiro de AWP num escudo erguido dá GUARD BREAK.
+- Quem lhe tocar primeiro fica com a **AWP**: substitui a arma principal até morreres. Um tiro mata (a Berts aguenta 3). Sem mira é muito imprecisa; com mira e parado é certeira. Depois de cada tiro puxa o ferrolho (1,45 s) e volta à mira sozinha.
 - **Estações de cura** (✚ verdes, também no radar): no chão junto ao roupeiro, no chão a meio do quarto, em cima da cama 2 e em cima do roupeiro. Em cima delas recuperas 10 de vida por segundo.
 - **Cimo do roupeiro**: só lá se chega de Chipmunk. Tem pista marcada (aterra no sentido do comprimento), uma mala e uma caixa como cobertura e uma estação de cura.
 
 ## Vitórias e campeão da sala
 - O quadro (Tab e fim da partida) tem a coluna **V**: vitórias de cada jogador nesta sala (CO-OP: a equipa toda, quando limpa o quarto; DEATHMATCH: acabar em 1.º com pelo menos 1 abate). Sair da sala põe a contagem a zero.
-- Quem tem mais vitórias é o **campeão** 👑 (coroa no quadro e no nome; em empate, todos os empatados): aura dourada, **G3 dourada** com disparo cintilante e **escudo medieval dourado**.
-- Nos outros jogadores vê-se o que têm na mão: a arma ou o escudo erguido.
+- Quem tem mais vitórias é o **campeão** 👑 (coroa no quadro e no nome; em empate, todos os empatados): aura dourada e **G3 dourada** (o laser em ouro) com disparo cintilante.
+- Nos outros jogadores vê-se a arma que têm na mão.
 - Cada inimigo abatido mostra uma caveira vermelha por cima durante 4 s, que depois desvanece.
 
 ## Postos (ranks da Força Aérea)
@@ -184,7 +184,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Probabilidades** (iguais nas duas caixas; dentro de cada raridade, todas as skins têm a mesma chance): Comum 55% · Invulgar 25% · Rara 13% · Épica 5,5% · Lendária 1,2% · **★ Faca 0,3%** (a mais rara). Lenda do Dragão: 0,6% por caixa; uma faca concreta (modelo + acabamento): 0,015%.
 - **Facas**: Karambit, Borboleta, Baioneta e Faca da Messe (de cozinha). Acabamentos na Esquadra: Têmpera, Teia Carmesim, Matança, Noturna. No Delírio: Fade, Doppler, Fade Mármore, Dente de Tigre, Ultravioleta. Quem não tem faca usa a **Faca de Combate** (aço) de série.
 - Abrir uma caixa mostra a fita a rodar até ao item. **O sorteio é feito no servidor** (`crypto.randomInt`), não no browser. Vender dá: Comum 8 · Invulgar 20 · Rara 50 · Épica 140 · Lendária 400 · Faca 1500 🪙.
-- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), Glock 18 (4 skins próprias), Mauser C96, Scorpion Evo, Benelli Supernova (4 skins próprias), AK-47 (4 skins próprias), HK416, G36, G3, Laser, AWP, espada longa, escudo e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
+- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), Glock 18 (4 skins próprias), Mauser C96, Scorpion Evo, Benelli Supernova (4 skins próprias), AK-47 (4 skins próprias), HK416, G36, G3, Laser, AWP, espada longa e faca (as skins de escudo de quem já as tinha ficam no arsenal, mas já não saem nas caixas); 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada do campeão** passa por cima da skin.
 - **Trocas**: em Trocas › Nova proposta escolhe um jogador, toca nos teus itens e nos dele (até 12 de cada lado), junta créditos e uma mensagem. Quem recebe vê um número vermelho no botão Arsenal e pode **Aceitar** ou **Recusar**; quem propôs pode **Cancelar**. Ao aceitar, o servidor volta a confirmar que os itens e os créditos ainda existem. As propostas duram 24 h e perdem-se se o servidor reiniciar (os itens nunca se perdem).
 - Fica guardado na conta (`arsenal` em `data/profiles.json`). Afinar raridades, preços e skins em `client/skins.js`; créditos e caixa grátis em `server/inventory.js` (`EARN`, `CRATE_EVERY`).
 

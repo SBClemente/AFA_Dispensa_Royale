@@ -117,14 +117,16 @@ const DEFAULT_KNIFE = { id: 'k_baioneta_aco', w: 'knife', r: -1, knife: 'baionet
 const BY = new Map(LIST.map((s) => [s.id, s])); BY.set(DEFAULT_KNIFE.id, DEFAULT_KNIFE);
 
 // sorteio: primeiro a raridade (pelas probabilidades), depois uma skin dessa raridade dentro da caixa. rnd() -> [0, 1)
+const GONE = new Set(['shield']); // o escudo saiu do jogo (17/12): as skins dele ficam com quem as tem, mas já não saem nas caixas
+const drops = (s) => !GONE.has(s.w);
 function roll(crate, rnd) {
   let x = rnd() * 100, r = 0;
   for (; r < RARITY.length - 1; r++) { if (x < RARITY[r].p) break; x -= RARITY[r].p; }
-  const pool = LIST.filter((s) => s.crate === crate && s.r === r);
+  const pool = LIST.filter((s) => s.crate === crate && s.r === r && drops(s));
   return pool[Math.floor(rnd() * pool.length)] || LIST.find((s) => s.crate === crate);
 }
-const chance = (crate, s) => RARITY[s.r].p / LIST.filter((o) => o.crate === crate && o.r === s.r).length; // % de sair esta skin
-const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance };
+const chance = (crate, s) => RARITY[s.r].p / LIST.filter((o) => o.crate === crate && o.r === s.r && drops(o)).length; // % de sair esta skin
+const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance, drops };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // no servidor pára aqui
 
 // ---------------- padrões (canvas 256x256, sem costuras: tudo o que sai da borda volta do outro lado) ----------------
