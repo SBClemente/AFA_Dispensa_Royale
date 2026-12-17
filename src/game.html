@@ -914,7 +914,7 @@ const SFX = {
     [2093, 2637, 3136, 4186, 5274].forEach((f, i) => this.tone('sine', f, f * 1.015, 0.1, 0.055 * v, 0.025 + i * 0.03));
     this.noise(0.22, 0.045 * v, 9500, 0.03);
   },
-  awp(v = 1) { // estrondo da AWP (com cauda que ecoa) + ferrolho (clac-clac)
+  awp(v = 1) { // estrondo da AWP (com cauda que ecoa) + culatra (clac-clac)
     this.vary(0.06, () => { this.noise(0.04, 0.6 * v, 5000, 0, 'highpass'); this.noise(0.3, 0.95 * v, 1100); this.tone('sine', 150, 34, 0.5, 0.6 * v); this.noise(0.9, 0.22 * v, 350, 0.04); });
     this.echo(() => this.sweep(1.1, 0.5 * v, 1400, 160, 0.03));
     this.tone('square', 760, 520, 0.035, 0.07 * v, 0.62); this.noise(0.05, 0.12 * v, 5000, 0.62);
@@ -922,7 +922,7 @@ const SFX = {
   },
   gunFire(k, v = 1) { // armas dos aviões: metralhadora leve, .50 pesada e canhão rotativo (o BRRRT contínuo vem de vulcan())
     this.vary(k === 'cannon' ? 0.1 : 0.14, () => {
-      if (k === 'hmg') { // .50: estalo supersónico, corpo, murro grave, ferrolho e cauda
+      if (k === 'hmg') { // .50: estalo supersónico, corpo, murro grave, culatra e cauda
         this.noise(0.025, 0.42 * v, 3800, 0, 'highpass'); this.noise(0.09, 0.5 * v, 1300, 0, 'bandpass', 0.9);
         this.tone('sine', 115, 36, 0.2, 0.6 * v); this.tone('square', 70, 40, 0.08, 0.1 * v);
         this.sweep(0.42, 0.15 * v, 1100, 220, 0.012); this.tone('square', 2100, 1650, 0.014, 0.035 * v, 0.045);
@@ -1803,7 +1803,11 @@ function moveBody(b, dt) {
 
 // ================= INPUT =================
 const keys = {};
-const KH = { off: false, txt: '' }; try { KH.off = localStorage.getItem('dr_keys') === '0'; } catch (e) { /* ignora */ }
+const KH = { off: false, txt: '', box: null }; try { KH.off = localStorage.getItem('dr_keys') === '0'; } catch (e) { /* ignora */ }
+function khSet(on) { // ajuda dos controlos no ecrã: tecla H ou a opção na pausa (para o comando)
+  KH.off = !on; KH.txt = null; if (KH.box) KH.box.checked = on;
+  try { localStorage.setItem('dr_keys', KH.off ? '0' : '1'); } catch (er) { /* ignora */ }
+}
 const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
@@ -1813,7 +1817,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyC' || e.code.startsWith('Control')) P.prone = false; // deitado -> agachado
   if (e.code.startsWith('Arrow')) e.preventDefault();
   if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && state === 'play') e.preventDefault();
-  if (e.code === 'KeyH' && !e.repeat) { KH.off = !KH.off; KH.txt = null; try { localStorage.setItem('dr_keys', KH.off ? '0' : '1'); } catch (er) { /* ignora */ } }
+  if (e.code === 'KeyH' && !e.repeat) khSet(KH.off);
   if (e.code === 'Tab' && state !== 'spec') { e.preventDefault(); if (!e.repeat) tabBoard(true); }
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'Tab') tabBoard(false); });
@@ -4142,7 +4146,7 @@ function chipSecondary() {
   SFX.launch(Wp.kind === 'msl'); P.shake = Math.max(P.shake, 0.1);
   if (Wp.kind === 'msl') addFeed(tg ? '🚀 FOX-2! míssil guiado' : '🚀 míssil sem alvo trancado');
 }
-function secBtn() { // telemóvel: no avião, o botão do escudo dispara mísseis/rockets
+function secBtn() { // telemóvel: no avião, o botão do antigo escudo dispara mísseis/rockets (ou larga bombas)
   const b = $('btnShield'), C = CHIP, on = C.state === 'flying' && !!(C.spec.sec || C.spec.bomb);
   touchLayer.classList.toggle('sec', on);
   const t = on ? (!C.spec.sec ? 'BOMBA ' + C.bombs : (C.spec.sec.kind === 'msl' ? 'MÍSSIL ' : 'ROCKET ') + C.ammo) : 'ESCUDO';
@@ -4150,10 +4154,13 @@ function secBtn() { // telemóvel: no avião, o botão do escudo dispara míssei
   const g = C.state === 'flying' && !!C.spec.retract; touchLayer.classList.toggle('gear', g); // botão do trem
   const tg = C.gt ? 'TREM ▲' : 'TREM ▼'; if (g && btnGear.textContent !== tg) btnGear.textContent = tg;
   const a = C.state === 'flying' && !!C.spec.abil; touchLayer.classList.toggle('abil', a); // habilidade (e bomba enquanto a habilidade recarrega)
-  if (a) { const S = C.spec, t2 = C.abCd <= 0 ? ABIL[S.abil].txt : S.bomb && C.bombs > 0 ? 'BOMBA ' + C.bombs : Math.ceil(C.abCd) + ' s'; if (btnAbil.textContent !== t2) btnAbil.textContent = t2; }
+  if (a) { const S = C.spec, t2 = C.abCd <= 0 ? ABIL[S.abil].txt : Math.ceil(C.abCd) + ' s'; if (btnAbil.textContent !== t2) btnAbil.textContent = t2; }
+  const bo = C.state === 'flying' && !!C.spec.bomb && !!C.spec.sec; touchLayer.classList.toggle('bomb', bo); // bomba (B) nos que também têm mísseis/rockets
+  if (bo) { const t3 = '💣 ' + C.bombs; if (btnBomb.textContent !== t3) btnBomb.textContent = t3; }
 }
-const btnGear = $('btnGear'), btnAbil = $('btnAbil');
-btnAbil.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); if (CHIP.spec.bomb && CHIP.abCd > 0 && CHIP.bombs > 0) chipBomb(); else chipAbility(); }, { passive: false });
+const btnGear = $('btnGear'), btnAbil = $('btnAbil'), btnBomb = $('btnBomb');
+btnAbil.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); chipAbility(); }, { passive: false });
+btnBomb.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); chipBomb(); }, { passive: false });
 btnGear.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); gearToggle(); }, { passive: false });
 function updateChip(dt) {
   const C = CHIP;
@@ -4334,7 +4341,7 @@ const awpGeo = new Geo()
   .cyl('z', 0, 0.025, -0.0815, 0.009, 0.002, 0x3f8fd0, 12)       // lente
   .cyl('z', 0, 0.025, 0.004, 0.0095, 0.012, 0x15171a, 12)        // ocular
   .box(-0.003, 0.009, -0.052, 0.003, 0.017, -0.016, 0x15171a)    // montagens
-  .box(0.009, -0.002, -0.022, 0.024, 0.004, -0.016, 0x9a9a9a)    // ferrolho
+  .box(0.009, -0.002, -0.022, 0.024, 0.004, -0.016, 0x9a9a9a)    // culatra
   .box(0.021, -0.005, -0.024, 0.027, 0.006, -0.014, 0x9a9a9a)
   .box(-0.006, -0.04, -0.052, 0.006, -0.012, -0.038, 0x202328)   // carregador
   .box(-0.006, -0.036, -0.026, 0.006, -0.012, -0.012, 0x2f4a2a)  // punho
@@ -4356,7 +4363,7 @@ function awpGone() { // última bala: a AWP vai fora e volta a outra arma
   P.awpN = 0; dropAWP(); addFeed('🎯 a AWP ficou sem balas: apanha outra na próxima caixa do C-130');
   const w = armList()[0] || 'usp'; P.wpn = w; P.semi = true; SFX.swap();
 }
-const zoomW = () => !P.awp && !P.knife && WPN[P.wpn] && WPN[P.wpn].zoom; // arma com mira sem ferrolho (G3 e G36)
+const zoomW = () => !P.awp && !P.knife && WPN[P.wpn] && WPN[P.wpn].zoom; // arma com mira sem culatra manual (G3 e G36)
 function setScope(n) {
   const z = zoomW();
   n = (P.awp || z) && state === 'play' && !P.inPlane && !P.afk ? (z ? Math.min(n, 1) : n) : 0;
@@ -4394,14 +4401,14 @@ function awpFire() {
   } else if (pr && pr.p) pvpHit(pr.p, r.t, 1, true);
   else if (r.t < 12) sparks(_hit, 0xfff0c0, 8, 0.6);
   if (!isGun()) P.awpN--; // 5 balas por AWP (no gun race não acaba)
-  if (P.scope) { P.rezoom = P.awpN > 0 ? P.scope : 0; setScope(0); } // sai da mira ao disparar e volta depois de puxar o ferrolho
+  if (P.scope) { P.rezoom = P.awpN > 0 ? P.scope : 0; setScope(0); } // sai da mira ao disparar e volta depois de manobrar a culatra
 }
 function updateAWP() {
   if (P.awp && P.awpN <= 0 && !isGun() && P.fireCd < AWP.rate - 0.45) awpGone(); // deixa ver o último tiro antes de a largar
   if (P.awp && P.rezoom && P.fireCd <= 0) { const z = P.rezoom; P.rezoom = 0; if (!P.shield) setScope(z); }
   if (P.scope && (state !== 'play' || P.inPlane || P.afk || P.shield || P.rl > 0 || !(P.awp || zoomW()))) setScope(0); // G3: a recarregar sai da mira
   uiHide(awpTxt, !(P.awp && state === 'play' && !P.inPlane && !P.scope));
-  if (!awpTxt.hidden) uiTxt(awpTxt, 'AWP' + (isGun() ? '' : ' ' + Math.max(0, P.awpN) + '/' + AWP.mag) + ' · ' + (P.fireCd > 0.05 ? 'a puxar o ferrolho…' : (IS_TOUCH_ACTIVE ? 'MIRA' : 'btn dir.') + ' = zoom'));
+  if (!awpTxt.hidden) uiTxt(awpTxt, 'AWP' + (isGun() ? '' : ' ' + Math.max(0, P.awpN) + '/' + AWP.mag) + ' · ' + (P.fireCd > 0.05 ? 'a manobrar a culatra…' : (IS_TOUCH_ACTIVE ? 'MIRA' : 'btn dir.') + ' = zoom'));
   uiCss(btnScope, 'display', IS_TOUCH_ACTIVE && (P.awp || zoomW()) && !P.inPlane ? 'flex' : 'none');
 }
 
@@ -5234,7 +5241,7 @@ function updateKnifeVM(dt) {
 // Tecla 2 ou roda do rato troca de arma; B abre o menu de armas (MENU DE ARMAS). A AWP não está no menu: vem na caixa do C-130, com 5 balas.
 // burst/bi: rajada por clique e intervalo dentro da rajada · pel: bagos por tiro (caçadeira; dmg é por bago)
 // dmg: dano por bala a curta distância (vida 100; nos bots /10) · rate: s entre tiros · auto: rajada ao manter o clique
-// zoom: fov da mira (G3; sem o ferrolho da AWP) · mag/rl: carregador e recarga (s) · sp: imprecisão (rad) · bloom: imprecisão que cada tiro acrescenta · rec: recuo da arma
+// zoom: fov da mira (G3; sem a culatra manual da AWP) · mag/rl: carregador e recarga (s) · sp: imprecisão (rad) · bloom: imprecisão que cada tiro acrescenta · rec: recuo da arma
 // fall: [dano total até, dano mínimo a partir de, mínimo] · c: traçador na rede · snd: som · mz/my: boca do cano no viewmodel
 const swordMat = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.7, roughness: 0.3 });
 const swordGeo = new Geo() // espada longa (montante): lâmina de dois gumes com goteira, guarda em cruz, punho de mão e meia, pomo; ponta em -z
@@ -5291,7 +5298,7 @@ const WPN = {
       .cyl('z', 0, 0.002, 0.014, 0.0042, 0.028, 0x18191b, 8)          // tubo da coronha
       .box(-0.0072, -0.018, 0.018, 0.0072, 0.009, 0.042, 0x2c2e31)    // coronha telescópica
       .box(-0.004, 0.015, -0.01, 0.004, 0.025, -0.005, 0x141516)      // alça de mira rebatível (sem ótica: não tem zoom)
-      .box(0.009, 0.0, -0.05, 0.012, 0.004, -0.042, 0x9a9da3)         // botão do ferrolho
+      .box(0.009, 0.0, -0.05, 0.012, 0.004, -0.042, 0x9a9da3)         // manípulo da culatra
       .build() },
   g36: { name: 'HK G36', dmg: 8, rate: 0.3, burst: 3, bi: 0.065, auto: false, zoom: 42, mag: 30, rl: 2.1, sp: 0.0022, bloom: 0.003, /* rajada de 3 por clique */ rec: 0.7, fall: [1.3, 4.2, 0.55], c: 7, snd: 'rifle', mz: -0.136, my: 0,
     geo: new Geo()
@@ -5455,7 +5462,7 @@ const WPN = {
 };
 const WLIST = ['laser', 'ak47', 'g36', 'hkg3', 'evo', 'usp', 'glock', 'awp', 'sword', 'nova', 'c96', 'hk416']; // índice enviado na rede (a AK-47 e a Glock ficaram nos lugares da HK416 e da C96 antigas; a C96 e a HK416 voltaram no fim; a C96 voltou no fim)
 const WBYC = {}; for (const k of WLIST) if (WPN[k].c) WBYC[WPN[k].c] = WPN[k];
-const RACE = ['ak47', 'g36', 'hkg3', 'nova', 'evo', 'awp', 'c96', 'glock', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
+const RACE = ['ak47', 'g36', 'hkg3', 'nova', 'evo', 'awp', 'usp', 'c96', 'glock', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
 const RACE_TXT = (i) => { const w = RACE[Math.max(0, i)]; return w === 'awp' ? 'AWP' : w === 'knife' ? 'Faca' : WPN[w].name; };
 const GR = { lv: new Map(), me: 0 };
 const ARM = { pref: 'usp', wheelT: 0, hud: '' };
@@ -6116,7 +6123,7 @@ const PVP_MODES = ['ffa', 'tdm', 'air', 'gun', 'pay'];
 function isFFA() { return NET.on && PVP_MODES.includes(NET.mode); } // free for all, deathmatch, dogfight, gun race e payload (jogadores contra jogadores)
 function isTdm() { return NET.on && NET.mode === 'tdm'; }
 function isTeam() { return NET.on && (NET.mode === 'pay' || NET.mode === 'tdm'); } // 2 equipas, sem fogo amigo
-// deathmatch (como no CS): 2v2 a 5v5; aquecimento até a sala encher, depois ganha a equipa com mais abates. Morrer perde as armas compradas.
+// deathmatch (como no CS): 1v1 a 5v5; aquecimento até a sala encher, depois ganha a equipa com mais abates. Morrer perde as armas compradas.
 const TDM = { wait: false, n: 0, max: 0, ts: [0, 0], sig: '' };
 const tdmEl = $('tdmHud');
 function tdmHud() {
@@ -7344,7 +7351,7 @@ function updateSpec(dt) {
 // exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
 // Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
 // 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
-const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [] };
+const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [] };
 try { PAD.aim = localStorage.getItem('dr_padaim') !== '0'; } catch (e) { /* ignora */ }
 const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
 function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
@@ -7378,13 +7385,19 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
     const S = CHIP.spec;
     return (S.heli ? 'Analógico esq.: frente/trás/lados\nAnalógico dir.: virar · ' + n.a + '/' + n.b + ' subir/descer\n'
       : 'Analógico esq.: ↕ motor · ↔ leme\nAnalógico dir.: apontar o avião\n' + n.a + '/' + n.b + ' subir/descer' + (S.fm.ab ? '\n' + n.lb + ' pós-combustão' : '') + '\n')
-      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
+      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'rockets') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n← bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
   return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ↓ ou ' + n.rs + ' (clique) deitar\n' + n.lb + ' ou ' + n.ls + ' sprint\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
-    + (isGun() ? '' : '→ trocar de arma' + (WPN[P.wpn].mag ? ' · ← recarregar' : '') + '\n')
+    + (isGun() ? '' : '→ trocar de arma · ← menu de armas\n')
     + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+}
+{ // pausa: mostrar/esconder a ajuda dos controlos (o mesmo que a tecla H), para quem joga com comando
+  const l = document.createElement('label'), c = document.createElement('input'), host = $('ovPause'), before = $('pauseNote');
+  l.className = 'padset'; l.hidden = IS_TOUCH; c.type = 'checkbox'; c.checked = !KH.off; l.append(c, 'Mostrar os controlos no ecrã (H)');
+  c.addEventListener('change', () => khSet(c.checked)); KH.box = c;
+  if (host) host.insertBefore(l, before && before.parentNode === host ? before : null);
 }
 for (const [host, before] of [[$('ovSet').querySelector('.panel'), null], [$('ovPause'), $('pauseNote')]]) { // opção "ajuda à mira" (só aparece com um comando)
   const l = document.createElement('label'), c = document.createElement('input');
@@ -7406,7 +7419,7 @@ addEventListener('gamepaddisconnected', (e) => {
 addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
 addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
 function padTargets() { // o que se pode escolher no ecrã aberto
-  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled])')].filter((el) => el.offsetParent !== null);
+  return [...document.querySelectorAll('.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
 }
 function padFocus(el) {
   if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
@@ -7429,6 +7442,7 @@ function padNear(from, els, dir) { // o mais próximo nessa direção (navegaç�
 function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/analógico escolhe, A carrega, B volta
   const els = padTargets(), main = ['btnResume', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
   if (PAD.f && !els.includes(PAD.f)) padFocus(null);
+  if (MENU.open && !PAD.f) padFocus($('buyList').querySelector('button.own') || els[0] || null); // menu de armas: começa na arma que tens na mão
   const ax = g.axes, b = (i) => g.buttons[i] && g.buttons[i].pressed;
   const dir = b(12) || (ax[1] || 0) < -0.6 ? 'u' : b(13) || (ax[1] || 0) > 0.6 ? 'd' : b(14) || (ax[0] || 0) < -0.6 ? 'l' : b(15) || (ax[0] || 0) > 0.6 ? 'r' : '';
   if (dir !== PAD.nav) { PAD.nav = dir; PAD.navT = 0; } else PAD.navT -= dt;
@@ -7459,7 +7473,9 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
   let used = lx || ly || rx || ry; for (let i = 0; i < btn.length; i++) if (b(i)) used = true;
   if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; padSeen(); } active(); }
   const paused = !$('ovPause').hidden;
-  if (state === 'play' && !paused && !AIR.open && !P.afk) {
+  if (state === 'play' && !paused && !AIR.open && !P.afk && !MENU.open) { // com o menu de armas aberto, o comando navega nele (padMenu)
+    if (PAD.inMenu) { PAD.inMenu = false; PAD.mute = [0, 1].filter((i) => b(i)); } // o A/B que fechou o menu não salta nem agacha
+    if (PAD.mute.length) PAD.mute = PAD.mute.filter((i) => b(i));
     if (PAD.f) { padFocus(null); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } // Espaço não volta a carregar no botão do menu
     if (!IS_TOUCH_ACTIVE) {
       // analógico esquerdo = joystick do telemóvel (mover; no avião motor/leme; no helicóptero cíclico)
@@ -7486,18 +7502,18 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     }
     if (hit(10)) PAD.run = true; if (ly > -0.3) PAD.run = false; // L3: sprint até largares o analógico
     const want = new Set();
-    if (b(0)) want.add('Space'); if (b(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5)) want.add('KeyR');
+    if (b(0) && !PAD.mute.includes(0)) want.add('Space'); if (b(1) && !PAD.mute.includes(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5)) want.add('KeyR');
     if (b(4) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12)) want.add('KeyM'); if (b(13) || (b(11) && !P.inPlane)) want.add('KeyZ'); // D-pad ↓ ou clicar o analógico direito (R3): deitar
     padHold(want);
-    if (hit(3)) padTap(P.knife ? 'Digit1' : 'Digit3'); // Y/△: arma <-> faca
-    if (hit(15)) padTap('Digit2'); if (hit(14) && !P.knife) padTap('Digit1'); // D-pad: → troca de arma · ← recarrega
+    if (hit(3)) padTap(P.inPlane ? 'KeyQ' : P.knife ? 'Digit1' : 'Digit3'); // Y/△: arma <-> faca; no avião flares / Rajada Ás (Q)
+    if (hit(15)) padTap('Digit2'); if (hit(14)) padTap('KeyB'); // D-pad: → troca de arma · ← menu de armas (B); no avião bomba (B)
     if (hit(9)) { if (document.exitPointerLock && locked) document.exitPointerLock(); else pause(); } // Start = ESC
   } else {
     if (PAD.held.size || PAD.fire || PAD.mv) padRelease();
     if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
       if (hit(0) || hit(15)) padTap('Space'); if (hit(14)) padTap('ArrowLeft');
       if (hit(1) || hit(9)) padTap('Escape');
-    } else padMenu(g, hit, dt);
+    } else { if (MENU.open) PAD.inMenu = true; padMenu(g, hit, dt); }
   }
   for (let i = 0; i < btn.length; i++) prev[i] = b(i);
 }
