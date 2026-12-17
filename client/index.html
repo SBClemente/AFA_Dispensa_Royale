@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-nS59e8WnuZhHCcmUnE8exmURjAocOyHF/wnmZ2DV5qI=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-fi58lDqxPcoFM+XNqNv8tglH46jHvsXAK1sD90NG4EQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-mOVTi1nw45t3l7mhlJrSFmNQKy2iinuh60zXG5rjlpo=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-nS59e8WnuZhHCcmUnE8exmURjAocOyHF/wnmZ2DV5qI=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-lUue6pjUK9UjnWbaSgJo1vg3rDdY9pQz+ff14ZwIMTw='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="e1ecbab13779">
+<meta name="dr-build" content="31ae9e23018f">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -191,15 +191,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #kcVig{position:fixed;inset:0;background:radial-gradient(transparent 45%,rgba(90,0,0,.55));pointer-events:none}
 #specTxt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;font-weight:bold;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #9fd27a;color:#dfe;pointer-events:none;white-space:nowrap}
 /* ---- menu: entrada (conta) e lobby em painéis ---- */
-#ovStart,#ovWard,#ovSet{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
+#ovStart,#ovWard,#ovSet,#ovKeys{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
 #ovStart{justify-content:flex-start;gap:14px;padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
-#ovStart button,#ovWard button,#ovSet button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
-#ovStart button:hover,#ovWard button:hover,#ovSet button:hover{border-color:#5d6a85}
+#ovStart button,#ovWard button,#ovSet button,#ovKeys button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
+#ovStart button:hover,#ovWard button:hover,#ovSet button:hover,#ovKeys button:hover{border-color:#5d6a85}
 .ov button:focus-visible,.ov input:focus-visible,.ov select:focus-visible{outline:2px solid #ffd23a;outline-offset:2px}
 .ov .padf{outline:3px solid #ffd23a;outline-offset:3px} /* comando: o que está selecionado com o D-pad */
 .padset{display:flex;align-items:center;gap:8px;min-height:28px;font:14px system-ui,"Segoe UI",Roboto,sans-serif}.padset[hidden]{display:none}.padset input{width:20px;height:20px;accent-color:#ffd23a}
 #ovStart button:disabled{opacity:.45;cursor:default}
-#ovStart button.pri,#ovSet button.pri{background:var(--y);border-color:var(--y);color:#17130a}
+#ovStart button.pri,#ovSet button.pri,#ovKeys button.pri{background:var(--y);border-color:var(--y);color:#17130a}
 #ovStart button.ghost{background:transparent;color:var(--mut)}
 #ovStart input,#ovStart select,#ovSet input[type=text],#ovSet input[type=password]{font:15px system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;user-select:text;-webkit-user-select:text}
 #topBar{width:100%;max-width:1060px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -319,6 +319,20 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #wardGrid .sw{display:flex;gap:4px}#wardGrid .sw i{width:18px;height:8px;border-radius:3px}
 #ovSet .panel{width:min(94vw,460px);display:flex;flex-direction:column;gap:14px;font-size:14px}
 #ovSet p{font-size:13px;color:var(--mut)}#ovSet .row{justify-content:flex-start}#ntfyIn{flex:1;min-width:150px}
+.kbOpen[hidden]{display:none}#ovSet .kbOpen{align-self:flex-start}
+#ovKeys{justify-content:flex-start;background:rgba(8,10,16,.97);z-index:30}
+#ovKeys h1{font:700 22px system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-shadow:none;color:var(--tx)}
+#ovKeys .panel{width:min(94vw,560px);display:flex;flex-direction:column;gap:4px;font-size:14px}
+#ovKeys p{font-size:13px;color:var(--mut);margin:2px 0 6px}#ovKeys h2{font-size:16px;margin:14px 0 2px;color:var(--y)}
+#ovKeys h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:10px 0 2px}
+#ovKeys .kbRow{display:grid;grid-template-columns:1fr 92px 92px;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--ln)}
+#kbPad .kbRow{grid-template-columns:1fr 92px}
+#ovKeys .kbRow small{color:var(--mut);font-size:12px}
+#ovKeys button.kbKey{padding:6px 4px;font:700 13px/1.2 ui-monospace,Consolas,monospace;text-align:center;background:#0c0f16}
+#ovKeys button.kbKey.none{color:var(--mut);font-weight:400}#ovKeys button.kbKey.wait{border-color:var(--y);color:var(--y)}
+#ovKeys button.kbKey:disabled{opacity:.45;cursor:default}
+#kbMsg{min-height:18px;color:var(--y);font-size:13px}
+#ovKeys .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 /* ---- telemóvel (client/mobile.js): área visível, margens da notch, ecrãs baixos e botões táteis ---- */
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 html,body{overscroll-behavior:none}
@@ -538,7 +552,7 @@ html,body{overscroll-behavior:none}
       <div id="lbHome">
         <h2>ESCOLHE O MODO</h2>
         <div id="modeTiles">
-          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de 10 fações (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais e culto do sangue), do boss mais fácil ao mais difícil, e no fim o DEVORADOR.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option><option value="4">4 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de 10 fações (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais e podres), do boss mais fácil ao mais difícil, e no fim o DEVORADOR.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option><option value="4">4 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: contra jogadores, bots ou os dois. Começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Bots <select class="botSel"><option value="0">Sem bots</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
@@ -564,7 +578,7 @@ html,body{overscroll-behavior:none}
     </div>
   </div>
   <div id="help" hidden>
-    <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais, culto do sangue) traz o seu boss; na 10.ª vêm dois e depois o boss final, o DEVORADOR. Entre vagas escolhes um bónus; às vezes aparece a BERTS</div>
+    <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais, podres) traz o seu boss; na 10.ª vêm dois e depois o boss final, o DEVORADOR. Entre vagas escolhes um bónus; às vezes aparece a BERTS</div>
     <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta energia) · C/Ctrl agachar · Z/X deitar · Tab quadro · H mostrar/esconder controlos · M liga/desliga o micro (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · F lanterna | N visão noturna · espaço saltar · no RAID: Q ou clique na roda escudo, e fica ao pé de um colega abatido para o reviver</span></div>
     <div><b>ARMA</b>Tiro na cabeça ×2 · perde força à distância · sobreaquece aos 30 tiros</div>
     <div><b>ALIADOS</b>Bots de apoio (BOT 1, 2, 3), com o mesmo boneco e a mesma arma de um jogador, completam a equipa até 4 e revivem quem cair. Fica 3 s ao pé de um colega ou bot caído para o reviver</div>
@@ -591,7 +605,6 @@ html,body{overscroll-behavior:none}
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
   <article><h3>Payload: a aeronave serve de abrigo e cura · 17/12</h3><ul><li>A <b>aeronave-bomba</b> passou a ser <b>sólida</b>: o carrinho, a bomba, a fuselagem e as asas param as balas e os jogadores. Os DUCHES podem abrigar-se atrás dela enquanto a empurram, e quem estiver à frente é empurrado quando ela avança.</li><li><b>Cura</b>: os DUCHES dentro do anel da aeronave recuperam <b>3 de vida por segundo</b> (no HUD aparece «✚ a curar»). As SANITAS não curam.</li><li>Continua a dar para ficar <b>deitado debaixo dela</b>: o carrinho é alto o suficiente para passares por baixo a rastejar (de pé ou agachado não cabes).</li></ul></article>
   <article><h3>Deathmatch com bots · 17/12</h3><ul><li>No cartão do <b>DEATHMATCH</b> há agora <b>Bots</b>: escolhe quantos lugares das equipas ficam para bots, de nenhum até todos menos o teu. Dá para jogar sozinho contra bots (1v1 com 1 bot, por exemplo), só com amigos, ou com amigos e bots misturados. A sala começa quando os lugares das pessoas encherem.</li><li>Os bots dividem-se pelas duas equipas, nascem na metade da sua equipa, andam pelo mapa à procura dos inimigos (no quarto e nas casas de banho), disparam rajadas com AK-47, G36 ou Scorpion Evo e falham mais ao longe, como um jogador médio. Os abates deles contam para a equipa e aparecem no quadro (TAB).</li><li>Os bots correm no jogo do anfitrião da sala (⚑). Se ele sair, outro jogador fica com eles e continuam de onde estavam.</li></ul></article>
-  <article><h3>RAID: Culto do Sangue e lutas corpo a corpo · 17/12</h3><ul><li><b>Os PODRES saíram e entrou o CULTO DO SANGUE</b>: fanáticos de manto vermelho e máscara pálida com duas adagas, e sacerdotes com a mão a pingar sangue. Só lutam corpo a corpo. Castigo <b>HEMORRAGIA</b>: cada golpe abre-te uma ferida e perdes vida até apanhares um medkit.</li><li><b>A LÂMINA ESCARLATE é agora a grã-mestra do culto</b>, de capa carmesim, máscara dourada e lâmina de sangue. Só ataca de perto e fica mais forte a cada golpe que te acerta (fúria até 5). Na <b>DANÇA DE SANGUE</b> faz três investidas seguidas e depois fica <b>SEM FÔLEGO</b>: é aí que leva dano a sério.</li><li><b>Vazios corpo a corpo</b>: espadas partidas e um <b>CAVALEIRO VAZIO</b> de couraça e montante (saíram os besteiros). O <b>ERRANTE ESCRAVO</b> esmaga com o malho de perto e, se fugires para longe, lança <b>ONDAS DE CORTE</b>.</li><li><b>Samurais quase todos de katana</b>: dois em cada três vêm a correr para ti; os outros são arqueiros. O <b>RONIN</b> também só luta de perto e vai buscar-te com investidas.</li><li>Quem luta corpo a corpo anda pelo chão todo e o <b>escudo</b> trava os golpes.</li></ul></article>
   <article><h3>Som: mais limpo, eco por sala e balas a rasar · 17/12</h3><ul><li><b>Bugs corrigidos</b>: os motores e os canhões já não ficam a tocar com o separador em segundo plano, ao sair da sala ou ao renascer; o som volta sozinho depois de uma chamada no telemóvel; os filtros de cada tiro são desligados (não se acumulam ao fim de muito tempo de jogo). Há um limitador no fim da cadeia: nada satura, mesmo com o GAU-8, explosões e motores ao mesmo tempo.</li><li><b>Eco de cada espaço</b>: o quarto é seco e curto, a Sala 1 é metálica, as casas de banho têm o eco comprido do azulejo e o anfiteatro é largo. Quanto mais longe está o som, mais eco e menos som direto, também nos motores e no BRRRT dos outros (que continua a chegar com atraso: primeiro ouves os impactos, depois o rugido).</li><li><b>Balas a rasar</b>: os tiros dos bots que te passam rente (a pé ou a voar) fazem o estalo supersónico e o assobio do lado certo; os de .50 e canhão têm um estalo mais grave. As metralhadoras ganharam uma cauda grave a ecoar pela sala.</li></ul></article>
   <article><h3>Pesados mais fortes, ajuda à mira justa e tiros mais certeiros · 17/12</h3><ul><li><b>Pesados</b>: C-295M, P-3C e KC-390 com torre dupla .50 de arco largo (~80°); o C-130H passa a gunship com canhão rotativo de 25 mm a disparar de lado (arco de 90°, granadas explosivas). Todos com 8 bombas Mk 82 mais fortes e de recarga mais rápida, e mais blindagem. O Merlin dispara mais depressa e com mais dano pelas portas.</li><li><b>Ajuda à mira igual</b> no telemóvel e no comando (Xbox/PlayStation): o mesmo cone, a mesma travagem e o mesmo puxão, metade contra jogadores e a mesma tolerância das balas contra bots. No rato não há ajuda.</li><li><b>Menos dispersão</b>: todas as armas de infantaria têm o cone inato 35% mais fechado e abrem 30% menos a cada tiro (a caçadeira só 15%); a andar, a saltar e a correr o cone também fecha. As armas dos aviões dispersam 40% menos. O recuo fica igual.</li></ul></article>
   <article><h3>Gráficos: fim do z-fighting e das manchas pretas, frota com as cores reais da FAP · 17/12</h3><ul><li><b>Imagem estável</b>: a cena era desenhada com profundidade de 16 bits; passou a 24 bits (e a câmara em voo tem mais precisão). Acabaram as malhas a piscar, riscas e peças a desaparecer ao longe, sobretudo na Sala 1.</li><li><b>Dano visível novo</b>: em vez de blocos pretos, escoriações com metal à vista, furos de bala e fuligem por cima da pintura, sempre colados à superfície. O fumo sai do motor danificado e, com pouca vida, saltam faíscas.</li><li><b>Frota</b>: TB-30 cinzento escuro com laranja de alta visibilidade; F-16AM em dois cinzentos (Have Glass) com radome escuro e matrícula 15106; C-130H, C-295M, P-3C e KC-390 em cinzento tático com radome escuro, janelas e para-brisas do cockpit na fuselagem, porta da tripulação e matrícula na deriva (16805, 16707, 14808, 26901); cone MAD do P-3C; Merlin e Koala em cinzento escuro (Koala com faixas laranja); A-10C em dois cinzentos com o GAU-8 ao centro.</li></ul></article>
@@ -638,6 +651,13 @@ html,body{overscroll-behavior:none}
     <div class="row"><button id="btnPin" class="pri">Mudar PIN</button><button id="btnCode">Novo código de recuperação</button><button id="btnOut">Sair dos outros aparelhos</button></div><div id="secMsg" role="status"></div></div>
   <div id="ntfyBox"><b>Convites no telemóvel (opcional)</b><p>Instala a app ntfy, subscreve um tópico com um nome difícil de adivinhar e escreve-o aqui. Quem souber o tópico consegue ler os avisos.</p><div class="row"><input id="ntfyIn" type="text" maxlength="80" placeholder="tópico ntfy" aria-label="Tópico ntfy" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="btnNtfy" class="pri">Guardar</button></div></div>
 </div><button id="btnSetClose">Fechar</button></div>
+<div id="ovKeys" class="ov" role="dialog" aria-modal="true" aria-labelledby="kbT" hidden><h1 id="kbT">Teclas e comando</h1><div class="panel">
+  <p>Clica numa tecla da lista e carrega na que queres usar. Se ela já fizer outra coisa, as duas trocam. A segunda coluna é uma tecla extra (opcional).</p>
+  <div id="kbMsg" role="status"></div>
+  <h2>Teclado e rato</h2><div id="kbList"></div>
+  <p>Fixos: rato ou setas para olhar, clique para disparar, botão direito para a mira, roda para trocar de arma, clique na roda para o escudo no RAID, Esc para a pausa. Os números escolhem sempre no menu de armas e nos bónus.</p>
+  <h2>Comando</h2><p id="kbPadNote"></p><div id="kbPad"></div>
+</div><div class="row"><button id="kbReset">Repor predefinições</button><button id="kbClose" class="pri">Fechar</button></div></div>
 <div id="ovCode" class="ov" hidden><h1>CÓDIGO DE RECUPERAÇÃO</h1><p>Guarda-o agora: não volta a aparecer. Se perderes o PIN, é com ele que recuperas a conta. Não o mostres a ninguém.</p><div id="codeTxt"></div><div class="row"><button id="btnCodeCopy">COPIAR</button><button id="btnCodeFile">GUARDAR FICHEIRO</button><button id="btnCodeOk">JÁ O GUARDEI</button></div></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Voz <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>
@@ -689,10 +709,6 @@ const S = 256, R = {
   legF: [0, 168, 40, 88], legO: [40, 168, 40, 88], pant: [84, 168, 56, 88], hat: [144, 168, 112, 88],
 };
 const GOLD = '#e0b44a', SKIN = '#e0b090', NAVY = '#1c2544', OLIVE = '#59604a', SKY = '#4aa3d0', BLACK = '#1d1f26', SHIRT = '#bcd2ea';
-function shade(hex, k) { // '#rrggbb' mais claro (k > 1) ou mais escuro (k < 1)
-  const n = parseInt(hex.slice(1), 16), f = (v) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, '0');
-  return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255);
-}
 function rng(s) { return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const tiles = {}; // padrões de tecido em cache
 function tile(kind) {
@@ -764,15 +780,8 @@ function painter(g) {
 function head(p, hair, fem) { // cara e cabelo
   p.at('face', () => {
     p.rect(0, 0, 48, 48, SKIN); p.rect(0, 0, 48, 10, hair); p.rect(0, 0, 4, 24, hair); p.rect(44, 0, 4, 24, hair);
-    p.rect(4, 10, 40, 6, 'rgba(255,240,220,.12)'); // testa com luz
-    for (const x of [13, 29]) {
-      p.rect(x, 21, 7, 5, '#fff'); p.rect(x + 2, 21, 4, 5, '#5a3a22'); p.rect(x + 3, 22, 2, 3, '#140c08'); p.rect(x + 3, 21, 1, 1, '#fff'); // olho: íris, pupila e brilho
-      p.rect(x - 1, 20, 9, 1, 'rgba(40,20,10,.55)'); p.rect(x, 26, 7, 1, 'rgba(120,60,40,.25)'); p.rect(x - 1, 17, 9, 2, hair); // pálpebras e sobrancelha
-      p.dot(x + (x < 24 ? -1 : 8), 32, 3.5, 'rgba(220,110,90,.16)'); // bochechas
-    }
-    p.rect(22, 25, 4, 8, 'rgba(120,60,40,.28)'); p.rect(21, 32, 6, 2, 'rgba(110,55,35,.35)'); // nariz e a sombra por baixo
-    p.rect(17, 38, 14, fem ? 3 : 2, fem ? '#c0403f' : '#8a4a3c'); p.rect(18, 40 + (fem ? 1 : 0), 12, 1, 'rgba(255,220,200,.25)'); if (fem) for (const x of [10, 35]) p.rect(x, 20, 3, 2, '#1a1210');
-    p.rect(0, 42, 48, 6, 'rgba(90,50,35,.16)'); p.rect(0, 24, 3, 18, 'rgba(90,50,35,.12)'); p.rect(45, 24, 3, 18, 'rgba(90,50,35,.12)'); // queixo e lados da cara
+    for (const x of [13, 29]) { p.rect(x, 21, 7, 5, '#fff'); p.rect(x + 2, 21, 4, 5, '#2b2018'); p.rect(x - 1, 17, 9, 2, hair); }
+    p.rect(22, 25, 4, 8, 'rgba(120,60,40,.28)'); p.rect(17, 38, 14, fem ? 3 : 2, fem ? '#c0403f' : '#8a4a3c'); if (fem) for (const x of [10, 35]) p.rect(x, 20, 3, 2, '#1a1210'); p.rect(0, 42, 48, 6, 'rgba(90,50,35,.16)');
   });
   p.at('hair', () => { p.rect(0, 0, 48, 48, hair); p.rect(0, 30, 48, 18, SKIN); for (let i = 0; i < 48; i += 4) p.rect(i, 0, 1, 30, 'rgba(255,255,255,.05)'); });
 }
@@ -969,9 +978,7 @@ function build(T, id) { // devolve { geo, mat } partilhados: NUNCA fazer dispose
   // --- resto ---
   for (const s of [1, -1]) {
     if (d.short) b.mir(s, 0.0178, 0.0648, -0.0045, 0.0246, 0.0728, 0.016, 'white', skin);
-    b.mir(s, 0.0181, 0.0648, 0.016, 0.0243, 0.0732, 0.0212, 'white', hand);                    // mão
-    b.mir(s, 0.0182, 0.0652, 0.0212, 0.0242, 0.0714, 0.0226, 'white', shade(hand, 0.9));       // dedos fechados
-    b.mir(s, 0.0194, 0.0732, 0.0174, 0.0224, 0.0742, 0.0208, 'white', shade(hand, 0.95));      // polegar por cima do punho
+    b.mir(s, 0.0178, 0.0646, 0.016, 0.0246, 0.0734, 0.022, 'white', hand);
     const low = d.boots ? 0.013 : 0.006;
     b.mir(s, 0.0022, low, -0.0078, 0.0136, 0.0562, 0.0078, s > 0 ? { f: 'legF', r: 'legO', x: 'pant' } : { f: 'legF', l: 'legO', x: 'pant' });
     b.mir(s, 0.0024, 0.0018, -0.0082, 0.0134, d.boots ? 0.0155 : 0.0075, 0.0075, 'white', shoe); // cano
@@ -982,11 +989,7 @@ function build(T, id) { // devolve { geo, mat } partilhados: NUNCA fazer dispose
   if (d.buckle) b.box(-0.0028, 0.0542, 0.0098, 0.0028, 0.0588, 0.0105, 'white', GOLD);
   if (d.rib) { b.box(-0.017, 0.053, -0.01, 0.017, 0.0588, 0.01, 'white', d.rib); cuffs(b, d.rib, 0.0115, 0.0165); } // elástico do blusão
   b.box(-0.006, 0.0965, -0.0055, 0.006, 0.102, 0.0055, 'white', skin); // pescoço
-  if (d.body !== SKIN) { b.box(-0.0072, 0.0978, -0.0068, 0.0072, 0.1003, -0.0035, 'top'); for (const s of [1, -1]) b.mir(s, 0.0058, 0.0978, -0.0035, 0.0074, 0.1003, 0.0045, 'top'); } // gola à volta do pescoço (aberta à frente)
-  const top = d.hat === 'none' ? 0.1185 : 0.1138, fh = top - 0.1;
-  b.box(-0.0088, 0.1, -0.0088, 0.0088, top, 0.0088, { f: 'face', t: 'white', d: 'white', x: 'hair' });
-  b.box(-0.0012, top - fh * 0.7, 0.0088, 0.0012, top - fh * 0.5, 0.0101, 'white', shade(skin, 0.94)); // nariz
-  for (const s of [1, -1]) b.mir(s, 0.0088, top - fh * 0.66, -0.0016, 0.0101, top - fh * 0.38, 0.0022, 'white', shade(skin, 0.9)); // orelhas
+  b.box(-0.0088, 0.1, -0.0088, 0.0088, d.hat === 'none' ? 0.1185 : 0.1138, 0.0088, { f: 'face', t: 'white', d: 'white', x: 'hair' });
   HATS[d.hat](b, d);
   if (d.hat === 'bivaque') b.box(0.0022, 0.1165, 0.0112, 0.0062, 0.1205, 0.0128, 'white', GOLD);
   if (fem) { b.box(-0.0093, 0.0965, -0.0112, 0.0093, 0.114, -0.0078, 'white', '#3a2a1e'); b.box(-0.0045, 0.082, -0.013, 0.0045, 0.0985, -0.0095, 'white', '#3a2a1e'); for (const s of [1, -1]) b.mir(s, 0.0086, 0.0965, -0.0085, 0.0104, 0.1138, 0.0035, 'white', '#3a2a1e'); } // cabelo comprido
@@ -1737,9 +1740,6 @@ const FACES = [ // normal, eixo u, eixo v
 const CORNERS = [[-1,-1],[1,-1],[1,1],[-1,1]];
 const _c = new T.Color();
 let GLASS_TO = null; // acMake: com um Geo aqui, as canopies (loft todo em vidro) vão para ele (malha translúcida à parte)
-function tone(c, k) { // a mesma cor mais clara (k > 1) ou mais escura (k < 1), para sombras e brilhos das peças dos bonecos
-  const f = (v) => Math.min(255, Math.round(v * k)); return (f((c >> 16) & 255) << 16) | (f((c >> 8) & 255) << 8) | f(c & 255);
-}
 class Geo {
   constructor(ao = false) { this.ao = ao; this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
   // caixa por cantos min/max; ts = metros por repetição da textura; ry = rotação Y no centro
@@ -1770,7 +1770,6 @@ class Geo {
     }
     return this;
   }
-  pair(x0, y0, z0, x1, y1, z1, color) { return this.box(x0, y0, z0, x1, y1, z1, color).box(-x1, y0, z0, -x0, y1, z1, color); } // a peça e o seu espelho (lado -x)
   quad(a, b, c, d, color, ts = 0.5) { // 4 pontos em sentido anti-horário vistos de fora
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
     const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
@@ -1919,23 +1918,11 @@ function rigGeo(geo, R) { // liga cada peça da malha a um osso (uma vez por mal
     const r = find(i); let b = box.get(r); if (!b) box.set(r, (b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]));
     for (let a = 0; a < 3; a++) { const v = p[i * 3 + a]; if (v < b[a]) b[a] = v; if (v > b[a + 3]) b[a + 3] = v; }
   }
-  const bone = new Map(); // (armX com folga de 1e-5: as mangas com o centro mesmo em armX ficavam presas ao tronco por arredondamento)
+  const bone = new Map();
   for (const [r, b] of box) {
     const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, both = b[0] < -0.003 && b[3] > 0.003;
     bone.set(r, cy < R.hip ? (both ? (b[4] <= 0.0045 ? 0 : 1) : cx > 0 ? 6 : 7)
-      : Math.abs(cx) >= R.armX - 1e-5 && cy < R.neck + 0.003 ? (cx > 0 ? 4 : 5) : cy >= R.neck ? 3 : 2);
-  }
-  // volume (17/12, Miguel: "melhora os modelos"): cada peça fica um pouco mais escura em baixo e mais clara em cima, e o boneco
-  // escurece junto aos pés (oclusão barata). Feito uma vez por malha, nas cores dos vértices: não custa nada a desenhar.
-  const col = geo.attributes.color;
-  if (col) {
-    const c = col.array, top = R.h * 0.45;
-    for (let i = 0; i < n; i++) {
-      const b = box.get(find(i)), y = p[i * 3 + 1], hh = b[4] - b[1], t = hh > 0.006 ? (y - b[1]) / hh : 1; // peças pequenas (olhos, luzes) ficam iguais
-      const k = (0.82 + 0.18 * t) * (0.8 + 0.2 * Math.min(1, Math.max(0, y) / top));
-      c[i * 3] *= k; c[i * 3 + 1] *= k; c[i * 3 + 2] *= k;
-    }
-    col.needsUpdate = true;
+      : Math.abs(cx) >= R.armX && cy < R.neck + 0.003 ? (cx > 0 ? 4 : 5) : cy >= R.neck ? 3 : 2);
   }
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { si[i * 4] = bone.get(find(i)); sw[i * 4] = 1; }
@@ -3362,67 +3349,37 @@ function fxClear() {
 }
 
 // ================= BOTS 1:18 =================
-function soldierGeo(main, dark, accent) { // soldadinho de plástico: capacete com aba, colete com bolsas, mochila, botas, luvas e espingarda com carregador
-  const gun = 0x2a2a2a, hi = tone(main, 1.12);
+function soldierGeo(main, dark, accent) {
   return new Geo()
     .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, dark)              // base de plástico
-    .pair(0.0018, 0.004, -0.0068, 0.0112, 0.0125, 0.0088, dark)     // botas
-    .pair(0.002, 0.0125, -0.006, 0.011, 0.046, 0.006, main)         // pernas
-    .pair(0.0024, 0.024, 0.006, 0.0106, 0.0305, 0.0074, dark)       // joelheiras
-    .pair(0.011, 0.028, -0.0035, 0.0128, 0.038, 0.0035, dark)       // bolsos das calças
+    .box(-0.011, 0.004, -0.006, -0.002, 0.046, 0.006, main)         // pernas
+    .box(0.002, 0.004, -0.006, 0.011, 0.046, 0.006, main)
     .box(-0.013, 0.046, -0.008, 0.013, 0.078, 0.008, main)          // tronco
     .box(-0.0135, 0.046, -0.0085, 0.0135, 0.051, 0.0085, dark)      // cinto
-    .box(-0.002, 0.0465, 0.0085, 0.002, 0.0505, 0.0095, hi)         // fivela
-    .box(-0.011, 0.054, 0.008, 0.011, 0.074, 0.0105, dark)          // colete (placa da frente)
-    .pair(0.0025, 0.0545, 0.0105, 0.0095, 0.0625, 0.0128, main)     // bolsas de carregadores
-    .box(-0.011, 0.054, -0.0105, 0.011, 0.074, -0.008, dark)        // colete (costas)
-    .box(-0.0085, 0.052, -0.0165, 0.0085, 0.0715, -0.0105, main)    // mochila
-    .box(-0.009, 0.0675, -0.0172, 0.009, 0.0725, -0.0104, dark)     // aba da mochila
     .box(-0.0075, 0.078, -0.007, 0.0075, 0.093, 0.007, main)        // cabeça
-    .box(-0.0012, 0.0815, 0.007, 0.0012, 0.0845, 0.0085, main)      // nariz
-    .box(-0.0095, 0.0885, -0.0095, 0.0095, 0.097, 0.0095, dark)     // capacete
-    .box(-0.0108, 0.0875, -0.0108, 0.0108, 0.0895, 0.0108, dark)    // aba do capacete
-    .box(-0.0078, 0.097, -0.0078, 0.0078, 0.0995, 0.0078, dark)     // topo do capacete
-    .box(-0.0082, 0.0845, 0.007, 0.0082, 0.0875, 0.0098, accent)    // viseira
-    .pair(0.0125, 0.074, -0.005, 0.0205, 0.08, 0.009, dark)         // ombreiras
-    .pair(0.013, 0.056, -0.004, 0.02, 0.0745, 0.0125, main)         // braços
-    .pair(0.0134, 0.057, 0.0125, 0.0196, 0.0645, 0.0195, dark)      // luvas
-    .box(-0.003, 0.061, -0.006, 0.003, 0.069, 0.046, gun)           // arma
-    .box(-0.002, 0.052, 0.022, 0.002, 0.061, 0.0275, gun)           // carregador
-    .box(-0.0022, 0.069, 0.014, 0.0022, 0.0725, 0.022, gun)         // mira
+    .box(-0.0095, 0.089, -0.0095, 0.0095, 0.099, 0.0095, dark)      // capacete
+    .box(0.013, 0.056, -0.004, 0.02, 0.076, 0.018, main)            // braços
+    .box(-0.02, 0.056, -0.004, -0.013, 0.076, 0.018, main)
+    .box(-0.003, 0.061, -0.006, 0.003, 0.069, 0.046, 0x2a2a2a)      // arma
     .box(-0.0035, 0.0605, 0.046, 0.0035, 0.0695, 0.051, accent)     // ponta laser
+    .box(-0.011, 0.054, 0.008, 0.011, 0.074, 0.0105, dark)           // colete (placa da frente)
+    .box(-0.011, 0.054, -0.0105, 0.011, 0.074, -0.008, dark)
+    .box(0.0125, 0.074, -0.005, 0.0205, 0.08, 0.009, dark).box(-0.0205, 0.074, -0.005, -0.0125, 0.08, 0.009, dark) // ombreiras
+    .box(-0.0085, 0.085, 0.007, 0.0085, 0.0885, 0.0105, accent)     // viseira
     .build();
 }
-function robotGeo(body = 0x9aa3b2, limb = 0x6d7480, head = 0xb7bfcc, visor = 0xff2a2a) { // robô: articulações à vista, painel no peito, bateria às costas, garras e canhão
-  const dark = 0x2a2e36, joint = 0x3a3f48;
+function robotGeo(body = 0x9aa3b2, limb = 0x6d7480, head = 0xb7bfcc, visor = 0xff2a2a) {
   return new Geo()
     .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, 0x4a4f58)
-    .pair(0.0028, 0.004, -0.0085, 0.0122, 0.0095, 0.0115, dark)     // pés
-    .pair(0.0045, 0.0095, -0.0055, 0.0105, 0.0215, 0.0055, limb)    // canelas
-    .pair(0.0036, 0.021, -0.0068, 0.0114, 0.0265, 0.0068, joint)    // joelhos
-    .pair(0.0045, 0.0265, -0.0058, 0.0105, 0.0395, 0.0058, limb)    // coxas
-    .box(-0.0125, 0.0355, -0.0085, 0.0125, 0.0412, 0.0085, joint)   // bacia
-    .box(-0.015, 0.0412, -0.01, 0.015, 0.075, 0.01, body)           // tronco
-    .box(-0.0152, 0.058, -0.0102, 0.0152, 0.0595, 0.0102, joint)    // junta das placas
-    .box(-0.0105, 0.046, 0.01, 0.0105, 0.07, 0.0115, joint)         // painel do peito
-    .box(-0.0075, 0.06, 0.0115, -0.0035, 0.066, 0.0123, visor)      // luzes do painel
-    .box(-0.0015, 0.061, 0.0115, 0.0005, 0.065, 0.0123, 0x40e060).box(0.0025, 0.061, 0.0115, 0.0045, 0.065, 0.0123, 0xffd040)
-    .box(-0.0075, 0.049, 0.0115, 0.0075, 0.056, 0.0122, dark)       // grelha
-    .box(-0.0095, 0.046, -0.0145, 0.0095, 0.069, -0.01, limb)       // bateria às costas
-    .box(-0.0035, 0.0695, -0.0135, 0.0035, 0.0725, -0.011, visor)
-    .box(-0.0045, 0.0735, -0.0045, 0.0045, 0.0775, 0.0045, joint)   // pescoço
-    .box(-0.01, 0.0775, -0.009, 0.01, 0.095, 0.009, head)           // cabeça
-    .box(-0.0082, 0.0815, 0.009, 0.0082, 0.0875, 0.0108, dark)      // moldura do visor
-    .box(-0.007, 0.0825, 0.0108, 0.007, 0.0865, 0.0114, visor)      // visor
-    .box(-0.004, 0.078, 0.009, 0.004, 0.0805, 0.0102, joint)        // grelha da boca
-    .pair(0.01, 0.083, -0.0035, 0.0128, 0.0895, 0.0035, joint)      // parafusos das orelhas
-    .box(-0.001, 0.095, -0.001, 0.001, 0.106, 0.001, 0x333333)      // antena
-    .box(-0.002, 0.106, -0.002, 0.002, 0.11, 0.002, visor)          // luz da antena
-    .pair(0.015, 0.064, -0.006, 0.0215, 0.0735, 0.0065, joint)      // ombros
-    .pair(0.0155, 0.055, -0.004, 0.0205, 0.064, 0.0175, limb)       // braços
-    .pair(0.0152, 0.0535, 0.0175, 0.0208, 0.0605, 0.0215, dark)     // garras
-    .box(-0.004, 0.058, -0.004, 0.004, 0.066, 0.044, 0x2a2a2a)      // canhão
-    .box(-0.0048, 0.0572, 0.03, 0.0048, 0.0668, 0.034, joint)       // anel de arrefecimento
+    .box(-0.011, 0.004, -0.007, -0.003, 0.04, 0.007, limb)
+    .box(0.003, 0.004, -0.007, 0.011, 0.04, 0.007, limb)
+    .box(-0.015, 0.04, -0.01, 0.015, 0.075, 0.01, body)
+    .box(-0.01, 0.075, -0.009, 0.01, 0.094, 0.009, head)
+    .box(-0.008, 0.082, 0.009, 0.008, 0.087, 0.0105, visor)         // visor
+    .box(-0.001, 0.094, -0.001, 0.001, 0.106, 0.001, 0x333333)      // antena
+    .box(0.015, 0.055, -0.004, 0.021, 0.07, 0.02, limb)
+    .box(-0.021, 0.055, -0.004, -0.015, 0.07, 0.02, limb)
+    .box(-0.004, 0.058, -0.004, 0.004, 0.066, 0.044, 0x2a2a2a)
     .box(-0.0045, 0.0575, 0.044, 0.0045, 0.0665, 0.05, visor)
     .build();
 }
@@ -3430,111 +3387,70 @@ function robotGeo(body = 0x9aa3b2, limb = 0x6d7480, head = 0xb7bfcc, visor = 0xf
 // Todos com as proporções do soldado (RIG.soldier) ou do robô (RIG.robot): as peças com |x| >= armX abaixo do pescoço são braços,
 // por isso as asas e as caudas são peças centradas (ficam presas ao tronco / à bacia).
 function infectedGeo(shirt, pants, heavy) { // infetado: pessoa tomada por um bolor amarelado que lhe cresce pelo pescoço, ombros e cara; cospe esporos
-  const sk = 0xc8b49a, mold = 0xb8b04a, moldD = 0x6a6a2a, spore = 0xe8f070, eye = 0xfff2a0, blood = 0x5a1a14, claw = 0x8a7a60;
+  const sk = 0xc8b49a, mold = 0xb8b04a, moldD = 0x6a6a2a, spore = 0xe8f070, eye = 0xfff2a0;
   const g = new Geo()
     .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, 0x3a3a2e)
     .box(-0.011, 0.004, -0.006, -0.002, 0.046, 0.006, pants).box(0.002, 0.004, -0.006, 0.011, 0.046, 0.006, pants)
     .box(-0.0115, 0.004, -0.004, -0.0015, 0.008, 0.009, 0x2a241e).box(0.0015, 0.004, -0.004, 0.0115, 0.008, 0.009, 0x2a241e) // sapatilhas
-    .box(0.0025, 0.021, 0.006, 0.0085, 0.028, 0.0068, sk)            // calças rasgadas no joelho
     .box(-0.013, 0.046, -0.008, 0.013, 0.078, 0.008, shirt)          // camisola rasgada
-    .box(-0.0085, 0.058, 0.008, -0.0025, 0.066, 0.0086, blood)       // nódoa
-    .box(-0.012, 0.0465, 0.008, -0.006, 0.0505, 0.0086, tone(shirt, 0.6)) // rasgão
     .box(0.003, 0.064, -0.0085, 0.013, 0.078, 0.0085, mold)          // bolor a subir pelo ombro
-    .box(0.005, 0.074, -0.0045, 0.0115, 0.0795, 0.0045, moldD)       // caroços de bolor no ombro
     .box(-0.004, 0.068, -0.012, 0.006, 0.078, -0.008, moldD)         // placas de fungo nas costas
     .box(-0.002, 0.07, -0.0135, 0.001, 0.074, -0.012, spore).box(0.003, 0.071, -0.0135, 0.005, 0.075, -0.012, spore) // esporos a brilhar
     .box(-0.0075, 0.078, -0.007, 0.0075, 0.093, 0.007, sk)           // cabeça
     .box(0.0, 0.078, -0.0072, 0.0078, 0.094, 0.0072, mold)           // metade da cara tomada pelo bolor
-    .box(0.0022, 0.085, 0.0072, 0.0058, 0.0885, 0.0076, moldD)       // o outro olho, fechado pelo bolor
-    .box(0.0035, 0.093, -0.003, 0.0075, 0.0965, 0.002, spore)        // esporo na cabeça
     .box(-0.0058, 0.0855, 0.007, -0.0022, 0.0885, 0.0078, eye)       // um olho baço
-    .box(-0.0045, 0.0862, 0.0078, -0.0033, 0.0878, 0.0081, 0x6a5a20) // pupila
-    .box(-0.006, 0.089, 0.007, -0.002, 0.0902, 0.0078, 0x3a2a1a)     // sobrancelha
-    .box(-0.004, 0.0795, 0.007, 0.003, 0.0828, 0.0078, 0x2a0e0a)     // boca aberta
-    .box(-0.0034, 0.082, 0.0078, 0.0024, 0.0828, 0.0081, 0xd8d0b0)   // dentes
+    .box(-0.004, 0.08, 0.007, 0.003, 0.082, 0.0078, 0x3a2a1a)         // boca
     .box(-0.0078, 0.09, -0.0078, 0.0, 0.095, 0.004, 0x3a2a1a)        // cabelo
     .box(0.013, 0.064, -0.004, 0.019, 0.075, 0.008, mold).box(-0.019, 0.067, -0.004, -0.013, 0.075, 0.008, shirt) // mangas
-    .box(0.013, 0.064, 0.008, 0.019, 0.071, 0.032, sk).box(-0.019, 0.064, 0.008, -0.013, 0.071, 0.032, sk)       // braços esticados
-    .pair(0.0132, 0.0635, 0.032, 0.0188, 0.0715, 0.0355, claw)      // mãos em garra
-    .pair(0.0135, 0.0705, 0.018, 0.0185, 0.0718, 0.026, tone(sk, 0.75)); // veias
+    .box(0.013, 0.064, 0.008, 0.019, 0.071, 0.032, sk).box(-0.019, 0.064, 0.008, -0.013, 0.071, 0.032, sk);       // braços esticados
   if (heavy) g.box(-0.013, 0.05, 0.008, 0.002, 0.07, 0.0105, mold).box(-0.0082, 0.093, -0.0082, 0.0082, 0.1, 0.0082, moldD) // mais bolor no peito e na cabeça
-    .box(-0.004, 0.1, -0.004, 0.004, 0.104, 0.004, spore).box(0.012, 0.064, 0.03, 0.02, 0.072, 0.038, mold) // mão inchada
-    .box(-0.009, 0.056, 0.0105, -0.005, 0.06, 0.0118, spore).box(-0.002, 0.062, 0.0105, 0.001, 0.0645, 0.0115, spore); // esporos no peito
+    .box(-0.004, 0.1, -0.004, 0.004, 0.104, 0.004, spore).box(0.012, 0.064, 0.03, 0.02, 0.072, 0.038, mold); // mão inchada
   return g.build();
 }
-function demonGeo(skin, dark) { // demónio: músculos, asas pequenas, cornos, presas, garras, cascos, cauda e tridente em brasa
-  const horn = 0xe8dcb8, eye = 0xffd000, fork = 0x2a2a2a, hot = 0xff5a1a, lit = tone(skin, 1.15), sh = tone(skin, 0.72);
+function demonGeo(skin, dark) {
+  const horn = 0xe8dcb8, eye = 0xffd000, fork = 0x2a2a2a, hot = 0xff5a1a;
   return new Geo()
     .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, 0x2a0c0c)            // base
     .box(-0.011, 0.004, -0.006, -0.002, 0.046, 0.006, dark)          // pernas peludas
     .box(0.002, 0.004, -0.006, 0.011, 0.046, 0.006, dark)
-    .pair(0.0016, 0.02, -0.0068, 0.0114, 0.03, 0.0068, tone(dark, 1.25)) // pelo mais comprido nas coxas
     .box(-0.0115, 0.004, 0.004, -0.0025, 0.01, 0.01, 0x151515)       // cascos
     .box(0.0025, 0.004, 0.004, 0.0115, 0.01, 0.01, 0x151515)
     .box(-0.014, 0.046, -0.008, 0.014, 0.078, 0.008, skin)           // tronco
-    .pair(0.0008, 0.066, 0.008, 0.0115, 0.0765, 0.0096, lit)         // peitorais
-    .box(-0.0055, 0.0545, 0.008, 0.0055, 0.065, 0.0092, sh)          // abdominais
-    .box(-0.0006, 0.0545, 0.0092, 0.0006, 0.065, 0.0096, tone(skin, 0.55))
     .box(-0.0145, 0.046, -0.0085, 0.0145, 0.053, 0.0085, dark)       // tanga
-    .box(-0.0028, 0.0475, 0.0085, 0.0028, 0.0515, 0.0095, horn)      // fivela de osso
-    .box(-0.022, 0.063, -0.0115, 0.022, 0.075, -0.0092, dark)        // asas pequenas (centradas: ficam no tronco)
-    .box(-0.017, 0.056, -0.011, 0.017, 0.063, -0.0094, tone(dark, 1.4))
     .box(-0.0035, 0.026, -0.022, 0.0035, 0.032, -0.008, skin)        // cauda
     .box(-0.0035, 0.02, -0.03, 0.0035, 0.03, -0.022, 0x151515)       // ponta da cauda
     .box(-0.0075, 0.078, -0.007, 0.0075, 0.093, 0.007, skin)         // cabeça
-    .box(-0.0068, 0.0885, 0.007, 0.0068, 0.0905, 0.0084, sh)         // sobrolho carregado
-    .box(-0.006, 0.086, 0.007, -0.002, 0.0885, 0.0078, eye).box(0.002, 0.086, 0.007, 0.006, 0.0885, 0.0078, eye)
-    .box(-0.0045, 0.0805, 0.007, 0.0045, 0.0832, 0.0078, 0x1a0404)   // boca
-    .pair(0.0022, 0.0798, 0.0078, 0.0034, 0.0825, 0.0083, horn)      // presas
+    .box(-0.006, 0.086, 0.007, -0.002, 0.089, 0.0078, eye).box(0.002, 0.086, 0.007, 0.006, 0.089, 0.0078, eye)
     .box(-0.009, 0.089, -0.002, -0.006, 0.097, 0.002, horn).box(-0.0115, 0.095, -0.002, -0.0085, 0.104, 0.002, horn) // chifres
     .box(0.006, 0.089, -0.002, 0.009, 0.097, 0.002, horn).box(0.0085, 0.095, -0.002, 0.0115, 0.104, 0.002, horn)
-    .pair(0.0092, 0.103, -0.0015, 0.0108, 0.1075, 0.0015, 0x3a3020) // pontas escuras dos chifres
     .box(0.014, 0.056, -0.004, 0.02, 0.076, 0.018, skin)             // braços
     .box(-0.02, 0.056, -0.004, -0.014, 0.076, 0.018, skin)
-    .pair(0.0136, 0.07, -0.0045, 0.0204, 0.0775, 0.0065, lit)        // ombros
-    .pair(0.0142, 0.0565, 0.018, 0.0198, 0.064, 0.0215, sh)          // mãos
-    .pair(0.0148, 0.0555, 0.0215, 0.0162, 0.0575, 0.0245, horn)      // garras
     .box(-0.0015, 0.062, -0.014, 0.0015, 0.066, 0.05, fork)          // tridente
     .box(-0.0065, 0.061, 0.05, 0.0065, 0.067, 0.053, fork)
     .box(-0.0065, 0.062, 0.053, -0.0035, 0.066, 0.062, hot).box(-0.0015, 0.062, 0.053, 0.0015, 0.066, 0.065, hot).box(0.0035, 0.062, 0.053, 0.0065, 0.066, 0.062, hot)
     .build();
 }
-function angelGeo(robe, trim) { // anjo: túnica com debruns, asas de penas em camadas, auréola, sandálias e lança de luz
-  const sk = 0xf0c8a0, gold = 0xffd24a, wing = 0xffffff, wing2 = 0xe2e4f0, wing3 = 0xc8cce0, hair = 0xf4d878;
+function angelGeo(robe, trim) {
+  const sk = 0xf0c8a0, gold = 0xffd24a, wing = 0xffffff;
   return new Geo()
     .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, 0xdcdce8)            // base (nuvem)
-    .box(-0.0195, 0.0015, -0.0125, -0.008, 0.0065, 0.0, 0xeeeef6).box(0.006, 0.0015, 0.003, 0.0185, 0.0065, 0.0145, 0xeeeef6) // fofos da nuvem
     .box(-0.011, 0.004, -0.006, -0.002, 0.046, 0.006, robe)          // túnica
     .box(0.002, 0.004, -0.006, 0.011, 0.046, 0.006, robe)
-    .pair(0.0018, 0.004, -0.0064, 0.0112, 0.0075, 0.0064, trim)      // barra da túnica
-    .pair(0.0032, 0.004, 0.006, 0.0098, 0.0065, 0.0095, sk)          // pés
-    .pair(0.003, 0.0058, 0.006, 0.01, 0.0068, 0.0098, 0x9a6a2a)      // tiras das sandálias
     .box(-0.013, 0.046, -0.008, 0.013, 0.078, 0.008, robe)
     .box(-0.0135, 0.05, -0.0085, 0.0135, 0.054, 0.0085, trim)        // cinto
     .box(-0.0025, 0.054, 0.008, 0.0025, 0.078, 0.0088, trim)         // faixa da túnica
-    .box(-0.0065, 0.0745, 0.0075, 0.0065, 0.078, 0.0089, trim)       // gola
     .box(-0.03, 0.056, -0.013, 0.03, 0.076, -0.0095, wing)           // asas (peças centradas: ficam no tronco)
     .box(-0.04, 0.066, -0.0125, 0.04, 0.077, -0.01, wing)
-    .box(-0.046, 0.071, -0.012, 0.046, 0.0785, -0.0102, wing2)       // penas compridas
-    .box(-0.022, 0.046, -0.0125, 0.022, 0.056, -0.01, wing2)
-    .box(-0.034, 0.05, -0.0122, 0.034, 0.0565, -0.0103, wing3)
-    .box(-0.037, 0.0605, -0.0135, 0.037, 0.062, -0.0128, wing3)      // fiadas de penas
+    .box(-0.022, 0.046, -0.0125, 0.022, 0.056, -0.01, 0xe2e4f0)
     .box(-0.0075, 0.078, -0.007, 0.0075, 0.093, 0.007, sk)           // cabeça
-    .box(-0.008, 0.09, -0.008, 0.008, 0.096, 0.008, hair)            // cabelo
-    .box(-0.008, 0.08, -0.0088, 0.008, 0.09, -0.0062, hair)          // cabelo atrás
-    .pair(0.0068, 0.083, -0.0062, 0.0085, 0.0915, 0.003, hair)       // caracóis dos lados
-    .box(-0.006, 0.0855, 0.007, -0.002, 0.0885, 0.0076, 0xffffff).box(0.002, 0.0855, 0.007, 0.006, 0.0885, 0.0076, 0xffffff)
-    .box(-0.0045, 0.0858, 0.0076, -0.0028, 0.0882, 0.0079, 0x3a6ad0).box(0.0028, 0.0858, 0.0076, 0.0045, 0.0882, 0.0079, 0x3a6ad0)
-    .box(-0.0018, 0.0808, 0.007, 0.0018, 0.0818, 0.0075, 0xc07a6a)   // boca
+    .box(-0.008, 0.09, -0.008, 0.008, 0.096, 0.008, 0xf4d878)        // cabelo
+    .box(-0.0055, 0.086, 0.007, -0.0025, 0.088, 0.0078, 0x3a6ad0).box(0.0025, 0.086, 0.007, 0.0055, 0.088, 0.0078, 0x3a6ad0)
     .box(-0.008, 0.101, -0.008, 0.008, 0.103, -0.006, gold).box(-0.008, 0.101, 0.006, 0.008, 0.103, 0.008, gold) // auréola
     .box(-0.008, 0.101, -0.006, -0.006, 0.103, 0.006, gold).box(0.006, 0.101, -0.006, 0.008, 0.103, 0.006, gold)
-    .box(0.013, 0.056, -0.004, 0.02, 0.076, 0.016, robe)             // mangas
-    .box(-0.02, 0.056, -0.004, -0.013, 0.076, 0.016, robe)
-    .pair(0.0128, 0.0555, 0.014, 0.0202, 0.0585, 0.0165, trim)       // punhos dourados
-    .pair(0.0138, 0.0575, 0.0165, 0.0192, 0.0638, 0.0205, sk)        // mãos
+    .box(0.013, 0.056, -0.004, 0.02, 0.076, 0.018, robe)             // mangas
+    .box(-0.02, 0.056, -0.004, -0.013, 0.076, 0.018, robe)
     .box(-0.0015, 0.062, -0.012, 0.0015, 0.066, 0.05, gold)          // lança de luz
     .box(-0.003, 0.0605, 0.05, 0.003, 0.0675, 0.062, 0xfff6c0)
-    .box(-0.0045, 0.0595, 0.048, 0.0045, 0.0685, 0.05, gold)         // guarda da lança
     .build();
 }
 // bosses (malhas próprias, depois em ponto grande)
@@ -3556,15 +3472,6 @@ function exterGeo() { // EXTERMINADOR: robô de guerra com dois canhões rotativ
     .box(0.0175, 0.052, 0.012, 0.0255, 0.06, 0.036, 0x1a1a1a).box(-0.0255, 0.052, 0.012, -0.0175, 0.06, 0.036, 0x1a1a1a) // canhões
     .box(0.0175, 0.0515, 0.036, 0.0255, 0.0605, 0.039, 0x40c8ff).box(-0.0255, 0.0515, 0.036, -0.0175, 0.0605, 0.039, 0x40c8ff)
     .box(0.0165, 0.066, -0.008, 0.0275, 0.074, 0.01, dark).box(-0.0275, 0.066, -0.008, -0.0165, 0.074, 0.01, dark) // ombreiras
-    .pair(0.0025, 0.019, -0.0092, 0.0135, 0.025, 0.0092, dark)        // joelheiras
-    .box(-0.0172, 0.058, -0.0122, 0.0172, 0.0595, 0.0122, dark)       // junta das placas
-    .box(-0.012, 0.0705, 0.0122, 0.012, 0.073, 0.0148, 0xffb000)      // faixa de perigo
-    .pair(0.0165, 0.074, -0.008, 0.0275, 0.0755, 0.01, 0xffb000)      // riscas nas ombreiras
-    .box(-0.0095, 0.0745, 0.0085, 0.0095, 0.0775, 0.0108, dark)       // queixo blindado
-    .pair(0.0108, 0.064, -0.0168, 0.0118, 0.0742, -0.0122, dark)      // tubos de escape da mochila
-    .pair(0.018, 0.053, 0.039, 0.0205, 0.0555, 0.043, 0x101010).pair(0.0228, 0.053, 0.039, 0.0252, 0.0555, 0.043, 0x101010) // canos
-    .pair(0.018, 0.057, 0.039, 0.0205, 0.0595, 0.043, 0x101010).pair(0.0228, 0.057, 0.039, 0.0252, 0.0595, 0.043, 0x101010)
-    .pair(0.0172, 0.0512, 0.024, 0.0258, 0.0608, 0.027, plate)        // anéis dos canhões
     .build();
 }
 function ascoGeo() { // ASCO: infetado enorme e inchado, coberto de bolor, com sacos de esporos às costas que brilham
@@ -3582,16 +3489,6 @@ function ascoGeo() { // ASCO: infetado enorme e inchado, coberto de bolor, com s
     .box(-0.004, 0.0795, 0.009, 0.004, 0.0815, 0.0098, 0x2a1a0a)
     .box(0.016, 0.05, -0.006, 0.025, 0.076, 0.01, mold).box(-0.025, 0.05, -0.006, -0.016, 0.076, 0.01, sk) // braços compridos
     .box(0.0155, 0.047, -0.004, 0.0265, 0.056, 0.026, moldD).box(-0.0265, 0.047, -0.004, -0.0155, 0.056, 0.026, sk) // mãos enormes
-    .box(-0.0165, 0.0465, -0.0105, 0.0165, 0.0505, 0.0105, 0x2a2418) // cinto podre
-    .box(-0.0165, 0.064, -0.0105, -0.006, 0.0795, 0.0105, mold)      // bolor a crescer pelo ombro
-    .box(0.004, 0.0745, 0.006, 0.0105, 0.077, 0.0115, moldD)
-    .box(-0.0035, 0.081, 0.0098, 0.0035, 0.0818, 0.0102, 0xd8d0b0)   // dentes
-    .box(0.0005, 0.0835, 0.009, 0.0055, 0.0875, 0.0098, moldD)       // olho fechado pelo bolor
-    .box(-0.009, 0.06, 0.02, -0.006, 0.063, 0.0215, spore).box(0.005, 0.066, 0.02, 0.008, 0.069, 0.0215, spore).box(-0.002, 0.05, 0.02, 0.001, 0.053, 0.021, spore) // pústulas a brilhar
-    .box(0.016, 0.0455, 0.022, 0.0185, 0.0485, 0.03, moldD).box(0.0225, 0.0455, 0.022, 0.025, 0.0485, 0.03, moldD) // dedos inchados
-    .box(-0.0185, 0.0455, 0.022, -0.016, 0.0485, 0.03, sk).box(-0.025, 0.0455, 0.022, -0.0225, 0.0485, 0.03, sk)
-    .box(-0.0095, 0.0905, -0.0035, 0.0095, 0.095, 0.0085, moldD)     // coroa de fungos
-    .box(-0.003, 0.095, 0.0, 0.003, 0.0985, 0.004, spore)
     .build();
 }
 function generalGeo() { // GENERAL: farda de gala, boné de pala, óculos escuros, medalhas e metralhadora
@@ -3617,15 +3514,6 @@ function generalGeo() { // GENERAL: farda de gala, boné de pala, óculos escuro
     .box(-0.004, 0.059, -0.008, 0.004, 0.07, 0.044, 0x2a2a2a)         // metralhadora
     .box(-0.0025, 0.062, 0.044, 0.0025, 0.067, 0.058, 0x1a1a1a)
     .box(-0.0015, 0.048, 0.01, 0.0015, 0.059, 0.022, 0x8a6a2a)        // fita de munições
-    .box(-0.0125, 0.02, -0.0115, 0.0125, 0.078, -0.0088, 0x7a1a1a)  // capa vermelha
-    .box(-0.0128, 0.074, -0.0118, 0.0128, 0.078, -0.0085, gold)     // gola da capa
-    .box(-0.004, 0.0822, 0.007, 0.004, 0.0838, 0.0082, 0x3a2a1a)    // bigode
-    .box(-0.0068, 0.0888, 0.007, 0.0068, 0.0898, 0.008, 0x3a2a1a)   // sobrancelhas
-    .box(-0.0135, 0.062, 0.0085, -0.011, 0.077, 0.0095, gold)       // cordões
-    .box(-0.01, 0.0605, 0.0085, -0.002, 0.0635, 0.01, 0x2a6a3a)     // mais fitas
-    .pair(0.0138, 0.0565, 0.018, 0.0202, 0.0625, 0.0215, 0xf0f0f0)  // luvas brancas
-    .box(0.0095, 0.036, 0.004, 0.0132, 0.045, 0.0095, 0x2a1a10)     // coldre
-    .box(-0.004, 0.0565, 0.044, 0.004, 0.0595, 0.048, 0x1a1a1a)     // bipé da metralhadora
     .build();
 }
 function lordGeo() { // SENHOR DO INFERNO: demónio grande, asas de morcego, chifres de carneiro, coroa de fogo e tridente em brasa
@@ -3652,16 +3540,6 @@ function lordGeo() { // SENHOR DO INFERNO: demónio grande, asas de morcego, chi
     .box(-0.0018, 0.062, -0.02, 0.0018, 0.066, 0.056, 0x1a1a1a)        // tridente
     .box(-0.008, 0.0605, 0.056, 0.008, 0.0675, 0.06, 0x1a1a1a)
     .box(-0.008, 0.062, 0.06, -0.0045, 0.066, 0.072, hot).box(-0.0018, 0.062, 0.06, 0.0018, 0.066, 0.075, hot).box(0.0045, 0.062, 0.06, 0.008, 0.066, 0.072, hot)
-    .pair(0.0008, 0.066, 0.0105, 0.0115, 0.0765, 0.0118, tone(skin, 1.25)) // peitorais
-    .box(-0.0055, 0.0545, 0.009, 0.0055, 0.058, 0.0102, tone(skin, 0.7))   // abdominais
-    .box(-0.046, 0.0765, -0.0128, 0.046, 0.0795, -0.0102, horn)       // osso de cima das asas
-    .pair(0.002, 0.0798, 0.0085, 0.0032, 0.0828, 0.009, 0xe8dcb8)     // presas
-    .box(-0.007, 0.0895, 0.0075, 0.007, 0.091, 0.0092, tone(skin, 0.6)) // sobrolho
-    .pair(0.0155, 0.056, 0.018, 0.0215, 0.063, 0.0215, dark)         // mãos
-    .pair(0.016, 0.0555, 0.0215, 0.0175, 0.0575, 0.0245, horn)       // garras
-    .pair(0.0148, 0.0715, -0.0048, 0.0228, 0.0795, 0.0068, tone(skin, 1.2)) // ombros
-    .box(-0.0055, 0.017, -0.037, 0.0055, 0.03, -0.0325, 0x0a0a0a)    // ponta da cauda em lança
-    .box(-0.0035, 0.0945, 0.0005, -0.0015, 0.1, 0.0025, hot).box(0.0015, 0.0945, 0.0005, 0.0035, 0.1, 0.0025, hot) // mais chamas na coroa
     .build();
 }
 function archGeo() { // ARCANJO: armadura dourada, asas enormes, auréola e espada de fogo
@@ -3688,105 +3566,63 @@ function archGeo() { // ARCANJO: armadura dourada, asas enormes, auréola e espa
     .box(-0.006, 0.06, 0.004, 0.006, 0.068, 0.008, gold)              // guarda da espada
     .box(-0.0025, 0.061, 0.008, 0.0025, 0.067, 0.068, 0xffe070)       // lâmina de fogo
     .box(-0.0012, 0.0625, 0.068, 0.0012, 0.0655, 0.076, 0xffffff)
-    .box(-0.05, 0.0605, -0.0158, 0.05, 0.062, -0.0152, 0xd8dcec)     // fiadas de penas
-    .box(-0.044, 0.0485, -0.0152, 0.044, 0.05, -0.0146, 0xd8dcec)
-    .box(-0.062, 0.0735, -0.0142, 0.062, 0.0785, -0.0118, wing)      // penas compridas das pontas
-    .box(-0.0145, 0.036, -0.0095, 0.0145, 0.047, 0.0095, gold)       // saiote de placas
-    .box(-0.0148, 0.04, -0.0098, 0.0148, 0.0415, 0.0098, armor)
-    .box(-0.0018, 0.0805, 0.007, 0.0018, 0.0815, 0.0076, 0xc07a6a)   // boca
-    .box(-0.0088, 0.0955, -0.0088, 0.0088, 0.0975, 0.0088, armor)    // aro do elmo
-    .pair(0.0085, 0.088, -0.006, 0.0098, 0.0985, 0.002, 0xffffff)    // asas do elmo
-    .pair(0.0135, 0.0695, -0.0065, 0.022, 0.071, 0.0085, armor)      // ombreiras em camadas
-    .pair(0.0138, 0.0565, 0.018, 0.0198, 0.0625, 0.0215, gold)       // manoplas
     .build();
 }
 // fações novas (17/12): feiticeiros e insetos gigantes; e os seus bosses
 function sorcererGeo(robe, trim, orb, beard) { // feiticeiro de túnica e chapéu bicudo, com cajado e orbe (beard: barba branca)
-  const skin = 0xe2b48c, shoe = 0x2a1e18, wood = 0x5a3a1a, sh = tone(robe, 0.7);
+  const skin = 0xe2b48c, shoe = 0x2a1e18, wood = 0x5a3a1a;
   const g = new Geo()
     .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, 0x2a2238)
     .box(-0.0125, 0.004, -0.009, -0.0005, 0.046, 0.009, robe).box(0.0005, 0.004, -0.009, 0.0125, 0.046, 0.009, robe) // saia da túnica
-    .pair(0.0005, 0.004, -0.0093, 0.0128, 0.0075, 0.0093, trim)      // barra da túnica
-    .pair(0.0005, 0.012, 0.009, 0.0035, 0.046, 0.0096, sh)           // pregas da frente
     .box(-0.011, 0.004, 0.009, -0.002, 0.009, 0.014, shoe).box(0.002, 0.004, 0.009, 0.011, 0.009, 0.014, shoe)     // sapatos
-    .pair(0.0045, 0.009, 0.0125, 0.0085, 0.011, 0.0145, shoe)        // biqueiras reviradas
     .box(-0.0125, 0.046, -0.008, 0.0125, 0.078, 0.008, robe)          // túnica
     .box(-0.0128, 0.05, -0.0083, 0.0128, 0.054, 0.0083, trim)         // cinto
-    .box(0.0055, 0.0435, 0.0083, 0.0105, 0.05, 0.0112, 0x5a3a1a)      // bolsa de ervas
     .box(-0.002, 0.054, 0.008, 0.002, 0.078, 0.009, trim)             // debrum da frente
     .box(-0.003, 0.062, 0.009, 0.003, 0.068, 0.0098, orb)             // runa a brilhar
-    .box(-0.0085, 0.0745, -0.0095, 0.0085, 0.079, 0.0085, tone(robe, 1.2)) // gola da capa
     .box(-0.0075, 0.078, -0.007, 0.0075, 0.093, 0.0075, skin)         // cabeça
-    .box(-0.0012, 0.0825, 0.0075, 0.0012, 0.0865, 0.0094, tone(skin, 0.88)) // nariz
     .box(-0.0055, 0.086, 0.0075, -0.0015, 0.089, 0.0085, orb).box(0.0015, 0.086, 0.0075, 0.0055, 0.089, 0.0085, orb) // olhos mágicos
-    .box(-0.006, 0.0893, 0.0075, -0.001, 0.0905, 0.0086, beard ? 0xe8e8e0 : 0x2a1a14).box(0.001, 0.0893, 0.0075, 0.006, 0.0905, 0.0086, beard ? 0xe8e8e0 : 0x2a1a14) // sobrancelhas
     .box(-0.014, 0.092, -0.013, 0.014, 0.0955, 0.013, robe)           // aba do chapéu
     .box(-0.0085, 0.0955, -0.0085, 0.0085, 0.104, 0.0085, robe)       // chapéu bicudo
     .box(-0.0088, 0.0955, -0.0088, 0.0088, 0.0985, 0.0088, trim)
-    .box(-0.0015, 0.0955, 0.0088, 0.0015, 0.0985, 0.0094, orb)        // fivela do chapéu
     .box(-0.0055, 0.104, -0.0065, 0.0055, 0.111, 0.0045, robe)
     .box(-0.003, 0.111, -0.0075, 0.003, 0.117, -0.0015, robe)
-    .box(-0.0016, 0.115, -0.0105, 0.0016, 0.119, -0.0055, robe)       // ponta caída do chapéu
     .box(0.0125, 0.06, -0.005, 0.02, 0.077, 0.006, robe).box(-0.02, 0.06, -0.005, -0.0125, 0.077, 0.006, robe) // mangas largas
-    .pair(0.0122, 0.055, -0.0062, 0.0203, 0.0605, 0.0075, sh)        // bocas das mangas
     .box(0.0125, 0.056, -0.005, 0.02, 0.06, 0.006, trim).box(-0.02, 0.056, -0.005, -0.0125, 0.06, 0.006, trim)
     .box(0.0135, 0.057, 0.006, 0.019, 0.063, 0.012, skin).box(-0.019, 0.057, 0.006, -0.0135, 0.063, 0.012, skin) // mãos
-    .box(0.015, 0.058, 0.012, 0.0175, 0.062, 0.05, wood).box(0.0132, 0.0555, 0.05, 0.0193, 0.0645, 0.058, orb)  // cajado e orbe
-    .box(0.0138, 0.0645, 0.049, 0.0187, 0.0665, 0.051, wood).box(0.0138, 0.0535, 0.049, 0.0187, 0.0555, 0.051, wood) // garras do cajado
-    .box(0.0128, 0.0575, 0.024, 0.0197, 0.0625, 0.027, trim);         // anel do cajado
-  if (beard) g.box(-0.0065, 0.07, 0.0075, 0.0065, 0.0835, 0.0098, 0xe8e8e0).box(-0.0035, 0.064, 0.0085, 0.0035, 0.07, 0.0098, 0xe8e8e0)
-    .box(-0.0045, 0.0815, 0.0098, 0.0045, 0.0835, 0.0108, 0xf4f4ee); // bigode
-  else g.box(-0.0076, 0.08, -0.0076, 0.0076, 0.092, -0.004, 0x2a1a14).box(-0.0025, 0.0795, 0.0075, 0.0025, 0.081, 0.0082, 0x7a3a2a); // cabelo e boca
+    .box(0.015, 0.058, 0.012, 0.0175, 0.062, 0.05, wood).box(0.0132, 0.0555, 0.05, 0.0193, 0.0645, 0.058, orb);  // cajado e orbe
+  if (beard) g.box(-0.0065, 0.07, 0.0075, 0.0065, 0.0835, 0.0098, 0xe8e8e0).box(-0.0035, 0.064, 0.0085, 0.0035, 0.07, 0.0098, 0xe8e8e0);
+  else g.box(-0.0076, 0.08, -0.0076, 0.0076, 0.092, -0.004, 0x2a1a14); // cabelo
   return g.build();
 }
-function spiderGeo(body, mark) { // aranha: corpo baixo, oito olhos, presas e oito patas com joelhos altos (as patas são as pernas do esqueleto)
-  const leg = 0x1a1410, eye = 0xff2020, hair = tone(body, 1.35), fang = 0xd8d0b8;
+function spiderGeo(body, mark) { // aranha: corpo baixo e oito patas (as patas são as pernas do esqueleto: correm a passo miúdo)
+  const leg = 0x1a1410, eye = 0xff2020;
   const g = new Geo()
     .box(-0.014, 0, -0.016, 0.014, 0.0035, 0.016, 0x2a2420)           // base
     .box(-0.012, 0.012, -0.024, 0.012, 0.032, -0.002, body)          // abdómen
-    .box(-0.0095, 0.009, -0.028, 0.0095, 0.029, -0.023, body)        // ponta do abdómen
-    .box(-0.0125, 0.0215, -0.0205, 0.0125, 0.0235, -0.0045, hair)     // riscas de pelo
-    .box(-0.0125, 0.0165, -0.0205, 0.0125, 0.0185, -0.0045, hair)
     .box(-0.004, 0.028, -0.018, 0.004, 0.033, -0.008, mark)          // marca nas costas
-    .box(-0.0015, 0.028, -0.022, 0.0015, 0.0325, -0.019, mark)
     .box(-0.008, 0.01, -0.002, 0.008, 0.024, 0.012, body)            // cabeça
-    .box(-0.005, 0.018, 0.012, 0.005, 0.022, 0.0135, eye)            // olhos grandes
-    .box(-0.0045, 0.0225, 0.011, -0.0025, 0.0245, 0.0125, eye).box(0.0025, 0.0225, 0.011, 0.0045, 0.0245, 0.0125, eye) // olhos de cima
-    .box(-0.0072, 0.0195, 0.0105, -0.0058, 0.0215, 0.0122, eye).box(0.0058, 0.0195, 0.0105, 0.0072, 0.0215, 0.0122, eye)
-    .box(-0.0035, 0.011, 0.012, -0.001, 0.016, 0.018, leg).box(0.001, 0.011, 0.012, 0.0035, 0.016, 0.018, leg) // quelíceras
-    .box(-0.0032, 0.008, 0.016, -0.0013, 0.011, 0.019, fang).box(0.0013, 0.008, 0.016, 0.0032, 0.011, 0.019, fang); // presas
+    .box(-0.005, 0.018, 0.012, 0.005, 0.022, 0.0135, eye)            // olhos
+    .box(-0.0035, 0.011, 0.012, -0.001, 0.016, 0.018, leg).box(0.001, 0.011, 0.012, 0.0035, 0.016, 0.018, leg); // quelíceras
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
     const z = 0.008 - i * 0.007, a = s > 0 ? 0.008 : -0.024, b = s > 0 ? 0.024 : -0.008, c = s > 0 ? 0.022 : -0.026, d = s > 0 ? 0.026 : -0.022;
-    const k0 = s > 0 ? 0.0205 : -0.0255, k1 = s > 0 ? 0.0255 : -0.0205;
-    g.box(a, 0.017, z - 0.0012, b, 0.02, z + 0.0012, leg).box(c, 0.0035, z - 0.0012, d, 0.02, z + 0.0012, leg) // coxa + pata até ao chão
-      .box(k0, 0.019, z - 0.0016, k1, 0.0245, z + 0.0016, hair);     // joelho
+    g.box(a, 0.017, z - 0.0012, b, 0.02, z + 0.0012, leg).box(c, 0.0035, z - 0.0012, d, 0.02, z + 0.0012, leg); // coxa + pata até ao chão
   }
   return g.build();
 }
-function waspGeo(body, stripe) { // vespa gigante: paira, asas transparentes com nervuras, seis patas, mandíbulas e ferrão
-  const wing = 0xd8f0ff, vein = 0x9ab4c4, eye = 0x200808, sting = 0x101010;
+function waspGeo(body, stripe) { // vespa gigante: paira, asas transparentes e ferrão
+  const wing = 0xd8f0ff, eye = 0x200808, sting = 0x101010;
   return new Geo()
     .box(-0.015, 0, -0.014, 0.015, 0.004, 0.014, 0x2a2a1a)            // base
     .box(-0.0065, 0.004, -0.003, -0.0035, 0.04, 0.003, sting).box(0.0035, 0.004, -0.003, 0.0065, 0.04, 0.003, sting) // patas
-    .pair(0.0055, 0.03, 0.002, 0.0072, 0.047, 0.0035, sting)         // patas da frente
-    .pair(0.006, 0.026, -0.006, 0.0075, 0.046, -0.0045, sting)       // patas de trás
     .box(-0.009, 0.03, -0.032, 0.009, 0.05, -0.008, stripe)          // abdómen às riscas
     .box(-0.0095, 0.034, -0.026, 0.0095, 0.04, -0.018, body).box(-0.0095, 0.043, -0.02, 0.0095, 0.047, -0.012, body)
-    .box(-0.0095, 0.0315, -0.031, 0.0095, 0.0355, -0.0275, body)
     .box(-0.0025, 0.03, -0.039, 0.0025, 0.036, -0.032, sting)        // ferrão
-    .box(-0.001, 0.0315, -0.044, 0.001, 0.0335, -0.039, sting)
-    .box(-0.0045, 0.044, -0.0095, 0.0045, 0.049, -0.0065, stripe)     // cintura
     .box(-0.01, 0.046, -0.008, 0.01, 0.066, 0.008, body)             // tórax
-    .box(-0.0105, 0.058, -0.0085, 0.0105, 0.061, 0.0085, stripe)
     .box(-0.008, 0.066, -0.006, 0.008, 0.08, 0.009, body)            // cabeça
     .box(-0.0085, 0.07, 0.006, -0.003, 0.078, 0.0098, eye).box(0.003, 0.07, 0.006, 0.0085, 0.078, 0.0098, eye)
-    .box(-0.0072, 0.0755, 0.0092, -0.0058, 0.0768, 0.0101, 0x6a5a5a).box(0.0058, 0.0755, 0.0092, 0.0072, 0.0768, 0.0101, 0x6a5a5a) // brilho dos olhos
-    .box(-0.0035, 0.0655, 0.009, -0.0008, 0.0685, 0.0125, sting).box(0.0008, 0.0655, 0.009, 0.0035, 0.0685, 0.0125, sting) // mandíbulas
     .box(-0.004, 0.079, 0.004, -0.003, 0.09, 0.005, sting).box(0.003, 0.079, 0.004, 0.004, 0.09, 0.005, sting) // antenas
-    .box(-0.004, 0.0895, 0.005, -0.003, 0.0905, 0.009, sting).box(0.003, 0.0895, 0.005, 0.004, 0.0905, 0.009, sting)
     .box(-0.034, 0.064, -0.012, 0.034, 0.0655, 0.002, wing)          // asas (centradas: ficam no tronco)
     .box(-0.027, 0.062, -0.022, 0.027, 0.0635, -0.01, wing)
-    .box(-0.033, 0.0655, -0.0058, 0.033, 0.0662, -0.0048, vein).box(-0.026, 0.0635, -0.0165, 0.026, 0.0642, -0.0155, vein) // nervuras
     .box(-0.0015, 0.05, 0.008, 0.0015, 0.054, 0.03, sting)           // lança-ferrões
     .build();
 }
@@ -3816,15 +3652,6 @@ function archmageGeo() { // ARQUIMAGO: túnica comprida com estrelas, capa, chap
     .box(0.0165, 0.059, 0.013, 0.019, 0.063, 0.054, 0x3a2a1a)         // cajado
     .box(0.0135, 0.0555, 0.054, 0.022, 0.0665, 0.064, orb)            // orbe
     .box(-0.0235, 0.05, 0.013, -0.0175, 0.068, 0.028, 0x5a2a1a)       // grimório
-    .box(-0.0105, 0.0735, -0.0148, 0.0105, 0.0805, -0.0085, cape)    // gola alta da capa
-    .box(-0.0108, 0.0795, -0.0152, 0.0108, 0.0805, -0.0082, trim)
-    .box(-0.0045, 0.0835, 0.0108, 0.0045, 0.0855, 0.0118, beard)     // bigode
-    .box(-0.0012, 0.084, 0.0078, 0.0012, 0.0875, 0.0098, tone(skin, 0.88)) // nariz
-    .box(-0.0068, 0.0905, 0.0078, -0.0015, 0.0918, 0.0092, beard).box(0.0015, 0.0905, 0.0078, 0.0068, 0.0918, 0.0092, beard) // sobrancelhas
-    .pair(0.0035, 0.012, 0.01, 0.0075, 0.016, 0.0106, orb).pair(0.0035, 0.024, 0.01, 0.0075, 0.028, 0.0106, orb) // runas na túnica
-    .box(0.0128, 0.0645, 0.053, 0.0227, 0.066, 0.055, trim).box(0.0128, 0.0555, 0.053, 0.0227, 0.057, 0.055, trim) // garras do orbe
-    .box(0.0158, 0.058, 0.03, 0.0197, 0.064, 0.033, trim)            // anel do cajado
-    .box(-0.0238, 0.0565, 0.0278, -0.0172, 0.0615, 0.0292, trim)     // fecho do grimório
     .build();
 }
 function spiderQueenGeo() { // ARANHA-RAINHA: aranha enorme com coroa, presas de veneno e marca a brilhar
@@ -3838,128 +3665,73 @@ function spiderQueenGeo() { // ARANHA-RAINHA: aranha enorme com coroa, presas de
     .box(-0.004, 0.008, 0.014, -0.001, 0.016, 0.022, 0xe8e0c8).box(0.001, 0.008, 0.014, 0.004, 0.016, 0.022, 0xe8e0c8) // presas
     .box(-0.007, 0.026, 0.0, 0.007, 0.029, 0.012, gold)              // coroa
     .box(-0.007, 0.029, 0.0, -0.005, 0.033, 0.002, gold).box(0.005, 0.029, 0.0, 0.007, 0.033, 0.002, gold).box(-0.001, 0.029, 0.0, 0.001, 0.034, 0.002, gold);
-  g.box(-0.0145, 0.026, -0.028, 0.0145, 0.0285, -0.006, tone(body, 1.45)).box(-0.0145, 0.019, -0.028, 0.0145, 0.0215, -0.006, tone(body, 1.45)) // riscas de pelo
-    .box(-0.011, 0.01, -0.034, 0.011, 0.032, -0.029, body)           // ponta do abdómen
-    .box(-0.003, 0.0355, -0.027, -0.001, 0.0395, -0.024, leg).box(0.001, 0.0355, -0.027, 0.003, 0.0395, -0.024, leg) // espinhos
-    .box(-0.003, 0.0355, -0.006, -0.001, 0.0395, -0.003, leg).box(0.001, 0.0355, -0.006, 0.003, 0.0395, -0.003, leg)
-    .box(-0.0085, 0.021, 0.0125, -0.0068, 0.023, 0.0142, eye).box(0.0068, 0.021, 0.0125, 0.0085, 0.023, 0.0142, eye) // mais olhos
-    .box(-0.0012, 0.0285, 0.0095, 0.0012, 0.031, 0.0125, 0xff4060)   // joia da coroa
-    .box(-0.0035, 0.0055, 0.019, -0.0015, 0.008, 0.023, 0x70e040).box(0.0015, 0.0055, 0.019, 0.0035, 0.008, 0.023, 0x70e040); // veneno nas presas
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
     const z = 0.01 - i * 0.0075, a = s > 0 ? 0.009 : -0.027, b = s > 0 ? 0.027 : -0.009, c = s > 0 ? 0.025 : -0.029, d = s > 0 ? 0.029 : -0.025;
-    const k0 = s > 0 ? 0.0235 : -0.0305, k1 = s > 0 ? 0.0305 : -0.0235;
-    g.box(a, 0.022, z - 0.0014, b, 0.0255, z + 0.0014, leg).box(c, 0.0035, z - 0.0014, d, 0.0255, z + 0.0014, leg)
-      .box(k0, 0.0235, z - 0.0019, k1, 0.03, z + 0.0019, tone(body, 1.3)) // joelho
-      .box(c - 0.0004, 0.0035, z - 0.0018, d + 0.0004, 0.0065, z + 0.0018, gold); // garra dourada
+    g.box(a, 0.022, z - 0.0014, b, 0.0255, z + 0.0014, leg).box(c, 0.0035, z - 0.0014, d, 0.0255, z + 0.0014, leg);
   }
   return g.build();
 }
-// fações novas (17/12, 2.ª leva): vazios, samurais e o culto do sangue; e os seus bosses (desenhos nossos)
-// Miguel (17/12): o culto e a Lâmina só lutam corpo a corpo; vazios e samurais quase todos corpo a corpo (golpes: estilos 12 e 13)
-function hollowGeo(rag, heavy) { // vazio: morto-vivo seco de trapos e elmo ferrugento, com espada partida; o CAVALEIRO VAZIO traz couraça e montante
-  const skin = 0xa89878, dark = 0x3a3028, rust = 0x8a6a46, eye = 0xffa040, iron = 0x5a5650, bone = 0x6a5a44;
+// fações novas (17/12, 2.ª leva): vazios, samurais e podres; e os seus bosses (desenhos nossos)
+function hollowGeo(rag, bow) { // vazio: morto-vivo seco de trapos e elmo ferrugento, com espada partida ou besta
+  const skin = 0xa89878, dark = 0x3a3028, rust = 0x8a6a46, eye = 0xffa040;
   const g = new Geo()
     .box(-0.016, 0, -0.014, 0.016, 0.004, 0.014, 0x2a2620)
     .box(-0.009, 0.004, -0.004, -0.002, 0.046, 0.004, skin).box(0.002, 0.004, -0.004, 0.009, 0.046, 0.004, skin) // pernas secas
-    .pair(0.0018, 0.004, -0.0045, 0.0094, 0.0085, 0.007, dark)       // panos atados nos pés
-    .pair(0.0016, 0.019, -0.0046, 0.0094, 0.023, 0.0046, dark)       // ligaduras nos joelhos
     .box(-0.0115, 0.03, -0.0075, -0.0005, 0.046, 0.0075, rag).box(0.0005, 0.026, -0.0075, 0.0115, 0.046, 0.0075, rag) // trapos rasgados
-    .box(-0.0105, 0.024, -0.0072, -0.0065, 0.03, 0.0072, rag).box(0.0045, 0.021, -0.0072, 0.0085, 0.026, 0.0072, rag) // farrapos a pender
     .box(-0.0115, 0.046, -0.0075, 0.0115, 0.076, 0.0075, rag)
     .box(-0.006, 0.056, 0.0075, 0.006, 0.07, 0.0085, skin)            // costelas à mostra
-    .box(-0.005, 0.0595, 0.0085, 0.005, 0.0607, 0.0089, bone).box(-0.005, 0.0635, 0.0085, 0.005, 0.0647, 0.0089, bone).box(-0.005, 0.0675, 0.0085, 0.005, 0.0687, 0.0089, bone)
     .box(-0.0118, 0.046, -0.0078, 0.0118, 0.05, 0.0078, dark)         // corda
-    .box(-0.0078, 0.074, -0.0078, 0.0078, 0.0785, 0.0078, rag)        // trapo ao pescoço
     .box(-0.0065, 0.077, -0.0065, 0.0065, 0.091, 0.0065, skin)        // cabeça
-    .box(-0.0052, 0.0822, 0.0065, 0.0052, 0.0868, 0.0068, 0x1a1410)   // órbitas fundas
     .box(-0.0045, 0.083, 0.0065, -0.0015, 0.086, 0.0072, eye).box(0.0015, 0.083, 0.0065, 0.0045, 0.086, 0.0072, eye) // olhos baços
-    .box(-0.0035, 0.0785, 0.0065, 0.0035, 0.0805, 0.0071, bone)      // maxila
     .box(-0.0072, 0.087, -0.0072, 0.0072, 0.095, 0.0072, rust)        // elmo ferrugento
-    .box(-0.008, 0.0866, -0.008, 0.008, 0.0882, 0.008, tone(rust, 0.7)) // aro do elmo
     .box(0.0115, 0.056, -0.0035, 0.0155, 0.074, 0.0035, skin).box(-0.0155, 0.056, -0.0035, -0.0115, 0.074, 0.0035, skin) // braços
-    .pair(0.0112, 0.0645, -0.0038, 0.0158, 0.0675, 0.0038, dark)     // ligaduras nos braços
     .box(0.0115, 0.0535, -0.0035, 0.0155, 0.058, 0.006, dark).box(-0.0155, 0.0535, -0.0035, -0.0115, 0.058, 0.006, dark);
-  if (heavy) g.box(-0.0125, 0.05, -0.0085, 0.0125, 0.078, 0.0085, iron).box(-0.0128, 0.062, -0.0088, 0.0128, 0.064, 0.0088, rust) // couraça amolgada
-    .box(-0.0065, 0.068, 0.0085, -0.0025, 0.072, 0.0092, tone(iron, 0.7)).box(0.004, 0.054, 0.0085, 0.008, 0.057, 0.0092, rust) // amolgadelas e ferrugem
-    .box(0.0115, 0.068, -0.007, 0.02, 0.078, 0.007, iron).box(-0.02, 0.068, -0.007, -0.0115, 0.078, 0.007, iron) // ombreiras
-    .pair(0.0112, 0.0665, -0.0072, 0.0203, 0.0685, 0.0072, rust)
-    .box(-0.0085, 0.087, -0.0085, 0.0085, 0.097, 0.0085, iron).box(-0.006, 0.0835, 0.0075, 0.006, 0.0855, 0.0088, dark) // elmo fechado com fresta
-    .box(-0.0008, 0.097, -0.007, 0.0008, 0.1005, 0.007, rust)        // crista do elmo
-    .box(0.012, 0.054, 0.004, 0.0155, 0.06, 0.01, dark).box(0.0105, 0.053, 0.01, 0.017, 0.061, 0.0115, rust) // punho e guarda
-    .box(0.0125, 0.055, 0.0115, 0.015, 0.0595, 0.062, 0x8a8070);   // montante comprido
-  else g.box(0.012, 0.055, 0.006, 0.0155, 0.059, 0.012, dark).box(0.0125, 0.0565, 0.012, 0.015, 0.0585, 0.038, 0x8a8070) // espada partida
-    .box(0.0118, 0.0548, 0.0115, 0.0157, 0.0602, 0.0128, rust);       // guarda
+  if (bow) g.box(0.0115, 0.056, 0.004, 0.0165, 0.061, 0.04, 0x5a3a1a).box(0.0, 0.0575, 0.034, 0.028, 0.0605, 0.037, 0x4a4a4e) // besta
+    .box(0.0128, 0.0605, 0.01, 0.0152, 0.0625, 0.03, 0xc8b090);
+  else g.box(0.012, 0.055, 0.006, 0.0155, 0.059, 0.012, dark).box(0.0125, 0.0565, 0.012, 0.015, 0.0585, 0.038, 0x8a8070); // espada partida
   return g.build();
 }
-function samuraiGeo(armor, lace, bow) { // samurai de armadura lacada, elmo com crista e abas, máscara com dentes; katana ou arco comprido
-  const gold = 0xd8b040, mask = 0xa02020, skin = 0xd8a880, steel = 0xdde2ea, hak = 0x26262e, sash = 0xe8dcc0;
+function samuraiGeo(armor, lace, bow) { // samurai de armadura lacada, elmo com crista e máscara; katana ou arco comprido
+  const gold = 0xd8b040, mask = 0xa02020, skin = 0xd8a880, steel = 0xdde2ea, hak = 0x26262e;
   const g = new Geo()
     .box(-0.017, 0, -0.015, 0.017, 0.004, 0.015, 0x22201e)
     .box(-0.011, 0.004, -0.007, -0.002, 0.046, 0.007, hak).box(0.002, 0.004, -0.007, 0.011, 0.046, 0.007, hak)
-    .pair(0.0015, 0.008, -0.0075, 0.0115, 0.022, 0.0075, armor)      // caneleiras
-    .pair(0.0014, 0.012, -0.0078, 0.0116, 0.0135, 0.0078, lace)
     .box(-0.0105, 0.004, -0.004, -0.0025, 0.007, 0.011, 0x6a5030).box(0.0025, 0.004, -0.004, 0.0105, 0.007, 0.011, 0x6a5030) // sandálias
-    .pair(0.003, 0.004, 0.0065, 0.01, 0.0078, 0.0105, sash)          // meias brancas
     .box(-0.0125, 0.03, -0.0085, -0.0005, 0.048, 0.0085, armor).box(0.0005, 0.03, -0.0085, 0.0125, 0.048, 0.0085, armor) // saia de placas
     .box(-0.0127, 0.038, -0.0087, -0.0005, 0.04, 0.0087, lace).box(0.0005, 0.038, -0.0087, 0.0127, 0.04, 0.0087, lace)
-    .box(-0.0127, 0.0325, -0.0087, -0.0005, 0.0335, 0.0087, lace).box(0.0005, 0.0325, -0.0087, 0.0127, 0.0335, 0.0087, lace)
     .box(-0.0125, 0.046, -0.0085, 0.0125, 0.078, 0.0085, armor)       // couraça
-    .box(-0.0128, 0.0465, -0.0088, 0.0128, 0.0505, 0.0088, sash)      // faixa (obi)
     .box(-0.0127, 0.056, -0.0087, 0.0127, 0.058, 0.0087, lace).box(-0.0127, 0.066, -0.0087, 0.0127, 0.068, 0.0087, lace)
-    .box(-0.0035, 0.07, 0.0085, 0.0035, 0.0755, 0.0092, gold)         // brasão no peito
     .box(0.0125, 0.064, -0.007, 0.022, 0.078, 0.008, armor).box(-0.022, 0.064, -0.007, -0.0125, 0.078, 0.008, armor) // ombreiras largas
-    .pair(0.0123, 0.0685, -0.0072, 0.0222, 0.0698, 0.0082, lace).pair(0.0123, 0.0735, -0.0072, 0.0222, 0.0748, 0.0082, lace)
     .box(0.0135, 0.054, -0.004, 0.0195, 0.064, 0.005, hak).box(-0.0195, 0.054, -0.004, -0.0135, 0.064, 0.005, hak)
-    .pair(0.0132, 0.0538, 0.0005, 0.0198, 0.0585, 0.0052, armor)     // braçais
     .box(0.014, 0.0545, 0.005, 0.019, 0.06, 0.01, skin).box(-0.019, 0.0545, 0.005, -0.014, 0.06, 0.01, skin)
     .box(-0.0065, 0.078, -0.0065, 0.0065, 0.091, 0.0065, skin)        // cabeça
-    .box(-0.0048, 0.086, 0.0065, -0.0015, 0.0875, 0.0069, 0x1a1a1a).box(0.0015, 0.086, 0.0065, 0.0048, 0.0875, 0.0069, 0x1a1a1a) // olhos
     .box(-0.006, 0.0785, 0.0065, 0.006, 0.0855, 0.0078, mask)         // máscara
-    .box(-0.0038, 0.0795, 0.0078, 0.0038, 0.0808, 0.0082, 0xf0f0f0)   // dentes da máscara
-    .box(-0.0012, 0.0815, 0.0078, 0.0012, 0.085, 0.0088, tone(mask, 0.8)) // nariz da máscara
     .box(-0.0085, 0.09, -0.0085, 0.0085, 0.098, 0.0085, armor)        // elmo
-    .box(-0.0088, 0.0895, -0.0088, 0.0088, 0.091, 0.0088, lace)
     .box(-0.011, 0.083, -0.011, 0.011, 0.09, -0.002, armor)           // proteção da nuca
-    .pair(0.0085, 0.0875, 0.0005, 0.0118, 0.0955, 0.0055, armor)     // abas do elmo
     .box(-0.006, 0.098, 0.004, 0.006, 0.1, 0.006, gold).box(-0.0075, 0.098, 0.004, -0.0055, 0.107, 0.006, gold).box(0.0055, 0.098, 0.004, 0.0075, 0.107, 0.006, gold); // crista
   if (bow) g.box(-0.0205, 0.028, 0.011, -0.0185, 0.104, 0.0135, 0x3a2414) // arco comprido
-    .box(-0.0198, 0.03, 0.0098, -0.0192, 0.102, 0.011, 0xe8e0d0)    // corda do arco
-    .box(-0.0208, 0.056, 0.0105, -0.0182, 0.064, 0.014, sash)       // pega do arco
     .box(0.003, 0.05, -0.0125, 0.009, 0.08, -0.0085, 0x5a3a1a).box(0.0035, 0.08, -0.012, 0.0085, 0.086, -0.009, 0xf0f0f0); // aljava
   else g.box(0.015, 0.0565, 0.008, 0.018, 0.0605, 0.018, 0x1a1a1e).box(0.0135, 0.0555, 0.018, 0.0195, 0.0615, 0.0195, gold) // katana
-    .box(0.0155, 0.0575, 0.0195, 0.0175, 0.0595, 0.056, steel).box(0.0158, 0.0578, 0.056, 0.0172, 0.0592, 0.06, steel)
-    .box(-0.0128, 0.0465, -0.018, -0.0108, 0.05, 0.012, 0x1a1a1e);   // bainha à cintura
+    .box(0.0155, 0.0575, 0.0195, 0.0175, 0.0595, 0.056, steel);
   return g.build();
 }
-function cultistGeo(robe, trim, priest) { // culto do sangue: fanático de manto e capuz vermelhos, máscara pálida e duas adagas; o SACERDOTE tem a mão a brilhar de sangue
-  const dark = 0x1e0e10, mask = 0xe8dcd0, blood = 0xff2030, steel = 0xc8ccd4, sh = tone(robe, 0.65);
+function rotGeo(skin, cap, spit) { // podre: corpo tomado por fungos vermelhos, chapéus de cogumelo na cabeça e nos ombros
+  const dark = 0x3a2a2a, glow = 0xff8a4a;
   const g = new Geo()
-    .box(-0.016, 0, -0.014, 0.016, 0.004, 0.014, 0x1e1214)
-    .box(-0.009, 0.004, -0.005, -0.002, 0.03, 0.005, dark).box(0.002, 0.004, -0.005, 0.009, 0.03, 0.005, dark)
-    .pair(0.0018, 0.004, -0.0052, 0.0094, 0.0075, 0.0085, 0x0e0808) // botas
-    .box(-0.0125, 0.014, -0.009, 0.0125, 0.048, 0.009, robe)          // manto comprido
-    .box(-0.0035, 0.014, 0.009, 0.0035, 0.048, 0.0096, sh)            // abertura do manto
-    .box(-0.0127, 0.014, -0.0092, 0.0127, 0.017, 0.0092, trim)        // barra do manto
-    .box(-0.0115, 0.048, -0.0075, 0.0115, 0.077, 0.0075, robe)
-    .box(-0.0118, 0.05, -0.0078, 0.0118, 0.053, 0.0078, trim)         // cinto
-    .box(-0.0015, 0.055, 0.0075, 0.0015, 0.072, 0.0085, trim).box(-0.005, 0.064, 0.0075, 0.005, 0.067, 0.0085, trim) // símbolo do culto
-    .box(-0.0125, 0.068, -0.0095, 0.0125, 0.0785, 0.0055, sh)         // capa curta nos ombros
-    .box(-0.0065, 0.077, -0.0065, 0.0065, 0.091, 0.0065, mask)       // cabeça (máscara)
-    .box(-0.0045, 0.083, 0.0065, -0.0015, 0.086, 0.0072, blood).box(0.0015, 0.083, 0.0065, 0.0045, 0.086, 0.0072, blood) // olhos
-    .box(-0.0038, 0.0795, 0.0065, -0.0028, 0.083, 0.0069, 0xa01020).box(0.0028, 0.0795, 0.0065, 0.0038, 0.083, 0.0069, 0xa01020) // lágrimas de sangue
-    .box(-0.002, 0.079, 0.0065, 0.002, 0.0802, 0.007, 0x5a1a1a)      // boca da máscara
-    .box(-0.0085, 0.084, -0.0085, 0.0085, 0.097, 0.0045, robe).box(-0.006, 0.097, -0.006, 0.006, 0.103, 0.002, robe) // capuz bicudo
-    .pair(0.0062, 0.0775, -0.002, 0.0088, 0.096, 0.0074, robe)       // abas do capuz à volta da cara
-    .box(-0.0072, 0.0945, 0.0045, 0.0072, 0.097, 0.0074, sh)          // pala do capuz
-    .box(0.0115, 0.056, -0.0035, 0.0155, 0.074, 0.0035, robe).box(-0.0155, 0.056, -0.0035, -0.0115, 0.074, 0.0035, robe) // mangas
-    .pair(0.0112, 0.055, -0.0042, 0.0158, 0.058, 0.0042, trim)       // punhos
-    .box(0.0118, 0.0525, -0.0035, 0.0152, 0.056, 0.006, mask).box(-0.0152, 0.0525, -0.0035, -0.0118, 0.056, 0.006, mask);
-  if (priest) g.box(-0.016, 0.051, 0.006, -0.011, 0.058, 0.013, blood).box(-0.0175, 0.05, 0.004, -0.0095, 0.059, 0.006, 0xff6a6a) // mão de sangue
-    .box(0.012, 0.0535, 0.006, 0.0155, 0.0575, 0.012, dark).box(0.0128, 0.0545, 0.012, 0.0148, 0.0565, 0.034, blood) // lâmina ritual
-    .box(-0.003, 0.058, 0.0085, 0.003, 0.063, 0.0095, blood);       // medalhão do sacerdote
-  else g.box(0.0125, 0.0535, 0.006, 0.015, 0.0565, 0.011, dark).box(0.013, 0.054, 0.011, 0.0145, 0.056, 0.026, steel) // adagas
-    .box(-0.015, 0.0535, 0.006, -0.0125, 0.0565, 0.011, dark).box(-0.0145, 0.054, 0.011, -0.013, 0.056, 0.026, steel)
-    .pair(0.0122, 0.0528, 0.0105, 0.0153, 0.0572, 0.0115, 0x8a6a30); // guardas
+    .box(-0.016, 0, -0.014, 0.016, 0.004, 0.014, 0x2a1e1e)
+    .box(-0.01, 0.004, -0.005, -0.002, 0.046, 0.005, skin).box(0.002, 0.004, -0.005, 0.01, 0.046, 0.005, skin)
+    .box(-0.0105, 0.004, 0.0, -0.0015, 0.008, 0.01, dark).box(0.0015, 0.004, 0.0, 0.0105, 0.008, 0.01, dark)
+    .box(-0.012, 0.046, -0.008, 0.012, 0.076, 0.008, skin)
+    .box(-0.006, 0.05, 0.008, 0.004, 0.06, 0.0105, cap).box(0.002, 0.064, 0.008, 0.01, 0.072, 0.011, cap) // fungos no peito
+    .box(-0.009, 0.058, -0.0115, 0.0, 0.07, -0.008, cap)             // fungo nas costas
+    .box(-0.007, 0.076, -0.007, 0.007, 0.09, 0.007, skin)            // cabeça
+    .box(-0.005, 0.082, 0.007, -0.0015, 0.085, 0.0078, glow).box(0.0015, 0.082, 0.007, 0.005, 0.085, 0.0078, glow)
+    .box(-0.011, 0.09, -0.011, 0.011, 0.094, 0.011, cap).box(-0.006, 0.094, -0.006, 0.006, 0.098, 0.006, cap) // chapéu de cogumelo
+    .box(-0.009, 0.0905, 0.011, -0.006, 0.0925, 0.0115, 0xfff0e0).box(0.004, 0.0905, 0.011, 0.007, 0.0925, 0.0115, 0xfff0e0)
+    .box(0.012, 0.072, -0.006, 0.02, 0.077, 0.006, cap).box(-0.02, 0.072, -0.006, -0.012, 0.077, 0.006, cap) // ombros com fungos
+    .box(0.012, 0.056, -0.004, 0.0175, 0.072, 0.004, skin).box(-0.0175, 0.056, -0.004, -0.012, 0.072, 0.004, skin)
+    .box(0.0115, 0.0535, 0.0, 0.018, 0.058, 0.014, dark).box(-0.018, 0.0535, 0.0, -0.0115, 0.058, 0.014, dark);
+  if (spit) g.box(0.0125, 0.0555, 0.014, 0.017, 0.06, 0.022, glow); // bolsa de esporos na mão
   return g.build();
 }
 function bellGeo() { // O ERRANTE ESCRAVO: vazio gigante e curvado, acorrentado a um sino de bronze que carrega às costas, com um malho
@@ -3979,15 +3751,6 @@ function bellGeo() { // O ERRANTE ESCRAVO: vazio gigante e curvado, acorrentado 
     .box(0.015, 0.054, -0.005, 0.022, 0.076, 0.006, skin).box(-0.022, 0.054, -0.005, -0.015, 0.076, 0.006, skin)
     .box(0.0165, 0.057, 0.006, 0.0195, 0.061, 0.045, 0x5a3a1a)       // cabo do malho
     .box(0.012, 0.051, 0.045, 0.024, 0.067, 0.058, iron)             // malho
-    .box(-0.0125, 0.06, -0.0325, 0.0125, 0.0625, -0.0095, tone(bronze, 0.7)) // aros do sino
-    .box(-0.0125, 0.075, -0.0325, 0.0125, 0.0775, -0.0095, tone(bronze, 0.7))
-    .box(-0.004, 0.066, -0.0335, 0.004, 0.072, -0.0322, tone(bronze, 1.2)) // emblema do sino
-    .pair(0.0145, 0.054, -0.0058, 0.0225, 0.058, 0.0068, iron)       // grilhetas nos pulsos
-    .pair(0.0018, 0.008, -0.0068, 0.0122, 0.012, 0.0068, iron)       // grilhetas nos tornozelos
-    .box(-0.004, 0.026, 0.0085, 0.004, 0.044, 0.0095, iron)          // corrente pendurada
-    .box(0.0115, 0.0505, 0.0505, 0.0245, 0.0675, 0.0525, 0x2a2a2e)   // aro do malho
-    .box(-0.0035, 0.0785, 0.0125, 0.0035, 0.0802, 0.0129, 0x8a7a60)  // dentes na sombra
-    .box(-0.0145, 0.03, -0.0088, -0.009, 0.036, 0.0088, rag).box(0.006, 0.024, -0.0088, 0.0115, 0.03, 0.0088, rag) // farrapos
     .build();
 }
 function roninGeo() { // O RONIN: chapéu de palha largo, casaco azul-escuro, faixa vermelha e uma espada muito comprida
@@ -4010,43 +3773,29 @@ function roninGeo() { // O RONIN: chapéu de palha largo, casaco azul-escuro, fa
     .box(0.016, 0.056, 0.006, 0.019, 0.06, 0.02, 0x1a1a1e).box(0.0145, 0.0545, 0.02, 0.0205, 0.0615, 0.0215, 0xd8b040) // espada comprida
     .box(0.0165, 0.057, 0.0215, 0.0185, 0.0595, 0.076, steel)
     .box(-0.018, 0.043, -0.03, -0.0155, 0.047, 0.018, 0x111114)       // bainha
-    .box(-0.021, 0.0922, -0.021, 0.021, 0.0932, 0.021, tone(straw, 0.7)) // aba do chapéu por baixo
-    .box(-0.0135, 0.0962, -0.0135, 0.0135, 0.0975, 0.0135, tone(straw, 0.75)) // fita do chapéu
-    .pair(0.0025, 0.004, -0.0045, 0.0105, 0.007, 0.0115, 0x6a5030)   // sandálias
-    .box(-0.0078, 0.0805, -0.0078, 0.0078, 0.092, -0.005, 0x1a1a1a)  // cabelo atado
-    .box(-0.006, 0.0802, 0.0072, 0.006, 0.0835, 0.0076, 0x5a4a3a)    // barba por fazer
-    .pair(0.0035, 0.06, 0.009, 0.0115, 0.08, 0.0098, tone(coat, 1.3)) // lapelas do casaco
-    .pair(0.0138, 0.0575, -0.0065, 0.0212, 0.0595, 0.0075, tone(coat, 0.7)) // dobras das mangas
     .build();
 }
-function scarletGeo() { // A LÂMINA ESCARLATE: grã-mestra do culto do sangue, capa carmesim com gola alta, máscara dourada e uma lâmina de sangue comprida
-  const skin = 0xe8dcd0, cloak = 0x6a0e18, dark = 0x1e0a0e, gold = 0xd8b040, blade = 0xff2030, glow = 0xff6a6a;
+function scarletGeo() { // A LÂMINA ESCARLATE: espadachim tomada pelos fungos, capuz de cogumelo, flor às costas e uma lâmina carmesim comprida
+  const skin = 0xc8a090, cloak = 0x5a1e22, cap = 0xc03a2a, dark = 0x2a1616, glow = 0xff8a4a, blade = 0xe0283a, gold = 0xd8b040;
   return new Geo()
-    .box(-0.019, 0, -0.016, 0.019, 0.004, 0.016, 0x200c10)
+    .box(-0.019, 0, -0.016, 0.019, 0.004, 0.016, 0x241414)
     .box(-0.0105, 0.004, -0.0055, -0.002, 0.046, 0.0055, dark).box(0.002, 0.004, -0.0055, 0.0105, 0.046, 0.0055, dark) // botas altas
-    .box(-0.0135, 0.016, -0.012, 0.0135, 0.046, -0.006, cloak)        // capa a cair atrás
-    .box(-0.0125, 0.03, -0.009, -0.0005, 0.046, 0.009, cloak).box(0.0005, 0.03, -0.009, 0.0125, 0.046, 0.009, cloak) // saia aberta
-    .box(-0.0115, 0.046, -0.0075, 0.0115, 0.077, 0.0075, dark)        // corpete
+    .box(-0.0125, 0.024, -0.009, -0.0005, 0.046, 0.009, cloak).box(0.0005, 0.024, -0.009, 0.0125, 0.046, 0.009, cloak) // saia da capa
+    .box(-0.0115, 0.046, -0.0075, 0.0115, 0.077, 0.0075, cloak)       // corpete
     .box(-0.0118, 0.05, -0.0078, 0.0118, 0.053, 0.0078, gold)         // cinto
-    .box(-0.0015, 0.056, 0.0075, 0.0015, 0.073, 0.0088, gold).box(-0.0055, 0.066, 0.0075, 0.0055, 0.069, 0.0088, gold) // símbolo do culto
-    .box(-0.0145, 0.07, -0.013, 0.0145, 0.092, -0.008, cloak)         // gola alta da capa
+    .box(-0.006, 0.058, 0.0075, 0.002, 0.066, 0.0105, cap).box(0.003, 0.068, 0.0075, 0.0095, 0.075, 0.0105, cap) // fungos no peito
+    .box(-0.005, 0.07, -0.022, 0.005, 0.078, -0.0075, 0x4a6a2a)      // caule da flor
+    .box(-0.013, 0.074, -0.028, 0.013, 0.08, -0.011, cap)            // pétalas
+    .box(-0.0085, 0.08, -0.025, 0.0085, 0.085, -0.015, cap).box(-0.004, 0.077, -0.023, 0.004, 0.084, -0.017, glow) // miolo a brilhar
     .box(-0.0068, 0.077, -0.0068, 0.0068, 0.092, 0.0068, skin)        // cabeça
-    .box(-0.0062, 0.08, 0.0068, 0.0062, 0.089, 0.0078, gold)          // máscara dourada
-    .box(-0.0045, 0.0835, 0.0078, -0.0015, 0.0858, 0.0084, blade).box(0.0015, 0.0835, 0.0078, 0.0045, 0.0858, 0.0084, blade)
-    .box(-0.0085, 0.088, -0.0085, 0.0085, 0.099, 0.004, cloak)        // capuz
-    .box(0.0115, 0.07, -0.007, 0.019, 0.077, 0.007, gold).box(-0.019, 0.07, -0.007, -0.0115, 0.077, 0.007, gold) // ombreiras
-    .box(0.0115, 0.055, -0.0035, 0.0165, 0.07, 0.0035, dark).box(-0.0165, 0.055, -0.0035, -0.0115, 0.07, 0.0035, dark)
+    .box(-0.0048, 0.083, 0.0068, -0.0015, 0.0855, 0.0076, glow).box(0.0015, 0.083, 0.0068, 0.0048, 0.0855, 0.0076, glow)
+    .box(-0.0085, 0.086, -0.0085, 0.0085, 0.096, 0.0045, cloak)       // capuz
+    .box(-0.0115, 0.095, -0.0115, 0.0115, 0.099, 0.0115, cap).box(-0.006, 0.099, -0.006, 0.006, 0.103, 0.006, cap) // chapéu de cogumelo
+    .box(0.0115, 0.07, -0.006, 0.019, 0.077, 0.006, cap).box(-0.019, 0.07, -0.006, -0.0115, 0.077, 0.006, cloak) // ombros
+    .box(0.0115, 0.055, -0.0035, 0.0165, 0.07, 0.0035, cloak).box(-0.0165, 0.055, -0.0035, -0.0115, 0.07, 0.0035, cloak)
     .box(0.0118, 0.0525, -0.0035, 0.0162, 0.056, 0.006, skin).box(-0.0162, 0.0525, -0.0035, -0.0118, 0.056, 0.006, skin)
     .box(0.0125, 0.0525, 0.006, 0.0155, 0.0565, 0.014, dark).box(0.011, 0.051, 0.014, 0.017, 0.058, 0.0155, gold) // punho e guarda
-    .box(0.013, 0.053, 0.0155, 0.015, 0.0555, 0.07, blade).box(0.0133, 0.0535, 0.07, 0.0147, 0.055, 0.076, glow) // lâmina de sangue
-    .box(-0.0165, 0.05, 0.004, -0.0115, 0.0525, 0.009, blade)        // sangue a pingar da outra mão
-    .box(-0.0148, 0.0905, -0.0135, 0.0148, 0.092, -0.0075, gold)     // debrum da gola
-    .pair(0.0115, 0.0765, -0.0072, 0.019, 0.0785, 0.0072, tone(gold, 0.75)) // ombreiras em camadas
-    .box(-0.0128, 0.0155, -0.0125, 0.0128, 0.018, -0.0058, gold)     // barra da capa
-    .box(-0.0055, 0.0868, 0.0078, 0.0055, 0.0878, 0.0086, tone(gold, 0.75)) // sobrolho da máscara
-    .box(-0.0005, 0.0805, 0.0078, 0.0005, 0.0868, 0.0088, tone(gold, 1.15)) // nariz da máscara
-    .pair(0.0016, 0.02, -0.0062, 0.0114, 0.023, 0.0062, gold)        // canos das botas
-    .box(-0.0012, 0.0995, -0.004, 0.0012, 0.103, 0.0025, cloak)      // ponta do capuz
+    .box(0.013, 0.053, 0.0155, 0.015, 0.0555, 0.066, blade).box(0.0133, 0.0535, 0.066, 0.0147, 0.055, 0.071, blade) // lâmina carmesim
     .build();
 }
 function devourerGeo() { // O DEVORADOR: massa enorme que engoliu um bocado de cada fação (placa de robô, asa de anjo, cornos, cogumelos, bolor, sino)
@@ -4070,14 +3819,6 @@ function devourerGeo() { // O DEVORADOR: massa enorme que engoliu um bocado de c
     .box(0.019, 0.05, -0.006, 0.028, 0.078, 0.008, flesh).box(-0.028, 0.05, -0.006, -0.019, 0.078, 0.008, flesh) // braços
     .box(0.02, 0.05, 0.008, 0.026, 0.056, 0.05, 0x3a3d46).box(0.019, 0.049, 0.05, 0.027, 0.058, 0.056, 0x30e0ff) // canhão
     .box(-0.029, 0.044, -0.004, -0.018, 0.054, 0.022, 0x6a6a2a)      // garra de fungo
-    .box(-0.0025, 0.057, 0.0195, 0.0025, 0.061, 0.0202, 0x1a0406)   // pupila do olho do peito
-    .box(-0.009, 0.0455, 0.018, 0.009, 0.0505, 0.0195, 0x1a0406)    // boca na barriga
-    .pair(0.002, 0.048, 0.0195, 0.0035, 0.0505, 0.0202, 0xe8dcb8).pair(0.0055, 0.048, 0.0195, 0.007, 0.0505, 0.0202, 0xe8dcb8) // dentes
-    .pair(0.002, 0.0455, 0.0195, 0.0035, 0.048, 0.0202, 0xe8dcb8)
-    .box(-0.006, 0.0835, 0.01, 0.006, 0.0865, 0.011, 0x1a0406)      // boca da cabeça
-    .pair(0.006, 0.07, -0.018, 0.0095, 0.078, -0.014, 0xe8dcb8)     // espinhos nas costas
-    .pair(0.0195, 0.072, -0.0065, 0.0285, 0.08, 0.0085, dark)       // ombros
-    .box(0.0195, 0.0495, 0.03, 0.0265, 0.0565, 0.033, 0x30e0ff)     // anel do canhão
     .build();
 }
 // fações: aspeto (variantes por lugar), alcunha, cor e como lutam. hp/dmg/cd/spread/speed multiplicam CFG.bot; ss = velocidade do tiro; sty = estilo do tiro
@@ -4100,17 +3841,16 @@ const FAC = [
     hp: 0.55, dmg: 0.8, cd: 0.8, spread: 1.1, speed: 1.4, range: 2.2, ss: 4.2, sty: 8, many: 1.6,
     vars: [{ chase: true, range: 0.8, sight: 3.2, hf: 0.42, one: 'ARANHA', un: 'uma' }, { hover: true, one: 'VESPA', un: 'uma' }] },
   { id: 'oco', name: 'VAZIOS', one: 'VAZIO', css: '#c8b48a', rig: RIG.soldier, geos: [hollowGeo(0x7a6a50), hollowGeo(0x6a6a56, true)],
-    hp: 1.2, dmg: 1.3, cd: 1.0, spread: 0.6, speed: 0.95, range: 0.19, sight: 3.0, ss: 3.0, sty: 12, chase: true, // só corpo a corpo (alcance = ss × vida do golpe)
-    vars: [{}, { one: 'CAVALEIRO VAZIO', hp: 1.9, dmg: 1.7, cd: 1.35, speed: 0.8, range: 0.22, ss: 3.4 }] },
-  { id: 'sam', name: 'SAMURAIS', one: 'SAMURAI', css: '#ff6a6a', rig: RIG.soldier,
-    geos: [samuraiGeo(0x8a1e1e, 0x1a1a1a), samuraiGeo(0x1e2a4a, 0xd8b040), samuraiGeo(0x2a2a3a, 0xd8b040, true)],
-    hp: 1.0, dmg: 1.35, cd: 0.85, spread: 0.6, speed: 1.3, range: 0.2, sight: 3.4, ss: 3.2, sty: 12, chase: true, // 2 em cada 3 de katana (corpo a corpo)
-    vars: [{}, {}, { one: 'ARQUEIRO', chase: false, dmg: 1.25, range: 3.4, sight: 3.4, ss: 5.4, sty: 9, spread: 0.75 }] },
-  { id: 'cul', name: 'CULTO DO SANGUE', one: 'CULTISTA', css: '#e0283a', rig: RIG.soldier, geos: [cultistGeo(0x8a1220, 0x2a0a0e), cultistGeo(0x3a0a12, 0xd8b040, true)],
-    hp: 0.9, dmg: 1.2, cd: 0.75, spread: 0.6, speed: 1.4, range: 0.19, sight: 3.3, ss: 3.0, sty: 13, chase: true, // só corpo a corpo
-    vars: [{ one: 'FANÁTICO' }, { one: 'SACERDOTE', hp: 1.5, dmg: 1.7, cd: 1.15, speed: 1.0, range: 0.22, ss: 3.4 }] },
+    hp: 1.2, dmg: 1.1, cd: 1.0, spread: 1.0, speed: 0.9, range: 2.8, ss: 5.0, sty: 9,
+    vars: [{ chase: true, range: 0.8, sight: 3.0, sty: 10 }, { one: 'BESTEIRO', range: 3.0 }] },
+  { id: 'sam', name: 'SAMURAIS', one: 'SAMURAI', css: '#ff6a6a', rig: RIG.soldier, geos: [samuraiGeo(0x8a1e1e, 0x1a1a1a), samuraiGeo(0x2a2a3a, 0xd8b040, true)],
+    hp: 1.0, dmg: 1.25, cd: 0.9, spread: 0.75, speed: 1.25, range: 3.2, ss: 5.4, sty: 9,
+    vars: [{ chase: true, range: 0.8, sight: 3.4, sty: 10 }, { one: 'ARQUEIRO', range: 3.4 }] },
+  { id: 'rot', name: 'PODRES', one: 'PODRE', css: '#ff7a4a', rig: RIG.soldier, geos: [rotGeo(0x9a7a7a, 0xc03a2a), rotGeo(0x7a6a7a, 0xd06a2a, true)],
+    hp: 1.1, dmg: 1.1, cd: 1.0, spread: 1.0, speed: 1.05, range: 2.4, ss: 3.0, sty: 11,
+    vars: [{ chase: true, range: 0.8, sight: 3.2 }, { one: 'ESPOREIRO', range: 2.8, burst: 2 }] },
 ];
-const FAC_MIL = 2, FAC_FEI = 5, FAC_INS = 6, FAC_OCO = 7, FAC_SAM = 8, FAC_CUL = 9;
+const FAC_MIL = 2, FAC_FEI = 5, FAC_INS = 6, FAC_OCO = 7, FAC_SAM = 8, FAC_ROT = 9;
 // bosses: um por fação (mesmo índice) + a BERTS (rara). sc = escala da malha; sp = ataque especial a cada spT s
 // weak: ponto fraco (costas: só leva dano a sério por trás; cura: só enquanto cura; exposto/flor: só depois do contra-ataque / com a flor aberta)
 // todos mudam aos 50% e aos 25% da vida (fases 2 e 3: bossStage)
@@ -4129,13 +3869,12 @@ const BOSS = [
     sp: 'raios', spT: 6, blink: true },
   { name: 'ARANHA-RAINHA', art: 'a', css: '#ffd040', geo: spiderQueenGeo(), rig: RIG.soldier, sc: 4.2, hf: 0.42, hp: 48, dmg: 6, sty: 7, ss: 3.0, burst: 1, fan: 3, cd: 1.4, speed: 0.34, range: 2.8,
     sp: 'ninhada', spT: 9 },
-  { name: 'ERRANTE ESCRAVO', art: 'o', css: '#c8b48a', geo: bellGeo(), rig: RIG.soldier, sc: 2.9, hp: 58, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.7, speed: 0.26, range: 0.4,
-    far: { t: 4.5, n: 3, sty: 14, ss: 3.4, arc: 0.7 }, // malho de perto; ao longe lança ONDAS DE CORTE (Miguel: ataques à distância como um boss de Souls, desenho nosso)
+  { name: 'ERRANTE ESCRAVO', art: 'o', css: '#c8b48a', geo: bellGeo(), rig: RIG.soldier, sc: 2.9, hp: 58, dmg: 10, sty: 9, ss: 4.6, burst: 1, cd: 2.3, speed: 0.22, range: 2.8,
     chase: true, ring: 8, ringCol: 0xd8a040, ringTxt: 'O ERRANTE ESCRAVO VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO', sp: 'sino', spT: 10, rise: true },
-  { name: 'RONIN', art: 'o', css: '#ff6a6a', geo: roninGeo(), rig: RIG.soldier, sc: 2.6, hp: 50, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.3, speed: 0.32, range: 0.4,
+  { name: 'RONIN', art: 'o', css: '#ff6a6a', geo: roninGeo(), rig: RIG.soldier, sc: 2.6, hp: 50, dmg: 10, sty: 10, ss: 4.8, burst: 1, cd: 1.8, speed: 0.3, range: 2.6,
     chase: true, sp: 'guarda', spT: 6, weak: 'exposto' },
-  { name: 'LÂMINA ESCARLATE', art: 'a', css: '#ff4a5a', geo: scarletGeo(), rig: RIG.soldier, sc: 2.8, hp: 54, dmg: 7, sty: 13, ss: 6.0, burst: 1, cd: 1.2, speed: 0.3, range: 0.4,
-    chase: true, sp: 'sangue', spT: 8, weak: 'cansada', fury: true }, // grã-mestra do culto: só corpo a corpo, mais forte a cada golpe que acerta (FURIA_N)
+  { name: 'LÂMINA ESCARLATE', art: 'a', css: '#ff4a5a', geo: scarletGeo(), rig: RIG.soldier, sc: 2.8, hp: 54, dmg: 11, sty: 11, ss: 3.2, burst: 1, fan: 3, cd: 1.6, speed: 0.22, range: 3.0,
+    sp: 'esporos', spT: 7, weak: 'flor' },
   { name: 'DEVORADOR', art: 'o', css: '#ff3040', geo: devourerGeo(), rig: RIG.soldier, sc: 3.4, hp: 110, dmg: 13, sty: 6, ss: 4.2, burst: 2, fan: 3, cd: 1.6, speed: 0.24, range: 3.2,
     sp: 'devora', spT: 5, final: true, ringCol: 0xd8a040, ringTxt: 'O DEVORADOR VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO' }, // boss final, depois da 10.ª vaga (não tem fação)
   { name: 'BERTS', art: 'a', css: '#ff6ad5', berts: true, rig: RIG.berts, sc: 3, hp: 60, ring: 10, ringCol: 0xff4fd0, ringTxt: 'A BERTS VAI BERRAR!', ringHit: 'o BERRO da BERTS' },
@@ -4155,12 +3894,12 @@ const MODS = [
   { id: 'veneno', name: 'VENENO', ico: '🧪', css: '#ffd040', txt: 'cada picada abranda-te um pouco', slow: 0.7 },
   { id: 'erguem', name: 'MORTOS-VIVOS', ico: '💀', css: '#c8b48a', txt: 'metade dos inimigos levanta-se uma vez depois de cair', rise: 0.5 },
   { id: 'sangra', name: 'SANGRAMENTO', ico: '🩸', css: '#ff4a4a', txt: 'cada golpe que levas deixa-te a sangrar 3 s', bleed: 1.5 },
-  { id: 'hemorragia', name: 'HEMORRAGIA', ico: '🔪', css: '#e0283a', txt: 'cada golpe abre-te uma ferida: perdes vida até apanhares um medkit', hemo: true },
+  { id: 'esporos', name: 'ESPOROS', ico: '🍄', css: '#ff7a4a', txt: 'cada inimigo que cai deixa uma poça podre no chão', rotz: true },
 ];
 // o debuff de cada fação (mesma ordem que FAC): robôs blindados, infetados com nuvem de esporos, militares em frenesim, demónios às escuras,
 // anjos com bênção, feiticeiros com maldição, insetos com veneno,
-// vazios que se levantam, samurais que fazem sangrar e o culto do sangue com hemorragia (só pára com um medkit)
-const FAC_MOD = ['blind', 'nuvem', 'frenesim', 'escuro', 'bencao', 'maldicao', 'veneno', 'erguem', 'sangra', 'hemorragia'];
+// vazios que se levantam, samurais que fazem sangrar e podres que deixam o chão podre
+const FAC_MOD = ['blind', 'nuvem', 'frenesim', 'escuro', 'bencao', 'maldicao', 'veneno', 'erguem', 'sangra', 'esporos'];
 const VAGA = { w: 0, fac: FAC_MIL, bk: BERTS_K, bk2: -1, bmax2: 60, mod: 0, ph: 0, t: 0, order: [], n: 0, calls: 0, berts: false, bmax: 60, ui: '', bannerT: 0 }; // ph: 0 pausa · 1 minions · 2 boss · 3 raid completo
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const flashMat = new T.MeshBasicMaterial({ color: 0xffffff });
@@ -4239,14 +3978,6 @@ function bossSet(k, w = 1, hp, i = BOSS_I) { // veste o lugar do boss; hp = vida
   if (D.ring) document.getElementById('scream').firstChild.textContent = D.ringTxt;
 }
 bossSet(BERTS_K); bossSet(BERTS_K, 1, 60, BOSS2_I);
-function floorSpot(b, sp) { // corpo a corpo: o minion anda pelo chão todo (BOSS_AREA); se nascia em cima de um móvel, desce para o chão ali ao lado
-  const A = BOSS_AREA, y0 = b.pos.y; b.pos.y = 0;
-  for (let k = 0; k < 16; k++) {
-    const r = sp[1] > 0.02 ? 0.12 + k * 0.04 : 0, a = Math.random() * 6.283, x = clamp(sp[0] + Math.sin(a) * r, A[0], A[2]), z = clamp(sp[2] + Math.cos(a) * r, A[1], A[3]);
-    if (!botBlocked(b, x, z)) { b.pos.y = y0; return [x, 0, z, ...A]; }
-  }
-  b.pos.y = y0; return sp;
-}
 function resetBot(b) {
   const s = b.s;
   b.pos.set(s[0], s[1], s[2]); b.tgt.copy(b.pos);
@@ -4274,13 +4005,11 @@ const shots = [];
 const shotMat = new T.MeshBasicMaterial({ color: 0xff3020, fog: false });
 // estilos de tiro das fações: 0 laser vermelho (militares), 1 laser azul (robôs), 2 esporos (infetados), 3 bola de fogo (demónios), 4 luz (anjos),
 // 5 ácido (sem uso desde que saíram os aliens), 6 magia (feiticeiros), 7 teia (Aranha-Rainha: prende-te), 8 ferrão (insetos), 9 virote/flecha (vazios, samurais),
-// 10 corte de espada, 11 esporos (sem uso), 12 golpe (corpo a corpo: vazios, samurais), 13 golpe de sangue (culto), 14 onda de corte (Errante Escravo)
-// o 4.º valor é a vida do tiro (s): nos golpes é curta, por isso o alcance é ss × vida (corpo a corpo a sério)
+// 10 corte de espada, 11 esporos (podres)
 const SHOT_STY = [[0xff3020, 0.005, 0.06], [0x40c8ff, 0.005, 0.07], [0xd8e050, 0.016, 0.022], [0xff7a20, 0.02, 0.026], [0xfff0a0, 0.0045, 0.09],
   [0xb8ff30, 0.014, 0.02], [0xc070ff, 0.009, 0.05], [0xf4f4f4, 0.022, 0.022], [0xffe040, 0.004, 0.045],
-  [0xc8a070, 0.0035, 0.08], [0xeef6ff, 0.016, 0.016], [0xff7a3a, 0.015, 0.02],
-  [0xeef6ff, 0.03, 0.01, 0.07], [0xff2030, 0.03, 0.01, 0.07], [0xffb040, 0.05, 0.012]]
-  .map(([c, w, l, life]) => ({ mat: c === 0xff3020 ? shotMat : new T.MeshBasicMaterial({ color: c, fog: false }), w, l, c, life }));
+  [0xc8a070, 0.0035, 0.08], [0xeef6ff, 0.016, 0.016], [0xff7a3a, 0.015, 0.02]]
+  .map(([c, w, l]) => ({ mat: c === 0xff3020 ? shotMat : new T.MeshBasicMaterial({ color: c, fog: false }), w, l, c }));
 for (let i = 0; i < 90; i++) {
   const m = new T.Mesh(unitBox, shotMat); m.scale.set(0.005, 0.005, 0.06); m.visible = false; scene.add(m);
   shots.push({ m, v: new T.Vector3(), life: 0, bi: -1, dmg: 8, c: 0xff5030 });
@@ -4352,6 +4081,109 @@ function khSet(on) { // ajuda dos controlos no ecrã: tecla H ou a opção na pa
   KH.off = !on; KH.txt = null; if (KH.box) KH.box.checked = on;
   try { localStorage.setItem('dr_keys', KH.off ? '0' : '1'); } catch (er) { /* ignora */ }
 }
+// ================= TECLAS CONFIGURÁVEIS (teclado, botões laterais do rato e comando) =================
+// O jogo continua a ouvir as teclas de origem (e.code). Aqui, na fase de captura e antes de todos os outros listeners,
+// a tecla que o jogador escolheu para uma ação vira a tecla de origem dessa ação (keydown/keyup sintéticos, como faz o comando)
+// e a tecla de origem que ficou sem ação deixa de fazer o que fazia. Com as predefinições nada muda.
+// Guardado em localStorage (dr_teclas) e no perfil da conta (prefs.keys / prefs.pad), para seguir o jogador entre aparelhos.
+const KB_ACT = [ // c = tecla de origem (a que o jogo ouve) · n = nome · d = teclas predefinidas · g = grupo · a = no avião
+  { c: 'KeyW', n: 'Andar para a frente', d: ['KeyW'], g: 'Movimento', a: 'mais motor' },
+  { c: 'KeyS', n: 'Andar para trás', d: ['KeyS'], g: 'Movimento', a: 'menos motor e travões' },
+  { c: 'KeyA', n: 'Andar para a esquerda', d: ['KeyA'], g: 'Movimento', a: 'leme' },
+  { c: 'KeyD', n: 'Andar para a direita', d: ['KeyD'], g: 'Movimento', a: 'leme' },
+  { c: 'Space', n: 'Saltar', d: ['Space'], g: 'Movimento', a: 'subir' },
+  { c: 'ShiftLeft', n: 'Correr', d: ['ShiftLeft'], g: 'Movimento', a: 'pós-combustão' },
+  { c: 'KeyC', n: 'Agachar', d: ['KeyC', 'ControlLeft'], g: 'Movimento', a: 'descer' },
+  { c: 'KeyZ', n: 'Deitar / levantar', d: ['KeyZ', 'KeyX'], g: 'Movimento' },
+  { c: 'KeyR', n: 'Recarregar', d: ['KeyR'], g: 'Combate', a: 'trem de aterragem' },
+  { c: 'Digit1', n: 'Voltar à arma (com ela na mão: recarregar)', d: ['Digit1'], g: 'Combate' },
+  { c: 'Digit2', n: 'Trocar de arma', d: ['Digit2'], g: 'Combate' },
+  { c: 'Digit3', n: 'Faca', d: ['Digit3'], g: 'Combate' },
+  { c: 'KeyB', n: 'Menu de armas', d: ['KeyB'], g: 'Combate', a: 'bomba' },
+  { c: 'KeyQ', n: 'Escudo (RAID)', d: ['KeyQ'], g: 'Combate', a: 'flares' },
+  { c: 'KeyE', n: 'Arma secundária do avião', d: ['KeyE'], g: 'Combate' },
+  { c: 'KeyF', n: 'Lanterna / entrar no avião', d: ['KeyF'], g: 'Outros', a: 'sair' },
+  { c: 'KeyN', n: 'Visão noturna', d: ['KeyN'], g: 'Outros' },
+  { c: 'Tab', n: 'Quadro de pontos', d: ['Tab'], g: 'Outros' },
+  { c: 'KeyM', n: 'Micro ligado / mudo', d: ['KeyM'], g: 'Outros' },
+  { c: 'KeyH', n: 'Mostrar / esconder a ajuda', d: ['KeyH'], g: 'Outros' },
+  { c: 'KeyJ', n: 'Aceitar convite', d: ['KeyJ'], g: 'Outros' }
+];
+const KB_ALIAS = { ShiftRight: 'ShiftLeft', ControlRight: 'ControlLeft', Numpad1: 'Digit1', Numpad2: 'Digit2', Numpad3: 'Digit3' }; // teclas gémeas
+const KB_NO = new Set(['Escape', 'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'ContextMenu', 'F5', 'F11', 'F12']); // não se podem escolher
+const KB_CODE = /^[A-Za-z0-9]{1,24}$/;
+const KB = { bind: {}, nat: {}, map: {}, pad: null, sent: {}, lay: null, wait: null, padWait: -1, open: false };
+for (const A of KB_ACT) for (const k of A.d) KB.nat[k] = A.c;
+function kbDefaults() { const b = {}; for (const A of KB_ACT) b[A.c] = [A.d[0] || '', A.d[1] || '']; return b; }
+function kbPadOk(p) { return Array.isArray(p) && p.length === 16 && p.every((x) => Number.isInteger(x) && x >= 0 && x < 16) && new Set(p).size === 16; }
+function kbApply(keys, pad) { // keys: só as ações mudadas ({ KeyR: ['KeyT', ''] }); pad: 16 índices (botão lógico -> botão físico) ou null
+  const b = kbDefaults(), used = new Set();
+  if (keys && typeof keys === 'object') for (const A of KB_ACT) {
+    const v = keys[A.c]; if (!Array.isArray(v)) continue;
+    b[A.c] = [0, 1].map((i) => (typeof v[i] === 'string' && KB_CODE.test(v[i]) && !KB_NO.has(v[i]) ? v[i] : ''));
+  }
+  for (const A of KB_ACT) b[A.c] = b[A.c].map((k) => (k && !used.has(k) ? (used.add(k), k) : '')); // a mesma tecla nunca fica em duas ações
+  KB.bind = b; KB.map = {};
+  for (const c in b) for (const k of b[c]) if (k) KB.map[k] = c;
+  KB.pad = kbPadOk(pad) && pad.some((x, i) => x !== i) ? pad.slice() : null;
+  if (typeof KH !== 'undefined') KH.txt = null;
+}
+function kbDiff() { // o que difere das predefinições (é isto que se guarda)
+  const d = kbDefaults(), o = {};
+  for (const c in KB.bind) if (KB.bind[c][0] !== d[c][0] || KB.bind[c][1] !== d[c][1]) o[c] = KB.bind[c].slice();
+  return o;
+}
+function kbSave(sync) {
+  const keys = kbDiff();
+  try { if (Object.keys(keys).length || KB.pad) localStorage.setItem('dr_teclas', JSON.stringify({ keys, pad: KB.pad })); else localStorage.removeItem('dr_teclas'); } catch (e) { /* ignora */ }
+  if (sync !== false && typeof prefsChanged === 'function') prefsChanged();
+}
+try { const s = JSON.parse(localStorage.getItem('dr_teclas') || 'null'); kbApply(s && s.keys, s && s.pad); } catch (e) { kbApply(null, null); }
+if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then((m) => { KB.lay = m; if (typeof KH !== 'undefined') KH.txt = null; }).catch(() => {}); // nomes certos em AZERTY, PT, etc.
+const KB_NAME = { Space: 'Espaço', ShiftLeft: 'Shift', ShiftRight: 'Shift dir.', ControlLeft: 'Ctrl', ControlRight: 'Ctrl dir.', AltLeft: 'Alt', AltRight: 'AltGr', Tab: 'Tab', CapsLock: 'Caps Lock', Enter: 'Enter', NumpadEnter: 'Enter (num.)', Backspace: '⌫', Delete: 'Delete', Insert: 'Insert', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Mouse3: 'Rato 4', Mouse4: 'Rato 5' };
+function kbLabel(k) {
+  if (!k) return '—'; if (KB_NAME[k]) return KB_NAME[k];
+  const l = KB.lay && KB.lay.get(k); if (l && l.trim()) return l.toUpperCase();
+  let m; if ((m = /^Key([A-Z])$/.exec(k)) || (m = /^Digit(\d)$/.exec(k))) return m[1];
+  if ((m = /^Numpad(.+)$/.exec(k))) return 'Num ' + m[1];
+  return k;
+}
+function kbMove() { const m = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(K); return m.every((x) => x.length === 1) ? m.join('') : m.join('/'); } // WASD (ou ZQSD, ou as setas…)
+function K(c) { const b = KB.bind[c] || []; return b.filter(Boolean).map(kbLabel).join('/') || '—'; } // nome da(s) tecla(s) de uma ação, para os textos de ajuda
+function kbTarget(k) { // ação que esta tecla faz agora
+  if (KB.map[k]) return KB.map[k];
+  const a = KB_ALIAS[k]; return a && KB.map[a] && KB.map[a] === KB.nat[a] ? KB.map[a] : undefined; // gémea (Shift dir., Ctrl dir., teclado numérico) segue a original
+}
+function kbKey(code) { return code === 'Space' ? ' ' : code === 'ShiftLeft' ? 'Shift' : code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : code; }
+function kbSend(code, down, t, rep) { (t && t.dispatchEvent ? t : document.body || document).dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: kbKey(code), repeat: !!rep, bubbles: true, cancelable: true })); }
+function kbTyping(t) { return t && (t.tagName === 'TEXTAREA' || t.isContentEditable || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit)$/.test(t.type))); }
+function kbPick() { return (typeof MENU !== 'undefined' && MENU.open) || (typeof BONP !== 'undefined' && BONP.open) || (typeof AIR !== 'undefined' && AIR.open); } // painéis que escolhem com os números
+function kbRoute(k, down, e) { // devolve true se a tecla foi tratada aqui (trocada ou bloqueada)
+  if (!down) { if (!(k in KB.sent)) return false; const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false, e.target); return true; }
+  const n = KB.nat[k] || KB.nat[KB_ALIAS[k]], t = kbTarget(k);
+  if (t === n || (kbPick() && /^(Digit|Numpad)\d$|^Minus$|^NumpadSubtract$/.test(k))) return false; // igual ao de origem, ou a escolher num painel
+  KB.sent[k] = t || ''; if (t) kbSend(t, true, e.target, e.repeat);
+  return true;
+}
+function kbKeyEv(e) {
+  if (KB.open) { kbUiKey(e); return; } // ecrã das teclas aberto: é ele que recebe tudo (também o Esc sintético do comando)
+  if (!e.isTrusted || kbTyping(e.target)) return;
+  if (kbRoute(e.code, e.type === 'keydown', e)) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (typeof PAD !== 'undefined') PAD.on = false; // teclado de verdade: ajuda no modo PC
+  }
+}
+addEventListener('keydown', kbKeyEv, true); addEventListener('keyup', kbKeyEv, true);
+function kbMouseEv(e) { // botões laterais do rato (4 e 5) também se podem escolher
+  if (!e.isTrusted || (e.button !== 3 && e.button !== 4)) return;
+  const k = 'Mouse' + e.button;
+  if (KB.open && KB.wait && e.type === 'mousedown') { e.preventDefault(); e.stopImmediatePropagation(); kbAssign(k); return; }
+  if (KB.open) return;
+  if (e.type === 'mousedown' ? kbRoute(k, true, e) : e.type === 'mouseup' ? kbRoute(k, false, e) : !!kbTarget(k)) { e.preventDefault(); e.stopImmediatePropagation(); } // auxclick: não volta à página anterior
+}
+for (const ev of ['mousedown', 'mouseup', 'auxclick']) addEventListener(ev, kbMouseEv, true);
+addEventListener('blur', () => { for (const k in KB.sent) { const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false); } });
+
 const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
@@ -4474,7 +4306,7 @@ function updateHUD() {
 }
 function resetWorld() {
   bots.forEach(retireBot); // raid: os bots chegam por vagas (deathmatch e companhia: zero bots, aliados e bosses; o Chipmunk e a carga ficam)
-  zonesClear(); bonusReset(); P.web = P.pois = P.bleed = P.spore = 0; P.hemo = false;
+  zonesClear(); bonusReset(); P.web = P.pois = P.bleed = P.spore = 0;
   if (isFFA()) { VAGA.mod = 0; } else if (isAuth()) vagaReset(); else { VAGA.w = 0; VAGA.ph = 0; VAGA.ui = ''; VAGA.mod = 0; VAGA.bk2 = -1; } // o convidado recebe o estado no snap
   resetAllies();
   for (const a of allies) { a.off = isFFA() || a.i >= allyN(); allyVis(a); } // RAID: só os bots aliados que faltam para a equipa
@@ -4498,7 +4330,7 @@ function resetPlayer() {
   // online: nasces no lugar do bot que saiu para te dar lugar
   const sp = isFFA() ? ffaSpawnPoint() : NET.on ? SPAWNS[14 - (roomSlot(NET.id) % 15)] : SPAWN;
   P.pos.set(sp[0], sp[1], sp[2]); P.vel.set(0, 0, 0); P.yaw = 0.15; P.pitch = 0.05; P.cy = P.yaw; P.cp = P.pitch;
-  P.hp = maxHp(); P.web = 0; P.pois = 0; P.bleed = 0; P.spore = 0; P.hemo = false; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
+  P.hp = maxHp(); P.web = 0; P.pois = 0; P.bleed = 0; P.spore = 0; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
   P.afk = false; P.lastHit = null; P.t0 = elapsed; P.ground = false; P.out = false;
   P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; standUp(); P.ldy = P.ldv = P.roll = 0;
   if (isFFA()) { FFA.sf0 += shotsFired; FFA.sh0 += shotsHit; }
@@ -4513,7 +4345,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { if (!NET.on) { lightSet(true, true); LIGHT.next = 0; P.fl = P.nv = false; mkReset((Math.random() * 1e9) | 0); } resetWorld(); P.awpN = 0; resetPlayer(); P.kills = 0; if (P.awp) dropAWP(); } // offline: medkits noutros sítios a cada ronda
-function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit']) $(id).hidden = true; AIR.open = false; }
+function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit', 'ovKeys']) $(id).hidden = true; KB.open = false; AIR.open = false; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -4771,7 +4603,7 @@ function killBot(b, by) {
 // mais forte (vida, dano, cadência, pontaria e número de bots crescem com a vaga e com o nº de jogadores). Online, quem morreu volta
 // na vaga seguinte. O anfitrião decide tudo e manda o estado no snap (rw); os outros só vestem os bots e mostram os avisos.
 // ordem fixa das vagas, do boss mais fácil ao mais difícil (Miguel, 17/12): infetados, robôs, militares, insetos, demónios,
-// feiticeiros, culto do sangue, anjos, vazios e samurais
+// feiticeiros, podres, anjos, vazios e samurais
 const VAGA_ORDER = [1, 0, 2, 6, 3, 5, 9, 4, 7, 8];
 const VAGA_N = 10, VAGA_PAUSE = 9, BERTS_P = 0.12; // nº de vagas, pausa entre vagas (s), probabilidade da Berts aparecer como boss
 const BOSS_SPOTS = [[2.2, 1.6], [2.0, 3.6], [3.0, 6.3], [1.4, 4.8], [3.6, 1.2], [2.6, 4.6]];
@@ -4817,7 +4649,7 @@ function vagaStart(w) {
   vagaLook();
   const pl = playerSpots(), far = SPAWNS.map((sp) => Math.min(...pl.map((q) => Math.hypot(q.x - sp[0], (q.y - sp[1]) * 0.5, q.z - sp[2]))) + Math.random() * 0.6);
   const on = new Set([...Array(BOSS_I).keys()].sort((a, b) => far[b] - far[a]).slice(0, VAGA.n));
-  for (let i = 0; i < BOSS_I; i++) { const b = bots[i]; b.s = b.chase && !FAC[b.fac].ranged ? floorSpot(b, SPAWNS[i]) : SPAWNS[i]; b.inW = on.has(i); b.rose = false; b.riseT = 0; if (b.inW) resetBot(b); else retireBot(b); } // b.s: os invocados mudam-no
+  for (let i = 0; i < BOSS_I; i++) { const b = bots[i]; b.s = SPAWNS[i]; b.inW = on.has(i); b.rose = false; b.riseT = 0; if (b.inW) resetBot(b); else retireBot(b); } // b.s: os invocados mudam-no
   retireBot(bots[BOSS_I]); retireBot(bots[BOSS2_I]);
   zonesClear();
   for (const a of allies) if (!a.off && (a.dead || a.ko > 0)) { a.dead = false; a.ko = 0; a.rv = 0; a.retarget = 0; } // aliados abatidos voltam na vaga nova
@@ -4833,7 +4665,7 @@ function bossPlace(b, avoid) { // o boss entra no sítio do chão mais longe dos
   }
   best = best || BOSS_SPOTS[0]; b.s = [best[0], 0, best[1], ...BOSS_AREA];
   resetBot(b); b.screamT = b.ring || 10; b.spT = null; b.hunt = 0; b.calm = 0; b.bq = 0;
-  b.stg = 1; b.vul = false; b.shd = 0; b.chan = 0; b.guards = null; b.blinkHp = b.maxHp; b.noRegen = false; b.alt = false; b.vulT = 0; b.rose = false; b.fury = 0; b.furyT = 0; b.furyLock = false; b.dmg0 = null; b.combo = 0; b.farT = 2;
+  b.stg = 1; b.vul = false; b.shd = 0; b.chan = 0; b.guards = null; b.blinkHp = b.maxHp; b.noRegen = false; b.alt = false; b.vulT = 0; b.rose = false;
   b.ring = (BOSS[b.bk] || {}).ring || 0;
   b.tag.visible = true; b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
 }
@@ -4872,8 +4704,8 @@ const BOSS_TIP = { salva: 'só leva dano a sério nas COSTAS: flanqueia-o', vomi
   reforcos: 'chama reforços e ataques aéreos: despacha-o depressa', chamas: 'onda de fogo e chamas no chão: salta a onda e foge do fogo',
   luz: 'só fica vulnerável enquanto cura: dispara nessa altura',
   raios: 'raios caem onde estás e teletransporta-se: não pares quieto', ninhada: 'as TEIAS prendem-te: desvia-te e mata as crias',
-  sino: 'de perto esmaga com o malho, de longe lança ONDAS DE CORTE; salta o TOQUE DO SINO; na fase 3 levanta-se uma vez', guarda: 'em GUARDA não sente os tiros; depois do contra-ataque fica EXPOSTO',
-  sangue: 'só luta corpo a corpo e fica mais forte a cada golpe que te acerta: mantém distância e ataca quando fica sem fôlego', devora: 'usa os poderes dos bosses que caíram: três por fase' };
+  sino: 'salta o TOQUE DO SINO e mata os vazios; na fase 3 levanta-se uma vez', guarda: 'em GUARDA não sente os tiros; depois do contra-ataque fica EXPOSTO',
+  esporos: 'só a FLOR aberta o fere a sério: dispara quando ela brilha', devora: 'usa os poderes dos bosses que caíram: três por fase' };
 function vagaUI() { // avisos no ecrã quando a fase muda (anfitrião e convidados)
   const fin = VAGA.bk === DEV_K && VAGA.w >= VAGA_N, k = VAGA.w + ':' + VAGA.ph + (fin ? ':f' : ''); if (k === VAGA.ui) return; VAGA.ui = k;
   const F = FAC[VAGA.fac], D = BOSS[VAGA.bk], M = modOf();
@@ -4890,7 +4722,7 @@ function vagaUI() { // avisos no ecrã quando a fase muda (anfitrião e convidad
     if (SFX.ctx) SFX.scream(0.35);
   } else if (VAGA.ph === 0 && VAGA.w > 0) {
     banner('VAGA ' + VAGA.w + ' LIMPA', '#7dff7a', VAGA.fin ? 'vida recuperada · escolhe um bónus · a seguir vem O BOSS FINAL' : 'vida recuperada · escolhe um bónus');
-    if (state === 'play' && P.hp > 0) { P.hp = maxHp(); P.hemo = false; updateHUD(); }
+    if (state === 'play' && P.hp > 0) { P.hp = maxHp(); updateHUD(); }
     if (SFX.ctx) SFX.win();
     bonusOpen();
   } else if (VAGA.ph === 0) banner('RAID', '#ffd23a', VAGA_N + ' vagas · ' + FAC.length + ' fações · bosses com fases');
@@ -5008,7 +4840,6 @@ function webbed(t, quiet) { // teia: quase não te mexes nem saltas
 }
 // NUVEM DE ESPOROS (infetados, Miguel 17/12): ao morrer não rebentam, largam uma nuvem de esporos. Quem estiver perto nesse instante
 // fica a perder vida aos poucos: até 10% da vida máxima se estava mesmo encostado, menos quanto mais longe (SPORE_R)
-const HEMO_DPS = 1.5; // HEMORRAGIA (culto do sangue): vida por segundo até apanhares um medkit
 const SPORE_R = 0.4, SPORE_MAX = 0.1, SPORE_T = 4;
 function kzBoom(p) {
   _h2.set(p[0], p[1] + 0.05, p[2]); sparks(_h2, 0xd8d040, 14, 0.35);
@@ -5128,7 +4959,7 @@ function botLOS(b, pl) { const tp = pl.pos;
 function spawnShot(px, py, pz, vx, vy, vz, bi, sty = 0, dmg = CFG.bot.dmg, big = 1) {
   const s = shots.find((x) => !x.m.visible); if (!s) return;
   const S = SHOT_STY[sty] || SHOT_STY[0]; s.m.material = S.mat; s.m.scale.set(S.w * big, S.w * big, S.l * big); s.c = S.c; s.sty = sty;
-  s.m.position.set(px, py, pz); s.v.set(vx, vy, vz); s.life = S.life || 2.5; s.wz = false; s.bi = bi; s.dmg = Math.max(1, Math.min(40, +dmg || CFG.bot.dmg));
+  s.m.position.set(px, py, pz); s.v.set(vx, vy, vz); s.life = 2.5; s.wz = false; s.bi = bi; s.dmg = Math.max(1, Math.min(40, +dmg || CFG.bot.dmg));
   _tmp.set(px + vx, py + vy, pz + vz); s.m.lookAt(_tmp); s.m.visible = true;
   SFX.enemy(Math.max(0.15, 1 - s.m.position.distanceTo(P.pos) / CFG.bot.range));
 }
@@ -5274,7 +5105,6 @@ function updateShots(dt) {
         if (s.sty === 7) webbed(1.6); // teia da Aranha-Rainha: prende-te
         else if (modOf().slow && !isFFA()) { if (!(P.pois > 0)) addFeed('🧪 envenenado: estás mais lento'); P.pois = 1.2; } // VENENO
         else if (modOf().bleed && !isFFA()) { if (!(P.bleed > 0)) addFeed('🩸 estás a sangrar'); P.bleed = 3; P.bleedSrc = botSrc(s.bi); } // SANGRAMENTO
-        else if (modOf().hemo && !isFFA()) { if (!P.hemo) addFeed('🔪 HEMORRAGIA: perdes vida até apanhares um medkit'); P.hemo = true; P.hemoSrc = botSrc(s.bi); } // HEMORRAGIA
       }
     } else if (s.life <= 0 || wall) gone();
   }
@@ -5415,8 +5245,9 @@ function damageBot2(b, dmg, by, aw) {
   if (b.hp <= 0) { if (by === 'TU' || by === 'A METRALHADORA') { hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; } b.alive = false; b.dead = 0.001; b.pk = elapsed; SFX.kill(); skullBot(b); if (b.tag) b.tag.visible = false; if (b.arrow) b.arrow.visible = false; _tmp.copy(b.pos); _tmp.y += 0.05; sparks(_tmp, 0xff9030, 18, 1.2); updateHUD(); }
   netSend({ t: 'hit', bi: b.idx, d: Math.round(dmg * 100) / 100, aw: aw ? 1 : 0, by: by === 'TU' || !by ? NET.name : NET.name + ' · ' + by });
 }
-function rotDeath(b) { // anfitrião: debuffs que mexem com quem cai (MORTOS-VIVOS)
+function rotDeath(b) { // anfitrião: debuffs que mexem com quem cai (MORTOS-VIVOS, ESPOROS)
   const M = modOf();
+  if (M.rotz) zoneAdd(1, b.pos.x, b.pos.z, 0.13);
   if (M.rise && !b.rose && Math.random() < M.rise) b.riseT = 3;
 }
 function botRise(b) { // um VAZIO levanta-se onde caiu, com metade da vida
@@ -5765,7 +5596,7 @@ const STAGE_TXT = { salva: ['SALVAS EM TODAS AS DIREÇÕES', 'FÚRIA: corre e di
   luz: ['cura mais vezes', 'chamou anjos da guarda'],
   raios: ['chamou feiticeiros', 'ESCUDO MÁGICO: mata os feiticeiros que o protegem'], ninhada: ['teias em leque', 'cobriu o chão de teias'],
   sino: ['chamou mais vazios e o sino toca mais vezes', 'se cair, levanta-se mais uma vez'], guarda: ['investidas entre as guardas', 'chamou samurais e guarda menos tempo'],
-  sangue: ['chamou o culto', 'SEDE DE SANGUE: a fúria já não baixa'] };
+  esporos: ['chamou os podres', 'FLORESCEU: o chão à volta dele apodrece'] };
 function stageUI(b) { // anfitrião e convidados: aviso da fase nova
   const D = BOSS[b.bk], t = (STAGE_TXT[D.sp] || [])[b.stg - 2] || 'ficou mais forte';
   banner(D.name + ' · FASE ' + b.stg, D.css, t); addFeed('⚠ ' + D.name + ' · FASE ' + b.stg + ': ' + t); if (SFX.ctx) SFX.scream(0.25); updateBossBar();
@@ -5779,7 +5610,7 @@ function bossStage(b, D) { // anfitrião: o truque de cada boss ao entrar na fas
   else if (D.sp === 'raios') { const g = summon(b, FAC_FEI, st === 2 ? 2 : 3); if (st === 3 && g.length) { b.guards = g; b.shd = 14; } }
   else if (D.sp === 'sino') { summon(b, FAC_OCO, 2); b.ring = Math.round(D.ring * (st === 2 ? 0.75 : 0.55)); }
   else if (D.sp === 'guarda' && st === 3) summon(b, FAC_SAM, 2);
-  else if (D.sp === 'sangue') { if (st === 2) summon(b, FAC_CUL, 3); else b.furyLock = true; }
+  else if (D.sp === 'esporos' && st === 2) summon(b, FAC_ROT, 3);
   else if (D.sp === 'ninhada' && st === 3) for (const pl of activePlayers()) for (let k = 0; k < 3; k++) { const a = Math.random() * 6.283, r = 0.25 + Math.random() * 0.5; zoneAdd(3, pl.pos.x + Math.sin(a) * r, pl.pos.z + Math.cos(a) * r, 0.2); }
 }
 function freeSlots(n) { // lugares de minions livres (abatidos há algum tempo ou fora da vaga) para invocações
@@ -5809,9 +5640,9 @@ function updateBoss(b, dt) {
   const D = BOSS[b.bk];
   const f = b.hp / b.maxHp, want = f <= 0.25 ? 3 : f <= 0.5 ? 2 : 1; // fases aos 50% e 25%
   if (want > (b.stg || 1)) { while ((b.stg || 1) < want) { b.stg = (b.stg || 1) + 1; bossStage(b, D); } stageUI(b); }
-  const st = b.stg || 1, rg = [1, 0.78, 0.6][st - 1] * (1 - 0.08 * (b.fury || 0)), spd = b.speed * [1, 1.2, 1.45][st - 1] * (1 + 0.08 * (b.fury || 0));
+  const st = b.stg || 1, rg = [1, 0.78, 0.6][st - 1], spd = b.speed * [1, 1.2, 1.45][st - 1];
   if (b.shd > 0 && ((b.shd -= dt) <= 0 || (b.guards && !b.guards.some((m) => m.alive && m.fac === FAC_FEI)))) { b.shd = 0; b.guards = null; if (D.sp === 'guarda') bossDash(b, true); else feedAll('✨ o ESCUDO MÁGICO do ARQUIMAGO caiu!'); }
-  if (b.vulT > 0 && (b.vulT -= dt) <= 0) b.vul = false; // RONIN exposto / LÂMINA sem fôlego
+  if (b.vulT > 0 && (b.vulT -= dt) <= 0) b.vul = false; // RONIN exposto / FLOR aberta
   if (D.blink && b.hp < (b.blinkHp == null ? b.maxHp : b.blinkHp) - b.maxHp * 0.15) { b.blinkHp = b.hp; bossBlink(b); }
   if (b.ring) bertsScream(b, dt);
   if (b.chan > 0) { // ARCANJO a curar: parado, a brilhar e vulnerável
@@ -5822,18 +5653,6 @@ function updateBoss(b, dt) {
     }
     if (b.tag) b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
     return;
-  }
-  if (b.combo > 0) { // LÂMINA ESCARLATE: DANÇA DE SANGUE, investidas seguidas; no fim fica sem fôlego (vulnerável)
-    if ((b.comboT -= dt) <= 0) { bossDash(b, false, true); b.combo--; b.comboT = 0.45;
-      if (!b.combo) { b.vul = true; b.vulT = 2.2; feedAll('🩸 a LÂMINA ESCARLATE ficou SEM FÔLEGO: é agora!'); } }
-    if (b.tag) b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
-    return;
-  }
-  if (D.fury) { // fica mais forte a cada golpe que acerta: mais dano, mais rápida; a fúria baixa se passar 4 s sem acertar (menos na fase 3)
-    if (b.dmg0 == null) b.dmg0 = b.dmg;
-    if (b.fury > 0 && !b.furyLock && (b.furyT += dt) > 4) { b.fury--; b.furyT = 2.5; }
-    b.dmg = Math.round(b.dmg0 * (1 + 0.1 * b.fury) * 10) / 10;
-    if (b.fury && Math.random() < dt * 4 * b.fury) { _tmp.set(b.pos.x + (Math.random() - 0.5) * 0.15, b.pos.y + Math.random() * b.hh, b.pos.z + (Math.random() - 0.5) * 0.15); fxAll(_tmp, 0xff2030, 2, 0.4); }
   }
   b.look -= dt;
   if (b.look <= 0) {
@@ -5857,11 +5676,7 @@ function updateBoss(b, dt) {
       slideStep(b, b.pos.x + Math.cos(b.yaw) * b.side * 0.3, b.pos.z - Math.sin(b.yaw) * b.side * 0.3, spd * 0.8, dt); }
     b.cd -= dt;
     const burst = (D.burst || 1) + (D.sp === 'salva' && st === 3 ? 2 : 0);
-    if (D.far && d > D.range * 1.5 && Math.abs(da) < 0.4 && (b.farT -= dt) <= 0) { // ERRANTE ESCRAVO: ONDAS DE CORTE contra quem foge para longe
-      const F = D.far, s0 = b.sty, s1 = b.ss; b.farT = F.t * rg; b.sty = F.sty; b.ss = F.ss;
-      for (let i = 0; i < F.n; i++) botShoot(b, tp, (i / (F.n - 1) - 0.5) * F.arc); b.sty = s0; b.ss = s1;
-    }
-    if (b.cd <= 0 && Math.abs(da) < 0.35 && d < D.range) { if (D.fury && d < D.range * 0.95) { b.furyT = 0; if (b.fury < 5 && ++b.fury % 2 === 1 && b.fury > 1) feedAll('🩸 a LÂMINA ESCARLATE está mais forte a cada golpe (fúria ' + b.fury + '/5)'); } bossVolley(b, tp); b.bq = burst - 1; b.bqT = 0.13; b.cd = D.cd * rg * Math.max(0.6, 1 - 0.04 * (VAGA.w - 1)) * (0.85 + Math.random() * 0.3); }
+    if (b.cd <= 0 && Math.abs(da) < 0.35 && d < D.range) { bossVolley(b, tp); b.bq = burst - 1; b.bqT = 0.13; b.cd = D.cd * rg * Math.max(0.6, 1 - 0.04 * (VAGA.w - 1)) * (0.85 + Math.random() * 0.3); }
     else if (b.bq > 0 && (b.bqT -= dt) <= 0) { bossVolley(b, tp); b.bq--; b.bqT = 0.13; }
   } else {
     const dx = b.tgt.x - b.pos.x, dz = b.tgt.z - b.pos.z;
@@ -5919,20 +5734,22 @@ function bossSpecial(b, D, tp) {
     const L = summon(b, FAC_OCO, 2); if (L.length) { VAGA.calls++; feedAll('🔔 o ERRANTE ESCRAVO chamou os VAZIOS!'); }
   } else if (D.sp === 'guarda') { // guarda (não sente tiros) e depois contra-ataca; da fase 2 em diante alterna com investidas
     if (!tp) { b.spT = 1; return; }
-    if ((st >= 2 && (b.alt = !b.alt)) || b.pos.distanceTo(tp.pos) > 0.9) { bossDash(b, false); return; } // longe: vai buscá-lo com uma investida
+    if (st >= 2 && (b.alt = !b.alt)) { bossDash(b, false); return; }
     b.shd = st === 3 ? 1.6 : 2.2; feedAll('🗡 o RONIN pôs-se em GUARDA: espera pelo contra-ataque!');
-  } else if (D.sp === 'sangue') { // DANÇA DE SANGUE: 3 investidas seguidas (4 na fase 3), depois fica sem fôlego
-    if (!tp && !pl.length) { b.spT = 1; return; }
-    b.combo = st === 3 ? 4 : 3; b.comboT = 0.2; feedAll('🩸 DANÇA DE SANGUE da LÂMINA ESCARLATE: foge!');
+  } else if (D.sp === 'esporos') { // poças podres onde estão os jogadores; depois a flor abre (vulnerável)
+    if (!pl.length) return;
+    for (const q of pl) for (let k = 0; k < st; k++) { const a = Math.random() * 6.283, r = k ? 0.2 + Math.random() * 0.3 : Math.random() * 0.1; zoneAdd(1, q.pos.x + Math.sin(a) * r, q.pos.z + Math.cos(a) * r, 0.18); }
+    if (st === 3) for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283; zoneAdd(1, b.pos.x + Math.sin(a) * 0.4, b.pos.z + Math.cos(a) * 0.4, 0.16); }
+    b.vul = true; b.vulT = 2.5; feedAll('🍄 a LÂMINA ESCARLATE largou esporos: a FLOR abriu!');
   }
 }
-function bossDash(b, counter, quiet) { // RONIN (e LÂMINA ESCARLATE na dança): investe para ao pé do jogador mais perto e corta em leque; no contra-ataque fica exposto
+function bossDash(b, counter) { // RONIN: investe para ao pé do jogador mais perto e corta em leque; no contra-ataque fica exposto
   const pl = b.tp || nearestPlayer(b.pos); if (!pl) return;
   const dx = b.pos.x - pl.pos.x, dz = b.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1, x = pl.pos.x + dx / d * 0.35, z = pl.pos.z + dz / d * 0.35;
   if (!botBlocked(b, x, z)) { fxAll(b.pos, 0xeef6ff, 14, 1); b.pos.set(x, b.pos.y, z); b.tgt.copy(b.pos); b.npos.copy(b.pos); }
   b.yaw = Math.atan2(pl.pos.x - b.pos.x, pl.pos.z - b.pos.z);
-  if ((SHOT_STY[b.sty] || {}).life) botShoot(b, pl); else for (let i = 0; i < 3; i++) botShoot(b, pl, (i - 1) * 0.35); // corpo a corpo: um golpe só
-  if (counter) { b.vul = true; b.vulT = 1.8; feedAll('🗡 CONTRA-ATAQUE do RONIN: agora está EXPOSTO!'); } else if (!quiet) feedAll('🗡 INVESTIDA do RONIN!');
+  for (let i = 0; i < 3; i++) botShoot(b, pl, (i - 1) * 0.35);
+  if (counter) { b.vul = true; b.vulT = 1.8; feedAll('🗡 CONTRA-ATAQUE do RONIN: agora está EXPOSTO!'); } else feedAll('🗡 INVESTIDA do RONIN!');
 }
 // pontos fracos: quem dispara calcula o multiplicador com a sua posição (como já faz com o dano). 0 = protegido
 function hitMul(b, from) {
@@ -5944,14 +5761,14 @@ function hitMul(b, from) {
     if (wk === 'costas') return front > 0.3 ? 0.35 : front < -0.3 ? 2 : 1;
     if (wk === 'cura') return b.vul ? 2.5 : 0.5;
     if (wk === 'exposto') return b.vul ? 2 : 1;
-    if (wk === 'cansada') return b.vul ? 2.2 : 0.6;
+    if (wk === 'flor') return b.vul ? 2.2 : 0.5;
     return 1;
   }
   return 1;
 }
 const WEAK_TIP = { costas: 'o EXTERMINADOR só sente tiros nas COSTAS (núcleo laranja)', cura: 'o ARCANJO só fica vulnerável enquanto cura',
   escudo: 'ESCUDO MÁGICO: mata os feiticeiros que protegem o ARQUIMAGO',
-  guarda: 'o RONIN em GUARDA não sente os tiros: espera pelo contra-ataque', cansada: 'a LÂMINA ESCARLATE só sente a sério quando fica SEM FÔLEGO, depois da DANÇA DE SANGUE' };
+  guarda: 'o RONIN em GUARDA não sente os tiros: espera pelo contra-ataque', flor: 'a LÂMINA ESCARLATE só sente a sério quando a FLOR abre' };
 let weakT = -99;
 function weakFX(b, k) { // faíscas cinzentas = protegido, amarelas = ponto fraco; uma dica no feed de vez em quando
   if (k > 0.99 && k < 1.01) return;
@@ -7275,7 +7092,7 @@ function chipFly(dt) {
         const d = 12 + 30 * Math.max(0, -_vw.y - 0.85); addFeed('aterragem dura!'); chipDamage(d); if (C.state !== 'flying') return;
         C.spd *= 0.5; C.hv.multiplyScalar(0.5);
       } else if (!C.ground && S.retract && C.gp < 0.6 && (C.spd > 0.25 || _vw.y < -0.3)) { // aterragem de barriga
-        addFeed('aterragem de barriga! baixa o trem (R)'); chipDamage(6 + 16 * Math.min(1, C.spd / S.vmax) + 10 * Math.max(0, -_vw.y - 0.3)); if (C.state !== 'flying') return;
+        addFeed('aterragem de barriga! baixa o trem (' + K('KeyR') + ')'); chipDamage(6 + 16 * Math.min(1, C.spd / S.vmax) + 10 * Math.max(0, -_vw.y - 0.3)); if (C.state !== 'flying') return;
         C.spd *= 0.6; C.hv.multiplyScalar(0.4);
       }
       chip.position.y = fl + GEAR; C.ground = true; C.sink = 0; if (C.pitch < 0) C.pitch = 0;
@@ -8043,7 +7860,6 @@ function mkTaken(i, g, by) { // o servidor (ou o jogo offline) deu o medkit i a 
   if (!NET.on || by === NET.id) mkHeal();
 }
 function mkHeal() {
-  if (P.hemo) { P.hemo = false; addFeed('✚ o medkit fechou a ferida'); }
   P.hp = Math.min(maxHp(), P.hp + MK_HP); updateHUD(); SFX.heal(); setTimeout(() => SFX.heal(), 110);
   _tmp.set(P.pos.x, P.pos.y + 0.03, P.pos.z); sparks(_tmp, 0x60ff80, 14, 0.6);
   MK.txtT = 1.6; healEl.textContent = '✚ MEDKIT: +' + MK_HP + ' de vida';
@@ -10463,7 +10279,7 @@ function voiceMic() { // pede o micro uma vez; sem micro / sem permissão / HTTP
 }
 function micHUD() {
   micEl.hidden = !NET.on || !VOICE.ok;
-  micEl.textContent = !VOICE.mic ? '🎙 SEM MICRO' : VOICE.muted ? '🎙 MUDO (M)' : '🎙 MICRO (M)';
+  micEl.textContent = !VOICE.mic ? '🎙 SEM MICRO' : VOICE.muted ? '🎙 MUDO (' + K('KeyM') + ')' : '🎙 MICRO (' + K('KeyM') + ')';
   micEl.className = !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : '';
 }
 addEventListener('keydown', (e) => {
@@ -10848,7 +10664,8 @@ function acctIn(m) { // conta validada pelo servidor: abre o menu
   setOutfit(m.outfit);
   const p = m.prefs || {}; ACC.quiet = true; // aplica as preferências guardadas pelos próprios sliders
   for (const [el, v] of [[document.querySelector('.sensIn'), p.sens], [$('volSfx'), p.sfx], [$('volChat'), p.chat]]) if (typeof v === 'number') { el.value = String(v); el.dispatchEvent(new Event('input')); }
-  ACC.quiet = false; if (m.created) prefsChanged();
+  if (p.keys || p.pad) { kbApply(p.keys, p.pad); kbSave(false); if (KB.open) kbRender(); } // teclas guardadas na conta (vêm de outro aparelho)
+  ACC.quiet = false; if (m.created || ((!p.keys && !p.pad) && (Object.keys(kbDiff()).length || KB.pad))) prefsChanged(); // teclas só deste aparelho: passam para a conta
   acctMsg(''); $('nameIn').value = ACC.me.name; try { localStorage.setItem('dr_name', ACC.me.name); } catch (e) { /* ignora */ }
   if (m.created) toast('Conta criada.'); else if (m.recovered) toast('Conta recuperada. O código antigo já não serve.');
   gateMode(false); renderLobby(); secBar();
@@ -10899,7 +10716,7 @@ function secInit() {
 }
 function prefsChanged() { // junta as alterações dos sliders e manda uma vez
   if (ACC.quiet || !ACC.me) return;
-  clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat }); }, 500);
+  clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat, keys: kbDiff(), pad: KB.pad }); }, 500);
 }
 function renderAcct() {
   const me = ACC.me; if (!me) return;
@@ -11268,7 +11085,7 @@ function inviteIn(m) { // convite recebido: no menu ou a meio de um jogo
   const from = cleanName(m.from), mode = MODE_TXT[m.mode] || 'RAID';
   if (lastInv) lastInv.el.remove();
   const d = toast(from + ' convidou-te para jogar ' + mode + ' na sala "' + cleanTxt(m.name, 16) + '".', 'inv', 45), row = el('div', 'row');
-  const yes = el('button', 'pri', 'ACEITAR E ENTRAR' + (IS_TOUCH ? '' : ' (J)')), no = el('button', '', 'Agora não');
+  const yes = el('button', 'pri', 'ACEITAR E ENTRAR' + (IS_TOUCH ? '' : ' (' + K('KeyJ') + ')')), no = el('button', '', 'Agora não');
   const inv = { el: d, go() { d.remove(); lastInv = null; NET.auto = true; netRaw({ t: 'join', room: m.room | 0, from: m.key }); } };
   yes.addEventListener('click', inv.go); no.addEventListener('click', () => { d.remove(); if (lastInv === inv) lastInv = null; });
   row.append(yes, no); d.appendChild(row); lastInv = inv;
@@ -11527,7 +11344,7 @@ function updateSpec(dt) {
 // exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
 // Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
 // 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
-const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [] };
+const PAD = { i: -1, on: false, ps: false, prev: [], rprev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [] };
 try { PAD.aim = localStorage.getItem('dr_padaim') !== '0'; } catch (e) { /* ignora */ }
 const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
 function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
@@ -11551,9 +11368,9 @@ function padStick(x, y) { // zona morta radial e curva suave (mais precisão per
   const m = Math.hypot(x, y); if (m < PAD_DZ) return [0, 0];
   const k = Math.min(1, (m - PAD_DZ) / (1 - PAD_DZ)); return [x / m * k, y / m * k];
 }
-function padNames() {
-  return PAD.ps ? { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', ls: 'L3', rs: 'R3', view: 'SHARE', menu: 'OPTIONS' }
-    : { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'LS', rs: 'RS', view: 'VIEW', menu: 'MENU' };
+function padNames() { // nome do botão físico que faz cada função (o jogador pode trocá-los em Teclas e comando)
+  const N = KB_PADN[PAD.ps ? 'ps' : 'x'], n = (i) => N[kbPadPhys(i)];
+  return { a: n(0), b: n(1), x: n(2), y: n(3), lb: n(4), rb: n(5), lt: n(6), rt: n(7), view: n(8), menu: n(9), ls: n(10), rs: n(11), du: n(12), dd: n(13), dl: n(14), dr: n(15) };
 }
 function padHelp() { // texto de ajuda (H) quando se joga com o comando
   const n = padNames();
@@ -11561,17 +11378,17 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
     const S = CHIP.spec;
     return (S.heli ? 'Analógico esq.: frente/trás/lados\nAnalógico dir.: virar · ' + n.a + '/' + n.b + ' subir/descer\n'
       : 'Analógico esq.: ↕ motor · ↔ leme\nAnalógico dir.: apontar o avião\n' + n.a + '/' + n.b + ' subir/descer' + (S.fm.ab ? '\n' + n.lb + ' pós-combustão' : '') + '\n')
-      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n← bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
-      + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n' + n.dl + ' bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
+      + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
-  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ↓ escudo' : ' ou ↓ deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : ' ou ' + n.dd + ' deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
-    + (isGun() ? '' : '→ trocar de arma · ← menu de armas\n')
-    + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' lanterna ou avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+    + (isGun() ? '' : n.dr + ' trocar de arma · ' + n.dl + ' menu de armas\n')
+    + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' lanterna ou avião (perto dele)\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
 }
 { // pausa: mostrar/esconder a ajuda dos controlos (o mesmo que a tecla H), para quem joga com comando
   const l = document.createElement('label'), c = document.createElement('input'), host = $('ovPause'), before = $('pauseNote');
-  l.className = 'padset'; l.hidden = IS_TOUCH; c.type = 'checkbox'; c.checked = !KH.off; l.append(c, 'Mostrar os controlos no ecrã (H)');
+  l.className = 'padset'; l.hidden = IS_TOUCH; c.type = 'checkbox'; c.checked = !KH.off; l.append(c, 'Mostrar os controlos no ecrã');
   c.addEventListener('change', () => khSet(c.checked)); KH.box = c;
   if (host) host.insertBefore(l, before && before.parentNode === host ? before : null);
 }
@@ -11581,7 +11398,93 @@ for (const [host, before] of [[$('ovSet').querySelector('.panel'), null], [$('ov
   c.addEventListener('change', () => { PAD.aim = c.checked; for (const o of PAD.opts) o.firstChild.checked = PAD.aim; try { localStorage.setItem('dr_padaim', PAD.aim ? '1' : '0'); } catch (er) { /* ignora */ } });
   if (host) { host.insertBefore(l, before && before.parentNode === host ? before : null); PAD.opts.push(l); }
 }
-function padSeen() { for (const o of PAD.opts) o.hidden = false; }
+function padSeen() { for (const o of PAD.opts) o.hidden = false; for (const b of document.querySelectorAll('.kbOpen')) b.hidden = false; }
+// ---- ecrã "Teclas e comando" (Definições e Pausa): cada jogador escolhe as suas teclas e os botões do comando ----
+const KB_PAD = [ // botão lógico (o que o jogo usa) -> o que faz
+  'Saltar · avião: subir', 'Agachar · avião: descer', 'Lanterna / entrar e sair do avião', 'Arma ou faca · avião: flares',
+  'Correr · avião: pós-combustão', 'Recarregar · avião: trem', 'Mira · avião: arma secundária', 'Disparar',
+  'Quadro de pontos', 'Pausa', 'Correr (premir o analógico esq.)', 'Deitar (premir o analógico dir.)',
+  'Micro', 'Deitar · RAID: escudo', 'Menu de armas · avião: bomba', 'Trocar de arma'
+];
+const KB_PADN = { x: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'VIEW', 'MENU', 'LS', 'RS', '↑', '↓', '←', '→'], ps: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'SHARE', 'OPTIONS', 'L3', 'R3', '↑', '↓', '←', '→'] };
+function kbPadPhys(i) { return KB.pad ? KB.pad[i] : i; } // botão lógico -> botão físico
+function kbPadName(phys) { return KB_PADN[PAD.ps ? 'ps' : 'x'][phys] || '?'; }
+function kbPadBtn(phys) { return (phys >= 12 ? 'Cruz ' : '') + kbPadName(phys); } // no ecrã: "Cruz ↑" lê-se melhor do que só a seta
+function kbMsg(t) { $('kbMsg').textContent = t || ''; }
+function kbRender() {
+  const list = $('kbList'), pl = $('kbPad'); list.textContent = ''; pl.textContent = '';
+  let g = '';
+  KB_ACT.forEach((A) => {
+    if (A.g !== g) { g = A.g; list.appendChild(el('h3', '', g)); }
+    const row = el('div', 'kbRow'), name = el('span', '', A.n); if (A.a) name.appendChild(el('small', '', ' · avião: ' + A.a));
+    row.appendChild(name);
+    for (const s of [0, 1]) {
+      const k = KB.bind[A.c][s], w = KB.wait && KB.wait.c === A.c && KB.wait.s === s;
+      const b = el('button', 'kbKey' + (w ? ' wait' : '') + (k ? '' : ' none'), w ? '…' : k ? kbLabel(k) : s ? '+' : '—');
+      b.title = s ? 'Tecla extra' : 'Tecla principal';
+      b.addEventListener('click', () => { KB.wait = { c: A.c, s }; KB.padWait = -1; kbMsg('Carrega na nova tecla para "' + A.n + '" (ou num botão lateral do rato). Esc cancela, ⌫ apaga.'); kbRender(); });
+      row.appendChild(b);
+    }
+    list.appendChild(row);
+  });
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : [];
+  $('kbPadNote').textContent = pads.length ? 'Clica num botão da lista e carrega no botão do comando que queres usar. Se já fizer outra coisa, os dois trocam.' : 'Liga um comando (Xbox ou PlayStation) e carrega num botão dele para o poderes configurar.';
+  KB_PAD.forEach((t, i) => {
+    const row = el('div', 'kbRow'), w = KB.padWait === i;
+    row.appendChild(el('span', '', t));
+    const b = el('button', 'kbKey' + (w ? ' wait' : ''), w ? '…' : kbPadBtn(kbPadPhys(i)));
+    b.disabled = !pads.length;
+    b.addEventListener('click', () => { KB.padWait = i; KB.wait = null; KB.padArm = false; kbMsg('Carrega no botão do comando para "' + t + '". Esc cancela.'); kbRender(); });
+    row.appendChild(b); pl.appendChild(row);
+  });
+}
+function kbAssign(k) { // tecla nova para a ação em espera; se já estava noutra ação, as duas trocam
+  const w = KB.wait; if (!w) return;
+  KB.wait = null;
+  if (KB_NO.has(k)) { kbMsg('A tecla ' + kbLabel(k) + ' não se pode usar.'); kbRender(); return; }
+  const old = KB.bind[w.c][w.s];
+  let swap = '';
+  for (const c in KB.bind) for (const s of [0, 1]) if (KB.bind[c][s] === k && !(c === w.c && s === w.s)) {
+    KB.bind[c][s] = c === w.c ? '' : old; // na mesma ação não duplica
+    if (c !== w.c) swap = KB_ACT.find((A) => A.c === c).n;
+  }
+  KB.bind[w.c][w.s] = k;
+  kbApply(kbDiff(), KB.pad); kbSave();
+  const A = KB_ACT.find((x) => x.c === w.c);
+  kbMsg(kbLabel(k) + ' = ' + A.n + (swap ? '. "' + swap + '" ficou com ' + kbLabel(old) + '.' : '.'));
+  kbRender();
+}
+function kbUiKey(e) { // com o ecrã aberto, as teclas não chegam ao jogo
+  e.stopImmediatePropagation();
+  if (e.type !== 'keydown') return;
+  if (KB.wait && e.isTrusted) {
+    e.preventDefault(); if (e.repeat) return;
+    if (e.code === 'Escape') { KB.wait = null; kbMsg(''); kbRender(); }
+    else if (e.code === 'Backspace' || e.code === 'Delete') { const w = KB.wait; KB.wait = null; KB.bind[w.c][w.s] = ''; kbApply(kbDiff(), KB.pad); kbSave(); kbMsg('Sem tecla para "' + KB_ACT.find((A) => A.c === w.c).n + '".'); kbRender(); }
+    else if (e.code) kbAssign(e.code);
+    return;
+  }
+  if (e.code === 'Escape') { e.preventDefault(); if (KB.padWait >= 0) { KB.padWait = -1; kbMsg(''); kbRender(); } else kbClose(); }
+}
+function kbPadPoll(g) { // à espera de um botão do comando: primeiro larga tudo, depois o 1.º botão carregado
+  const down = [];
+  for (let i = 0; i < 16; i++) if (g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.4)) down.push(i);
+  if (!KB.padArm) { if (!down.length) KB.padArm = true; return; }
+  if (!down.length) return;
+  const i = KB.padWait, p = down[0], cur = KB.pad ? KB.pad.slice() : [...Array(16).keys()], j = cur.indexOf(p);
+  const was = cur[i]; cur[j] = was; cur[i] = p; // troca: o outro botão lógico fica com o físico antigo
+  KB.padWait = -1; kbApply(kbDiff(), cur); kbSave();
+  kbMsg(kbPadBtn(p) + ' = ' + KB_PAD[i] + (j !== i ? '. "' + KB_PAD[j] + '" ficou com ' + kbPadBtn(was) + '.' : '.'));
+  kbRender();
+}
+function kbOpen() { KB.open = true; KB.wait = null; KB.padWait = -1; kbMsg(''); kbRender(); $('ovKeys').hidden = false; if (document.exitPointerLock && locked) document.exitPointerLock(); }
+function kbClose() { KB.open = false; KB.wait = null; KB.padWait = -1; $('ovKeys').hidden = true; for (const k in keys) keys[k] = false; }
+$('kbClose').addEventListener('click', kbClose);
+$('kbReset').addEventListener('click', () => { kbApply(null, null); kbSave(); KB.wait = null; KB.padWait = -1; kbMsg('Teclas e comando repostos.'); kbRender(); });
+for (const [host, before] of [[$('ovSet').querySelector('.panel'), $('secBox')], [$('ovPause'), $('btnResume')]]) { // botão nas Definições e na Pausa
+  const b = el('button', 'kbOpen', '⌨ Teclas e comando'); b.hidden = IS_TOUCH; b.addEventListener('click', kbOpen); // no telemóvel só aparece com um comando ligado
+  if (host) host.insertBefore(b, before && before.parentNode === host ? before : null);
+}
 addEventListener('gamepadconnected', (e) => {
   if (PAD.i < 0) PAD.i = e.gamepad.index; padSeen();
   addFeed('🎮 comando ' + (padIsPS(e.gamepad.id) ? 'PlayStation' : 'Xbox') + ' ligado');
@@ -11595,7 +11498,7 @@ addEventListener('gamepaddisconnected', (e) => {
 addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
 addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
 function padTargets() { // o que se pode escolher no ecrã aberto
-  return [...document.querySelectorAll(!ovQuit.hidden ? '#ovQuit button' : '.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
+  return [...document.querySelectorAll(!ovQuit.hidden ? '#ovQuit button' : KB.open ? '#ovKeys button:not([disabled])' : '.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
 }
 function padFocus(el) {
   if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
@@ -11643,8 +11546,12 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
   if (!g || !g.connected) { g = null; for (const p of pads) if (p && p.connected) { g = p; PAD.i = p.index; break; } }
   if (!g) return;
   PAD.ps = padIsPS(g.id);
-  const btn = g.buttons, val = (i) => (btn[i] ? btn[i].value || (btn[i].pressed ? 1 : 0) : 0), b = (i) => val(i) > 0.4;
+  const btn = g.buttons, rv = (i) => (btn[i] ? btn[i].value || (btn[i].pressed ? 1 : 0) : 0), rb = (i) => rv(i) > 0.4;
+  const rprev = PAD.rprev, hitR = (i) => rb(i) && !rprev[i]; // botões físicos: menus (A escolhe, B volta, sempre)
+  const M = KB.pad, val = (i) => rv(M && i < 16 ? M[i] : i), b = (i) => val(i) > 0.4; // botões lógicos: o jogador pode trocá-los (Teclas e comando)
   const prev = PAD.prev, hit = (i) => b(i) && !prev[i];
+  const done = () => { for (let i = 0; i < btn.length; i++) { prev[i] = b(i); rprev[i] = rb(i); } };
+  if (KB.open && KB.padWait >= 0) { kbPadPoll(g); done(); return; } // ecrã das teclas à espera de um botão
   const [lx, ly] = padStick(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = padStick(g.axes[2] || 0, g.axes[3] || 0);
   let used = lx || ly || rx || ry; for (let i = 0; i < btn.length; i++) if (b(i)) used = true;
   if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; padSeen(); } active(); }
@@ -11696,9 +11603,9 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     else if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
       if (hit(0) || hit(15)) padTap('Space'); if (hit(14)) padTap('ArrowLeft');
       if (hit(1) || hit(9)) padTap('Escape');
-    } else { if (MENU.open) PAD.inMenu = true; padMenu(g, hit, dt); }
+    } else { if (MENU.open) PAD.inMenu = true; padMenu(g, hitR, dt); }
   }
-  for (let i = 0; i < btn.length; i++) prev[i] = b(i);
+  done();
 }
 
 // ================= MUSEU DOS CRÉDITOS (easter egg: botão CRÉDITOS do menu) =================
@@ -12016,9 +11923,9 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   staBar.style.width = (P.sta * 100).toFixed(0) + '%'; staEl.className = P.staLock ? 'lock' : P.sta >= 1 ? 'full' : '';
   lockHint.hidden = locked || IS_TOUCH_ACTIVE || PAD.on || elapsed - P.t0 > 8;
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
-    ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nS no mínimo: travões/aerofreio\nRato ou Espaço/C: subir/descer\n')
-      + (CHIP.spec.retract ? 'R trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./E ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : '') + (CHIP.spec.abil ? '\nQ ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\nB bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
-    : 'WASD mover · Espaço saltar\nShift correr · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · R recarregar\n3 faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + '3 faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? 'Q ou clique na roda: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · B armas' : '') + '\nF lanterna | N visão noturna\nF avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
+    ? (CHIP.spec.heli ? K('KeyW') + '/' + K('KeyS') + ' frente/trás · ' + K('KeyA') + '/' + K('KeyD') + ' lados\n' + K('Space') + '/' + K('KeyC') + ' ou rato: subir/descer\nRato vira · paras = pairas\n' : K('KeyW') + '/' + K('KeyS') + ' motor · ' + K('KeyA') + '/' + K('KeyD') + ' leme' + (CHIP.spec.fm.ab ? '\n' + K('ShiftLeft') + ' pós-combustão' : '') + '\n' + K('KeyS') + ' no mínimo: travões/aerofreio\nRato ou ' + K('Space') + '/' + K('KeyC') + ': subir/descer\n')
+      + (CHIP.spec.retract ? K('KeyR') + ' trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./' + K('KeyE') + ' ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : '') + (CHIP.spec.abil ? '\n' + K('KeyQ') + ' ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\n' + K('KeyB') + ' bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : K('KeyF') + ' sair (no ar: paraquedas)') + '\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda'
+    : kbMove() + ' mover · ' + K('Space') + ' saltar\n' + K('ShiftLeft') + ' correr · ' + K('KeyC') + ' agachar\n' + K('KeyZ') + ' deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · ' + K('Digit1') + ' arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · ' + K('KeyR') + ' recarregar\n' + K('Digit3') + ' faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + K('Digit3') + ' faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? K('KeyQ') + ' ou clique na roda: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · ' + K('KeyB') + ' armas' : '') + '\n' + K('KeyF') + ' lanterna | ' + K('KeyN') + ' visão noturna\n' + K('KeyF') + ' avião (perto dele)\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
@@ -12079,7 +11986,6 @@ function walk(dt) {
   const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd * BON.spd;
   let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;
   sporeTick(dt);
-  if (P.hemo) { if (!(P.hp > 0)) P.hemo = false; else if ((P.hemoT = (P.hemoT || 0) + dt) >= 1) { P.hemoT = 0; hurt(HEMO_DPS, 0, P.hemoSrc || { name: 'a HEMORRAGIA', bi: -1 }); } } // só um medkit a fecha
   if (P.bleed > 0) { P.bleed -= dt; if ((P.bleedT = (P.bleedT || 0) + dt) >= 1) { P.bleedT = 0; hurt(modOf().bleed || 1.5, 0, P.bleedSrc); } } // a sangrar
   if (P.web > 0) { P.web -= dt; wx *= 0.18; wz *= 0.18; input.jump = false; } // preso numa teia
   else if (P.pois > 0) { P.pois -= dt; wx *= modOf().slow || 1; wz *= modOf().slow || 1; } // envenenado

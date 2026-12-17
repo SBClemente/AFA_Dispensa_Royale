@@ -191,15 +191,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #kcVig{position:fixed;inset:0;background:radial-gradient(transparent 45%,rgba(90,0,0,.55));pointer-events:none}
 #specTxt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;font-weight:bold;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #9fd27a;color:#dfe;pointer-events:none;white-space:nowrap}
 /* ---- menu: entrada (conta) e lobby em painéis ---- */
-#ovStart,#ovWard,#ovSet{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
+#ovStart,#ovWard,#ovSet,#ovKeys{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
 #ovStart{justify-content:flex-start;gap:14px;padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
-#ovStart button,#ovWard button,#ovSet button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
-#ovStart button:hover,#ovWard button:hover,#ovSet button:hover{border-color:#5d6a85}
+#ovStart button,#ovWard button,#ovSet button,#ovKeys button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
+#ovStart button:hover,#ovWard button:hover,#ovSet button:hover,#ovKeys button:hover{border-color:#5d6a85}
 .ov button:focus-visible,.ov input:focus-visible,.ov select:focus-visible{outline:2px solid #ffd23a;outline-offset:2px}
 .ov .padf{outline:3px solid #ffd23a;outline-offset:3px} /* comando: o que está selecionado com o D-pad */
 .padset{display:flex;align-items:center;gap:8px;min-height:28px;font:14px system-ui,"Segoe UI",Roboto,sans-serif}.padset[hidden]{display:none}.padset input{width:20px;height:20px;accent-color:#ffd23a}
 #ovStart button:disabled{opacity:.45;cursor:default}
-#ovStart button.pri,#ovSet button.pri{background:var(--y);border-color:var(--y);color:#17130a}
+#ovStart button.pri,#ovSet button.pri,#ovKeys button.pri{background:var(--y);border-color:var(--y);color:#17130a}
 #ovStart button.ghost{background:transparent;color:var(--mut)}
 #ovStart input,#ovStart select,#ovSet input[type=text],#ovSet input[type=password]{font:15px system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;user-select:text;-webkit-user-select:text}
 #topBar{width:100%;max-width:1060px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -319,6 +319,20 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #wardGrid .sw{display:flex;gap:4px}#wardGrid .sw i{width:18px;height:8px;border-radius:3px}
 #ovSet .panel{width:min(94vw,460px);display:flex;flex-direction:column;gap:14px;font-size:14px}
 #ovSet p{font-size:13px;color:var(--mut)}#ovSet .row{justify-content:flex-start}#ntfyIn{flex:1;min-width:150px}
+.kbOpen[hidden]{display:none}#ovSet .kbOpen{align-self:flex-start}
+#ovKeys{justify-content:flex-start;background:rgba(8,10,16,.97);z-index:30}
+#ovKeys h1{font:700 22px system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-shadow:none;color:var(--tx)}
+#ovKeys .panel{width:min(94vw,560px);display:flex;flex-direction:column;gap:4px;font-size:14px}
+#ovKeys p{font-size:13px;color:var(--mut);margin:2px 0 6px}#ovKeys h2{font-size:16px;margin:14px 0 2px;color:var(--y)}
+#ovKeys h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:10px 0 2px}
+#ovKeys .kbRow{display:grid;grid-template-columns:1fr 92px 92px;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--ln)}
+#kbPad .kbRow{grid-template-columns:1fr 92px}
+#ovKeys .kbRow small{color:var(--mut);font-size:12px}
+#ovKeys button.kbKey{padding:6px 4px;font:700 13px/1.2 ui-monospace,Consolas,monospace;text-align:center;background:#0c0f16}
+#ovKeys button.kbKey.none{color:var(--mut);font-weight:400}#ovKeys button.kbKey.wait{border-color:var(--y);color:var(--y)}
+#ovKeys button.kbKey:disabled{opacity:.45;cursor:default}
+#kbMsg{min-height:18px;color:var(--y);font-size:13px}
+#ovKeys .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 /* ---- telemóvel (client/mobile.js): área visível, margens da notch, ecrãs baixos e botões táteis ---- */
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 html,body{overscroll-behavior:none}
@@ -638,6 +652,13 @@ html,body{overscroll-behavior:none}
     <div class="row"><button id="btnPin" class="pri">Mudar PIN</button><button id="btnCode">Novo código de recuperação</button><button id="btnOut">Sair dos outros aparelhos</button></div><div id="secMsg" role="status"></div></div>
   <div id="ntfyBox"><b>Convites no telemóvel (opcional)</b><p>Instala a app ntfy, subscreve um tópico com um nome difícil de adivinhar e escreve-o aqui. Quem souber o tópico consegue ler os avisos.</p><div class="row"><input id="ntfyIn" type="text" maxlength="80" placeholder="tópico ntfy" aria-label="Tópico ntfy" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="btnNtfy" class="pri">Guardar</button></div></div>
 </div><button id="btnSetClose">Fechar</button></div>
+<div id="ovKeys" class="ov" role="dialog" aria-modal="true" aria-labelledby="kbT" hidden><h1 id="kbT">Teclas e comando</h1><div class="panel">
+  <p>Clica numa tecla da lista e carrega na que queres usar. Se ela já fizer outra coisa, as duas trocam. A segunda coluna é uma tecla extra (opcional).</p>
+  <div id="kbMsg" role="status"></div>
+  <h2>Teclado e rato</h2><div id="kbList"></div>
+  <p>Fixos: rato ou setas para olhar, clique para disparar, botão direito para a mira, roda para trocar de arma, clique na roda para o escudo no RAID, Esc para a pausa. Os números escolhem sempre no menu de armas e nos bónus.</p>
+  <h2>Comando</h2><p id="kbPadNote"></p><div id="kbPad"></div>
+</div><div class="row"><button id="kbReset">Repor predefinições</button><button id="kbClose" class="pri">Fechar</button></div></div>
 <div id="ovCode" class="ov" hidden><h1>CÓDIGO DE RECUPERAÇÃO</h1><p>Guarda-o agora: não volta a aparecer. Se perderes o PIN, é com ele que recuperas a conta. Não o mostres a ninguém.</p><div id="codeTxt"></div><div class="row"><button id="btnCodeCopy">COPIAR</button><button id="btnCodeFile">GUARDAR FICHEIRO</button><button id="btnCodeOk">JÁ O GUARDEI</button></div></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Voz <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>

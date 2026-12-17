@@ -2842,6 +2842,109 @@ function khSet(on) { // ajuda dos controlos no ecrã: tecla H ou a opção na pa
   KH.off = !on; KH.txt = null; if (KH.box) KH.box.checked = on;
   try { localStorage.setItem('dr_keys', KH.off ? '0' : '1'); } catch (er) { /* ignora */ }
 }
+// ================= TECLAS CONFIGURÁVEIS (teclado, botões laterais do rato e comando) =================
+// O jogo continua a ouvir as teclas de origem (e.code). Aqui, na fase de captura e antes de todos os outros listeners,
+// a tecla que o jogador escolheu para uma ação vira a tecla de origem dessa ação (keydown/keyup sintéticos, como faz o comando)
+// e a tecla de origem que ficou sem ação deixa de fazer o que fazia. Com as predefinições nada muda.
+// Guardado em localStorage (dr_teclas) e no perfil da conta (prefs.keys / prefs.pad), para seguir o jogador entre aparelhos.
+const KB_ACT = [ // c = tecla de origem (a que o jogo ouve) · n = nome · d = teclas predefinidas · g = grupo · a = no avião
+  { c: 'KeyW', n: 'Andar para a frente', d: ['KeyW'], g: 'Movimento', a: 'mais motor' },
+  { c: 'KeyS', n: 'Andar para trás', d: ['KeyS'], g: 'Movimento', a: 'menos motor e travões' },
+  { c: 'KeyA', n: 'Andar para a esquerda', d: ['KeyA'], g: 'Movimento', a: 'leme' },
+  { c: 'KeyD', n: 'Andar para a direita', d: ['KeyD'], g: 'Movimento', a: 'leme' },
+  { c: 'Space', n: 'Saltar', d: ['Space'], g: 'Movimento', a: 'subir' },
+  { c: 'ShiftLeft', n: 'Correr', d: ['ShiftLeft'], g: 'Movimento', a: 'pós-combustão' },
+  { c: 'KeyC', n: 'Agachar', d: ['KeyC', 'ControlLeft'], g: 'Movimento', a: 'descer' },
+  { c: 'KeyZ', n: 'Deitar / levantar', d: ['KeyZ', 'KeyX'], g: 'Movimento' },
+  { c: 'KeyR', n: 'Recarregar', d: ['KeyR'], g: 'Combate', a: 'trem de aterragem' },
+  { c: 'Digit1', n: 'Voltar à arma (com ela na mão: recarregar)', d: ['Digit1'], g: 'Combate' },
+  { c: 'Digit2', n: 'Trocar de arma', d: ['Digit2'], g: 'Combate' },
+  { c: 'Digit3', n: 'Faca', d: ['Digit3'], g: 'Combate' },
+  { c: 'KeyB', n: 'Menu de armas', d: ['KeyB'], g: 'Combate', a: 'bomba' },
+  { c: 'KeyQ', n: 'Escudo (RAID)', d: ['KeyQ'], g: 'Combate', a: 'flares' },
+  { c: 'KeyE', n: 'Arma secundária do avião', d: ['KeyE'], g: 'Combate' },
+  { c: 'KeyF', n: 'Lanterna / entrar no avião', d: ['KeyF'], g: 'Outros', a: 'sair' },
+  { c: 'KeyN', n: 'Visão noturna', d: ['KeyN'], g: 'Outros' },
+  { c: 'Tab', n: 'Quadro de pontos', d: ['Tab'], g: 'Outros' },
+  { c: 'KeyM', n: 'Micro ligado / mudo', d: ['KeyM'], g: 'Outros' },
+  { c: 'KeyH', n: 'Mostrar / esconder a ajuda', d: ['KeyH'], g: 'Outros' },
+  { c: 'KeyJ', n: 'Aceitar convite', d: ['KeyJ'], g: 'Outros' }
+];
+const KB_ALIAS = { ShiftRight: 'ShiftLeft', ControlRight: 'ControlLeft', Numpad1: 'Digit1', Numpad2: 'Digit2', Numpad3: 'Digit3' }; // teclas gémeas
+const KB_NO = new Set(['Escape', 'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'ContextMenu', 'F5', 'F11', 'F12']); // não se podem escolher
+const KB_CODE = /^[A-Za-z0-9]{1,24}$/;
+const KB = { bind: {}, nat: {}, map: {}, pad: null, sent: {}, lay: null, wait: null, padWait: -1, open: false };
+for (const A of KB_ACT) for (const k of A.d) KB.nat[k] = A.c;
+function kbDefaults() { const b = {}; for (const A of KB_ACT) b[A.c] = [A.d[0] || '', A.d[1] || '']; return b; }
+function kbPadOk(p) { return Array.isArray(p) && p.length === 16 && p.every((x) => Number.isInteger(x) && x >= 0 && x < 16) && new Set(p).size === 16; }
+function kbApply(keys, pad) { // keys: só as ações mudadas ({ KeyR: ['KeyT', ''] }); pad: 16 índices (botão lógico -> botão físico) ou null
+  const b = kbDefaults(), used = new Set();
+  if (keys && typeof keys === 'object') for (const A of KB_ACT) {
+    const v = keys[A.c]; if (!Array.isArray(v)) continue;
+    b[A.c] = [0, 1].map((i) => (typeof v[i] === 'string' && KB_CODE.test(v[i]) && !KB_NO.has(v[i]) ? v[i] : ''));
+  }
+  for (const A of KB_ACT) b[A.c] = b[A.c].map((k) => (k && !used.has(k) ? (used.add(k), k) : '')); // a mesma tecla nunca fica em duas ações
+  KB.bind = b; KB.map = {};
+  for (const c in b) for (const k of b[c]) if (k) KB.map[k] = c;
+  KB.pad = kbPadOk(pad) && pad.some((x, i) => x !== i) ? pad.slice() : null;
+  if (typeof KH !== 'undefined') KH.txt = null;
+}
+function kbDiff() { // o que difere das predefinições (é isto que se guarda)
+  const d = kbDefaults(), o = {};
+  for (const c in KB.bind) if (KB.bind[c][0] !== d[c][0] || KB.bind[c][1] !== d[c][1]) o[c] = KB.bind[c].slice();
+  return o;
+}
+function kbSave(sync) {
+  const keys = kbDiff();
+  try { if (Object.keys(keys).length || KB.pad) localStorage.setItem('dr_teclas', JSON.stringify({ keys, pad: KB.pad })); else localStorage.removeItem('dr_teclas'); } catch (e) { /* ignora */ }
+  if (sync !== false && typeof prefsChanged === 'function') prefsChanged();
+}
+try { const s = JSON.parse(localStorage.getItem('dr_teclas') || 'null'); kbApply(s && s.keys, s && s.pad); } catch (e) { kbApply(null, null); }
+if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then((m) => { KB.lay = m; if (typeof KH !== 'undefined') KH.txt = null; }).catch(() => {}); // nomes certos em AZERTY, PT, etc.
+const KB_NAME = { Space: 'Espaço', ShiftLeft: 'Shift', ShiftRight: 'Shift dir.', ControlLeft: 'Ctrl', ControlRight: 'Ctrl dir.', AltLeft: 'Alt', AltRight: 'AltGr', Tab: 'Tab', CapsLock: 'Caps Lock', Enter: 'Enter', NumpadEnter: 'Enter (num.)', Backspace: '⌫', Delete: 'Delete', Insert: 'Insert', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Mouse3: 'Rato 4', Mouse4: 'Rato 5' };
+function kbLabel(k) {
+  if (!k) return '—'; if (KB_NAME[k]) return KB_NAME[k];
+  const l = KB.lay && KB.lay.get(k); if (l && l.trim()) return l.toUpperCase();
+  let m; if ((m = /^Key([A-Z])$/.exec(k)) || (m = /^Digit(\d)$/.exec(k))) return m[1];
+  if ((m = /^Numpad(.+)$/.exec(k))) return 'Num ' + m[1];
+  return k;
+}
+function kbMove() { const m = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(K); return m.every((x) => x.length === 1) ? m.join('') : m.join('/'); } // WASD (ou ZQSD, ou as setas…)
+function K(c) { const b = KB.bind[c] || []; return b.filter(Boolean).map(kbLabel).join('/') || '—'; } // nome da(s) tecla(s) de uma ação, para os textos de ajuda
+function kbTarget(k) { // ação que esta tecla faz agora
+  if (KB.map[k]) return KB.map[k];
+  const a = KB_ALIAS[k]; return a && KB.map[a] && KB.map[a] === KB.nat[a] ? KB.map[a] : undefined; // gémea (Shift dir., Ctrl dir., teclado numérico) segue a original
+}
+function kbKey(code) { return code === 'Space' ? ' ' : code === 'ShiftLeft' ? 'Shift' : code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : code; }
+function kbSend(code, down, t, rep) { (t && t.dispatchEvent ? t : document.body || document).dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: kbKey(code), repeat: !!rep, bubbles: true, cancelable: true })); }
+function kbTyping(t) { return t && (t.tagName === 'TEXTAREA' || t.isContentEditable || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit)$/.test(t.type))); }
+function kbPick() { return (typeof MENU !== 'undefined' && MENU.open) || (typeof BONP !== 'undefined' && BONP.open) || (typeof AIR !== 'undefined' && AIR.open); } // painéis que escolhem com os números
+function kbRoute(k, down, e) { // devolve true se a tecla foi tratada aqui (trocada ou bloqueada)
+  if (!down) { if (!(k in KB.sent)) return false; const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false, e.target); return true; }
+  const n = KB.nat[k] || KB.nat[KB_ALIAS[k]], t = kbTarget(k);
+  if (t === n || (kbPick() && /^(Digit|Numpad)\d$|^Minus$|^NumpadSubtract$/.test(k))) return false; // igual ao de origem, ou a escolher num painel
+  KB.sent[k] = t || ''; if (t) kbSend(t, true, e.target, e.repeat);
+  return true;
+}
+function kbKeyEv(e) {
+  if (KB.open) { kbUiKey(e); return; } // ecrã das teclas aberto: é ele que recebe tudo (também o Esc sintético do comando)
+  if (!e.isTrusted || kbTyping(e.target)) return;
+  if (kbRoute(e.code, e.type === 'keydown', e)) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (typeof PAD !== 'undefined') PAD.on = false; // teclado de verdade: ajuda no modo PC
+  }
+}
+addEventListener('keydown', kbKeyEv, true); addEventListener('keyup', kbKeyEv, true);
+function kbMouseEv(e) { // botões laterais do rato (4 e 5) também se podem escolher
+  if (!e.isTrusted || (e.button !== 3 && e.button !== 4)) return;
+  const k = 'Mouse' + e.button;
+  if (KB.open && KB.wait && e.type === 'mousedown') { e.preventDefault(); e.stopImmediatePropagation(); kbAssign(k); return; }
+  if (KB.open) return;
+  if (e.type === 'mousedown' ? kbRoute(k, true, e) : e.type === 'mouseup' ? kbRoute(k, false, e) : !!kbTarget(k)) { e.preventDefault(); e.stopImmediatePropagation(); } // auxclick: não volta à página anterior
+}
+for (const ev of ['mousedown', 'mouseup', 'auxclick']) addEventListener(ev, kbMouseEv, true);
+addEventListener('blur', () => { for (const k in KB.sent) { const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false); } });
+
 const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
@@ -3003,7 +3106,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { if (!NET.on) { lightSet(true, true); LIGHT.next = 0; P.fl = P.nv = false; mkReset((Math.random() * 1e9) | 0); } resetWorld(); P.awpN = 0; resetPlayer(); P.kills = 0; if (P.awp) dropAWP(); } // offline: medkits noutros sítios a cada ronda
-function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit']) $(id).hidden = true; AIR.open = false; }
+function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit', 'ovKeys']) $(id).hidden = true; KB.open = false; AIR.open = false; }
 function startPlay() {
   SFX.init(); hideOverlays(); musicStop();
   $('hud').hidden = false; $('hud').classList.remove('nobody'); specEl.hidden = true; touchLayer.hidden = !IS_TOUCH_ACTIVE;
@@ -5765,7 +5868,7 @@ function chipFly(dt) {
         const d = 12 + 30 * Math.max(0, -_vw.y - 0.85); addFeed('aterragem dura!'); chipDamage(d); if (C.state !== 'flying') return;
         C.spd *= 0.5; C.hv.multiplyScalar(0.5);
       } else if (!C.ground && S.retract && C.gp < 0.6 && (C.spd > 0.25 || _vw.y < -0.3)) { // aterragem de barriga
-        addFeed('aterragem de barriga! baixa o trem (R)'); chipDamage(6 + 16 * Math.min(1, C.spd / S.vmax) + 10 * Math.max(0, -_vw.y - 0.3)); if (C.state !== 'flying') return;
+        addFeed('aterragem de barriga! baixa o trem (' + K('KeyR') + ')'); chipDamage(6 + 16 * Math.min(1, C.spd / S.vmax) + 10 * Math.max(0, -_vw.y - 0.3)); if (C.state !== 'flying') return;
         C.spd *= 0.6; C.hv.multiplyScalar(0.4);
       }
       chip.position.y = fl + GEAR; C.ground = true; C.sink = 0; if (C.pitch < 0) C.pitch = 0;
@@ -8953,7 +9056,7 @@ function voiceMic() { // pede o micro uma vez; sem micro / sem permissão / HTTP
 }
 function micHUD() {
   micEl.hidden = !NET.on || !VOICE.ok;
-  micEl.textContent = !VOICE.mic ? '🎙 SEM MICRO' : VOICE.muted ? '🎙 MUDO (M)' : '🎙 MICRO (M)';
+  micEl.textContent = !VOICE.mic ? '🎙 SEM MICRO' : VOICE.muted ? '🎙 MUDO (' + K('KeyM') + ')' : '🎙 MICRO (' + K('KeyM') + ')';
   micEl.className = !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : '';
 }
 addEventListener('keydown', (e) => {
@@ -9338,7 +9441,8 @@ function acctIn(m) { // conta validada pelo servidor: abre o menu
   setOutfit(m.outfit);
   const p = m.prefs || {}; ACC.quiet = true; // aplica as preferências guardadas pelos próprios sliders
   for (const [el, v] of [[document.querySelector('.sensIn'), p.sens], [$('volSfx'), p.sfx], [$('volChat'), p.chat]]) if (typeof v === 'number') { el.value = String(v); el.dispatchEvent(new Event('input')); }
-  ACC.quiet = false; if (m.created) prefsChanged();
+  if (p.keys || p.pad) { kbApply(p.keys, p.pad); kbSave(false); if (KB.open) kbRender(); } // teclas guardadas na conta (vêm de outro aparelho)
+  ACC.quiet = false; if (m.created || ((!p.keys && !p.pad) && (Object.keys(kbDiff()).length || KB.pad))) prefsChanged(); // teclas só deste aparelho: passam para a conta
   acctMsg(''); $('nameIn').value = ACC.me.name; try { localStorage.setItem('dr_name', ACC.me.name); } catch (e) { /* ignora */ }
   if (m.created) toast('Conta criada.'); else if (m.recovered) toast('Conta recuperada. O código antigo já não serve.');
   gateMode(false); renderLobby(); secBar();
@@ -9389,7 +9493,7 @@ function secInit() {
 }
 function prefsChanged() { // junta as alterações dos sliders e manda uma vez
   if (ACC.quiet || !ACC.me) return;
-  clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat }); }, 500);
+  clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat, keys: kbDiff(), pad: KB.pad }); }, 500);
 }
 function renderAcct() {
   const me = ACC.me; if (!me) return;
@@ -9758,7 +9862,7 @@ function inviteIn(m) { // convite recebido: no menu ou a meio de um jogo
   const from = cleanName(m.from), mode = MODE_TXT[m.mode] || 'RAID';
   if (lastInv) lastInv.el.remove();
   const d = toast(from + ' convidou-te para jogar ' + mode + ' na sala "' + cleanTxt(m.name, 16) + '".', 'inv', 45), row = el('div', 'row');
-  const yes = el('button', 'pri', 'ACEITAR E ENTRAR' + (IS_TOUCH ? '' : ' (J)')), no = el('button', '', 'Agora não');
+  const yes = el('button', 'pri', 'ACEITAR E ENTRAR' + (IS_TOUCH ? '' : ' (' + K('KeyJ') + ')')), no = el('button', '', 'Agora não');
   const inv = { el: d, go() { d.remove(); lastInv = null; NET.auto = true; netRaw({ t: 'join', room: m.room | 0, from: m.key }); } };
   yes.addEventListener('click', inv.go); no.addEventListener('click', () => { d.remove(); if (lastInv === inv) lastInv = null; });
   row.append(yes, no); d.appendChild(row); lastInv = inv;
@@ -10017,7 +10121,7 @@ function updateSpec(dt) {
 // exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
 // Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
 // 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
-const PAD = { i: -1, on: false, ps: false, prev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [] };
+const PAD = { i: -1, on: false, ps: false, prev: [], rprev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [] };
 try { PAD.aim = localStorage.getItem('dr_padaim') !== '0'; } catch (e) { /* ignora */ }
 const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
 function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
@@ -10041,9 +10145,9 @@ function padStick(x, y) { // zona morta radial e curva suave (mais precisão per
   const m = Math.hypot(x, y); if (m < PAD_DZ) return [0, 0];
   const k = Math.min(1, (m - PAD_DZ) / (1 - PAD_DZ)); return [x / m * k, y / m * k];
 }
-function padNames() {
-  return PAD.ps ? { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', ls: 'L3', rs: 'R3', view: 'SHARE', menu: 'OPTIONS' }
-    : { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'LS', rs: 'RS', view: 'VIEW', menu: 'MENU' };
+function padNames() { // nome do botão físico que faz cada função (o jogador pode trocá-los em Teclas e comando)
+  const N = KB_PADN[PAD.ps ? 'ps' : 'x'], n = (i) => N[kbPadPhys(i)];
+  return { a: n(0), b: n(1), x: n(2), y: n(3), lb: n(4), rb: n(5), lt: n(6), rt: n(7), view: n(8), menu: n(9), ls: n(10), rs: n(11), du: n(12), dd: n(13), dl: n(14), dr: n(15) };
 }
 function padHelp() { // texto de ajuda (H) quando se joga com o comando
   const n = padNames();
@@ -10051,17 +10155,17 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
     const S = CHIP.spec;
     return (S.heli ? 'Analógico esq.: frente/trás/lados\nAnalógico dir.: virar · ' + n.a + '/' + n.b + ' subir/descer\n'
       : 'Analógico esq.: ↕ motor · ↔ leme\nAnalógico dir.: apontar o avião\n' + n.a + '/' + n.b + ' subir/descer' + (S.fm.ab ? '\n' + n.lb + ' pós-combustão' : '') + '\n')
-      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n← bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
-      + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+      + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n' + n.dl + ' bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
+      + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
-  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ↓ escudo' : ' ou ↓ deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : ' ou ' + n.dd + ' deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
-    + (isGun() ? '' : '→ trocar de arma · ← menu de armas\n')
-    + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' lanterna ou avião (perto dele)\n' + n.view + ' quadro · ↑ micro · ' + n.menu + ' pausa\nH esconder ajuda';
+    + (isGun() ? '' : n.dr + ' trocar de arma · ' + n.dl + ' menu de armas\n')
+    + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' lanterna ou avião (perto dele)\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
 }
 { // pausa: mostrar/esconder a ajuda dos controlos (o mesmo que a tecla H), para quem joga com comando
   const l = document.createElement('label'), c = document.createElement('input'), host = $('ovPause'), before = $('pauseNote');
-  l.className = 'padset'; l.hidden = IS_TOUCH; c.type = 'checkbox'; c.checked = !KH.off; l.append(c, 'Mostrar os controlos no ecrã (H)');
+  l.className = 'padset'; l.hidden = IS_TOUCH; c.type = 'checkbox'; c.checked = !KH.off; l.append(c, 'Mostrar os controlos no ecrã');
   c.addEventListener('change', () => khSet(c.checked)); KH.box = c;
   if (host) host.insertBefore(l, before && before.parentNode === host ? before : null);
 }
@@ -10071,7 +10175,93 @@ for (const [host, before] of [[$('ovSet').querySelector('.panel'), null], [$('ov
   c.addEventListener('change', () => { PAD.aim = c.checked; for (const o of PAD.opts) o.firstChild.checked = PAD.aim; try { localStorage.setItem('dr_padaim', PAD.aim ? '1' : '0'); } catch (er) { /* ignora */ } });
   if (host) { host.insertBefore(l, before && before.parentNode === host ? before : null); PAD.opts.push(l); }
 }
-function padSeen() { for (const o of PAD.opts) o.hidden = false; }
+function padSeen() { for (const o of PAD.opts) o.hidden = false; for (const b of document.querySelectorAll('.kbOpen')) b.hidden = false; }
+// ---- ecrã "Teclas e comando" (Definições e Pausa): cada jogador escolhe as suas teclas e os botões do comando ----
+const KB_PAD = [ // botão lógico (o que o jogo usa) -> o que faz
+  'Saltar · avião: subir', 'Agachar · avião: descer', 'Lanterna / entrar e sair do avião', 'Arma ou faca · avião: flares',
+  'Correr · avião: pós-combustão', 'Recarregar · avião: trem', 'Mira · avião: arma secundária', 'Disparar',
+  'Quadro de pontos', 'Pausa', 'Correr (premir o analógico esq.)', 'Deitar (premir o analógico dir.)',
+  'Micro', 'Deitar · RAID: escudo', 'Menu de armas · avião: bomba', 'Trocar de arma'
+];
+const KB_PADN = { x: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'VIEW', 'MENU', 'LS', 'RS', '↑', '↓', '←', '→'], ps: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'SHARE', 'OPTIONS', 'L3', 'R3', '↑', '↓', '←', '→'] };
+function kbPadPhys(i) { return KB.pad ? KB.pad[i] : i; } // botão lógico -> botão físico
+function kbPadName(phys) { return KB_PADN[PAD.ps ? 'ps' : 'x'][phys] || '?'; }
+function kbPadBtn(phys) { return (phys >= 12 ? 'Cruz ' : '') + kbPadName(phys); } // no ecrã: "Cruz ↑" lê-se melhor do que só a seta
+function kbMsg(t) { $('kbMsg').textContent = t || ''; }
+function kbRender() {
+  const list = $('kbList'), pl = $('kbPad'); list.textContent = ''; pl.textContent = '';
+  let g = '';
+  KB_ACT.forEach((A) => {
+    if (A.g !== g) { g = A.g; list.appendChild(el('h3', '', g)); }
+    const row = el('div', 'kbRow'), name = el('span', '', A.n); if (A.a) name.appendChild(el('small', '', ' · avião: ' + A.a));
+    row.appendChild(name);
+    for (const s of [0, 1]) {
+      const k = KB.bind[A.c][s], w = KB.wait && KB.wait.c === A.c && KB.wait.s === s;
+      const b = el('button', 'kbKey' + (w ? ' wait' : '') + (k ? '' : ' none'), w ? '…' : k ? kbLabel(k) : s ? '+' : '—');
+      b.title = s ? 'Tecla extra' : 'Tecla principal';
+      b.addEventListener('click', () => { KB.wait = { c: A.c, s }; KB.padWait = -1; kbMsg('Carrega na nova tecla para "' + A.n + '" (ou num botão lateral do rato). Esc cancela, ⌫ apaga.'); kbRender(); });
+      row.appendChild(b);
+    }
+    list.appendChild(row);
+  });
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : [];
+  $('kbPadNote').textContent = pads.length ? 'Clica num botão da lista e carrega no botão do comando que queres usar. Se já fizer outra coisa, os dois trocam.' : 'Liga um comando (Xbox ou PlayStation) e carrega num botão dele para o poderes configurar.';
+  KB_PAD.forEach((t, i) => {
+    const row = el('div', 'kbRow'), w = KB.padWait === i;
+    row.appendChild(el('span', '', t));
+    const b = el('button', 'kbKey' + (w ? ' wait' : ''), w ? '…' : kbPadBtn(kbPadPhys(i)));
+    b.disabled = !pads.length;
+    b.addEventListener('click', () => { KB.padWait = i; KB.wait = null; KB.padArm = false; kbMsg('Carrega no botão do comando para "' + t + '". Esc cancela.'); kbRender(); });
+    row.appendChild(b); pl.appendChild(row);
+  });
+}
+function kbAssign(k) { // tecla nova para a ação em espera; se já estava noutra ação, as duas trocam
+  const w = KB.wait; if (!w) return;
+  KB.wait = null;
+  if (KB_NO.has(k)) { kbMsg('A tecla ' + kbLabel(k) + ' não se pode usar.'); kbRender(); return; }
+  const old = KB.bind[w.c][w.s];
+  let swap = '';
+  for (const c in KB.bind) for (const s of [0, 1]) if (KB.bind[c][s] === k && !(c === w.c && s === w.s)) {
+    KB.bind[c][s] = c === w.c ? '' : old; // na mesma ação não duplica
+    if (c !== w.c) swap = KB_ACT.find((A) => A.c === c).n;
+  }
+  KB.bind[w.c][w.s] = k;
+  kbApply(kbDiff(), KB.pad); kbSave();
+  const A = KB_ACT.find((x) => x.c === w.c);
+  kbMsg(kbLabel(k) + ' = ' + A.n + (swap ? '. "' + swap + '" ficou com ' + kbLabel(old) + '.' : '.'));
+  kbRender();
+}
+function kbUiKey(e) { // com o ecrã aberto, as teclas não chegam ao jogo
+  e.stopImmediatePropagation();
+  if (e.type !== 'keydown') return;
+  if (KB.wait && e.isTrusted) {
+    e.preventDefault(); if (e.repeat) return;
+    if (e.code === 'Escape') { KB.wait = null; kbMsg(''); kbRender(); }
+    else if (e.code === 'Backspace' || e.code === 'Delete') { const w = KB.wait; KB.wait = null; KB.bind[w.c][w.s] = ''; kbApply(kbDiff(), KB.pad); kbSave(); kbMsg('Sem tecla para "' + KB_ACT.find((A) => A.c === w.c).n + '".'); kbRender(); }
+    else if (e.code) kbAssign(e.code);
+    return;
+  }
+  if (e.code === 'Escape') { e.preventDefault(); if (KB.padWait >= 0) { KB.padWait = -1; kbMsg(''); kbRender(); } else kbClose(); }
+}
+function kbPadPoll(g) { // à espera de um botão do comando: primeiro larga tudo, depois o 1.º botão carregado
+  const down = [];
+  for (let i = 0; i < 16; i++) if (g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.4)) down.push(i);
+  if (!KB.padArm) { if (!down.length) KB.padArm = true; return; }
+  if (!down.length) return;
+  const i = KB.padWait, p = down[0], cur = KB.pad ? KB.pad.slice() : [...Array(16).keys()], j = cur.indexOf(p);
+  const was = cur[i]; cur[j] = was; cur[i] = p; // troca: o outro botão lógico fica com o físico antigo
+  KB.padWait = -1; kbApply(kbDiff(), cur); kbSave();
+  kbMsg(kbPadBtn(p) + ' = ' + KB_PAD[i] + (j !== i ? '. "' + KB_PAD[j] + '" ficou com ' + kbPadBtn(was) + '.' : '.'));
+  kbRender();
+}
+function kbOpen() { KB.open = true; KB.wait = null; KB.padWait = -1; kbMsg(''); kbRender(); $('ovKeys').hidden = false; if (document.exitPointerLock && locked) document.exitPointerLock(); }
+function kbClose() { KB.open = false; KB.wait = null; KB.padWait = -1; $('ovKeys').hidden = true; for (const k in keys) keys[k] = false; }
+$('kbClose').addEventListener('click', kbClose);
+$('kbReset').addEventListener('click', () => { kbApply(null, null); kbSave(); KB.wait = null; KB.padWait = -1; kbMsg('Teclas e comando repostos.'); kbRender(); });
+for (const [host, before] of [[$('ovSet').querySelector('.panel'), $('secBox')], [$('ovPause'), $('btnResume')]]) { // botão nas Definições e na Pausa
+  const b = el('button', 'kbOpen', '⌨ Teclas e comando'); b.hidden = IS_TOUCH; b.addEventListener('click', kbOpen); // no telemóvel só aparece com um comando ligado
+  if (host) host.insertBefore(b, before && before.parentNode === host ? before : null);
+}
 addEventListener('gamepadconnected', (e) => {
   if (PAD.i < 0) PAD.i = e.gamepad.index; padSeen();
   addFeed('🎮 comando ' + (padIsPS(e.gamepad.id) ? 'PlayStation' : 'Xbox') + ' ligado');
@@ -10085,7 +10275,7 @@ addEventListener('gamepaddisconnected', (e) => {
 addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
 addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
 function padTargets() { // o que se pode escolher no ecrã aberto
-  return [...document.querySelectorAll(!ovQuit.hidden ? '#ovQuit button' : '.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
+  return [...document.querySelectorAll(!ovQuit.hidden ? '#ovQuit button' : KB.open ? '#ovKeys button:not([disabled])' : '.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
 }
 function padFocus(el) {
   if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
@@ -10133,8 +10323,12 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
   if (!g || !g.connected) { g = null; for (const p of pads) if (p && p.connected) { g = p; PAD.i = p.index; break; } }
   if (!g) return;
   PAD.ps = padIsPS(g.id);
-  const btn = g.buttons, val = (i) => (btn[i] ? btn[i].value || (btn[i].pressed ? 1 : 0) : 0), b = (i) => val(i) > 0.4;
+  const btn = g.buttons, rv = (i) => (btn[i] ? btn[i].value || (btn[i].pressed ? 1 : 0) : 0), rb = (i) => rv(i) > 0.4;
+  const rprev = PAD.rprev, hitR = (i) => rb(i) && !rprev[i]; // botões físicos: menus (A escolhe, B volta, sempre)
+  const M = KB.pad, val = (i) => rv(M && i < 16 ? M[i] : i), b = (i) => val(i) > 0.4; // botões lógicos: o jogador pode trocá-los (Teclas e comando)
   const prev = PAD.prev, hit = (i) => b(i) && !prev[i];
+  const done = () => { for (let i = 0; i < btn.length; i++) { prev[i] = b(i); rprev[i] = rb(i); } };
+  if (KB.open && KB.padWait >= 0) { kbPadPoll(g); done(); return; } // ecrã das teclas à espera de um botão
   const [lx, ly] = padStick(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = padStick(g.axes[2] || 0, g.axes[3] || 0);
   let used = lx || ly || rx || ry; for (let i = 0; i < btn.length; i++) if (b(i)) used = true;
   if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; padSeen(); } active(); }
@@ -10186,9 +10380,9 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     else if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
       if (hit(0) || hit(15)) padTap('Space'); if (hit(14)) padTap('ArrowLeft');
       if (hit(1) || hit(9)) padTap('Escape');
-    } else { if (MENU.open) PAD.inMenu = true; padMenu(g, hit, dt); }
+    } else { if (MENU.open) PAD.inMenu = true; padMenu(g, hitR, dt); }
   }
-  for (let i = 0; i < btn.length; i++) prev[i] = b(i);
+  done();
 }
 
 // ================= MUSEU DOS CRÉDITOS (easter egg: botão CRÉDITOS do menu) =================
@@ -10506,9 +10700,9 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   staBar.style.width = (P.sta * 100).toFixed(0) + '%'; staEl.className = P.staLock ? 'lock' : P.sta >= 1 ? 'full' : '';
   lockHint.hidden = locked || IS_TOUCH_ACTIVE || PAD.on || elapsed - P.t0 > 8;
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
-    ? (CHIP.spec.heli ? 'W/S frente/trás · A/D lados\nEspaço/C ou rato: subir/descer\nRato vira · paras = pairas\n' : 'W/S motor · A/D leme' + (CHIP.spec.fm.ab ? '\nShift pós-combustão' : '') + '\nS no mínimo: travões/aerofreio\nRato ou Espaço/C: subir/descer\n')
-      + (CHIP.spec.retract ? 'R trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./E ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : '') + (CHIP.spec.abil ? '\nQ ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\nB bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : 'F sair (no ar: paraquedas)') + '\nTab quadro · M micro · ESC pausa\nH esconder ajuda'
-    : 'WASD mover · Espaço saltar\nShift correr · C/Ctrl agachar\nZ/X deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · 1 arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · R recarregar\n3 faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + '3 faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? 'Q ou clique na roda: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · B armas' : '') + '\nF lanterna | N visão noturna\nF avião (perto dele)\nTab quadro · M micro · ESC pausa\nH esconder ajuda';
+    ? (CHIP.spec.heli ? K('KeyW') + '/' + K('KeyS') + ' frente/trás · ' + K('KeyA') + '/' + K('KeyD') + ' lados\n' + K('Space') + '/' + K('KeyC') + ' ou rato: subir/descer\nRato vira · paras = pairas\n' : K('KeyW') + '/' + K('KeyS') + ' motor · ' + K('KeyA') + '/' + K('KeyD') + ' leme' + (CHIP.spec.fm.ab ? '\n' + K('ShiftLeft') + ' pós-combustão' : '') + '\n' + K('KeyS') + ' no mínimo: travões/aerofreio\nRato ou ' + K('Space') + '/' + K('KeyC') + ': subir/descer\n')
+      + (CHIP.spec.retract ? K('KeyR') + ' trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./' + K('KeyE') + ' ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : '') + (CHIP.spec.abil ? '\n' + K('KeyQ') + ' ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\n' + K('KeyB') + ' bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : K('KeyF') + ' sair (no ar: paraquedas)') + '\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda'
+    : kbMove() + ' mover · ' + K('Space') + ' saltar\n' + K('ShiftLeft') + ' correr · ' + K('KeyC') + ' agachar\n' + K('KeyZ') + ' deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · ' + K('Digit1') + ' arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · ' + K('KeyR') + ' recarregar\n' + K('Digit3') + ' faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + K('Digit3') + ' faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? K('KeyQ') + ' ou clique na roda: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · ' + K('KeyB') + ' armas' : '') + '\n' + K('KeyF') + ' lanterna | ' + K('KeyN') + ' visão noturna\n' + K('KeyF') + ' avião (perto dele)\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
