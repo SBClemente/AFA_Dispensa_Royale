@@ -111,6 +111,7 @@ sudo ufw allow 8080/tcp
 |---|---|---|---|---|---|
 | Laser | tiro a tiro **carregado**: segura o clique até 1 s, larga e sai um feixe de 2 s que segue a mira, atravessa quem estiver no caminho e faz dano numa faixa mais larga | 30 a 110 no feixe inteiro (x3 em aviões e helicópteros) | 1 feixe de cada vez | aquece 20–45% por feixe | — |
 | AK-47 | espingarda automática 7,62×39, só miras de ferro (sem zoom) | 10 | 0,1 s | 30 | 2,4 s |
+| HK416 | espingarda automática 5,56, o par da AK-47: menos dano, mais cadência, menos recuo e mais certeira | 8 | 0,09 s | 30 | 2,0 s |
 | HK G36 | espingarda 5,56, **rajada de 3** por clique, **ótica** na asa (botão direito, zoom mais curto que a G3) | 8 | 0,065 s na rajada, 0,3 s entre rajadas | 30 | 2,1 s |
 | HK G3 | espingarda de batalha 7,62, semiautomática, **luneta** (botão direito) e a **menor dispersão** de todas | 15 | 0,1 s | 20 | 2,4 s |
 | CZ Scorpion Evo 3 | pistola-metralhadora 9 mm (perde dano ao longe) | 5,5 | 0,06 s | 30 | 1,7 s |
@@ -125,8 +126,8 @@ sudo ufw allow 8080/tcp
 - O **laser** é a arma mais eficaz contra veículos: o feixe faz o triplo do dano a aviões e helicópteros.
 
 ## Menu de armas (B)
-- Sem compras nem dinheiro: **B** abre a lista (teclas 1–9 e 0 escolhem; no telemóvel, botão 🔫 em cima) e a arma vai logo para a mão. A roda do rato passa por todas. Renasces com a última que escolheste.
-- Ordem do menu: USP, Glock 18, Mauser C96, Scorpion Evo 3, Benelli Supernova, AK-47, G36, G3, Laser, Espada longa. No Gun Race a arma vem com o nível; no Dogfight todos voam.
+- Sem compras nem dinheiro: **B** abre a lista (teclas 1–9, 0 e - escolhem; no telemóvel, botão 🔫 em cima) e a arma vai logo para a mão. A roda do rato passa por todas. Renasces com a última que escolheste.
+- Ordem do menu: USP, Glock 18, Mauser C96, Scorpion Evo 3, Benelli Supernova, AK-47, HK416, G36, G3, Laser, Espada longa. No Gun Race a arma vem com o nível; no Dogfight todos voam.
 - Recarregar a meio (R) deita fora as balas que sobravam no carregador, como numa arma a sério.
 
 ## Frota da FAP (aeronaves)
@@ -183,7 +184,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Probabilidades** (iguais nas duas caixas; dentro de cada raridade, todas as skins têm a mesma chance): Comum 55% · Invulgar 25% · Rara 13% · Épica 5,5% · Lendária 1,2% · **★ Faca 0,3%** (a mais rara). Lenda do Dragão: 0,6% por caixa; uma faca concreta (modelo + acabamento): 0,015%.
 - **Facas**: Karambit, Borboleta, Baioneta e Faca da Messe (de cozinha). Acabamentos na Esquadra: Têmpera, Teia Carmesim, Matança, Noturna. No Delírio: Fade, Doppler, Fade Mármore, Dente de Tigre, Ultravioleta. Quem não tem faca usa a **Faca de Combate** (aço) de série.
 - Abrir uma caixa mostra a fita a rodar até ao item. **O sorteio é feito no servidor** (`crypto.randomInt`), não no browser. Vender dá: Comum 8 · Invulgar 20 · Rara 50 · Épica 140 · Lendária 400 · Faca 1500 🪙.
-- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), Glock 18 (4 skins próprias), Mauser C96, Scorpion Evo, Benelli Supernova (4 skins próprias), AK-47 (herdou as da HK416), G36, G3, Laser, AWP, espada longa, escudo e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
+- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), Glock 18 (4 skins próprias), Mauser C96, Scorpion Evo, Benelli Supernova (4 skins próprias), AK-47 (4 skins próprias), HK416, G36, G3, Laser, AWP, espada longa, escudo e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
 - **Trocas**: em Trocas › Nova proposta escolhe um jogador, toca nos teus itens e nos dele (até 12 de cada lado), junta créditos e uma mensagem. Quem recebe vê um número vermelho no botão Arsenal e pode **Aceitar** ou **Recusar**; quem propôs pode **Cancelar**. Ao aceitar, o servidor volta a confirmar que os itens e os créditos ainda existem. As propostas duram 24 h e perdem-se se o servidor reiniciar (os itens nunca se perdem).
 - Fica guardado na conta (`arsenal` em `data/profiles.json`). Afinar raridades, preços e skins em `client/skins.js`; créditos e caixa grátis em `server/inventory.js` (`EARN`, `CRATE_EVERY`).
 
