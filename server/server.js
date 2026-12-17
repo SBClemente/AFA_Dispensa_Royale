@@ -33,7 +33,7 @@ const tdmSize = (m) => ([2, 3, 4, 5].includes(m.size | 0) ? m.size | 0 : 2);
 // gun race: cada abate passa para a arma seguinte (RACE em src/game.html); o último nível é a faca e quem abate com ela ganha
 const GUN_N = 10;
 // deathmatch: a aeronave da secretária é uma das 9 da frota, sorteada (nunca a mesma 2 vezes seguidas) e trocada de tempos a tempos
-const FLEET_N = 9, CT_MS = 45000;
+const FLEET_N = 10, CT_MS = 45000;
 function newCt(r) { let k; do k = Math.floor(Math.random() * FLEET_N); while (k === r.ct); r.ct = k; r.ctAt = Date.now() + CT_MS; return k; }
 const coopMax = (m) => ([1, 2, 3].includes(m.max) ? m.max : 0); // lotação pedida no co-op (0 = tanto faz)
 // altura do boneco por postura (0 de pé, 1 agachado, 2 deitado), igual a STANCE em src/game.html; folga para o arredondamento
