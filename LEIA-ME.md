@@ -236,6 +236,25 @@ systemctl --user restart dispensa    # depois de atualizar ficheiros
 tail -f logs/server.log              # ou: journalctl --user -u dispensa -f
 ```
 
+## Créditos e licença
+**Autores / DEVs** (os quatro, em pé de igualdade):
+
+| Quem | GitHub | Papel |
+| --- | --- | --- |
+| **João Teixeira** | `joaooctaviot` | Autor / Dev |
+| **Simão Clemente** | `SBClemente` | Autor / Dev |
+| **Miguel Matias** | `Miguel-Matias` | Autor / Dev |
+| **Pedro Carmo** | `Pedro14Carmo` | Autor / Dev |
+
+<sub>Conceito e protótipo inicial: João Teixeira.</sub>
+
+- **Beta testers:** João Berlim, Pedro Bernardo e João Belo.
+- **Assistência de programação:** Claude (Anthropic).
+- **Three.js r149** (MIT, © 2010-2023 three.js authors), embutido em `src/partA.html`.
+- **Chipmunk 1319 "70 Aniversário"**: pintura comemorativa recriada a partir de fotos públicas do [scramble.nl](https://www.scramble.nl/) (nenhuma foto está incluída no jogo).
+
+O jogo está licenciado sob **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.pt)**: podes partilhar e adaptar, mantendo o crédito aos quatro autores e sem fins comerciais. Texto completo em [LICENSE](LICENSE); avisos de terceiros em [NOTICE](NOTICE).
+
 ## Colaborar
 Vê o [CONTRIBUTING.md](CONTRIBUTING.md): como correr o jogo no teu PC e enviar alterações por Pull Request.
 
