@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-DI/xD3dIqjokMS5qvj5SuvHXn7AIoZyjLuqvhFlUXoo=' 'sha256-uMYND7+X4NJ11BehsTAXAtR7uqX+y8sEjTq1pVLDm9E='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-DI/xD3dIqjokMS5qvj5SuvHXn7AIoZyjLuqvhFlUXoo=' 'sha256-M9gyVDisnC9Maejwuk67ze1KmlNglw8F6Qrt0bA2HXQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="497aa8a70bcd">
+<meta name="dr-build" content="4750c94cf199">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -21,12 +21,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 [hidden]{display:none!important}
 #c{position:fixed;inset:0;width:100%;height:100%;height:100dvh;height:var(--vh,100dvh);display:block;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #hud{position:fixed;inset:0;pointer-events:none}
-#hearts{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:none}
-#heartsC{width:300px;height:30px;image-rendering:crisp-edges;image-rendering:pixelated;filter:drop-shadow(0 0 3px rgba(0,0,0,.55))}
-#hpTxt{font:bold 17px monospace;color:#fff;text-shadow:1px 1px 0 #000,0 0 4px #000;min-width:3ch}
-#hpTxt.low{color:#ff5a48}
+#hpBox{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 9px;background:rgba(0,0,0,.5);border-radius:3px;pointer-events:none;--hc:#4fd64f}
+#hpIco{font:bold 20px "Courier New",monospace;color:var(--hc);text-shadow:1px 1px 0 #000;line-height:1}
+#hpWrap{position:relative;width:240px;height:14px;border:2px solid #fff;background:#3a0808;box-shadow:0 0 0 1px #000}
+#hpWrap i{position:absolute;left:0;top:0;bottom:0;width:100%}#hpLag{background:#ffe9a0}#hpBar{background:var(--hc)}
+#hpWrap:after,#bossWrap:after,#chipWrap:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 55%),repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.55) calc(10% - 2px) 10%)}
+#hpTxt{font:bold 19px "Courier New",monospace;color:#fff;text-shadow:1px 1px 0 #000;min-width:3ch;text-align:right}
+#hpBox.hit #hpBar{background:#fff}#hpBox.low{animation:hpLow .8s ease-in-out infinite}#hpBox.low #hpTxt{color:#ff5a48}
+@keyframes hpLow{50%{background:rgba(150,0,0,.55)}}
 #feed{position:absolute;left:14px;top:132px;font-size:13px;line-height:1.4;white-space:pre;text-shadow:1px 1px 0 #000;color:#ffd23a}
-#allies{position:absolute;left:14px;top:54px;font-size:14px;line-height:1.35;white-space:pre;text-shadow:1px 1px 0 #000;color:#dfe}
+#allies:empty,#players:empty{display:none}
+#allies{position:absolute;left:12px;top:52px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:3px;font-size:14px;line-height:1.35;white-space:pre;text-shadow:1px 1px 0 #000;color:#dfe}
 #radar{position:absolute;right:12px;top:58px;width:176px;height:176px}
 #fps{position:absolute;right:10px;bottom:6px;font-size:12px;text-shadow:1px 1px 0 #000;color:#7f7}
 #keysHud{position:absolute;right:10px;bottom:24px;font-size:11px;line-height:1.45;white-space:pre;text-align:right;color:#eee;background:rgba(0,0,0,.38);padding:4px 8px;border-radius:3px;pointer-events:none;text-shadow:1px 1px 0 #000}
@@ -65,8 +70,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #board i,#tabB i{display:inline-block;width:10px;height:10px;margin-right:6px}
 #board .crown,#tabB .crown{margin-left:6px;color:#ffd23a;text-shadow:0 0 6px #ffb000}
 #board td.w,#tabB td.w{color:#ffd23a;font-weight:bold}
-#boss{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(46vw,300px);text-align:center;font-size:12px;text-shadow:1px 1px 0 #000;color:#ff9be6}
-#bossWrap{height:8px;border:1px solid #fff;background:#301028;margin-top:2px}
+#boss{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(46vw,300px);text-align:center;font-size:13px;font-weight:bold;letter-spacing:2px;text-shadow:1px 1px 0 #000;color:#ff9be6}
+#bossWrap{position:relative;height:9px;border:2px solid #fff;box-shadow:0 0 0 1px #000;background:#301028;margin-top:3px}
 #bossBar{height:100%;width:100%;background:linear-gradient(#ff6ad5,#a0157a)}
 #scream small{display:block;font-size:.55em;letter-spacing:1px;color:#fff}
 #scream{position:absolute;left:50%;top:38%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:clamp(16px,3.4vw,26px);font-weight:bold;color:#ff6ad5;text-shadow:2px 2px 0 #000;letter-spacing:2px}
@@ -80,7 +85,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #heatBar{height:100%;width:0;background:linear-gradient(90deg,#3cf,#fc3,#f33)}
 #heatTxt{position:absolute;left:50%;top:calc(50% + 38px);transform:translateX(-50%);font-size:13px;font-weight:bold;color:#f53;text-shadow:1px 1px 0 #000}
 #raid{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:clamp(18px,4vw,30px);font-weight:bold;color:#ff3b2f;text-shadow:2px 2px 0 #000;letter-spacing:2px}
-#count{position:absolute;right:14px;top:10px;font-size:19px;text-align:right;line-height:1.2;font-weight:bold;text-shadow:2px 2px 0 #000;letter-spacing:1px}
+#count{position:absolute;right:12px;top:8px;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:3px;font-size:19px;text-align:right;line-height:1.2;font-weight:bold;text-shadow:2px 2px 0 #000;letter-spacing:1px}
 #lockHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;background:rgba(0,0,0,.5);padding:4px 8px}
 .sens{display:flex;gap:8px;align-items:center;font-size:14px}
 .sens input{width:160px}
@@ -118,7 +123,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #btnJump{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:26px;width:64px;height:64px;background:rgba(40,120,220,.5)}
 .tbtn.down{filter:brightness(1.6)}
 #chipHud{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(46vw,340px);text-align:center;font-size:13px;font-weight:bold;text-shadow:1px 1px 0 #000;color:#bfe8ff}
-#chipWrap{height:10px;border:2px solid #fff;background:#122;margin-bottom:3px}
+#chipWrap{position:relative;height:10px;border:2px solid #fff;box-shadow:0 0 0 1px #000;background:#122;margin-bottom:3px}
 #chipBar{height:100%;width:100%;background:#7fd8ff}
 #lockBox{position:fixed;width:38px;height:38px;margin:-19px 0 0 -19px;border:2px dashed #ffd23a;border-radius:50%;pointer-events:none;box-shadow:0 0 6px #000}
 #lockBox.on{border:3px solid #ff3a2a;border-radius:4px;transform:rotate(45deg);animation:pulse .3s steps(2) infinite}
@@ -149,9 +154,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #awpTxt{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);font-size:12px;font-weight:bold;color:#ffe08a;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #healTxt{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#6dff8e;text-shadow:0 0 8px #2f9a48,1px 1px 0 #000}
 #hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;opacity:.6}
-#players{position:absolute;right:14px;top:242px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
+#players{position:absolute;right:12px;top:242px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:3px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
 #hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt,#hud.nobody #wpnTxt,#hud.nobody #buyMenu{display:none}
-#hud.nobody #hearts,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
+#hud.nobody #hpBox,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
 #hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
 #kcBig{font-size:clamp(20px,4.6vw,40px);font-weight:bold;color:#ff4a3a;letter-spacing:3px}
@@ -192,16 +197,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #acctMsg{font-size:13px;min-height:18px;color:#9fd27a}#acctMsg.err{color:#ff8a7a}
 #home{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
 #side{display:flex;flex-direction:column;gap:14px;min-width:0}
-#modeTiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#modeTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
 .mode.coop,.rm.coop{--m:#3a8a41}.mode.ffa,.rm.ffa{--m:#c8352a}.mode.tdm,.rm.tdm{--m:#a0306e}.mode.air,.rm.air{--m:#2a74b8}.mode.gun,.rm.gun{--m:#c8741a}.mode.pay,.rm.pay{--m:#8a4ad0}
-.mode{background:var(--bg2);border:1px solid var(--ln);border-top:5px solid var(--m);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.mode b{font-size:22px;letter-spacing:.5px}.mode p{font-size:13px;line-height:1.35;color:var(--mut);max-width:none}
+.mode{background:var(--bg2);background:linear-gradient(color-mix(in srgb,var(--m) 14%,transparent),transparent 60px),var(--bg2);border:1px solid var(--ln);border-top:4px solid var(--m);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.mode b{font-size:17px;letter-spacing:.5px}.mode p{font-size:12.5px;line-height:1.35;color:var(--mut);max-width:none;margin:0}
 .mode .cnt{font-size:13px;font-weight:600}.mode .cnt.on{color:#8fe08a}
-.mode .act{display:flex;gap:8px;margin-top:auto;align-items:center;flex-wrap:wrap}
-#ovStart .mode .go{background:var(--m);border-color:var(--m);color:#fff;flex:1;padding:12px;font-size:16px}
-.dur{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}#ovStart .dur select{padding:5px 8px;font-size:13px}
-.mode.ffa,.mode.air,.mode.gun,.mode.pay{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;border-top-width:1px;border-left:5px solid var(--m);padding:10px 14px}
-.mode.ffa b,.mode.air b,.mode.gun b,.mode.pay b{font-size:16px}.mode.ffa p,.mode.air p,.mode.gun p,.mode.pay p{flex:1;min-width:150px}.mode.ffa .act,.mode.air .act,.mode.gun .act,.mode.pay .act{margin:0}#ovStart .mode.ffa .go,#ovStart .mode.air .go,#ovStart .mode.gun .go,#ovStart .mode.pay .go{flex:none;padding:8px 18px;font-size:14px}
+.mode .act{display:flex;gap:6px;margin-top:auto;padding-top:4px;align-items:center}
+#ovStart .mode .go{background:var(--m);border-color:var(--m);color:#fff;flex:1;padding:9px;font-size:15px}#ovStart .mode .new{padding:9px 10px;font-size:13px}
+.dur{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}#ovStart .dur select{padding:4px 6px;font-size:12px;width:62%;min-width:0}
 #roomsHead{margin:18px 0 8px}#ovStart #roomIn{font-size:13px;padding:5px 9px;width:200px;min-width:0}
 #lobbyList{display:flex;flex-direction:column;gap:6px}
 .rm{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border:1px solid var(--ln);border-left:4px solid var(--m);border-radius:8px}
@@ -293,7 +296,7 @@ html,body{overscroll-behavior:none}
 #money,#feed,#allies,#micTxt{margin-left:var(--sl)}
 #radar,#fps,#keysHud,#count,#players{margin-right:var(--sr)}
 #money,#feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#tdmHud,#boss,#chipHud,#tabB,#killcam{margin-top:var(--st)}
-#fps,#keysHud,#micTxt,#lockHint,#hearts,#wpnTxt,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
+#fps,#keysHud,#micTxt,#lockHint,#hpBox,#wpnTxt,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
@@ -329,14 +332,14 @@ html,body{overscroll-behavior:none}
 @media (max-height:500px),(max-width:900px){
   .ov table,#tabB#tabB table{font-size:12px;margin:4px auto 8px}#board td,#board th,#tabB td,#tabB th,#lbTab td,#lbTab th{padding:3px 7px}
   .touch #radar{width:104px;height:104px;top:54px}.touch #players{top:162px;font-size:11px}.touch #count{font-size:15px}
-  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #heartsC{width:200px;height:20px}.touch #hearts{bottom:46px}.touch #hpTxt{font-size:14px}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
+  .touch #allies,.touch #feed{font-size:11px}.touch #feed{top:118px}.touch #boss{width:min(26vw,200px);top:46px}.touch #hpWrap{width:150px;height:11px}.touch #hpBox{bottom:46px;padding:3px 7px}.touch #hpTxt{font-size:15px}.touch #hpIco{font-size:16px}.touch #ffaTimer{font-size:18px;letter-spacing:1px}.touch #grHud{font-size:11px;top:28px}
   .touch #chipHud{width:min(34vw,240px);font-size:11px;top:78px}
 }
 @media (max-height:500px){
   #ovStart,.ov{gap:8px;padding-top:calc(8px + var(--st));justify-content:safe center}#ovStart,#ovWard,#ovSet,#ovLb,#ovRanks{justify-content:flex-start}
   #ovStart button,#ovWard button,#ovSet button{padding:7px 11px;font-size:13px}
   #topBar h1{font-size:17px}#topBar{gap:8px}.panel{padding:10px;border-radius:10px}.panel h2{margin-bottom:6px}
-  .mode{padding:10px;gap:5px}.mode b{font-size:17px}.mode p{font-size:12px}#ovStart .mode .go{padding:8px;font-size:14px}#modeTiles{gap:8px}
+  .mode{padding:10px;gap:5px}.mode b{font-size:16px}.mode p{font-size:12px}#ovStart .mode .go{padding:8px;font-size:14px}#modeTiles{gap:8px}
   #home{gap:8px;grid-template-columns:minmax(0,1fr) 240px}#side{gap:8px}#userList{max-height:none}#myThumb{width:48px;height:72px}
   #gateForm{gap:7px}#gate{gap:7px}#ovSet .panel{gap:8px}#tabB{top:52px}
 }
@@ -389,7 +392,7 @@ html,body{overscroll-behavior:none}
 
 <div id="hud" hidden>
   <div id="scope" hidden></div>
-  <div id="hearts"><canvas id="heartsC" width="100" height="10"></canvas><b id="hpTxt">100</b></div>
+  <div id="hpBox"><b id="hpIco">✚</b><div id="hpWrap"><i id="hpLag"></i><i id="hpBar"></i></div><b id="hpTxt">100</b></div>
   <div id="count">BOTS 0</div>
   <canvas id="radar" width="176" height="176"></canvas>
   <div id="fps">FPS --</div>
@@ -3222,37 +3225,24 @@ function updateBossBar() {
   bossEl.hidden = !b.alive;
   bossBar.style.width = (100 * Math.max(0, b.hp) / b.maxHp) + '%';
 }
-// vida em corações de píxeis, ao fundo e ao centro do ecrã: 10 corações = vida cheia, meio coração = 5
-// piscam a branco quando levas dano e tremem quando estás quase a morrer (1/4 da vida ou menos)
-const heartsC = $('heartsC'), heartsX = heartsC.getContext('2d');
-const HEART = ['.XX...XX.', 'XrrX.XrrX', 'XrwrXrrrX', 'XrrrrrrrX', '.XrrrrrX.', '..XrrrX..', '...XrX...', '....X....'];
-const heartSpr = []; // [vazio, meio, cheio] normal, depois os mesmos a piscar
-for (const fl of [0, 1]) for (const k of [0, 1, 2]) {
-  const c = document.createElement('canvas'); c.width = 9; c.height = 8; const x = c.getContext('2d');
-  HEART.forEach((row, y) => [...row].forEach((ch, i) => {
-    if (ch === '.') return;
-    const red = ch !== 'X' && (k === 2 || (k === 1 && i <= 4));
-    x.fillStyle = ch === 'X' ? (fl ? '#fff' : '#120406') : !red ? 'rgba(40,8,10,.82)' : ch === 'w' ? '#ffd0d0' : y >= 5 || i >= 7 ? '#a3121b' : '#e8262f';
-    x.fillRect(i, y, 1, 1);
-  }));
-  heartSpr.push(c);
-}
-let heartsK = '';
-function drawHearts() {
-  const hp = Math.max(0, P.hp), n = Math.ceil(20 * hp / CFG.hp), fl = P.hurt > 0.45 ? 1 : 0, low = hp > 0 && hp <= CFG.hp / 4;
-  const jt = low ? Math.floor(elapsed * 12) : 0, key = n + ':' + fl + ':' + jt;
-  if (key === heartsK) return; heartsK = key; // só redesenha quando muda
-  heartsX.clearRect(0, 0, 100, 10);
-  for (let i = 0; i < 10; i++) {
-    const k = n >= 2 * i + 2 ? 2 : n === 2 * i + 1 ? 1 : 0, r = Math.sin(jt * 12.99 + i * 78.23) * 43758.55;
-    heartsX.drawImage(heartSpr[fl * 3 + k], i * 10, 1 + (low ? Math.round((r - Math.floor(r)) * 2) - 1 : 0));
-  }
+// vida: barra de 10 segmentos ao fundo e ao centro, no estilo do resto do HUD (letra monoespaçada, contorno branco)
+// a parte clara atrás mostra o dano que acabaste de levar e vai encolhendo; pisca a branco no impacto e o painel pulsa a vermelho com 1/4 da vida ou menos
+const hpBox = $('hpBox'), hpBar = $('hpBar'), hpLag = $('hpLag');
+let hpLagF = 1, hpCls = '';
+function hpFX(dt) {
+  const f = Math.max(0, Math.min(1, P.hp / CFG.hp));
+  if (f >= hpLagF || dt < 0) { if (hpLagF !== f) { hpLagF = f; hpLag.style.width = (f * 100).toFixed(1) + '%'; } }
+  else if (P.hurt < 0.6) { hpLagF = Math.max(f, hpLagF - dt * 0.5); hpLag.style.width = (hpLagF * 100).toFixed(1) + '%'; }
+  const c = (P.hurt > 0.75 ? 'hit' : '') + (f > 0 && f <= 0.25 ? ' low' : '');
+  if (c !== hpCls) { hpCls = c; hpBox.className = c; }
 }
 function aliveCount() { let n = 0; for (const b of bots) if (b.alive) n++; return n; }
 function updateHUD() {
   const hp = Math.max(0, P.hp);
-  hpTxt.textContent = Math.ceil(hp); hpTxt.className = hp > 0 && hp <= CFG.hp / 4 ? 'low' : '';
-  drawHearts();
+  const f = Math.min(1, hp / CFG.hp);
+  hpTxt.textContent = Math.ceil(hp); hpBar.style.width = (f * 100).toFixed(1) + '%';
+  hpBox.style.setProperty('--hc', f > 0.5 ? '#4fd64f' : f > 0.25 ? '#f0c419' : '#ff3b30');
+  if (P.hurt <= 0) hpFX(-1); // renascer/curar: a parte clara acompanha logo
   const left = aliveCount();
   const tot = bots.length - bots.filter((b) => b.off).length;
   countEl.textContent = 'INIMIGOS ' + left + '\nabatidos ' + (tot - left) + '/' + tot;
@@ -7045,7 +7035,13 @@ function updatePeers(dt) {
       rigAnim(m, dt, p.pos.x, p.pos.y, p.pos.z, p.yaw + Math.PI, { crouch: p.stance === 'crouch' && p.st === 'play' ? 1 : 0, armed: true });
     }
     p.tag.visible = show;
-    if (show) { const tp = flying ? p.plane.position : p.pos; p.tag.position.set(tp.x, tp.y + (flying ? 0.12 : p.st === 'dead' ? 0.05 : p.h + 0.025), tp.z); }
+    if (show) {
+      const tp = flying ? p.plane.position : p.pos;
+      // a pilotar: o nome cresce com a distância (fica sempre legível, como no chão a 25 cm); continua escondido atrás das paredes
+      const k = flying ? Math.max(1, Math.min(16, camera.position.distanceTo(tp) / 0.25)) : 1;
+      if (p.tag.ks !== k) { p.tag.ks = k; p.tag.scale.set(0.09 * k, 0.014 * k, 1); }
+      p.tag.position.set(tp.x, tp.y + (flying ? 0.09 + 0.012 * k : p.st === 'dead' ? 0.05 : p.h + 0.025), tp.z);
+    }
   }
 }
 
@@ -8780,7 +8776,7 @@ function updateFX(dt) {
   updateSparks(dt); updateBlast(dt);
   P.recoil = Math.max(0, P.recoil - dt * 8);
   P.hurt = Math.max(0, P.hurt - dt * 2.5);
-  dmgEl.style.opacity = P.hurt.toFixed(2); drawHearts();
+  dmgEl.style.opacity = P.hurt.toFixed(2); hpFX(dt);
   { // erguer/baixar o escudo: 130 ms fixos; pisca ao ficar erguido
     const tg = P.shield ? 1 : 0, was = P.swap, sm = shieldVM.children[1].material;
     P.swap += Math.sign(tg - P.swap) * Math.min(Math.abs(tg - P.swap), dt / 0.13);
