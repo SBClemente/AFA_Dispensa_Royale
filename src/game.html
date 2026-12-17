@@ -2343,7 +2343,7 @@ const MODS = [
   { id: 'escuro', name: 'ESCURIDÃO', ico: '🌑', css: '#8ea6dc', txt: 'falhou a luz: liga a lanterna (F) ou a visão noturna (N)' },
   { id: 'frenesim', name: 'FRENESIM', ico: '⚡', css: '#ffb040', txt: 'os inimigos andam e disparam mais depressa', spd: 1.35, cd: 0.7 },
   { id: 'blind', name: 'BLINDADOS', ico: '🛡', css: '#b8c4d0', txt: 'os inimigos têm mais 60% de vida', hp: 1.6 },
-  { id: 'kamikaze', name: 'KAMIKAZE', ico: '💣', css: '#ff5a3a', txt: 'os inimigos rebentam ao morrer: não os mates de perto' },
+  { id: 'nuvem', name: 'NUVEM DE ESPOROS', ico: '🦠', css: '#d8d040', txt: 'ao morrer libertam esporos: se estiveres perto perdes vida aos poucos (até 10%)' },
   { id: 'nevoa', name: 'NEVOEIRO', ico: '🌫', css: '#d8dce0', txt: 'quase não se vê nada ao longe' },
   { id: 'bencao', name: 'BÊNÇÃO', ico: '✨', css: '#ffe9a0', txt: 'os inimigos curam-se se os deixares 3 s em paz', regen: 0.12 },
   { id: 'maldicao', name: 'MALDIÇÃO', ico: '☠', css: '#c890ff', txt: 'os teus tiros tiram menos 25% de vida', pdmg: 0.75 },
@@ -2352,10 +2352,10 @@ const MODS = [
   { id: 'sangra', name: 'SANGRAMENTO', ico: '🩸', css: '#ff4a4a', txt: 'cada golpe que levas deixa-te a sangrar 3 s', bleed: 1.5 },
   { id: 'esporos', name: 'ESPOROS', ico: '🍄', css: '#ff7a4a', txt: 'cada inimigo que cai deixa uma poça podre no chão', rotz: true },
 ];
-// o debuff de cada fação (mesma ordem que FAC): robôs blindados, infetados kamikaze, militares em frenesim, demónios às escuras,
+// o debuff de cada fação (mesma ordem que FAC): robôs blindados, infetados com nuvem de esporos, militares em frenesim, demónios às escuras,
 // anjos com bênção, feiticeiros com maldição, insetos com veneno,
 // vazios que se levantam, samurais que fazem sangrar e podres que deixam o chão podre
-const FAC_MOD = ['blind', 'kamikaze', 'frenesim', 'escuro', 'bencao', 'maldicao', 'veneno', 'erguem', 'sangra', 'esporos'];
+const FAC_MOD = ['blind', 'nuvem', 'frenesim', 'escuro', 'bencao', 'maldicao', 'veneno', 'erguem', 'sangra', 'esporos'];
 const VAGA = { w: 0, fac: FAC_MIL, bk: BERTS_K, bk2: -1, bmax2: 60, mod: 0, ph: 0, t: 0, order: [], n: 0, calls: 0, berts: false, bmax: 60, ui: '', bannerT: 0 }; // ph: 0 pausa · 1 minions · 2 boss · 3 raid completo
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const flashMat = new T.MeshBasicMaterial({ color: 0xffffff });
@@ -2659,7 +2659,7 @@ function updateHUD() {
 }
 function resetWorld() {
   bots.forEach(retireBot); // raid: os bots chegam por vagas (deathmatch e companhia: zero bots, aliados e bosses; o Chipmunk e a carga ficam)
-  zonesClear(); bonusReset(); P.web = P.pois = P.bleed = 0;
+  zonesClear(); bonusReset(); P.web = P.pois = P.bleed = P.spore = 0;
   if (isFFA()) { VAGA.mod = 0; } else if (isAuth()) vagaReset(); else { VAGA.w = 0; VAGA.ph = 0; VAGA.ui = ''; VAGA.mod = 0; VAGA.bk2 = -1; } // o convidado recebe o estado no snap
   resetAllies();
   for (const a of allies) { a.off = isFFA() || a.i >= allyN(); allyVis(a); } // RAID: só os bots aliados que faltam para a equipa
@@ -2683,7 +2683,7 @@ function resetPlayer() {
   // online: nasces no lugar do bot que saiu para te dar lugar
   const sp = isFFA() ? ffaSpawnPoint() : NET.on ? SPAWNS[14 - (roomSlot(NET.id) % 15)] : SPAWN;
   P.pos.set(sp[0], sp[1], sp[2]); P.vel.set(0, 0, 0); P.yaw = 0.15; P.pitch = 0.05; P.cy = P.yaw; P.cp = P.pitch;
-  P.hp = maxHp(); P.web = 0; P.pois = 0; P.bleed = 0; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
+  P.hp = maxHp(); P.web = 0; P.pois = 0; P.bleed = 0; P.spore = 0; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
   P.afk = false; P.lastHit = null; P.t0 = elapsed; P.ground = false; P.out = false;
   P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; standUp(); P.ldy = P.ldv = P.roll = 0;
   if (isFFA()) { FFA.sf0 += shotsFired; FFA.sh0 += shotsHit; }
@@ -2929,7 +2929,7 @@ function killBot(b, by) {
   if (!b.alive) return;
   b.alive = false; b.dead = 0.001; SFX.kill(); skullBot(b);
   if (b.bubble) b.bubble.visible = false;
-  if (!b.big && !isFFA() && modOf().id === 'kamikaze') { const p = [r3(b.pos.x), r3(b.pos.y), r3(b.pos.z)]; kzBoom(p); if (NET.on) netEv({ e: 'kz', p }); }
+  if (!b.big && !isFFA() && modOf().id === 'nuvem') { const p = [r3(b.pos.x), r3(b.pos.y), r3(b.pos.z)]; kzBoom(p); if (NET.on) netEv({ e: 'kz', p }); }
   if (b.tag) b.tag.visible = false;
   if (b.arrow) b.arrow.visible = false;
   by = by || 'TU';
@@ -3184,11 +3184,25 @@ function webbed(t, quiet) { // teia: quase não te mexes nem saltas
   if (!quiet && !(P.web > 0.3)) addFeed('🕸 PRESO NA TEIA! espera um pouco');
   P.web = Math.max(P.web || 0, t);
 }
-function kzBoom(p) { // KAMIKAZE: o inimigo rebenta ao morrer
-  _h2.set(p[0], p[1] + 0.04, p[2]); blast(_h2, 0.2, {});
+// NUVEM DE ESPOROS (infetados, Miguel 17/12): ao morrer não rebentam, largam uma nuvem de esporos. Quem estiver perto nesse instante
+// fica a perder vida aos poucos: até 10% da vida máxima se estava mesmo encostado, menos quanto mais longe (SPORE_R)
+const SPORE_R = 0.4, SPORE_MAX = 0.1, SPORE_T = 4;
+function kzBoom(p) {
+  _h2.set(p[0], p[1] + 0.05, p[2]); sparks(_h2, 0xd8d040, 14, 0.35);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 + Math.random(), v = 0.04 + Math.random() * 0.05;
+    fxAdd(SMOKE, _h2.x, _h2.y + Math.random() * 0.06, _h2.z, Math.cos(a) * v, 0.015 + Math.random() * 0.02, Math.sin(a) * v, 1.6 + Math.random() * 1.2, 0.03, 0.16 + Math.random() * 0.08, 0.78, 0.74, 0.28, 0.4, 1.6, 0.01, 0); }
+  SFX.at(_h2); SFX.noise(0.5, 0.12, 700, 0.05); SFX.at(null);
   if (state !== 'play' || !(P.hp > 0) || CHIP.state === 'flying') return;
-  const d = Math.hypot(_h2.x - P.pos.x, _h2.y - (P.pos.y + P.h * 0.5), _h2.z - P.pos.z);
-  if (d < 0.34 && blastHits(_h2, P.pos.x, P.pos.y, P.pos.z, P.h, P.r, 0.06)) hurt(8 + 18 * (1 - d / 0.34), 0.4, { name: 'um KAMIKAZE', bi: -1 });
+  const d = Math.hypot(_h2.x - P.pos.x, _h2.y - (P.pos.y + P.h * 0.5), _h2.z - P.pos.z); if (d >= SPORE_R) return;
+  const m = maxHp() * SPORE_MAX, add = m * Math.min(1, (SPORE_R - d) / (SPORE_R - 0.1));
+  if (!(P.spore > 0)) addFeed('🦠 respiraste ESPOROS: estás a perder vida');
+  P.spore = Math.min(m, (P.spore || 0) + add);
+}
+function sporeTick(dt) { // dano contínuo dos esporos: 10% da vida em SPORE_T segundos, até acabar o que respiraste
+  if (!(P.spore > 0)) return; if (!(P.hp > 0)) { P.spore = 0; return; }
+  if ((P.sporeT = (P.sporeT || 0) + dt) < 0.5) return; P.sporeT = 0;
+  const h = Math.min(P.spore, maxHp() * SPORE_MAX / SPORE_T * 0.5); P.spore -= h; if (P.spore < 0.05) P.spore = 0;
+  hurt(h, 0, { name: 'os ESPOROS', bi: -1 });
 }
 function fxAll(p, c, n, s) { _h2.copy(p); _h2.y += 0.05; sparks(_h2, c, n, s); if (NET.on) netEv({ e: 'sp', p: [r3(_h2.x), r3(_h2.y), r3(_h2.z)], c, n, s }); }
 function raidDark() { return !isFFA() && modOf().id === 'escuro' && (VAGA.ph === 1 || VAGA.ph === 2); }
@@ -9890,6 +9904,7 @@ function walk(dt) {
   P.spread += (Math.min(0.07, sp0 + P.bloom) * (P.ground ? ST.acc : 1) - P.spread) * Math.min(1, dt * 12);
   const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd * BON.spd;
   let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;
+  sporeTick(dt);
   if (P.bleed > 0) { P.bleed -= dt; if ((P.bleedT = (P.bleedT || 0) + dt) >= 1) { P.bleedT = 0; hurt(modOf().bleed || 1.5, 0, P.bleedSrc); } } // a sangrar
   if (P.web > 0) { P.web -= dt; wx *= 0.18; wz *= 0.18; input.jump = false; } // preso numa teia
   else if (P.pois > 0) { P.pois -= dt; wx *= modOf().slow || 1; wz *= modOf().slow || 1; } // envenenado
