@@ -9600,7 +9600,7 @@ function netConnect() {
   let ws;
   try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch (e) { return; }
   NET.ws = ws; renderLobby();
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', dev: myDev(), vis: !document.hidden, o: ACC.outfit, ...(ACC.saved ? { acct: ACC.saved.name, token: ACC.saved.token } : {}) }));
+  ws.onopen = () => { authCfg(); ws.send(JSON.stringify({ t: 'hello', dev: myDev(), vis: !document.hidden, o: ACC.outfit, ...(ACC.saved ? { acct: ACC.saved.name, token: ACC.saved.token } : {}) })); };
   ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && typeof m === 'object') netOn(m); };
   ws.onclose = () => {
     const was = NET.on; NET.conn = false; NET.ws = null; NET.rooms = []; ACC.me = null; ACC.ready = false;
@@ -9760,19 +9760,20 @@ function secIn(m) {
 }
 function mailReset() { $('mailCodeLab').hidden = true; $('mailCode').value = ''; $('btnMail').textContent = 'Guardar email'; }
 // ---------------- entrar com Google (Google Identity Services, carregado só se o servidor o tiver ligado) ----------------
-const AUTHC = { googleEnabled: false, googleClientId: '', emailRecoveryEnabled: false, gis: false, cred: '', busy: false, mailAt: 0, newMail: '' };
-function authCfg() {
+const AUTHC = { googleEnabled: false, googleClientId: '', emailRecoveryEnabled: false, sdk: false, gis: false, cred: '', busy: false, mailAt: 0, newMail: '' };
+function authCfg() { // a cada ligação: o servidor pode ter reiniciado com o Google ou o email ligados
   fetch('/api/auth/config').then((r) => r.json()).then((c) => {
     AUTHC.emailRecoveryEnabled = c.emailRecoveryEnabled === true; AUTHC.googleClientId = String(c.googleClientId || '');
     const safe = window.isSecureContext; AUTHC.googleEnabled = c.googleEnabled === true && !!AUTHC.googleClientId && safe;
     $('ggOff').textContent = c.googleEnabled && !safe ? 'Entrar com Google só funciona em https:// ou em localhost.' : 'Entrar com Google não está disponível neste servidor.';
-    if (AUTHC.googleEnabled) ggLoad(); gateShow();
+    if (AUTHC.googleEnabled) ggLoad(); gateShow(); if (ACC.me && document.activeElement !== $('mailIn') && $('mailCodeLab').hidden) secNote();
   }).catch(() => { /* servidor antigo: fica só nome + PIN */ });
 }
 function ggLoad() {
+  if (AUTHC.sdk) return; AUTHC.sdk = true;
   $('ggBtn').textContent = 'a carregar o Google…';
   const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-  s.onerror = () => { $('ggBtn').textContent = 'Não consegui carregar o Google. Entra com nome e PIN.'; };
+  s.onerror = () => { AUTHC.sdk = false; $('ggBtn').textContent = 'Não consegui carregar o Google. Entra com nome e PIN.'; };
   s.onload = () => {
     if (!window.google || !google.accounts) return s.onerror();
     google.accounts.id.initialize({ client_id: AUTHC.googleClientId, callback: ggCred, ux_mode: 'popup', auto_select: false }); // sem prompt(): nunca entra sozinho, é sempre a pessoa que carrega no botão e escolhe a conta
@@ -9781,8 +9782,10 @@ function ggLoad() {
   document.head.appendChild(s);
 }
 function ggRender() { // o mesmo botão no ecrã de entrada e em Definições (para ligar a uma conta que já existe)
-  const me = ACC.me, link = $('ggLink'); link.hidden = !AUTHC.gis || !me || !!me.sec.google;
-  if (!AUTHC.gis) return;
+  const me = ACC.me, link = $('ggLink'), on = AUTHC.gis && AUTHC.googleEnabled, has = !!me && !!me.sec.google;
+  $('ggSec').hidden = !me || !(on || has); link.hidden = !on || has;
+  $('ggNote').textContent = has ? 'Ligada: podes entrar com o Google.' : me && me.sec.pin === false ? '' : 'Escreve o PIN atual em cima e escolhe a tua conta Google.';
+  if (!on) return;
   const host = me ? link : $('ggBtn'); if (host.hidden) return;
   const w = (me ? $('secBox') : $('gateForm')).clientWidth || 300; host.textContent = '';
   google.accounts.id.renderButton(host, { type: 'standard', theme: 'outline', size: 'large', text: me ? 'continue_with' : 'signin_with', shape: 'rectangular', logo_alignment: 'center', locale: 'pt-PT', width: Math.max(200, Math.min(340, w)) });
@@ -9842,7 +9845,6 @@ function ggInit() {
   });
   $('mailIn').addEventListener('input', mailReset);
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!NET.on) ggRender(); }, 300); }); // rodar o telemóvel muda a largura do botão
-  if (NET.want) authCfg();
 }
 function secInit() {
   const pin = $('secPin'), nw = $('secNew'), ask = (o) => { if (!NET.conn) return secMsg('Ainda sem ligação ao servidor.', true); secMsg('a tratar…'); netRaw({ t: 'sec', ...o }); };
