@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-UjxAnhTnukJvqUffdn2Hl5cZBvP0M9UPNBDa7+Tiax0=' 'sha256-JmBeOcLvioOnPNttqPya99Gwk9qBcIsMzwUsxOaNaOg='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-O4yAAlaWiRP9DtDmMdnSDxIswOs41fSDXlASdklwpsI=' 'sha256-LJe/Fhubg6i5CXqwGPsDXcFmwumP43vjHhqSKWQAO1Q=' 'sha256-0ixGKXZM7mHsG3dAw8tGkin1AA34yU05yr/4vlb638E=' 'sha256-UjxAnhTnukJvqUffdn2Hl5cZBvP0M9UPNBDa7+Tiax0=' 'sha256-JVDqGLpPip4wnViCcOaK4RlqijDOV1ZkddKBwLLe0eU='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="f6caa0df7e99">
+<meta name="dr-build" content="340abef8790b">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -269,9 +269,8 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #lbTab td,#lbTab th{padding:4px 12px;border-bottom:1px solid #555;text-align:right}
 #lbTab td:nth-child(2),#lbTab th:nth-child(2){text-align:left}
 #lbTab tr.me{background:rgba(255,210,58,.22)}
-#lbTab.old td:nth-child(4),#lbTab.old th:nth-child(4){display:none}
 #lbTab tr:nth-child(1) td:first-child{color:#ffd23a}#lbTab tr:nth-child(2) td:first-child{color:#d8d8e8}#lbTab tr:nth-child(3) td:first-child{color:#e0955a}
-#lbTab td:nth-child(3),#lbTab th:nth-child(3){text-align:center}.ov #lbDev button.on,.ov #lbKind button.on{background:#ffd23a;color:#17130a}.dev{font-size:.9em;white-space:nowrap;font-family:system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif}#roomPlayers .pl .dev{flex:none}
+#lbTab td:nth-child(3),#lbTab th:nth-child(3){text-align:center}.ov #lbDev button.on{background:#ffd23a;color:#17130a}.dev{font-size:.9em;white-space:nowrap;font-family:system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif}#roomPlayers .pl .dev{flex:none}
 #winStats .rec{display:block;margin-top:8px;color:#ffd23a;font-weight:bold}
 #lbNote,#lbMine{max-width:640px;text-align:center;color:#cdd}
 #ovWard,#ovSet{justify-content:flex-start;background:rgba(8,10,16,.96);z-index:20}
@@ -564,7 +563,7 @@ html,body{overscroll-behavior:none}
   <article><h3>Dogfight · 15/12</h3><ul><li>Modo DOGFIGHT AÉREO na Sala 1, com os aviões estacionados nas bancadas.</li></ul></article>
 </div><button class="xclose">FECHAR</button></div>
 <div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no FREE FOR ALL com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
-<div id="ovLb" class="ov" hidden><h1 id="lbTitle">🏆 RECORDES RAID</h1><p id="lbNote"></p><div id="lbKind" class="row"><button class="small" data-k="">RAID</button><button class="small" data-k="1">CO-OP (antigo)</button></div><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th title="vagas limpas">Vagas</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="raids que contaram">Raids</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
+<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES RAID</h1><p id="lbNote">Melhor raid de cada conta: mais vagas limpas (de 10), depois menos tempo, depois mais precisão.</p><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th title="vagas limpas">Vagas</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="raids que contaram">Raids</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
   <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
@@ -8377,7 +8376,7 @@ function netOn(m) {
     case 'chipType': chipType(m.ct | 0); break;
     case 'wins': setWins(m); break;
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
-    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev), m.old === 1); break;
+    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev)); break;
     case 'feats': renderFeats(m); break;
     case 'prof': renderProf(m); break;
     case 'coopRec': coopRec(m); break;
@@ -8939,7 +8938,6 @@ function renderProf(m) {
   const dr = m.devRounds || {}; c('JOGA EM', dr.m || dr.p ? '📱 ' + nf(dr.m) + ' · 💻 ' + nf(dr.p) + ' rondas' : m.dev ? DEV[cleanDev(m.dev) || 'p'].join(' ') : 'Ainda não se sabe.');
   c('POSTO', 'Máximo ' + nf(m.rpPeak) + ' pts · ' + nf(m.rpGames) + ' free for all');
   c('MELHOR SÉRIE', nf(m.bestStreak) + ' abates seguidos', 'good');
-  if (m.coopOld && m.coopOld.t) c('RECORDE CO-OP (antigo)', fmtT(m.coopOld.t) + ' · ' + (m.coopOld.acc | 0) + '% precisão · ' + cleanTxt(m.coopOld.at, 10), '', m.coopOld.dev);
   if (m.coop && m.coop.t) c('RECORDE RAID', recTxt(m.coop) + ' · ' + (m.coop.acc | 0) + '% precisão · ' + nf(m.coopRuns) + (m.coopRuns === 1 ? ' raid' : ' raids'), '', m.coop.dev);
   const T = m.today; c('HOJE', T ? nf(T.k) + ' abates · ' + nf(T.d) + ' mortes · ' + nf(T.dmg) + ' dano · série ' + nf(T.bs) : 'Ainda não jogou hoje.');
   const bs = Array.isArray(m.bestSkin) && m.bestSkin;
@@ -8994,18 +8992,12 @@ function fmtT(t) { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t
 function openLb() {
   $('lbBody').textContent = ''; $('lbMine').textContent = NET.conn ? 'a carregar…' : 'Sem ligação ao servidor: os recordes só existem online.';
   for (const b of $('lbDev').children) { const on = b.dataset.d === LB_DEV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  for (const b of $('lbKind').children) { const on = !!b.dataset.k === LB_OLD; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  $('lbTitle').textContent = LB_OLD ? '🏆 RECORDES CO-OP (antigo)' : '🏆 RECORDES RAID'; $('lbTab').classList.toggle('old', LB_OLD);
-  { const th = $('lbTab').querySelector('th:nth-child(8)'); th.textContent = LB_OLD ? 'Rondas' : 'Raids'; th.title = LB_OLD ? 'rondas ganhas que contaram' : 'raids que contaram'; }
-  $('lbNote').textContent = LB_OLD ? 'Os recordes do co-op de antes do RAID, como estavam: tempo até o quarto ficar limpo (menos é melhor) e precisão nessa ronda. Já não mudam.'
-    : 'Melhor raid de cada conta: mais vagas limpas (de 10), depois menos tempo, depois mais precisão.';
-  netRaw({ t: 'lb', dev: LB_DEV, old: LB_OLD ? 1 : 0 }); $('ovLb').hidden = false;
+  netRaw({ t: 'lb', dev: LB_DEV }); $('ovLb').hidden = false;
 }
-let LB_DEV = '', LB_OLD = false; // filtro: '' todos, 'm' telemóvel, 'p' PC · LB_OLD: tabela do antigo co-op
+let LB_DEV = ''; // filtro: '' todos, 'm' telemóvel, 'p' PC
 for (const b of $('lbDev').children) b.addEventListener('click', () => { LB_DEV = b.dataset.d; openLb(); });
-for (const b of $('lbKind').children) b.addEventListener('click', () => { LB_OLD = !!b.dataset.k; openLb(); });
-function fillLb(list, dev, old) {
-  if ((dev || '') !== LB_DEV || old !== LB_OLD) return; // resposta a um filtro já trocado
+function fillLb(list, dev) {
+  if ((dev || '') !== LB_DEV) return; // resposta a um filtro já trocado
   const tb = $('lbBody'), me = ACC.me ? ACC.me.name.toLowerCase() : ''; tb.textContent = ''; let mine = 0;
   list.slice(0, 25).forEach((r, i) => {
     if (!Array.isArray(r)) return;
@@ -9014,7 +9006,6 @@ function fillLb(list, dev, old) {
     const tdv = el('td', '', cleanDev(r[6]) ? null : '—'); tdv.appendChild(devIcon(r[6])); if (!cleanDev(r[6])) tdv.title = 'recorde anterior a este registo'; tr.insertBefore(tdv, tr.children[2]);
     tb.appendChild(tr);
   });
-  if (old) { $('lbMine').textContent = !list.length ? 'Não há recordes do antigo co-op' + (dev ? ' feitos no ' + DEV[dev][1] : '') + '.' : mine ? 'Estavas em #' + mine + '.' : ''; return; }
   $('lbMine').textContent = !list.length && dev ? 'Ainda não há recordes feitos no ' + DEV[dev][1] + '.' : !list.length ? 'Ainda não há recordes: joga um RAID (com conta) para seres o primeiro.'
     : !ACC.me ? 'Entra numa conta (Nome + PIN) para os teus tempos contarem.'
     : mine ? 'Estás em #' + mine + '.' : dev ? 'O teu recorde não está neste filtro.' : ACC.me.coop ? 'O teu recorde: ' + recTxt(ACC.me.coop) + ' · ' + (ACC.me.coop.acc | 0) + '% (fora do top 25).' : 'Ainda não tens recorde: limpa pelo menos uma vaga num RAID.';

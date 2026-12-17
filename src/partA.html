@@ -269,9 +269,8 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #lbTab td,#lbTab th{padding:4px 12px;border-bottom:1px solid #555;text-align:right}
 #lbTab td:nth-child(2),#lbTab th:nth-child(2){text-align:left}
 #lbTab tr.me{background:rgba(255,210,58,.22)}
-#lbTab.old td:nth-child(4),#lbTab.old th:nth-child(4){display:none}
 #lbTab tr:nth-child(1) td:first-child{color:#ffd23a}#lbTab tr:nth-child(2) td:first-child{color:#d8d8e8}#lbTab tr:nth-child(3) td:first-child{color:#e0955a}
-#lbTab td:nth-child(3),#lbTab th:nth-child(3){text-align:center}.ov #lbDev button.on,.ov #lbKind button.on{background:#ffd23a;color:#17130a}.dev{font-size:.9em;white-space:nowrap;font-family:system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif}#roomPlayers .pl .dev{flex:none}
+#lbTab td:nth-child(3),#lbTab th:nth-child(3){text-align:center}.ov #lbDev button.on{background:#ffd23a;color:#17130a}.dev{font-size:.9em;white-space:nowrap;font-family:system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif}#roomPlayers .pl .dev{flex:none}
 #winStats .rec{display:block;margin-top:8px;color:#ffd23a;font-weight:bold}
 #lbNote,#lbMine{max-width:640px;text-align:center;color:#cdd}
 #ovWard,#ovSet{justify-content:flex-start;background:rgba(8,10,16,.96);z-index:20}
@@ -564,7 +563,7 @@ html,body{overscroll-behavior:none}
   <article><h3>Dogfight · 15/12</h3><ul><li>Modo DOGFIGHT AÉREO na Sala 1, com os aviões estacionados nas bancadas.</li></ul></article>
 </div><button class="xclose">FECHAR</button></div>
 <div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no FREE FOR ALL com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
-<div id="ovLb" class="ov" hidden><h1 id="lbTitle">🏆 RECORDES RAID</h1><p id="lbNote"></p><div id="lbKind" class="row"><button class="small" data-k="">RAID</button><button class="small" data-k="1">CO-OP (antigo)</button></div><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th title="vagas limpas">Vagas</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="raids que contaram">Raids</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
+<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES RAID</h1><p id="lbNote">Melhor raid de cada conta: mais vagas limpas (de 10), depois menos tempo, depois mais precisão.</p><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th title="vagas limpas">Vagas</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="raids que contaram">Raids</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
   <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>

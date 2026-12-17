@@ -100,8 +100,7 @@ const server = http.createServer((req, res) => {
   }
   if (url === '/leaderboard.json') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ raid: lbList(100).map(([name, t, acc, n, runs, at, dev, w]) => ({ name, w, t, acc, n, runs, at, dev })),
-      coop: lbList(100, '', true).map(([name, t, acc, n, runs, at, dev]) => ({ name, t, acc, n, runs, at, dev })) })); // coop = recordes antigos, como estavam
+    return res.end(JSON.stringify({ raid: lbList(100).map(([name, t, acc, n, runs, at, dev, w]) => ({ name, w, t, acc, n, runs, at, dev })) }));
   }
   if (url === '/status') {
     const loc = !req.headers['x-forwarded-for'] && isLocal(req.socket.remoteAddress); // os IPs só aparecem a quem abre a página no próprio servidor
@@ -214,7 +213,7 @@ function roundDone(r, winner) { // fim de ronda: conta para quem jogou
     c.played = false; sendStats(c);
   }
 }
-const lbList = (n, dev, old) => (old ? PF.oldTop(n, dev) : PF.coopTop(n, dev)).map((e) => [e.name, e.t, e.acc, e.n, e.runs, String(e.at).slice(0, 10), e.dev, e.w]); // old: recordes do antigo co-op
+const lbList = (n, dev) => PF.coopTop(n, dev).map((e) => [e.name, e.t, e.acc, e.n, e.runs, String(e.at).slice(0, 10), e.dev, e.w]);
 const RAID_N = 10; // vagas do raid (VAGA_N no cliente)
 function coopRecords(r, w) { // fim de um raid (ganho, ou perdido com pelo menos 1 vaga limpa): vagas, tempo e precisão de cada um que jogou
   const t = r.t0 ? (Date.now() - r.t0) / 1000 : 0, who = [...r.clients.values()].filter((c) => c.played), out = [];
@@ -483,7 +482,7 @@ function onMsg(c, txt) {
   }
   if (m.t === 'invite') return invite(c, clean(m.name, 12, ''));
   if (m.t === 'ntfy') return PF.setNtfy(c.acct, m.topic) ? toast(c, PF.ntfyOf(c.acct) ? 'Avisos no telemóvel ligados.' : 'Avisos no telemóvel desligados.') : toast(c, 'Tópico inválido: usa letras, números, - e _ (até 64).', 1);
-  if (m.t === 'lb') return send(c, { t: 'lb', dev: devOf(m), old: m.old ? 1 : 0, list: lbList(25, devOf(m), !!m.old) }); // recordes do raid ou do antigo co-op (também no menu)
+  if (m.t === 'lb') return send(c, { t: 'lb', dev: devOf(m), list: lbList(25, devOf(m)) }); // recordes do raid (também no menu)
   if (m.t === 'feats') return send(c, DY.feats()); // feitos do dia + recordes de sempre
   if (m.t === 'prof') { // perfil público de um jogador (lista JOGADORES): carreira, hoje e arsenal, sem PIN, tokens nem ntfy
     const key = PF.keyOf(clean(m.name, 12, '')), v = PF.pub(key); if (!v) return toast(c, 'Esse jogador já não existe.', 1);

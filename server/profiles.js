@@ -197,12 +197,6 @@ function coopTop(n = 25, dev) { // dev: só recordes feitos nesse aparelho
     .sort(([, a], [, b]) => b.raid.w - a.raid.w || a.raid.t - b.raid.t || b.raid.acc - a.raid.acc || String(a.raid.at).localeCompare(String(b.raid.at)))
     .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, w: p.raid.w, t: p.raid.t, acc: p.raid.acc, n: p.raid.n, runs: p.raidRuns || 1, at: p.raid.at, dev: p.raid.dev || '' }));
 }
-function oldTop(n = 25, dev) { // recordes do antigo co-op (tempo a limpar o quarto), tal como estavam, com as datas originais
-  const better0 = (a, b) => a.t - b.t || b.acc - a.acc || String(a.at).localeCompare(String(b.at));
-  return [...profiles.entries()].filter(([, p]) => p.coop && p.coop.t > 0 && (!dev || p.coop.dev === dev))
-    .sort(([, a], [, b]) => better0(a.coop, b.coop))
-    .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, t: p.coop.t, acc: p.coop.acc, n: p.coop.n, runs: p.coopRuns || 1, at: p.coop.at, dev: p.coop.dev || '' }));
-}
 function coopRun(key, run) { // run = { w (vagas limpas), t (s), acc (%), n (jogadores), dev }
   const p = profiles.get(key); if (!p) return null;
   const r = { w: Math.max(1, Math.min(10, run.w | 0)), t: Math.round(run.t * 10) / 10, acc: Math.max(0, Math.min(100, run.acc | 0)), n: Math.max(1, run.n | 0), at: new Date().toISOString() }; if (run.dev) r.dev = run.dev;
@@ -226,10 +220,10 @@ function arsenal(key) { // objeto vivo do inventário da conta (criado na 1.ª v
   return p.arsenal;
 }
 function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens, ntfy nem preferências)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.raid || null, coopRuns: p.raidRuns || 0, coopOld: p.coop || null, coopOldRuns: p.coopRuns || 0,
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.raid || null, coopRuns: p.raidRuns || 0,
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, dev: p.dev || '', devRounds: p.devRounds || null, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
 }
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load(); upgrade();
-module.exports = { recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, oldTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
