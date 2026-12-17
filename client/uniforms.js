@@ -28,6 +28,10 @@ const S = 256, R = {
   legF: [0, 168, 40, 88], legO: [40, 168, 40, 88], pant: [84, 168, 56, 88], hat: [144, 168, 112, 88],
 };
 const GOLD = '#e0b44a', SKIN = '#e0b090', NAVY = '#1c2544', OLIVE = '#59604a', SKY = '#4aa3d0', BLACK = '#1d1f26', SHIRT = '#bcd2ea';
+function shade(hex, k) { // '#rrggbb' mais claro (k > 1) ou mais escuro (k < 1)
+  const n = parseInt(hex.slice(1), 16), f = (v) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, '0');
+  return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255);
+}
 function rng(s) { return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const tiles = {}; // padrões de tecido em cache
 function tile(kind) {
@@ -99,8 +103,15 @@ function painter(g) {
 function head(p, hair, fem) { // cara e cabelo
   p.at('face', () => {
     p.rect(0, 0, 48, 48, SKIN); p.rect(0, 0, 48, 10, hair); p.rect(0, 0, 4, 24, hair); p.rect(44, 0, 4, 24, hair);
-    for (const x of [13, 29]) { p.rect(x, 21, 7, 5, '#fff'); p.rect(x + 2, 21, 4, 5, '#2b2018'); p.rect(x - 1, 17, 9, 2, hair); }
-    p.rect(22, 25, 4, 8, 'rgba(120,60,40,.28)'); p.rect(17, 38, 14, fem ? 3 : 2, fem ? '#c0403f' : '#8a4a3c'); if (fem) for (const x of [10, 35]) p.rect(x, 20, 3, 2, '#1a1210'); p.rect(0, 42, 48, 6, 'rgba(90,50,35,.16)');
+    p.rect(4, 10, 40, 6, 'rgba(255,240,220,.12)'); // testa com luz
+    for (const x of [13, 29]) {
+      p.rect(x, 21, 7, 5, '#fff'); p.rect(x + 2, 21, 4, 5, '#5a3a22'); p.rect(x + 3, 22, 2, 3, '#140c08'); p.rect(x + 3, 21, 1, 1, '#fff'); // olho: íris, pupila e brilho
+      p.rect(x - 1, 20, 9, 1, 'rgba(40,20,10,.55)'); p.rect(x, 26, 7, 1, 'rgba(120,60,40,.25)'); p.rect(x - 1, 17, 9, 2, hair); // pálpebras e sobrancelha
+      p.dot(x + (x < 24 ? -1 : 8), 32, 3.5, 'rgba(220,110,90,.16)'); // bochechas
+    }
+    p.rect(22, 25, 4, 8, 'rgba(120,60,40,.28)'); p.rect(21, 32, 6, 2, 'rgba(110,55,35,.35)'); // nariz e a sombra por baixo
+    p.rect(17, 38, 14, fem ? 3 : 2, fem ? '#c0403f' : '#8a4a3c'); p.rect(18, 40 + (fem ? 1 : 0), 12, 1, 'rgba(255,220,200,.25)'); if (fem) for (const x of [10, 35]) p.rect(x, 20, 3, 2, '#1a1210');
+    p.rect(0, 42, 48, 6, 'rgba(90,50,35,.16)'); p.rect(0, 24, 3, 18, 'rgba(90,50,35,.12)'); p.rect(45, 24, 3, 18, 'rgba(90,50,35,.12)'); // queixo e lados da cara
   });
   p.at('hair', () => { p.rect(0, 0, 48, 48, hair); p.rect(0, 30, 48, 18, SKIN); for (let i = 0; i < 48; i += 4) p.rect(i, 0, 1, 30, 'rgba(255,255,255,.05)'); });
 }
@@ -297,7 +308,9 @@ function build(T, id) { // devolve { geo, mat } partilhados: NUNCA fazer dispose
   // --- resto ---
   for (const s of [1, -1]) {
     if (d.short) b.mir(s, 0.0178, 0.0648, -0.0045, 0.0246, 0.0728, 0.016, 'white', skin);
-    b.mir(s, 0.0178, 0.0646, 0.016, 0.0246, 0.0734, 0.022, 'white', hand);
+    b.mir(s, 0.0181, 0.0648, 0.016, 0.0243, 0.0732, 0.0212, 'white', hand);                    // mão
+    b.mir(s, 0.0182, 0.0652, 0.0212, 0.0242, 0.0714, 0.0226, 'white', shade(hand, 0.9));       // dedos fechados
+    b.mir(s, 0.0194, 0.0732, 0.0174, 0.0224, 0.0742, 0.0208, 'white', shade(hand, 0.95));      // polegar por cima do punho
     const low = d.boots ? 0.013 : 0.006;
     b.mir(s, 0.0022, low, -0.0078, 0.0136, 0.0562, 0.0078, s > 0 ? { f: 'legF', r: 'legO', x: 'pant' } : { f: 'legF', l: 'legO', x: 'pant' });
     b.mir(s, 0.0024, 0.0018, -0.0082, 0.0134, d.boots ? 0.0155 : 0.0075, 0.0075, 'white', shoe); // cano
@@ -308,7 +321,11 @@ function build(T, id) { // devolve { geo, mat } partilhados: NUNCA fazer dispose
   if (d.buckle) b.box(-0.0028, 0.0542, 0.0098, 0.0028, 0.0588, 0.0105, 'white', GOLD);
   if (d.rib) { b.box(-0.017, 0.053, -0.01, 0.017, 0.0588, 0.01, 'white', d.rib); cuffs(b, d.rib, 0.0115, 0.0165); } // elástico do blusão
   b.box(-0.006, 0.0965, -0.0055, 0.006, 0.102, 0.0055, 'white', skin); // pescoço
-  b.box(-0.0088, 0.1, -0.0088, 0.0088, d.hat === 'none' ? 0.1185 : 0.1138, 0.0088, { f: 'face', t: 'white', d: 'white', x: 'hair' });
+  if (d.body !== SKIN) { b.box(-0.0072, 0.0978, -0.0068, 0.0072, 0.1003, -0.0035, 'top'); for (const s of [1, -1]) b.mir(s, 0.0058, 0.0978, -0.0035, 0.0074, 0.1003, 0.0045, 'top'); } // gola à volta do pescoço (aberta à frente)
+  const top = d.hat === 'none' ? 0.1185 : 0.1138, fh = top - 0.1;
+  b.box(-0.0088, 0.1, -0.0088, 0.0088, top, 0.0088, { f: 'face', t: 'white', d: 'white', x: 'hair' });
+  b.box(-0.0012, top - fh * 0.7, 0.0088, 0.0012, top - fh * 0.5, 0.0101, 'white', shade(skin, 0.94)); // nariz
+  for (const s of [1, -1]) b.mir(s, 0.0088, top - fh * 0.66, -0.0016, 0.0101, top - fh * 0.38, 0.0022, 'white', shade(skin, 0.9)); // orelhas
   HATS[d.hat](b, d);
   if (d.hat === 'bivaque') b.box(0.0022, 0.1165, 0.0112, 0.0062, 0.1205, 0.0128, 'white', GOLD);
   if (fem) { b.box(-0.0093, 0.0965, -0.0112, 0.0093, 0.114, -0.0078, 'white', '#3a2a1e'); b.box(-0.0045, 0.082, -0.013, 0.0045, 0.0985, -0.0095, 'white', '#3a2a1e'); for (const s of [1, -1]) b.mir(s, 0.0086, 0.0965, -0.0085, 0.0104, 0.1138, 0.0035, 'white', '#3a2a1e'); } // cabelo comprido

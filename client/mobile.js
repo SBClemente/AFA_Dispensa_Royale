@@ -83,10 +83,12 @@ window.MOBILE = (() => {
       input.fire = input.auto = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); hitT = 0; slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
     }
     function start(e) {
-      if (G.state !== 'play') return;
+      const wait = G.state === 'dead'; // a renascer: o dedo que já está no ecrã fica a valer quando voltas ao jogo
+      if (G.state !== 'play' && !wait) return;
       e.preventDefault();
       for (const t of e.changedTouches) {
         const b = t.target;
+        if (wait) { if (t.clientX < innerWidth / 2 && stick.id === null) { stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY; } else looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
         if (b.id === 'btnMore') { layer.classList.toggle('more'); continue; }
         if (b.id === 'btnProne') { P.prone = !P.prone; input.crouch = false; layer.classList.remove('more'); continue; }
         if (b.id === 'btnCrouch') { input.crouch = P.prone || !input.crouch; P.prone = false; layer.classList.remove('more'); continue; }
@@ -95,7 +97,7 @@ window.MOBILE = (() => {
         if (HOLD[b.id]) { held.set(t.identifier, b); b.classList.add('down'); HOLD[b.id][0](); looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
         if (t.clientX < innerWidth / 2) {
           if (stick.id !== null) continue;
-          stick.id = t.identifier; stick.x = t.clientX; stick.y = t.clientY;
+          stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY;
           base.style.left = t.clientX + 'px'; base.style.top = t.clientY + 'px';
         } else looks.set(t.identifier, [t.clientX, t.clientY]);
       }
@@ -104,6 +106,7 @@ window.MOBILE = (() => {
       if (e.cancelable) e.preventDefault();
       for (const t of e.changedTouches) {
         if (t.identifier === stick.id) {
+          stick.lx = t.clientX; stick.ly = t.clientY; if (!shown) continue; // a renascer: só guarda onde está o dedo
           let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
           if (m > R) { dx *= R / m; dy *= R / m; }
           const live = m > R * 0.12; input.mx = live ? dx / R : 0; input.mz = live ? dy / R : 0;
@@ -168,7 +171,15 @@ window.MOBILE = (() => {
         const st = G.state;
         if (st === 'menu') menu = true; else if (st === 'play' && menu) { menu = false; if (G.on && isTouch) enterFs(); }
         const show = G.on && st === 'play' && !P.afk;
-        if (show !== shown) { shown = show; layer.hidden = !show; if (!show) reset(); }
+        if (show !== shown) {
+          const back = show && G.state === 'play' && stick.id !== null; // renasceste com o dedo no analógico: mexe-te logo
+          shown = show; layer.hidden = !show;
+          if (!show) { // morto à espera de renascer: larga tudo, mas o dedo no analógico continua a contar
+            const k = G.state === 'dead' && stick.id !== null ? { ...stick } : null;
+            reset(); if (k) Object.assign(stick, k);
+          }
+          if (back) { base.style.left = stick.x + 'px'; base.style.top = stick.y + 'px'; move({ changedTouches: [{ identifier: stick.id, clientX: stick.lx, clientY: stick.ly }] }); }
+        }
         if (!show) return;
         assist();
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
