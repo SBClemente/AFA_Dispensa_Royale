@@ -74,6 +74,7 @@ sudo ufw allow 8080/tcp
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 volta à arma) · no telemóvel, botão FACA
 - **2** ou **rodar a roda do rato** troca entre todas as armas (menos a AWP; no telemóvel, botão ARMA ⇄). **B** abre o menu de armas: o número escolhe (no telemóvel, botão 🔫 em cima). **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR).
 - Com a AWP, a G3 ou a G36: **botão direito** = mira (AWP: 1.º clique zoom, 2.º mais zoom, 3.º sai; G3 e G36: liga/desliga) · no telemóvel, botão MIRA
+- **Teclas e comando** (botão "⌨ Teclas e comando" nas **Definições** e na **Pausa**): cada jogador escolhe as suas teclas. Clica numa ação e carrega na tecla nova (ou num botão lateral do rato, 4 ou 5); se a tecla já fizer outra coisa, as duas trocam. Cada ação tem uma tecla extra opcional; Esc cancela e ⌫ apaga. No comando, escolhe-se que botão faz cada função (também por troca). **Repor predefinições** volta a tudo como de origem. Fica guardado no aparelho e, com conta, no perfil (segue-te para outros aparelhos). A ajuda no ecrã (H) mostra as tuas teclas. Fixos: rato/setas olhar, clique disparar, botão direito mira, roda trocar de arma, clique na roda escudo, Esc pausa; os números escolhem sempre no menu de armas e nos bónus. Código: secção TECLAS CONFIGURÁVEIS em `src/game.html` (as teclas escolhidas viram as de origem logo na fase de captura, por isso o resto do jogo não muda).
 
 ### Comando (Xbox / PlayStation)
 
