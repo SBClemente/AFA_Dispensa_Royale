@@ -7913,7 +7913,7 @@ function addPeer(d) {
   const rp = typeof d.rp === 'number' ? d.rp : -1;
   p = { id, name, color, rp, tm, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), tagCss({ tm, color }), rp), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
-    hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false, stance: 'stand', lie: 0 };
+    hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false, stance: 'stand', lie: 0, bot: d.bot === 1 };
   p.tag.visible = false; p.tag.material.depthTest = true; // o nome não se vê através das paredes
   p.sk = cleanSk(d.sk); setKitSkins(mesh, p.sk); p.dv = cleanDev(d.dv);
   NET.peers.set(id, p); return p;
@@ -8064,6 +8064,7 @@ function setHost(id) {
   if (isAuth() && !was) { // passo a simular o mundo a partir do último estado recebido
     for (const b of bots) { b.tgt.copy(b.pos); b.look = 0; b.tp = null; b.cd = 1 + Math.random(); }
     for (const a of allies) { a.vel.set(0, 0, 0); a.target = null; a.retarget = 0; a.leap = false; }
+    for (const p of NET.peers.values()) if (p.bot) p.ai = null; // bots do deathmatch: continuam de onde se viam
     if (VAGA.ph === 0) VAGA.t = Math.max(VAGA.t, 3); VAGA.calls = 0;
     addFeed('és agora o anfitrião do mundo');
   }
@@ -8260,6 +8261,207 @@ function tdmHud() {
   $('tdmSub').textContent = TDM.wait ? 'AQUECIMENTO · À ESPERA DE JOGADORES ' + TDM.n + '/' + TDM.max : 'ÉS ' + (me ? 'DAS SANITAS' : 'DOS DUCHES');
 }
 function isGun() { return NET.on && NET.mode === 'gun'; }
+// ================= BOTS DO DEATHMATCH (o anfitrião da sala simula-os; para os outros são jogadores como os demais) =================
+// Quem cria a sala escolhe quantos (cartão do DEATHMATCH, "Bots"). O servidor guarda-os como lugares das equipas e conta abates e mortes;
+// aqui o anfitrião move-os pelo mapa (grelha de navegação), escolhe alvos que vê, dispara rajadas com uma arma de fogo e manda o estado
+// deles 10x por segundo. Os tiros dos outros nos bots chegam ao anfitrião pelo servidor ('pvp' com to); os tiros dos bots vão com bot: id.
+const DMB_W = ['ak47', 'g36', 'evo']; // armas dos bots (uma por bot, pelo número dele)
+const DMB_RESPAWN = 3, DMB_INV = SPAWN_INV, DMB_SPEED = 0.62;
+const NAV = { map: '', c: 0.05, nx: 0, nz: 0, ok: null, prev: null, q: null };
+const NAV_DI = [1, -1, 0, 0, 1, 1, -1, -1], NAV_DJ = [0, 0, 1, -1, 1, -1, 1, -1];
+function navBuild() { // grelha de 5 cm do chão: onde cabe um boneco de pé (os degraus baixos contam como chão)
+  if (NAV.map === MAP && NAV.ok) return;
+  const c = NAV.c, nx = NAV.nx = Math.ceil(W / c), nz = NAV.nz = Math.ceil(D / c), r = CFG.pr + 0.008;
+  NAV.map = MAP; NAV.ok = new Uint8Array(nx * nz); NAV.prev = new Int32Array(nx * nz); NAV.q = new Int32Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = (i + 0.5) * c, z = (j + 0.5) * c;
+    if (x < r || x > W - r || z < r || z > D - r) continue;
+    A0[0] = x - r; A0[1] = CFG.step + 0.002; A0[2] = z - r; A1[0] = x + r; A1[1] = CFG.ph; A1[2] = z + r;
+    let ok = 1; for (const s of SOLIDS) if (boxHit(A0, A1, s)) { ok = 0; break; }
+    NAV.ok[j * nx + i] = ok;
+  }
+}
+function navCell(x, z) { const i = clamp(Math.floor(x / NAV.c), 0, NAV.nx - 1), j = clamp(Math.floor(z / NAV.c), 0, NAV.nz - 1); return j * NAV.nx + i; }
+function navNear(k) { // a célula livre mais perto (o boneco pode estar encostado a um móvel ou em cima de uma cama)
+  if (NAV.ok[k]) return k;
+  const nx = NAV.nx, i0 = k % nx, j0 = (k - i0) / nx;
+  for (let r = 1; r <= 10; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+    if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+    const i = i0 + di, j = j0 + dj; if (i < 0 || j < 0 || i >= nx || j >= NAV.nz) continue;
+    if (NAV.ok[j * nx + i]) return j * nx + i;
+  }
+  return -1;
+}
+const navX = (k) => ((k % NAV.nx) + 0.5) * NAV.c, navZ = (k) => (Math.floor(k / NAV.nx) + 0.5) * NAV.c;
+function navPath(ax, az, bx, bz) { // caminho mais curto na grelha (8 vizinhos, sem cortar esquinas)
+  const s = navNear(navCell(ax, az)), g = navNear(navCell(bx, bz)); if (s < 0 || g < 0) return null;
+  const { nx, nz, ok, prev, q } = NAV; prev.fill(-1); prev[s] = s; let h = 0, t = 0; q[t++] = s;
+  while (h < t) {
+    const k = q[h++]; if (k === g) break;
+    const i = k % nx, j = (k - i) / nx;
+    for (let d = 0; d < 8; d++) {
+      const di = NAV_DI[d], dj = NAV_DJ[d], ii = i + di, jj = j + dj;
+      if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
+      const n = jj * nx + ii; if (!ok[n] || prev[n] >= 0) continue;
+      if (di && dj && (!ok[j * nx + ii] || !ok[jj * nx + i])) continue;
+      prev[n] = k; q[t++] = n;
+    }
+  }
+  if (prev[g] < 0) return null;
+  const path = []; for (let k = g; k !== s; k = prev[k]) path.push(k);
+  return path.reverse();
+}
+function navLine(x0, z0, x1, z1) { // segmento todo em células livres?
+  const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / (NAV.c * 0.5));
+  for (let k = 1; k <= n; k++) { const f = k / n; if (!NAV.ok[navCell(x0 + (x1 - x0) * f, z0 + (z1 - z0) * f)]) return false; }
+  return true;
+}
+function navSteer(a) { // o ponto mais à frente no caminho que já se vê em linha reta
+  const pa = a.path; if (!pa || !pa.length) return null;
+  while (a.pi < pa.length - 1 && Math.hypot(navX(pa[a.pi]) - a.pos.x, navZ(pa[a.pi]) - a.pos.z) < 0.05) a.pi++;
+  for (let k = Math.min(pa.length - 1, a.pi + 30); k > a.pi; k--) if (navLine(a.pos.x, a.pos.z, navX(pa[k]), navZ(pa[k]))) { a.pi = k; break; }
+  return pa[a.pi];
+}
+const angTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+function dmbAi(p) { // estado de simulação de um bot (criado a partir do que se via dele, por exemplo quando se passa a anfitrião)
+  if (p.ai) return p.ai;
+  const live = p.st === 'play' && p.hp > 0;
+  return (p.ai = { pos: p.pos.clone(), vel: new T.Vector3(), r: CFG.pr, h: CFG.ph, ground: true, yaw: p.yaw, hp: live ? p.hp : 0, dead: !live, respawn: 0.5 + Math.random(), inv: 0,
+    w: DMB_W[p.id % DMB_W.length], tgt: null, react: 0, lookT: 0, seenT: -9, hitT: -9, last: null, path: null, pi: 0, planT: 0, goal: null, goalT: 0,
+    burst: 0, shotT: 0, cd: 0.6, strafe: 1, strafeT: 0, stuck: 0, detour: 0, dx: 0, dz: 0, dmgBy: new Map(), stT: 0 });
+}
+const DMB_F = [];
+function dmbFoes(tm) { // quem um bot desta equipa pode atacar: tu (anfitrião), os outros jogadores a pé e os bots da outra equipa
+  DMB_F.length = 0;
+  if (state === 'play' && P.hp > 0 && (NET.tm | 0) !== tm && CHIP.state !== 'flying') DMB_F.push({ id: NET.id, pos: P.pos, h: P.h, inv: P.inv > 0, me: true });
+  for (const q of NET.peers.values()) {
+    if (q.tm === tm) continue;
+    if (q.bot) { if (q.ai && !q.ai.dead) DMB_F.push({ id: q.id, pos: q.ai.pos, h: CFG.ph, inv: q.ai.inv > 0, q }); }
+    else if (q.st === 'play' && q.hp > 0 && !q.fly) DMB_F.push({ id: q.id, pos: q.pos, h: q.h, inv: !!q.inv, q });
+  }
+  return DMB_F;
+}
+function dmbAlive(f) { return f.me ? state === 'play' && P.hp > 0 && CHIP.state !== 'flying' : f.q.bot ? !!f.q.ai && !f.q.ai.dead : f.q.st === 'play' && f.q.hp > 0 && !f.q.fly; }
+function dmbSpawn(p, a) { // nasce na metade do mapa da equipa, no sítio mais longe dos inimigos
+  const all = tdmSpawns(p.tm), floor = all.filter((s) => s[1] < 0.05), L = floor.length ? floor : all, foes = dmbFoes(p.tm);
+  let best = L[0], bd = -1;
+  for (const s of L) { let d = 9; for (const f of foes) d = Math.min(d, Math.hypot(f.pos.x - s[0], f.pos.z - s[2])); d += Math.random() * 0.4; if (d > bd) { bd = d; best = s; } }
+  a.pos.set(best[0], best[1], best[2]); a.vel.set(0, 0, 0); a.hp = 100; a.dead = false; a.inv = DMB_INV; a.tgt = null; a.last = null; a.path = null; a.goal = null;
+  a.dmgBy.clear(); a.cd = 0.6; a.burst = 0; a.stuck = 0; a.detour = 0; a.yaw = Math.atan2(W / 2 - a.pos.x, D / 2 - a.pos.z); a.stT = 0;
+}
+function dmbReset() { let i = 0; for (const p of NET.peers.values()) if (p.bot) { const a = dmbAi(p); a.dead = true; a.hp = 0; a.respawn = 0.2 + 0.15 * i++; } } // ronda nova: todos voltam a nascer
+function dmbName(id) { if (id === NET.id) return NET.name; const q = NET.peers.get(id); return q ? q.name : 'fogo inimigo'; }
+function dmbDamage(p, d, from) { // anfitrião: dano num bot (de um jogador, de outro bot ou teu)
+  const a = dmbAi(p); if (a.dead || a.inv > 0 || !(d > 0) || FFA.over) return;
+  a.hp -= d; a.hitT = elapsed; a.dmgBy.set(from, elapsed); a.lookT = 0;
+  netRaw({ t: 'took', bot: p.id, by: from, d: Math.round(Math.min(d, Math.max(0, a.hp + d)) * 10) / 10 });
+  const q = from === NET.id ? P : NET.peers.get(from), qp = q && (q.ai ? q.ai.pos : q.pos);
+  if (qp && !(a.tgt && dmbAlive(a.tgt))) { a.last = [qp.x, qp.z]; a.seenT = elapsed - 1; } // vai ver de onde veio o tiro
+  if (a.hp > 0) return;
+  a.dead = true; a.hp = 0; a.respawn = DMB_RESPAWN; a.tgt = null;
+  const by = dmbName(from), as = [...a.dmgBy].filter(([id, t]) => id !== from && elapsed - t <= 6).map(([id]) => id);
+  netSend({ t: 'ev', e: 'died', bot: p.id, by, kp: from, as });
+  p.hp = 0; netEvent({ e: 'died', from: p.id, by, kp: from }); // o servidor não manda de volta ao anfitrião
+}
+function dmbHitIn(m) { // tiro de alguém num bot, encaminhado pelo servidor para quem os simula
+  if (!isAuth() || !isTdm()) return;
+  const p = NET.peers.get(m.to | 0), d = Math.min(m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 40, +m.d || 0);
+  if (p && p.bot) dmbDamage(p, d, m.from | 0);
+}
+function dmbShot(p, a, t, Wp) { // um tiro de um bot: falha mais ao longe, como um jogador médio
+  const d = Math.hypot(t.pos.x - a.pos.x, t.pos.y - a.pos.y, t.pos.z - a.pos.z);
+  const acc = clamp(0.62 - d * 0.1 - (Wp.sp > 0.01 ? 0.08 : 0) - (elapsed - a.hitT < 0.6 ? 0.1 : 0), 0.12, 0.6), hit = Math.random() < acc;
+  const head = hit && Math.random() < 0.1, hy = head ? t.h * 0.92 : t.h * (0.3 + Math.random() * 0.55);
+  const from = _o2.set(a.pos.x + Math.sin(a.yaw) * 0.03, a.pos.y + a.h * 0.72, a.pos.z + Math.cos(a.yaw) * 0.03), to = _h2.set(t.pos.x, t.pos.y + hy, t.pos.z);
+  if (!hit) { // falhou: passa ao lado e vai bater onde calhar
+    const s = (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.08);
+    to.x += Math.cos(a.yaw) * s; to.z -= Math.sin(a.yaw) * s; to.y += (Math.random() - 0.4) * 0.05;
+    _tmp.subVectors(to, from); const L = _tmp.length(); _tmp.multiplyScalar(1 / L);
+    O[0] = from.x; O[1] = from.y; O[2] = from.z; Dv[0] = _tmp.x; Dv[1] = _tmp.y; Dv[2] = _tmp.z; to.copy(from).addScaledVector(_tmp, rayWorld(O, Dv, 8));
+  }
+  netEv({ e: 'fire', a: [r3(from.x), r3(from.y), r3(from.z)], b: [r3(to.x), r3(to.y), r3(to.z)], c: Wp.c });
+  armPeerFire(Wp.c); // aqui também se vê e ouve (usa _o2/_h2)
+  if (!hit || t.inv) return;
+  const dmg = Math.round(Wp.dmg * fallOf(d, Wp.fall) * (head ? 2 : 1) * 10) / 10;
+  if (t.me) pvpIn({ from: p.id, d: dmg, head: head ? 1 : 0 });
+  else if (t.q.bot) dmbDamage(t.q, dmg, p.id);
+  else netSend({ t: 'pvp', bot: p.id, to: t.id, d: dmg, head: head ? 1 : 0, y: r3(hy) });
+}
+function dmbThink(p, a, dt, live) {
+  const eye = a.pos.y + a.h * 0.85;
+  if ((a.lookT -= dt) <= 0) { // 4x por segundo: o inimigo mais perto que se vê (os de costas só de perto ou se acabaram de disparar contra ele)
+    a.lookT = 0.25; let best = null, bd = 7;
+    if (live) for (const f of dmbFoes(p.tm)) {
+      const dx = f.pos.x - a.pos.x, dz = f.pos.z - a.pos.z, d = Math.hypot(dx, dz);
+      const behind = Math.abs(angTo(a.yaw, Math.atan2(dx, dz))) > 1.4 && d > 0.6 && elapsed - a.hitT > 1.5;
+      const k = d * (behind ? 3 : 1) * (f.inv ? 4 : 1);
+      if (k < bd && lineClear(a.pos.x, eye, a.pos.z, f.pos.x, f.pos.y + f.h * 0.6, f.pos.z)) { bd = k; best = f; }
+    }
+    if (best && (!a.tgt || a.tgt.id !== best.id)) a.react = 0.35 + Math.random() * 0.3; // tempo de reação a um alvo novo
+    a.tgt = best; if (best) { a.seenT = elapsed; a.last = [best.pos.x, best.pos.z]; }
+  }
+  const t = a.tgt && dmbAlive(a.tgt) ? a.tgt : null; a.react -= dt;
+  let gx = a.pos.x, gz = a.pos.z, sp = DMB_SPEED, face = null, goal = null;
+  if (t) { // combate: de frente para o alvo, a mexer-se de lado; aproxima-se se estiver longe, recua se estiver colado
+    const dx = t.pos.x - a.pos.x, dz = t.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1;
+    face = Math.atan2(dx, dz);
+    if ((a.strafeT -= dt) <= 0) { a.strafeT = 0.5 + Math.random() * 0.9; a.strafe = Math.random() < 0.2 ? 0 : Math.random() < 0.5 ? -1 : 1; }
+    const fw = d > 2 ? 1 : d < 0.5 ? -1 : 0, mx = dx / d * fw + dz / d * a.strafe, mz = dz / d * fw - dx / d * a.strafe;
+    if (mx || mz) { gx = a.pos.x + mx * 0.15; gz = a.pos.z + mz * 0.15; if (!navLine(a.pos.x, a.pos.z, gx, gz)) { a.strafe = -a.strafe; gx = a.pos.x; gz = a.pos.z; } }
+    sp = DMB_SPEED * 0.6;
+    const Wp = WPN[a.w];
+    if (live && a.react <= 0 && !t.inv && Math.abs(angTo(a.yaw, face)) < 0.3) {
+      if (a.burst > 0) { if ((a.shotT -= dt) <= 0) { a.shotT = Wp.burst ? Wp.bi : Wp.rate; a.burst--; dmbShot(p, a, t, Wp); } }
+      else if ((a.cd -= dt) <= 0) { a.burst = Wp.burst ? 3 : 3 + Math.floor(Math.random() * 3); a.shotT = 0; a.cd = 0.55 + Math.random() * 0.6; }
+    }
+  } else if (live) { // sem alvo à vista: vai onde o viu ou ouviu por último; senão, à procura do inimigo mais perto
+    if (a.last && elapsed - a.seenT < 4) goal = a.last;
+    else {
+      if (!a.goal || (a.goalT -= dt) <= 0 || Math.hypot(a.goal[0] - a.pos.x, a.goal[1] - a.pos.z) < 0.15) {
+        a.goalT = 1.5; let f = null, fd = Infinity;
+        for (const o of dmbFoes(p.tm)) { const d = Math.hypot(o.pos.x - a.pos.x, o.pos.z - a.pos.z); if (d < fd) { fd = d; f = o; } }
+        const s = f ? null : FFA_SPAWNS[Math.floor(Math.random() * FFA_SPAWNS.length)];
+        a.goal = f ? [f.pos.x + (Math.random() - 0.5) * 0.3, f.pos.z + (Math.random() - 0.5) * 0.3] : [s[0], s[2]];
+      }
+      goal = a.goal;
+    }
+  }
+  if (goal) {
+    if ((a.planT -= dt) <= 0 || !a.path) { a.planT = 0.8; a.path = navPath(a.pos.x, a.pos.z, goal[0], goal[1]); a.pi = 0; }
+    const k = navSteer(a); if (k != null) { gx = navX(k); gz = navZ(k); } else { gx = goal[0]; gz = goal[1]; }
+    if (Math.hypot(goal[0] - a.pos.x, goal[1] - a.pos.z) < 0.1 && goal === a.last) a.last = null; // chegou e não está ninguém
+  }
+  if (a.detour > 0) { a.detour -= dt; gx = a.dx; gz = a.dz; }
+  const dx = gx - a.pos.x, dz = gz - a.pos.z, hd = Math.hypot(dx, dz);
+  if (hd > 0.01) { const v = sp * Math.min(1, hd / 0.05 + 0.4); a.vel.x = dx / hd * v; a.vel.z = dz / hd * v; } else a.vel.x = a.vel.z = 0;
+  const want = face != null ? face : hd > 0.01 ? Math.atan2(dx, dz) : a.yaw, da = angTo(a.yaw, want);
+  a.yaw += Math.sign(da) * Math.min(Math.abs(da), dt * 7);
+  return Math.hypot(a.vel.x, a.vel.z) * dt;
+}
+function dmbBot(p, a, dt, live) {
+  a.vel.y = Math.max(-6, a.vel.y - CFG.gravity * dt);
+  if (a.dead) { if (live && (a.respawn -= dt) <= 0) dmbSpawn(p, a); }
+  else {
+    if (a.inv > 0) a.inv -= dt;
+    const ox = a.pos.x, oz = a.pos.z, want = dmbThink(p, a, dt, live);
+    moveBody(a, dt);
+    if (want > 0) { // encravado: salta, depois desvia-se para um lado e volta a calcular o caminho
+      const moved = Math.hypot(a.pos.x - ox, a.pos.z - oz);
+      a.stuck = moved < want * 0.3 ? a.stuck + dt : Math.max(0, a.stuck - dt);
+      if (a.stuck > 0.35 && a.ground && a.stuck < 0.5) { a.vel.y = CFG.jumpV; a.ground = false; }
+      if (a.stuck > 1.2) { a.stuck = 0; a.path = null; const g = Math.random() * Math.PI * 2; a.detour = 0.6; a.dx = clamp(a.pos.x + Math.sin(g) * 0.3, 0.1, W - 0.1); a.dz = clamp(a.pos.z + Math.cos(g) * 0.3, 0.1, D - 0.1); }
+    }
+  }
+  // o boneco do bot no ecrã do anfitrião (os outros recebem o estado pela rede)
+  p.npos.copy(a.pos); p.pos.copy(a.pos); p.nyaw = p.yaw = a.yaw; p.hp = Math.max(0, a.hp); p.inv = a.inv > 0; p.wp = a.w; p.stance = 'stand'; p.h = CFG.ph; p.seen = true; p.fly = null; p.sd = p.aw = p.kn = false; // sem escudo, AWP nem faca na mão
+  const st = a.dead ? 'dead' : 'play'; if (st !== p.st) { if (st === 'dead') p.fall = 0; p.st = st; renderLobby(); }
+  if ((a.stT -= dt) <= 0) { a.stT = 0.1; netSend({ t: 'st', bot: p.id, x: r3(a.pos.x), y: r3(a.pos.y), z: r3(a.pos.z), yaw: r3(a.yaw), hp: Math.ceil(p.hp), s: a.dead ? 2 : 1, wp: WLIST.indexOf(a.w), ...(a.inv > 0 ? { iv: 1 } : {}) }); }
+}
+function dmbTick(dt) { // anfitrião, a cada frame do deathmatch
+  if (!isTdm() || !isAuth()) return;
+  navBuild();
+  for (const p of NET.peers.values()) if (p.bot) dmbBot(p, dmbAi(p), dt, !FFA.over);
+}
 // ================= PAYLOAD (escolta) nas casas de banho =================
 // 2 equipas: DUCHES (0, atacam) empurram a aeronave-bomba do balneário pelo corredor até às sanitas; SANITAS (1) defendem.
 // O servidor decide quem está ao pé dela e onde está (PL em server/server.js); aqui só se desenha e se mostra no HUD.
@@ -8351,7 +8553,7 @@ function ffaStart(left) {
   FFA.over = false; FFA.endAt = performance.now() + left; FFA.deaths = 0; P.kills = 0;
   shotsFired = shotsHit = 0; FFA.sf0 = FFA.sh0 = 0;
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
-  if (isTdm()) { TDM.wait = false; TDM.ts = [0, 0]; P.awpN = 0; } // deathmatch: a sala encheu, começa a sério
+  if (isTdm()) { TDM.wait = false; TDM.ts = [0, 0]; P.awpN = 0; if (isAuth()) dmbReset(); } // deathmatch: a sala encheu, começa a sério (os bots voltam a nascer)
   if (go) { if (isAir()) { airPickOpen(() => { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); }, 12); } else { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); } }
   if (isGun()) { GR.lv.clear(); GR.me = 0; grApply(); }
   if (isPay()) payReset();
@@ -8590,7 +8792,7 @@ function netOn(m) {
       if (m.cargo && typeof m.cargo === 'object') cargoGround(m.cargo.id | 0, m.cargo.s | 0);
       if (m.mk && typeof m.mk === 'object') mkReset(m.mk.s | 0, m.mk.g); // medkits: a semente da sala e os que já foram apanhados
       addFeed('entraste na sala ' + NET.room.name);
-      voiceCtx(); micHUD(); voiceMic().then(() => { for (const id of NET.peers.keys()) voiceCall(id); });
+      voiceCtx(); micHUD(); voiceMic().then(() => { for (const p of NET.peers.values()) if (!p.bot) voiceCall(p.id); }); // os bots não têm voz
       renderLobby();
       if (NET.auto) { NET.auto = false; playNow(); }
       NET.auto = false;
@@ -8653,16 +8855,16 @@ function netOn(m) {
       if (isTdm()) addFeed('🏆 ' + TDM.ts[0] + ' - ' + TDM.ts[1] + ' · ' + (m.tw === 0 ? 'ganharam os DUCHES!' : m.tw === 1 ? 'ganharam as SANITAS!' : 'empate!'));
       else if (m.tw === 0 || m.tw === 1) addFeed('🏆 ' + (m.tw ? 'As SANITAS aguentaram: a defesa ganhou!' : 'Os DUCHES rebentaram as sanitas: o ataque ganhou!')); if (m.win) { addFeed('🏆 ' + cleanName(m.win) + ' ganhou o GUN RACE com a faca!'); grHud(); } showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'gr': grSet(m); break;
-    case 'pvp': { // levaste um tiro de outro jogador
-      const p = NET.peers.get(m.from | 0), d = Math.min(m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 35, +m.d || 0); // AWP, facada nas costas e espada: até 100; k: míssil/rocket (explosão)
-      if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || !isFFA() || mate(p)) break;
-      if (shieldBlocks(p.pos.x - P.pos.x, p.pos.z - P.pos.z)) { blockFX(_tmp.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z), m.aw ? 1.5 : m.kn ? 0.3 : m.sw ? 0.6 : 0.1 + d * 0.012); break; } // AWP no escudo = guard break
-      P.lastKn = m.kn ? p.id : 0; // gun race: morrer à facada custa um nível
-      FFA.dmgBy.set(p.id, elapsed); netRaw({ t: 'took', by: p.id, d: Math.round(Math.min(d, Math.max(0, P.hp)) * 10) / 10 });
-      hurt(d, 0.15, { name: p.name, pid: p.id, bi: -1 });
-      break;
-    }
+    case 'pvp': if (m.to) dmbHitIn(m); else pvpIn(m); break; // to: tiro num bot do deathmatch (só chega ao anfitrião)
   }
+}
+function pvpIn(m) { // levaste um tiro de outro jogador (ou de um bot do deathmatch)
+  const p = NET.peers.get(m.from | 0), d = Math.min(m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 35, +m.d || 0); // AWP, facada nas costas e espada: até 100; k: míssil/rocket (explosão)
+  if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || !isFFA() || mate(p)) return;
+  if (shieldBlocks(p.pos.x - P.pos.x, p.pos.z - P.pos.z)) { blockFX(_tmp.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z), m.aw ? 1.5 : m.kn ? 0.3 : m.sw ? 0.6 : 0.1 + d * 0.012); return; } // AWP no escudo = guard break
+  P.lastKn = m.kn ? p.id : 0; // gun race: morrer à facada custa um nível
+  FFA.dmgBy.set(p.id, elapsed); netRaw({ t: 'took', by: p.id, d: Math.round(Math.min(d, Math.max(0, P.hp)) * 10) / 10 });
+  hurt(d, 0.15, { name: p.name, pid: p.id, bi: -1 });
 }
 function setWins(m) {
   CHAMP.wins.clear();
@@ -8745,7 +8947,7 @@ function renderLobby() {
       d.append(sp, devIcon(dv), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
     };
     add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true, myRp(), myDev());
-    for (const p of peers) add(p.id, p.name, p.color, STATE_CODE[p.st] || 0, false, p.rp, p.dv);
+    for (const p of peers) add(p.id, p.name + (p.bot ? ' 🤖' : ''), p.color, STATE_CODE[p.st] || 0, false, p.rp, p.dv);
     return;
   }
   if (!home) return;
@@ -8759,8 +8961,9 @@ function renderLobby() {
     const n = r.n | 0, max = r.max | 0, m = MODE_TXT[r.mode] ? r.mode : 'coop', full = n >= max;
     const d = el('div', 'rm ' + m), t = el('div', 't'), b = el('b'), dots = el('div', 'dots');
     b.append(el('i', 'badge', MODE_TXT[m]), document.createTextNode(cleanTxt(r.name, 16)));
+    const nb = r.b | 0, tv = (r.tv | 0) || max / 2; // deathmatch com bots: max = lugares para pessoas
     const info = n + '/' + max + ' jogadores' + (r.map === 'wc' ? ' · casas de banho' : r.map === 'anf' ? ' · anfiteatro' : '') + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
-      (m === 'tdm' ? ' · ' + max / 2 + 'v' + max / 2 : '') +
+      (m === 'tdm' ? ' · ' + tv + 'v' + tv + (nb ? ' · ' + nb + (nb === 1 ? ' bot' : ' bots') : '') : '') +
       (m !== 'coop' ? (r.wait ? ' · à espera de ' + (max - n) + (max - n === 1 ? ' jogador' : ' jogadores') : r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
     t.append(b, el('small', '', info));
     const rks = Array.isArray(r.rk) ? r.rk : [];
@@ -8775,7 +8978,8 @@ function renderLobby() {
 }
 function roomClock() { // relógio do deathmatch / dogfight no cabeçalho da sala
   const info = $('roomInfo'); if (!NET.on) return;
-  const n = NET.peers.size + 1, who = n + (n === 1 ? ' jogador' : ' jogadores') + (NET.id === NET.hostId ? ' · és o anfitrião' : '');
+  const nb = [...NET.peers.values()].filter((p) => p.bot).length, n = NET.peers.size + 1 - nb;
+  const who = n + (n === 1 ? ' jogador' : ' jogadores') + (nb ? ' + ' + nb + (nb === 1 ? ' bot' : ' bots') : '') + (NET.id === NET.hostId ? ' · és o anfitrião' + (nb ? ' (os bots correm no teu jogo)' : '') : '');
   info.textContent = isTdm() && TDM.wait ? 'à espera de jogadores: ' + TDM.n + '/' + TDM.max + ' · começa quando a sala encher · ' + who : isFFA() ? (FFA.over ? 'acabou · JOGAR = nova ronda · ' : 'faltam ' + mmss(Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000))) + ' · ') + who : who;
 }
 setInterval(() => { if (!$('ovStart').hidden && NET.on) roomClock(); }, 1000);
@@ -9344,7 +9548,14 @@ function netInit() {
   acctInit();
   try { $('nameIn').value = ACC.saved ? ACC.saved.name : localStorage.getItem('dr_name') || ''; } catch (e) { /* sem armazenamento */ }
   for (const c of document.querySelectorAll('#modeTiles .mode')) { // JOGAR = entra numa sala desse modo (ou cria-a) e começa; Criar sala = sala nova, à espera dos outros
-    const ask = (t) => { const d = c.querySelector('.durSel') || c.querySelector('select'), mp = c.querySelector('.mapSel'), sz = c.querySelector('.sizeSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { max: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), ...(sz ? { size: +sz.value } : {}), name: $('roomIn').value.trim() || NET.name }); };
+    const ask = (t) => { const d = c.querySelector('.durSel') || c.querySelector('select'), mp = c.querySelector('.mapSel'), sz = c.querySelector('.sizeSel'), bs = c.querySelector('.botSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { max: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), ...(sz ? { size: +sz.value } : {}), ...(bs ? { bots: +bs.value } : {}), name: $('roomIn').value.trim() || NET.name }); };
+    const sz = c.querySelector('.sizeSel'), bs = c.querySelector('.botSel');
+    if (sz && bs) { // deathmatch: até todos os lugares menos o teu podem ser bots (1v1 com 1 bot = tu contra um bot)
+      const fill = () => { const max = 2 * +sz.value - 1, was = Math.min(max, +bs.value || 0); bs.textContent = '';
+        for (let k = 0; k <= max; k++) { const o = el('option', '', k ? k + (k === 1 ? ' bot' : ' bots') : 'Sem bots'); o.value = k; bs.appendChild(o); }
+        bs.value = was; };
+      sz.addEventListener('change', fill); fill();
+    }
     c.querySelector('.go').addEventListener('click', () => { NET.auto = true; ask('quick'); });
     c.querySelector('.new').addEventListener('click', () => ask('create'));
   }
@@ -9979,7 +10190,7 @@ const keysEl = $('keysHud'), btnExit = $('btnExit');
 function worldRunning() { return NET.on || state === 'play' || state === 'dead'; }
 function worldUpdate(dt) {
   elapsed += dt;
-  if (isFFA()) { /* deathmatch: só jogadores */ } else if (isAuth()) { allySync(); updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt);
+  if (isFFA()) dmbTick(dt); /* deathmatch: os bots (se houver) */ else if (isAuth()) { allySync(); updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt);
   vagaFx(dt); if (!isFFA()) { zoneTick(dt); bonusTick(dt); } raidFog();
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);
