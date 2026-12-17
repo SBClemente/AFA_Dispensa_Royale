@@ -13,7 +13,7 @@ const RARITY = [ // p = probabilidade (%) de cada raridade ao abrir uma caixa
 ];
 // "gun" é a USP (a pistola com que todos começam): as skins da antiga arma laser passaram para ela; cada arma tem o seu espaço
 const SLOTS = ['gun', 'glock', 'c96', 'evo', 'nova', 'ak47', 'hk416', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife'];
-const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', c96: 'Mauser C96', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', hk416: 'HK416', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Sniper (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
+const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', c96: 'Mauser C96', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', hk416: 'HK416', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Espingarda de precisão (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
 const CRATES = {
   mil: { name: 'Caixa Esquadra', desc: 'Skins militares a sério: camuflados, carbono, insígnias e ouro de oficial.', color: '#5a7a3a', price: 120 },
   fan: { name: 'Caixa Delírio', desc: 'Skins troll, fantásticas e fascinantes: néon, galáxias, pizza… e a lenda do dragão.', color: '#c03ad0', price: 120 },
@@ -64,7 +64,7 @@ const LIST = [
   { id: 'gl_arcoiris', w: 'glock', crate: 'fan', r: 3, name: 'Arco-Íris', p: { t: 'bands', c: ['#ff4a4a', '#ffd23a', '#4aff8a', '#4a8aff'] }, g: 0.5 },
   { id: 'e_mata', w: 'evo', crate: 'mil', r: 0, name: 'Mata', p: { t: 'camo', c: ['#3e4a2c', '#5a6a3a', '#2a3020', '#7a7448'] } },
   { id: 'e_noite', w: 'evo', crate: 'mil', r: 2, name: 'Visão Noturna', p: { t: 'digital', c: ['#0e1a10', '#1e3a20', '#3aff6a', '#12261a'] }, g: 0.35 },
-  { id: 'e_chiclete', w: 'evo', crate: 'fan', r: 1, name: 'Chiclete de Morango', p: { t: 'spots', c: ['#ff5a8a', '#ffffff', '#ff9ab8'] }, r2: 0.3 },
+  { id: 'e_chiclete', w: 'evo', crate: 'fan', r: 1, name: 'Pastilha de Morango', p: { t: 'spots', c: ['#ff5a8a', '#ffffff', '#ff9ab8'] }, r2: 0.3 },
   { id: 'e_vapor', w: 'evo', crate: 'fan', r: 3, name: 'Vaporwave', p: { t: 'neon', c: ['#2a0a3a', '#ff6ad5', '#6af0ff'] }, g: 0.8 },
   { id: 'h4_areia', w: 'hk416', crate: 'mil', r: 1, name: 'Areia do Deserto', p: { t: 'digital', c: ['#c8b088', '#a08858', '#e0d0a8', '#7a6a48'] } },
   { id: 'h4_forcas', w: 'hk416', crate: 'mil', r: 4, name: 'Forças Especiais', p: { t: 'tiger', c: ['#1a1c1e', '#6a7a3a'] }, m: 0.4, r2: 0.3 },

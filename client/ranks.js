@@ -5,13 +5,13 @@
 // min = pontos para chegar ao posto. Os saltos crescem: subir fica cada vez mais difícil.
 const LIST = [
   { name: 'Soldado', short: 'Sold', min: 0, g: 'Praças', ins: ['none'] },
-  { name: '2º Cabo', short: '2Cb', min: 100, g: 'Praças', ins: ['up', 1] },
-  { name: '1º Cabo', short: '1Cb', min: 220, g: 'Praças', ins: ['up', 2] },
+  { name: '2.º Cabo', short: '2Cb', min: 100, g: 'Praças', ins: ['up', 1] },
+  { name: '1.º Cabo', short: '1Cb', min: 220, g: 'Praças', ins: ['up', 2] },
   { name: 'Cabo-Adjunto', short: 'CbAdj', min: 360, g: 'Praças', ins: ['cadj'] },
-  { name: '2º Furriel', short: '2Fur', min: 520, g: 'Sargentos', ins: ['down', 3] },
+  { name: '2.º Furriel', short: '2Fur', min: 520, g: 'Sargentos', ins: ['down', 3] },
   { name: 'Furriel', short: 'Fur', min: 700, g: 'Sargentos', ins: ['fur'] },
-  { name: '2º Sargento', short: '2Sar', min: 900, g: 'Sargentos', ins: ['up', 3] },
-  { name: '1º Sargento', short: '1Sar', min: 1120, g: 'Sargentos', ins: ['up', 4] },
+  { name: '2.º Sargento', short: '2Sar', min: 900, g: 'Sargentos', ins: ['up', 3] },
+  { name: '1.º Sargento', short: '1Sar', min: 1120, g: 'Sargentos', ins: ['up', 4] },
   { name: 'Sargento-Ajudante', short: 'SAj', min: 1360, g: 'Sargentos', ins: ['med', 0] },
   { name: 'Sargento-Chefe', short: 'SCh', min: 1620, g: 'Sargentos', ins: ['med', 1] },
   { name: 'Sargento-Mor', short: 'SMor', min: 1900, g: 'Sargentos', ins: ['med', 2] },
