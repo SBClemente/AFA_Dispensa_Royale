@@ -231,10 +231,13 @@ tail -f logs/server.log              # ou: journalctl --user -u dispensa -f
 Vê o [CONTRIBUTING.md](CONTRIBUTING.md): como correr o jogo no teu PC e enviar alterações por Pull Request.
 
 ## Atualizar o servidor no Lenovo
-Depois de aceitares um Pull Request (se houver novidades, reinicia o jogo e desliga quem estiver a jogar):
+Depois de aceitares um Pull Request:
 ```bash
 cd ~/dispensa-online && ./deploy/update.sh
 ```
+Se houver novidades reinicia o jogo, mas só com todas as salas vazias: com gente lá dentro avisa e não muda nada (código 3).
+`./deploy/update.sh agora` publica à força e desliga quem estiver a jogar: só para emergências.
+
 Os separadores abertos recarregam sozinhos quando a página muda: só no menu, fora de salas, sem janelas abertas e após 10 s sem teclas nem toques.
 O `src/build.js` grava a versão na página (`dr-build`) e o servidor anuncia-a em cada ligação.
 
