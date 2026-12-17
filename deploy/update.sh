@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# Atualiza o servidor com o que está em main no GitHub. Uso: ./deploy/update.sh
-# Se houver novidades reinicia o jogo: quem estiver a jogar é desligado.
+# Atualiza o servidor com o que está em main no GitHub. Uso: ./deploy/update.sh [agora]
+# Se houver novidades reinicia o jogo, mas só com todas as salas vazias: nunca tira ninguém de uma sala (sai com o código 3).
+# "agora" publica à força e desliga quem estiver a jogar: só para emergências.
 set -euo pipefail
 die() { echo "✗ $*" >&2; exit 1; }
+
+vazio() { # todas as salas vazias? Com o jogo em baixo também se pode atualizar
+  local j
+  if j=$(curl -sf -m 5 "${DISPENSA_URL:-http://127.0.0.1:8080/status.json}"); then grep -q '"rooms":\[\]' <<<"$j"; return; fi
+  ! systemctl --user is-active -q dispensa 2>/dev/null && ! systemctl is-active -q dispensa 2>/dev/null
+}
 
 main() { # dentro de uma função para o git pull poder trocar este ficheiro a meio
   cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -17,6 +24,12 @@ main() { # dentro de uma função para o git pull poder trocar este ficheiro a m
   fi
 
   old=$(git rev-parse HEAD)
+  git fetch -q origin main || die "Sem ligação ao GitHub. O servidor continua na versão anterior."
+  if [ "${1:-}" != agora ] && [ "$old" != "$(git rev-parse FETCH_HEAD)" ] && ! vazio; then
+    echo "… Há uma versão nova, mas há gente nas salas (ou não consegui vê-las). Não mudei nada: tenta quando ficarem vazias."
+    echo "  À força, a desligar quem estiver a jogar: ./deploy/update.sh agora"
+    exit 3
+  fi
   git pull --ff-only origin main || die "O git pull falhou. O servidor continua na versão anterior."
   new=$(git rev-parse HEAD)
   if [ "$old" = "$new" ]; then echo "✓ Já estava atualizado. Não reiniciei nada."; return; fi
