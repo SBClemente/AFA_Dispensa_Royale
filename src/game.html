@@ -5017,7 +5017,7 @@ function makeKnife(id) { // grupo com a lâmina (acabamento) e o cabo; a ponta a
 }
 // ---- o que tens equipado (vem do servidor: inv.eq -> ids) e o que os outros têm (st/join: sk) ----
 const ARS = { inv: null, trades: [], eq: { g: '', s: '', a: '', k: SKINS.DEFAULT_KNIFE.id } };
-// skin de cada arma: g = USP (onde ficaram as skins da antiga "Arma"), a = AWP; as outras pelo nome do espaço (ak47, g36, hkg3, evo, glock, nova, laser, sword)
+// skin de cada arma: g = USP (onde ficaram as skins da antiga "Arma"), a = AWP; as outras pelo nome do espaço (ak47, g36, hkg3, evo, glock, c96, nova, laser, sword)
 const SK_SHORT = { gun: 'g', shield: 's', awp: 'a', knife: 'k' };
 const slotOfW = (w) => (w === 'usp' ? 'gun' : w);
 const skinOfW = (sk, w) => (sk && sk[SK_SHORT[slotOfW(w)] || slotOfW(w)]) || '';
@@ -5088,7 +5088,7 @@ function updateKnifeVM(dt) {
   const K = KVM; knifeVM.position.set(K[0] + bx - sw * 0.05, K[1] + by + sw * 0.02, K[2] - sw * 0.03);
   knifeVM.rotation.set(K[3] - sw * 0.5, K[4] + sw * 0.9, K[5] + sw * 1.1);
 }
-// ================= ARMAS DE FOGO (AK-47, G36, G3, Scorpion Evo 3, Benelli Supernova, USP, Glock 18) E ESPADA LONGA · GUN RACE =================
+// ================= ARMAS DE FOGO (AK-47, G36, G3, Scorpion Evo 3, Benelli Supernova, USP, Glock 18, Mauser C96) E ESPADA LONGA · GUN RACE =================
 // Tecla 2 ou roda do rato troca de arma; B abre o menu de armas (MENU DE ARMAS). A AWP não está no menu: vem na caixa do C-130, com 5 balas.
 // burst/bi: rajada por clique e intervalo dentro da rajada · pel: bagos por tiro (caçadeira; dmg é por bago)
 // dmg: dano por bala a curta distância (vida 100; nos bots /10) · rate: s entre tiros · auto: rajada ao manter o clique
@@ -5229,6 +5229,19 @@ const WPN = {
       .box(-0.0062, 0.006, -0.025, -0.0052, 0.01, -0.021, 0x9a9da3)   // seletor de rajada
       .build() },
   awp: { name: 'AWP' }, // a AWP de sempre (awpFire): só na caixa do C-130 (5 balas) ou no gun race
+  c96: { name: 'Mauser C96', dmg: 19, rate: 0.22, auto: false, mag: 10, rl: 2.4, sp: 0.018, bloom: 0.01, rec: 1.4, fall: [0.9, 3.4, 0.45], c: 16, snd: 'c96', mz: -0.106, my: 0.006,
+    geo: new Geo() // "broomhandle": carregador fixo à frente do gatilho, cano comprido, punho de cabo de vassoura
+      .box(-0.006, -0.006, -0.064, 0.006, 0.012, -0.01, 0x2a2c31)     // armação
+      .box(-0.0062, 0.0, -0.06, 0.0062, 0.004, -0.016, 0x3a3d44)      // fresagem lateral
+      .box(-0.0055, -0.032, -0.064, 0.0055, -0.006, -0.044, 0x2a2c31) // carregador fixo
+      .cyl('z', 0, 0.006, -0.088, 0.0032, 0.034, 0x2a2c31, 10)        // cano comprido
+      .box(-0.0015, 0.009, -0.103, 0.0015, 0.014, -0.099, 0x1b1c1f)   // ponto de mira
+      .box(-0.004, 0.012, -0.044, 0.004, 0.016, -0.03, 0x1b1c1f)      // alça tangente
+      .box(-0.002, 0.012, -0.012, 0.002, 0.021, -0.006, 0x1b1c1f)     // cão
+      .box(-0.0055, -0.04, -0.024, 0.0055, -0.006, -0.008, 0x5a3820)  // punho de madeira
+      .box(-0.0057, -0.034, -0.022, 0.0057, -0.03, -0.01, 0x472c18).box(-0.0057, -0.022, -0.022, 0.0057, -0.018, -0.01, 0x472c18) // estrias
+      .box(-0.0025, -0.016, -0.044, 0.0025, -0.006, -0.028, 0x2a2c31) // guarda-mato
+      .build() },
   sword: { name: 'Espada longa', melee: true, rate: 0.8, reach: 0.15, arc: 0.45, dmg: 60, botDmg: 3, c: 12 }, // dano em área: todos no arco à frente
   nova: { name: 'Benelli Supernova', pel: 8, dmg: 9, /* por bago */ rate: 0.85, auto: false, mag: 8, rl: 2.6, sp: 0.055, bloom: 0.01, rec: 2.2, fall: [0.45, 1.8, 0.12], c: 15, snd: 'shotgun', mz: -0.176, my: 0.006,
     geo: new Geo() // caçadeira de bomba (pump) calibre 12: cano comprido, depósito tubular por baixo, fuste com estrias
@@ -5250,9 +5263,9 @@ const WPN = {
       .box(-0.0085, -0.031, 0.05, 0.0085, 0.011, 0.056, 0x0e0e0e)     // almofada de recuo
       .build() },
 };
-const WLIST = ['laser', 'ak47', 'g36', 'hkg3', 'evo', 'usp', 'glock', 'awp', 'sword', 'nova']; // índice enviado na rede (a AK-47 e a Glock ficaram nos lugares da HK416 e da C96)
+const WLIST = ['laser', 'ak47', 'g36', 'hkg3', 'evo', 'usp', 'glock', 'awp', 'sword', 'nova', 'c96']; // índice enviado na rede (a AK-47 e a Glock ficaram nos lugares da HK416 e da antiga C96; a C96 voltou no fim)
 const WBYC = {}; for (const k of WLIST) if (WPN[k].c) WBYC[WPN[k].c] = WPN[k];
-const RACE = ['ak47', 'g36', 'hkg3', 'nova', 'evo', 'awp', 'glock', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
+const RACE = ['ak47', 'g36', 'hkg3', 'nova', 'evo', 'awp', 'c96', 'glock', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
 const RACE_TXT = (i) => { const w = RACE[Math.max(0, i)]; return w === 'awp' ? 'AWP' : w === 'knife' ? 'Faca' : WPN[w].name; };
 const GR = { lv: new Map(), me: 0 };
 const ARM = { pref: 'usp', wheelT: 0, hud: '' };
@@ -5271,8 +5284,8 @@ function fallOf(dist, fs) { // dano conforme a distância: total até fs[0], des
 // ================= MENU DE ARMAS (B) =================
 // Sem compras nem dinheiro (os jogadores preferiram simples): B abre a lista e o número escolhe a arma; a roda do rato passa por todas.
 // A arma escolhida fica guardada e é com ela que renasces. A AWP não está na lista: vem na caixa do C-130, com 5 balas (morrer perde-a).
-const PICK = [ // ordem e grupos do menu (teclas 1-9)
-  { id: 'usp', g: 'PISTOLAS' }, { id: 'glock', g: 'PISTOLAS' },
+const PICK = [ // ordem e grupos do menu (teclas 1-9 e 0 para a 10.ª)
+  { id: 'usp', g: 'PISTOLAS' }, { id: 'glock', g: 'PISTOLAS' }, { id: 'c96', g: 'PISTOLAS' },
   { id: 'evo', g: 'SUBMETRALHADORA' },
   { id: 'nova', g: 'CAÇADEIRA' },
   { id: 'ak47', g: 'ESPINGARDAS' }, { id: 'g36', g: 'ESPINGARDAS' }, { id: 'hkg3', g: 'ESPINGARDAS' }, { id: 'laser', g: 'ESPINGARDAS' },
@@ -5317,7 +5330,7 @@ addEventListener('wheel', (e) => { // roda do rato: troca de arma (com a mira li
   if (state !== 'play' || P.scope || MENU.open || Math.abs(e.deltaY) < 1 || performance.now() - ARM.wheelT < 150) return;
   ARM.wheelT = performance.now(); armCycle(e.deltaY > 0 ? 1 : -1);
 }, { passive: true });
-// ---- menu de armas (B): teclas 1-9 escolhem, B ou ESC fecha; no telemóvel toca no botão ARMAS e na arma ----
+// ---- menu de armas (B): teclas 1-9 e 0 escolhem, B ou ESC fecha; no telemóvel toca no botão ARMAS e na arma ----
 function menuCan() { return pickOn() && state === 'play' && !P.inPlane && !P.chute && P.hp > 0; }
 function menuToggle() {
   if (MENU.open) { menuClose(); return; }
@@ -5336,7 +5349,7 @@ function menuFill() {
   PICK.forEach((x, i) => {
     if (x.g !== g) { g = x.g; B.appendChild(el('h4', '', g)); }
     const W = WPN[x.id], on = P.wpn === x.id && !P.knife && !P.awp, d = el('button', on ? 'own' : '');
-    d.append(el('b', '', String(i + 1)), el('span', '', W.name), el('i', '', on ? 'NA MÃO' : ''), el('small', '', wTags(W, x.id)));
+    d.append(el('b', '', String((i + 1) % 10)), el('span', '', W.name), el('i', '', on ? 'NA MÃO' : ''), el('small', '', wTags(W, x.id)));
     d.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); menuPick(x.id); });
     d.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); menuPick(x.id); }, { passive: false });
     B.appendChild(d);
@@ -5351,8 +5364,8 @@ addEventListener('keydown', (e) => { // com o menu aberto, os números escolhem 
   if (e.target && e.target.tagName === 'INPUT') return;
   if (e.code === 'KeyB' && !e.repeat && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying')) { if (state === 'play' || MENU.open) menuToggle(); return; } // no avião o B é a bomba
   if (!MENU.open) return;
-  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-  if (m) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && PICK[+m[1] - 1]) menuPick(PICK[+m[1] - 1].id); }
+  const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code), n = m ? (+m[1] + 9) % 10 : -1; // 1-9 e o 0 é a 10.ª
+  if (m) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && PICK[n]) menuPick(PICK[n].id); }
   else if (e.code === 'Escape') menuClose();
 }, true);
 { const b = document.getElementById('btnMBuy'); if (b) b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); menuToggle(); }, { passive: false }); }
@@ -5484,6 +5497,9 @@ SFX.arm = function (k, v = 1) { // sons das armas novas (cada tiro um pouco dife
     } else if (k === 'pistol') { // USP
       this.noise(0.02, 0.4 * v, 4000, 0, 'highpass'); this.noise(0.07, 0.35 * v, 1500, 0, 'bandpass', 1); this.tone('sine', 170, 55, 0.1, 0.3 * v);
       this.echo(() => this.sweep(0.4, 0.12 * v, 1300, 250, 0.01));
+    } else if (k === 'c96') { // Mauser C96, 7,63 mm: estalo agudo com um "ping" de mola
+      this.noise(0.02, 0.45 * v, 5200, 0, 'highpass'); this.noise(0.06, 0.3 * v, 2600, 0, 'bandpass', 1.2); this.tone('sine', 150, 50, 0.1, 0.3 * v); this.tone('triangle', 2400, 2300, 0.08, 0.025 * v, 0.03);
+      this.echo(() => this.sweep(0.45, 0.13 * v, 1500, 260, 0.01));
     } else if (k === 'glock') { // Glock 18, 9 mm em rajada: estalo curto e seco, menos corpo que a USP
       this.noise(0.016, 0.36 * v, 5200, 0, 'highpass'); this.noise(0.045, 0.28 * v, 2300, 0, 'bandpass', 1.2); this.tone('sine', 200, 75, 0.06, 0.2 * v);
       this.echo(() => this.sweep(0.25, 0.08 * v, 1500, 320, 0.008));
@@ -6527,7 +6543,7 @@ function rankBox(rp) {
 }
 // ---------------- ARSENAL: inventário, abrir caixas e propostas de troca ----------------
 const ARSU = { tab: 'inv', filt: 'all', other: null, give: new Set(), get: new Set(), reel: null, seenTrades: new Set() };
-const SLOT_PT = { gun: 'USP', glock: 'Glock', evo: 'Evo 3', ak47: 'AK-47', nova: 'Supernova', g36: 'G36', hkg3: 'G3', laser: 'Laser', awp: 'AWP', sword: 'Espada', shield: 'Escudo', knife: 'Faca' };
+const SLOT_PT = { gun: 'USP', glock: 'Glock', c96: 'C96', evo: 'Evo 3', ak47: 'AK-47', nova: 'Supernova', g36: 'G36', hkg3: 'G3', laser: 'Laser', awp: 'AWP', sword: 'Espada', shield: 'Escudo', knife: 'Faca' };
 const slotGeo = (w) => (w === 'gun' ? WPN.usp.geo : w === 'laser' ? gunGeo : w === 'awp' ? awpGeo : w === 'sword' ? swordGeo : w === 'shield' ? shieldVM.children[0].geometry : WPN[w] && WPN[w].geo);
 const cleanSk = (o) => { // skins que outro jogador diz ter: só ids que existem e do espaço certo
   o = o && typeof o === 'object' ? o : {}; const r = {};

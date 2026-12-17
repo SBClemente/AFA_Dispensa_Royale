@@ -104,7 +104,7 @@ sudo ufw allow 8080/tcp
 - **DEATHMATCH** (`tdm`, por equipas, como no CS): **2v2, 3v3, 4v4 ou 5v5**, escolhido ao criar a sala (lotação = 2 × equipa). Enquanto a sala não enche é **aquecimento**: podes andar e disparar, mas nada conta, e o HUD mostra quantos faltam (ex.: 3/4). Quando entra o último jogador, a partida começa para todos: estatísticas a zero e cada equipa nasce na sua metade do mapa.
   Equipas DUCHES (azul) e SANITAS (vermelho), sem fogo amigo; cada abate de um inimigo dá 1 ponto à equipa (placar no topo). Quando o relógio acaba ganha a equipa com mais pontos (empate = ninguém ganha). Se alguém sair a meio, a partida continua e o lugar fica livre; para a ronda seguinte a sala tem de voltar a encher. Também tem a aeronave da secretária. Não conta para os postos (Elo).
 - **DOGFIGHT**: combate aéreo entre jogadores noutro mapa, a **Sala 1** (sala de aula com 7 filas de bancadas em 2 blocos). Antes de entrar escolhes a aeronave (teclas 1–9 ou clique; ao fim de uns segundos escolhe sozinho) e nasces já dentro dela, estacionada numa bancada longe dos outros. Não há ejeção: ser abatido (ou cair) é morrer, e o abate vai para o último que te acertou. Ao renascer escolhes outra vez, mas não podes repetir a da vida anterior. Duração e quadro como no Deathmatch, e as vitórias contam para o campeão da sala. Os postos (Elo) só contam no Deathmatch.
-- **GUN RACE**: só jogadores, como no Deathmatch, mas cada abate passa-te para a arma seguinte: **AK-47 → G36 → G3 → Benelli Supernova → Scorpion Evo 3 → AWP → Glock 18 → espada longa → faca**. Quem fizer o último abate com a faca ganha logo a ronda (como o Arms Race do CS). A faca (3) está sempre à mão: matar alguém à facada também te faz subir e rouba-lhe um nível. Não há troca de arma, avião nem caixa da AWP. Se o relógio acabar antes, ganha quem estiver no nível mais alto (depois abates). O nível de cada um aparece no quadro; não conta para os postos (Elo). Duração escolhida ao criar (10 min por defeito).
+- **GUN RACE**: só jogadores, como no Deathmatch, mas cada abate passa-te para a arma seguinte: **AK-47 → G36 → G3 → Benelli Supernova → Scorpion Evo 3 → AWP → Mauser C96 → Glock 18 → espada longa → faca**. Quem fizer o último abate com a faca ganha logo a ronda (como o Arms Race do CS). A faca (3) está sempre à mão: matar alguém à facada também te faz subir e rouba-lhe um nível. Não há troca de arma, avião nem caixa da AWP. Se o relógio acabar antes, ganha quem estiver no nível mais alto (depois abates). O nível de cada um aparece no quadro; não conta para os postos (Elo). Duração escolhida ao criar (10 min por defeito).
 
 ## Armas
 | Arma | Tipo | Dano (corpo) | Cadência | Carregador | Recarga |
@@ -117,6 +117,7 @@ sudo ufw allow 8080/tcp
 | Benelli Supernova | caçadeira de bomba calibre 12: **8 bagos** por tiro, muito forte ao perto e fraca ao longe | 9 por bago (72 se acertarem todos) | 0,85 s | 8 | 2,6 s |
 | HK USP | pistola, tiro a tiro | 22 | 0,16 s | 12 | 1,3 s |
 | Glock 18 | pistola 9 mm, **rajada de 3** por clique | 9 | 0,05 s na rajada, 0,36 s entre rajadas | 18 | 1,4 s |
+| Mauser C96 | pistola "broomhandle" 7,63 mm, tiro a tiro, forte mas lenta | 19 | 0,22 s | 10 | 2,4 s |
 | Espada longa | corpo a corpo, **dano em área** | 60 (pelas costas mata) | 0,8 s | — | — |
 - Tiro na cabeça dá o dobro. O dano desce com a distância (menos nas espingardas, mais na Scorpion e nas pistolas). Nos bots o dano é 1/10.
 - A espada acerta em **todos** os que estão ao alcance num arco de ~120° à tua frente (bots e, no Deathmatch/Gun Race, jogadores), sem atravessar paredes.
@@ -124,8 +125,8 @@ sudo ufw allow 8080/tcp
 - O **laser** é a arma mais eficaz contra veículos: o feixe faz o triplo do dano a aviões e helicópteros.
 
 ## Menu de armas (B)
-- Sem compras nem dinheiro: **B** abre a lista (teclas 1–9 escolhem; no telemóvel, botão 🔫 em cima) e a arma vai logo para a mão. A roda do rato passa por todas. Renasces com a última que escolheste.
-- Ordem do menu: USP, Glock 18, Scorpion Evo 3, Benelli Supernova, AK-47, G36, G3, Laser, Espada longa. No Gun Race a arma vem com o nível; no Dogfight todos voam.
+- Sem compras nem dinheiro: **B** abre a lista (teclas 1–9 e 0 escolhem; no telemóvel, botão 🔫 em cima) e a arma vai logo para a mão. A roda do rato passa por todas. Renasces com a última que escolheste.
+- Ordem do menu: USP, Glock 18, Mauser C96, Scorpion Evo 3, Benelli Supernova, AK-47, G36, G3, Laser, Espada longa. No Gun Race a arma vem com o nível; no Dogfight todos voam.
 - Recarregar a meio (R) deita fora as balas que sobravam no carregador, como numa arma a sério.
 
 ## Frota da FAP (aeronaves)
@@ -182,7 +183,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Probabilidades** (iguais nas duas caixas; dentro de cada raridade, todas as skins têm a mesma chance): Comum 55% · Invulgar 25% · Rara 13% · Épica 5,5% · Lendária 1,2% · **★ Faca 0,3%** (a mais rara). Lenda do Dragão: 0,6% por caixa; uma faca concreta (modelo + acabamento): 0,015%.
 - **Facas**: Karambit, Borboleta, Baioneta e Faca da Messe (de cozinha). Acabamentos na Esquadra: Têmpera, Teia Carmesim, Matança, Noturna. No Delírio: Fade, Doppler, Fade Mármore, Dente de Tigre, Ultravioleta. Quem não tem faca usa a **Faca de Combate** (aço) de série.
 - Abrir uma caixa mostra a fita a rodar até ao item. **O sorteio é feito no servidor** (`crypto.randomInt`), não no browser. Vender dá: Comum 8 · Invulgar 20 · Rara 50 · Épica 140 · Lendária 400 · Faca 1500 🪙.
-- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), Glock 18 (herdou as da Mauser C96), Scorpion Evo, Benelli Supernova (4 skins próprias), AK-47 (herdou as da HK416), G36, G3, Laser, AWP, espada longa, escudo e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
+- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), Glock 18 (4 skins próprias), Mauser C96, Scorpion Evo, Benelli Supernova (4 skins próprias), AK-47 (herdou as da HK416), G36, G3, Laser, AWP, espada longa, escudo e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
 - **Trocas**: em Trocas › Nova proposta escolhe um jogador, toca nos teus itens e nos dele (até 12 de cada lado), junta créditos e uma mensagem. Quem recebe vê um número vermelho no botão Arsenal e pode **Aceitar** ou **Recusar**; quem propôs pode **Cancelar**. Ao aceitar, o servidor volta a confirmar que os itens e os créditos ainda existem. As propostas duram 24 h e perdem-se se o servidor reiniciar (os itens nunca se perdem).
 - Fica guardado na conta (`arsenal` em `data/profiles.json`). Afinar raridades, preços e skins em `client/skins.js`; créditos e caixa grátis em `server/inventory.js` (`EARN`, `CRATE_EVERY`).
 

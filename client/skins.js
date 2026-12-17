@@ -12,10 +12,10 @@ const RARITY = [ // p = probabilidade (%) de cada raridade ao abrir uma caixa
   { name: '★ Faca', color: '#e4ae39', p: 0.3, sell: 1500 },
 ];
 // "gun" é a USP (a pistola com que todos começam): as skins da antiga arma laser passaram para ela; cada arma tem o seu espaço
-// a Glock e a AK-47 herdaram as skins da Mauser C96 e da HK416 (mesmos ids; o servidor muda o que estava equipado)
-const SLOTS = ['gun', 'glock', 'evo', 'nova', 'ak47', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife'];
-const SLOT_MOVED = { c96: 'glock', hk416: 'ak47' };
-const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Sniper (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
+// a AK-47 herdou as skins da HK416 (mesmos ids; o servidor muda o que estava equipado)
+const SLOTS = ['gun', 'glock', 'c96', 'evo', 'nova', 'ak47', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife'];
+const SLOT_MOVED = { hk416: 'ak47' };
+const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', c96: 'Mauser C96', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Sniper (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
 const CRATES = {
   mil: { name: 'Caixa Esquadra', desc: 'Skins militares a sério: camuflados, carbono, insígnias e ouro de oficial.', color: '#5a7a3a', price: 120 },
   fan: { name: 'Caixa Delírio', desc: 'Skins troll, fantásticas e fascinantes: néon, galáxias, pizza… e a lenda do dragão.', color: '#c03ad0', price: 120 },
@@ -56,10 +56,14 @@ const LIST = [
   { id: 'g_holo', w: 'gun', crate: 'fan', r: 4, name: 'Holograma', p: { t: 'holo', c: [] }, g: 0.45, m: 0.6, r2: 0.2 },
   { id: 'a_dragao', w: 'awp', crate: 'fan', r: 4, name: 'Lenda do Dragão', note: 'inspirada na Dragon Lore', p: { t: 'dragon', c: ['#d8d2b0', '#b8281a', '#e8b030', '#3a6a4a'] }, m: 0.3, r2: 0.35 },
   // ---------- armas novas: 2 skins por caixa para cada uma ----------
-  { id: 'c_bronze', w: 'glock', crate: 'mil', r: 0, name: 'Bronze', p: { t: 'brushed', c: ['#8a6a3a'] }, m: 0.7, r2: 0.35 },
-  { id: 'c_oficial', w: 'glock', crate: 'mil', r: 3, name: 'Oficial', p: { t: 'ornate', c: ['#1a1410', '#d8b050'] }, m: 0.55, r2: 0.3 },
-  { id: 'c_bolacha', w: 'glock', crate: 'fan', r: 0, name: 'Bolacha Maria', p: { t: 'cardboard', c: ['#e0b878', '#b8894a', '#f0d29a'] }, m: 0, r2: 0.8 },
-  { id: 'c_fantasma', w: 'glock', crate: 'fan', r: 2, name: 'Fantasma', p: { t: 'holo', c: [] }, g: 0.35, m: 0.5, r2: 0.25 },
+  { id: 'c_bronze', w: 'c96', crate: 'mil', r: 0, name: 'Bronze de 1896', p: { t: 'brushed', c: ['#8a6a3a'] }, m: 0.7, r2: 0.35 },
+  { id: 'c_oficial', w: 'c96', crate: 'mil', r: 3, name: 'Oficial', p: { t: 'ornate', c: ['#1a1410', '#d8b050'] }, m: 0.55, r2: 0.3 },
+  { id: 'c_bolacha', w: 'c96', crate: 'fan', r: 0, name: 'Bolacha Maria', p: { t: 'cardboard', c: ['#e0b878', '#b8894a', '#f0d29a'] }, m: 0, r2: 0.8 },
+  { id: 'c_fantasma', w: 'c96', crate: 'fan', r: 2, name: 'Fantasma', p: { t: 'holo', c: [] }, g: 0.35, m: 0.5, r2: 0.25 },
+  { id: 'gl_urbano', w: 'glock', crate: 'mil', r: 0, name: 'Urbano', p: { t: 'digital', c: ['#4a4e52', '#2a2c30', '#7a7e84', '#1a1c1e'] } },
+  { id: 'gl_policia', w: 'glock', crate: 'mil', r: 2, name: 'Polícia', p: { t: 'stripes', c: ['#141a2a', '#3a5aa0', '#141a2a', '#e8e8f0'] }, m: 0.3, r2: 0.4 },
+  { id: 'gl_pastel', w: 'glock', crate: 'fan', r: 1, name: 'Pastel de Nata', p: { t: 'spots', c: ['#f0c868', '#8a4a1a', '#f8e0a0'] }, r2: 0.5 },
+  { id: 'gl_arcoiris', w: 'glock', crate: 'fan', r: 3, name: 'Arco-Íris', p: { t: 'bands', c: ['#ff4a4a', '#ffd23a', '#4aff8a', '#4a8aff'] }, g: 0.5 },
   { id: 'e_mata', w: 'evo', crate: 'mil', r: 0, name: 'Mata', p: { t: 'camo', c: ['#3e4a2c', '#5a6a3a', '#2a3020', '#7a7448'] } },
   { id: 'e_noite', w: 'evo', crate: 'mil', r: 2, name: 'Visão Noturna', p: { t: 'digital', c: ['#0e1a10', '#1e3a20', '#3aff6a', '#12261a'] }, g: 0.35 },
   { id: 'e_chiclete', w: 'evo', crate: 'fan', r: 1, name: 'Chiclete de Morango', p: { t: 'spots', c: ['#ff5a8a', '#ffffff', '#ff9ab8'] }, r2: 0.3 },
