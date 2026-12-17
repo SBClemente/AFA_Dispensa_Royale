@@ -70,7 +70,7 @@ sudo ufw allow 8080/tcp
 - No Chipmunk: W/S motor · A/D leme · rato, setas ou Espaço/C (ou Ctrl) para subir/descer · clique metralhadora · S com o motor no mínimo trava (no chão) ou abre o aerofreio (no ar)
 - Nas outras aeronaves (Dogfight, Free for all e Deathmatch): o mesmo, mais **Shift** pós-combustão (só o F-16), **R** recolhe/baixa o trem de aterragem e **botão direito / E** arma secundária (mísseis: aponta para trancar o alvo; rockets: disparo direto). Nos helicópteros: W/S frente/trás · A/D lados · Espaço/C ou rato sobe/desce · largar tudo = pairar
 - **3** faca (clique ataca: 55 de dano, **pelas costas mata**; 1 volta à arma) · no telemóvel, botão FACA
-- **2** ou **rodar a roda do rato** troca entre as armas que tens (no telemóvel, botão ARMA ⇄). Com economia (free for all, deathmatch, co-op e payload) são só as que compraste; nos outros modos, todas menos a AWP. **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR).
+- **2** ou **rodar a roda do rato** troca entre todas as armas (menos a AWP; no telemóvel, botão ARMA ⇄). **B** abre o menu de armas: o número escolhe (no telemóvel, botão 🔫 em cima). **R** (ou **1**) recarrega quando quiseres, sem esvaziar o carregador (no telemóvel, botão RECARREGAR).
 - Com a AWP, a G3 ou a G36: **botão direito** = mira (AWP: 1.º clique zoom, 2.º mais zoom, 3.º sai; G3 e G36: liga/desliga) · no telemóvel, botão MIRA
 
 ### Comando (Xbox / PlayStation)
@@ -101,33 +101,32 @@ sudo ufw allow 8080/tcp
   Renasces em 2 s longe dos outros (1,5 s protegido). Cada abate dá +20 HP. Quadro final: K / D / A / Dano / Precisão.
   O avião da secretária é uma das 9 aeronaves da frota, sorteada pelo servidor (nunca a mesma duas vezes seguidas) e trocada a cada 45 s enquanto ninguém a pilota. Aqui as aeronaves aguentam 1,8× mais.
   Quando alguém pega na aeronave, ela desaparece da secretária para toda a gente, também para quem entra na sala a meio (e quem entra depois de ela aterrar vê-a onde o piloto a deixou).
-  As armas que compras ficam tuas até saíres da sala: morrer só tira a AWP, e a roda do rato passa por todas as que compraste.
-- **DEATHMATCH** (`tdm`, por equipas, como no CS): **2v2, 3v3, 4v4 ou 5v5**, escolhido ao criar a sala (lotação = 2 × equipa). Enquanto a sala não enche é **aquecimento**: podes andar e disparar, mas nada conta, e o HUD mostra quantos faltam (ex.: 3/4). Quando entra o último jogador, a partida começa para todos: dinheiro a zero (USP e 800 $), estatísticas a zero e cada equipa nasce na sua metade do mapa.
-  Equipas DUCHES (azul) e SANITAS (vermelho), sem fogo amigo; cada abate de um inimigo dá 1 ponto à equipa (placar no topo). Quando o relógio acaba ganha a equipa com mais pontos (empate = ninguém ganha). **Morrer perde as armas compradas** (voltas à USP), como no CS. Se alguém sair a meio, a partida continua e o lugar fica livre; para a ronda seguinte a sala tem de voltar a encher. Também tem a aeronave da secretária. Não conta para os postos (Elo).
+- **DEATHMATCH** (`tdm`, por equipas, como no CS): **2v2, 3v3, 4v4 ou 5v5**, escolhido ao criar a sala (lotação = 2 × equipa). Enquanto a sala não enche é **aquecimento**: podes andar e disparar, mas nada conta, e o HUD mostra quantos faltam (ex.: 3/4). Quando entra o último jogador, a partida começa para todos: estatísticas a zero e cada equipa nasce na sua metade do mapa.
+  Equipas DUCHES (azul) e SANITAS (vermelho), sem fogo amigo; cada abate de um inimigo dá 1 ponto à equipa (placar no topo). Quando o relógio acaba ganha a equipa com mais pontos (empate = ninguém ganha). Se alguém sair a meio, a partida continua e o lugar fica livre; para a ronda seguinte a sala tem de voltar a encher. Também tem a aeronave da secretária. Não conta para os postos (Elo).
 - **DOGFIGHT**: combate aéreo entre jogadores noutro mapa, a **Sala 1** (sala de aula com 7 filas de bancadas em 2 blocos). Antes de entrar escolhes a aeronave (teclas 1–9 ou clique; ao fim de uns segundos escolhe sozinho) e nasces já dentro dela, estacionada numa bancada longe dos outros. Não há ejeção: ser abatido (ou cair) é morrer, e o abate vai para o último que te acertou. Ao renascer escolhes outra vez, mas não podes repetir a da vida anterior. Duração e quadro como no Deathmatch, e as vitórias contam para o campeão da sala. Os postos (Elo) só contam no Deathmatch.
-- **GUN RACE**: só jogadores, como no Deathmatch, mas cada abate passa-te para a arma seguinte: **HK416 → G36 → G3 → Scorpion Evo 3 → AWP → USP → C96 → espada longa → faca**. Quem fizer o último abate com a faca ganha logo a ronda (como o Arms Race do CS). A faca (3) está sempre à mão: matar alguém à facada também te faz subir e rouba-lhe um nível. Não há troca de arma, avião nem caixa da AWP. Se o relógio acabar antes, ganha quem estiver no nível mais alto (depois abates). O nível de cada um aparece no quadro; não conta para os postos (Elo). Duração escolhida ao criar (10 min por defeito).
+- **GUN RACE**: só jogadores, como no Deathmatch, mas cada abate passa-te para a arma seguinte: **AK-47 → G36 → G3 → Benelli Supernova → Scorpion Evo 3 → AWP → Mauser C96 → Glock 18 → espada longa → faca**. Quem fizer o último abate com a faca ganha logo a ronda (como o Arms Race do CS). A faca (3) está sempre à mão: matar alguém à facada também te faz subir e rouba-lhe um nível. Não há troca de arma, avião nem caixa da AWP. Se o relógio acabar antes, ganha quem estiver no nível mais alto (depois abates). O nível de cada um aparece no quadro; não conta para os postos (Elo). Duração escolhida ao criar (10 min por defeito).
 
 ## Armas
 | Arma | Tipo | Dano (corpo) | Cadência | Carregador | Recarga |
 |---|---|---|---|---|---|
 | Laser | tiro a tiro **carregado**: segura o clique até 1 s, larga e sai um feixe de 2 s que segue a mira, atravessa quem estiver no caminho e faz dano numa faixa mais larga | 30 a 110 no feixe inteiro (x3 em aviões e helicópteros) | 1 feixe de cada vez | aquece 20–45% por feixe | — |
-| HK416 | espingarda automática 5,56 | 8 | 0,09 s | 30 | 2,0 s |
+| AK-47 | espingarda automática 7,62×39, só miras de ferro (sem zoom) | 10 | 0,1 s | 30 | 2,4 s |
 | HK G36 | espingarda 5,56, **rajada de 3** por clique, **ótica** na asa (botão direito, zoom mais curto que a G3) | 8 | 0,065 s na rajada, 0,3 s entre rajadas | 30 | 2,1 s |
 | HK G3 | espingarda de batalha 7,62, semiautomática, **luneta** (botão direito) e a **menor dispersão** de todas | 15 | 0,1 s | 20 | 2,4 s |
 | CZ Scorpion Evo 3 | pistola-metralhadora 9 mm (perde dano ao longe) | 5,5 | 0,06 s | 30 | 1,7 s |
-| HK USP | pistola, tiro a tiro | 12 | 0,16 s | 12 | 1,3 s |
-| Mauser C96 | pistola, tiro a tiro | 15 | 0,22 s | 10 | 2,4 s |
+| Benelli Supernova | caçadeira de bomba calibre 12: **8 bagos** por tiro, muito forte ao perto e fraca ao longe | 9 por bago (72 se acertarem todos) | 0,85 s | 8 | 2,6 s |
+| HK USP | pistola, tiro a tiro | 22 | 0,16 s | 12 | 1,3 s |
+| Glock 18 | pistola 9 mm, **rajada de 3** por clique | 9 | 0,05 s na rajada, 0,36 s entre rajadas | 18 | 1,4 s |
+| Mauser C96 | pistola "broomhandle" 7,63 mm, tiro a tiro, forte mas lenta | 19 | 0,22 s | 10 | 2,4 s |
 | Espada longa | corpo a corpo, **dano em área** | 60 (pelas costas mata) | 0,8 s | — | — |
 - Tiro na cabeça dá o dobro. O dano desce com a distância (menos nas espingardas, mais na Scorpion e nas pistolas). Nos bots o dano é 1/10.
 - A espada acerta em **todos** os que estão ao alcance num arco de ~120° à tua frente (bots e, no Deathmatch/Gun Race, jogadores), sem atravessar paredes.
-- A **AWP** não se compra nem está na roda: só vem na caixa do C-130, com **5 balas**. Na última, vai fora e voltas à outra arma; para ter outra, apanha a próxima caixa. Morrer perde-a. No Gun Race a AWP do nível não acaba.
+- A **AWP** não está no menu nem na roda: só vem na caixa do C-130, com **5 balas**. Na última, vai fora e voltas à outra arma; para ter outra, apanha a próxima caixa. Morrer perde-a. No Gun Race a AWP do nível não acaba.
 - O **laser** é a arma mais eficaz contra veículos: o feixe faz o triplo do dano a aviões e helicópteros.
 
-## Economia (como no CS): Free for all, Deathmatch, Co-op e Payload
-- Começas com a **HK USP** e **800 $**. Dinheiro por abate: 300 $ (Scorpion Evo 600 $, espada e faca 1500 $, AWP 100 $); no co-op cada bot vale um terço (mínimo 50 $). Fim da partida: **3250 $** a quem ganha, **1400 $** a quem perde. Máximo 16 000 $.
-- **B** abre o menu de compra (teclas 1–8 compram; no telemóvel, botão **$** em cima). Preços: USP 200 · C96 500 · Scorpion Evo 1250 · Laser 1800 · G36 2700 · HK416 3000 · G3 3300 · Espada longa 1000.
-- No Deathmatch, Co-op e Payload tens uma pistola e uma arma principal de cada vez: a nova substitui a antiga. **Morrer perde o que compraste** (voltas à USP); quem sobrevive à ronda do co-op fica com tudo. No **Free for all** cada arma comprada fica tua até saíres da sala (morrer não a tira). No Deathmatch o dinheiro volta a 800 $ quando a partida começa. O dinheiro fica até saíres da sala (sozinho, até voltares ao menu).
-- O dinheiro é contado no teu PC (como o dano), não no servidor.
+## Menu de armas (B)
+- Sem compras nem dinheiro: **B** abre a lista (teclas 1–9 e 0 escolhem; no telemóvel, botão 🔫 em cima) e a arma vai logo para a mão. A roda do rato passa por todas. Renasces com a última que escolheste.
+- Ordem do menu: USP, Glock 18, Mauser C96, Scorpion Evo 3, Benelli Supernova, AK-47, G36, G3, Laser, Espada longa. No Gun Race a arma vem com o nível; no Dogfight todos voam.
 - Recarregar a meio (R) deita fora as balas que sobravam no carregador, como numa arma a sério.
 
 ## Frota da FAP (aeronaves)
@@ -139,11 +138,12 @@ Nove aeronaves à escala (comprimida) do mapa, com física por classe: **jato** 
 | Chipmunk Mk20 | hélice | metralhadoras | 100 |
 | Epsilon TB-30 | hélice | metralhadoras + 4 rockets | 85 |
 | AW119 Koala | helicóptero | metralhadora 12,7 mm + 6 rockets | 100 |
-| EH-101 Merlin | helicóptero | metralhadoras pesadas .50 | 180 |
+| EH-101 Merlin | helicóptero | duas M3M .50 nas portas (alternam esquerda/direita, disparam até 90° para os lados, mais cadência e precisão) | 180 |
 | C-295M | pesado | metralhadoras pesadas .50 | 185 |
 | P-3C Orion | pesado | .50 + 4 rockets | 200 |
 | KC-390 | pesado a jato | metralhadoras pesadas .50 | 210 |
 | C-130H | pesado | metralhadoras pesadas .50 | 240 |
+- As torres dos aviões disparam **balas explosivas**: rebentam onde batem com clarão, bola de fogo, faíscas e fumo (também nos tiros dos outros jogadores), maiores e mais graves conforme o calibre: 7,62 mm (Chipmunk, TB-30), .50 (helicópteros e pesados) e 20 mm (F-16).
 
 ### Pilotagem
 - **Trem de aterragem (R)**: recolhido, a aeronave fica mais rápida (+14% no jato, +16% nos de hélice, +15% nos pesados, +10% no Merlin), acelera melhor e perde menos velocidade quando cortas o motor. Leva entre 0,9 s (F-16) e 2,1 s (pesados) a subir ou descer. No chão não recolhe. O Chipmunk (trem fixo) e o Koala (esquis) não têm trem recolhível.
@@ -183,7 +183,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Probabilidades** (iguais nas duas caixas; dentro de cada raridade, todas as skins têm a mesma chance): Comum 55% · Invulgar 25% · Rara 13% · Épica 5,5% · Lendária 1,2% · **★ Faca 0,3%** (a mais rara). Lenda do Dragão: 0,6% por caixa; uma faca concreta (modelo + acabamento): 0,015%.
 - **Facas**: Karambit, Borboleta, Baioneta e Faca da Messe (de cozinha). Acabamentos na Esquadra: Têmpera, Teia Carmesim, Matança, Noturna. No Delírio: Fade, Doppler, Fade Mármore, Dente de Tigre, Ultravioleta. Quem não tem faca usa a **Faca de Combate** (aço) de série.
 - Abrir uma caixa mostra a fita a rodar até ao item. **O sorteio é feito no servidor** (`crypto.randomInt`), não no browser. Vender dá: Comum 8 · Invulgar 20 · Rara 50 · Épica 140 · Lendária 400 · Faca 1500 🪙.
-- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), C96, Scorpion Evo, HK416, G36, G3, Laser, AWP, espada longa, escudo e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
+- **Uma skin por arma**: USP (as skins da antiga "Arma" do laser passaram para ela), Glock 18 (4 skins próprias), Mauser C96, Scorpion Evo, Benelli Supernova (4 skins próprias), AK-47 (herdou as da HK416), G36, G3, Laser, AWP, espada longa, escudo e faca; 28 skins novas para as armas novas, nas duas caixas. As skins veem-se na tua mão e nos outros jogadores em 3.ª pessoa (que agora seguram o modelo verdadeiro da arma). A **G3 dourada e o escudo medieval do campeão** passam por cima da skin.
 - **Trocas**: em Trocas › Nova proposta escolhe um jogador, toca nos teus itens e nos dele (até 12 de cada lado), junta créditos e uma mensagem. Quem recebe vê um número vermelho no botão Arsenal e pode **Aceitar** ou **Recusar**; quem propôs pode **Cancelar**. Ao aceitar, o servidor volta a confirmar que os itens e os créditos ainda existem. As propostas duram 24 h e perdem-se se o servidor reiniciar (os itens nunca se perdem).
 - Fica guardado na conta (`arsenal` em `data/profiles.json`). Afinar raridades, preços e skins em `client/skins.js`; créditos e caixa grátis em `server/inventory.js` (`EARN`, `CRATE_EVERY`).
 
