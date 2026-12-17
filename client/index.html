@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-mOVTi1nw45t3l7mhlJrSFmNQKy2iinuh60zXG5rjlpo=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-nS59e8WnuZhHCcmUnE8exmURjAocOyHF/wnmZ2DV5qI=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-xiT2ZQtMi5HXTgcGjKWepMSbxUEFSioMmHmkZZZ6QkQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-mOVTi1nw45t3l7mhlJrSFmNQKy2iinuh60zXG5rjlpo=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-nS59e8WnuZhHCcmUnE8exmURjAocOyHF/wnmZ2DV5qI=' 'sha256-HT8WvfWa7F/yY8VbE+IpiRUHXsYfed2rxYiSMxxeqBU=' 'sha256-ff49A0Y3PpMUjIGiKYoKs7ys8cSirE0F4VALYC+v/XM='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="c4703142c69f">
+<meta name="dr-build" content="12262e3d6dec">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — Quarto 1:18</title>
 <style>
@@ -542,7 +542,7 @@ html,body{overscroll-behavior:none}
           <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: contra jogadores, bots ou os dois. Começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Bots <select class="botSel"><option value="0">Sem bots</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode pay" data-mode="pay"><b>PAYLOAD</b><p>Casas de banho, 2 equipas: os DUCHES escoltam a aeronave-bomba pelo corredor até às sanitas; as SANITAS defendem. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode pay" data-mode="pay"><b>PAYLOAD</b><p>Casas de banho, 2 equipas: os DUCHES escoltam a aeronave-bomba pelo corredor até às sanitas; as SANITAS defendem. A aeronave é sólida (serve de abrigo) e cura devagar os DUCHES que estão ao pé dela. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode air" data-mode="air"><b>DOGFIGHT</b><p>Aviões da FAP na Sala 1 ou no Anfiteatro. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="sala">Sala 1</option><option value="anf">Anfiteatro</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
         </div>
         <h2 id="roomsHead">SALAS ABERTAS <input id="roomIn" class="r" type="text" maxlength="16" placeholder="nome da sala nova (opcional)" aria-label="Nome da sala nova (opcional)" autocomplete="off" spellcheck="false"></h2>
@@ -589,6 +589,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Payload: a aeronave serve de abrigo e cura · 17/12</h3><ul><li>A <b>aeronave-bomba</b> passou a ser <b>sólida</b>: o carrinho, a bomba, a fuselagem e as asas param as balas e os jogadores. Os DUCHES podem abrigar-se atrás dela enquanto a empurram, e quem estiver à frente é empurrado quando ela avança.</li><li><b>Cura</b>: os DUCHES dentro do anel da aeronave recuperam <b>3 de vida por segundo</b> (no HUD aparece «✚ a curar»). As SANITAS não curam.</li><li>Continua a dar para ficar <b>deitado debaixo dela</b>: o carrinho é alto o suficiente para passares por baixo a rastejar (de pé ou agachado não cabes).</li></ul></article>
   <article><h3>Deathmatch com bots · 17/12</h3><ul><li>No cartão do <b>DEATHMATCH</b> há agora <b>Bots</b>: escolhe quantos lugares das equipas ficam para bots, de nenhum até todos menos o teu. Dá para jogar sozinho contra bots (1v1 com 1 bot, por exemplo), só com amigos, ou com amigos e bots misturados. A sala começa quando os lugares das pessoas encherem.</li><li>Os bots dividem-se pelas duas equipas, nascem na metade da sua equipa, andam pelo mapa à procura dos inimigos (no quarto e nas casas de banho), disparam rajadas com AK-47, G36 ou Scorpion Evo e falham mais ao longe, como um jogador médio. Os abates deles contam para a equipa e aparecem no quadro (TAB).</li><li>Os bots correm no jogo do anfitrião da sala (⚑). Se ele sair, outro jogador fica com eles e continuam de onde estavam.</li></ul></article>
   <article><h3>Som: mais limpo, eco por sala e balas a rasar · 17/12</h3><ul><li><b>Bugs corrigidos</b>: os motores e os canhões já não ficam a tocar com o separador em segundo plano, ao sair da sala ou ao renascer; o som volta sozinho depois de uma chamada no telemóvel; os filtros de cada tiro são desligados (não se acumulam ao fim de muito tempo de jogo). Há um limitador no fim da cadeia: nada satura, mesmo com o GAU-8, explosões e motores ao mesmo tempo.</li><li><b>Eco de cada espaço</b>: o quarto é seco e curto, a Sala 1 é metálica, as casas de banho têm o eco comprido do azulejo e o anfiteatro é largo. Quanto mais longe está o som, mais eco e menos som direto, também nos motores e no BRRRT dos outros (que continua a chegar com atraso: primeiro ouves os impactos, depois o rugido).</li><li><b>Balas a rasar</b>: os tiros dos bots que te passam rente (a pé ou a voar) fazem o estalo supersónico e o assobio do lado certo; os de .50 e canhão têm um estalo mais grave. As metralhadoras ganharam uma cauda grave a ecoar pela sala.</li></ul></article>
   <article><h3>Pesados mais fortes, ajuda à mira justa e tiros mais certeiros · 17/12</h3><ul><li><b>Pesados</b>: C-295M, P-3C e KC-390 com torre dupla .50 de arco largo (~80°); o C-130H passa a gunship com canhão rotativo de 25 mm a disparar de lado (arco de 90°, granadas explosivas). Todos com 8 bombas Mk 82 mais fortes e de recarga mais rápida, e mais blindagem. O Merlin dispara mais depressa e com mais dano pelas portas.</li><li><b>Ajuda à mira igual</b> no telemóvel e no comando (Xbox/PlayStation): o mesmo cone, a mesma travagem e o mesmo puxão, metade contra jogadores e a mesma tolerância das balas contra bots. No rato não há ajuda.</li><li><b>Menos dispersão</b>: todas as armas de infantaria têm o cone inato 35% mais fechado e abrem 30% menos a cada tiro (a caçadeira só 15%); a andar, a saltar e a correr o cone também fecha. As armas dos aviões dispersam 40% menos. O recuo fica igual.</li></ul></article>
@@ -7705,7 +7706,10 @@ function mkClear(x, y, z) { // cabe lá o estojo e um boneco por cima?
   for (const dy of [0.005, 0.03, 0.07]) for (const [dx, dz] of [[0, 0], [0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]]) if (pointInSolid(_tmp.set(x + dx, y + dy, z + dz))) return false;
   return true;
 }
-function mkPlace(i, g) { // sítio do medkit i na geração g: perto de um ponto onde se anda, ao calhas, sempre igual para todos
+function mkPlace(i, g) { // a aeronave do payload não conta (está em sítios diferentes para cada um): todos têm de chegar ao mesmo sítio
+  const pay = paySolid(false); try { return mkPlace0(i, g); } finally { if (pay) paySolid(true); }
+}
+function mkPlace0(i, g) { // sítio do medkit i na geração g: perto de um ponto onde se anda, ao calhas, sempre igual para todos
   const ex = MK_EXTRA[MAP], A = FFA_SPAWNS.concat(typeof ex === 'function' ? ex() : ex || []);
   const r = rng(mkHash(MK.s, MAP, i, g)), R = Math.min(1.2, 0.09 * Math.max(W, D));
   for (let k = 0; k < 40; k++) {
@@ -8507,7 +8511,7 @@ function airDown() { // abatido no dogfight: explode e morres (o último a acert
 // ================= RADAR (estilo GTA: roda contigo) =================
 const radarCv = $('radar'), rg = radarCv.getContext('2d');
 const RAD_PX = 88; let RAD_M = 2.8; // raio em px (lógico) e em metros
-const furnOf = () => SOLIDS.filter((s) => !s.fl && s.a[1] >= -0.01 && s.b[1] < 2.5 && s.b[1] > 0.03 &&
+const furnOf = () => SOLIDS.filter((s) => !s.fl && !s.pay && s.a[1] >= -0.01 && s.b[1] < 2.5 && s.b[1] > 0.03 &&
   s.a[0] >= -0.01 && s.b[0] <= W + 0.01 && s.a[2] >= -0.01 && s.b[2] <= D + 0.01 && (s.b[0] - s.a[0]) * (s.b[2] - s.a[2]) > 0.004);
 let radarFurn = furnOf();
 function radarDraw() {
@@ -9952,7 +9956,7 @@ function isPay() { return NET.on && NET.mode === 'pay'; }
 const PAY = { x: 1.825, z0: 3.7, z1: 16.0, r: 0.45, cps: [5.1, 13.1], z: 3.7, zt: 3.7, st: 0, a: 0, d: 0, cp: 0, boom: false, blink: 0 };
 const TEAM_CSS = ['#4aa8ff', '#ff5a48'], TEAM_TXT = ['DUCHES', 'SANITAS'];
 const PAY_SPAWNS = [ // cada equipa nasce na sua casa de banho
-  [[1.0, 0.03, 0.6], [2.25, 0.03, 0.6], [1.6, 0, 2.0], [2.5, 0, 3.0], [1.2, 0, 4.4], [0.55, 0.86, 2.3], [2.0, 0, 3.9]],
+  [[1.0, 0.03, 0.6], [2.25, 0.03, 0.6], [1.6, 0, 2.0], [2.5, 0, 3.0], [1.2, 0, 4.4], [0.55, 0.86, 2.3], [2.3, 0, 3.9]],
   [[1.6, 0, 14.0], [2.3, 0, 14.8], [1.4, 0, 15.8], [0.6, 0.86, 15.5], [1.58, 0, 17.05], [2.2, 0, 17.0], [2.4, 0, 15.6]]];
 const PAYG = new T.Group(); PAYG.visible = false; scene.add(PAYG);
 {
@@ -9980,6 +9984,45 @@ const PAYG = new T.Group(); PAYG.visible = false; scene.add(PAYG);
   const line = new T.Mesh(new T.PlaneGeometry(0.012, PAY.z1 - PAY.z0).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false }));
   line.position.set(PAY.x, 0.006, (PAY.z0 + PAY.z1) / 2); marks.add(line);
 }
+// a aeronave-bomba é sólida: tapa balas e jogadores (os atacantes abrigam-se atrás dela). Caixas relativas ao centro do carrinho;
+// o carrinho só começa a 0,04 do chão, por isso deitado (0,036) ainda dá para ficar debaixo dela
+PAY.box = [[-0.17, 0.04, -0.31, 0.17, 0.08, 0.31], [-0.07, 0.08, -0.24, 0.07, 0.205, 0.34], [-0.045, 0.205, -0.46, 0.045, 0.37, 0.47], // carrinho (com as rodas), bomba, fuselagem
+  [-0.29, 0.26, -0.22, 0.29, 0.31, 0.12], [-0.012, 0.37, -0.42, 0.012, 0.515, -0.28]]; // asas, deriva
+PAY.sol = PAY.box.map(() => ({ a: [0, 0, 0], b: [0, 0, 0], pay: 1 }));
+const PAY_HEAL = 3; // vida por segundo aos DUCHES dentro do anel da aeronave
+function paySolid(on) { // mete/tira as caixas da aeronave em SOLIDS (setMap reconstrói SOLIDS, por isso verifica-se sempre)
+  const i = SOLIDS.indexOf(PAY.sol[0]);
+  if (on && i < 0) SOLIDS.push(...PAY.sol); else if (!on && i >= 0) SOLIDS.splice(i, PAY.sol.length);
+  return i >= 0;
+}
+function payPlace(dz) { // move as caixas para PAY.z e empurra o jogador que ficou lá dentro (ou leva-o, se estiver por cima)
+  const over = dz && P.ground && PAY.sol.some((s) => Math.abs(P.pos.y - s.b[1]) < 0.004 && P.pos.x > s.a[0] - P.r && P.pos.x < s.b[0] + P.r && P.pos.z > s.a[2] - P.r && P.pos.z < s.b[2] + P.r);
+  PAY.box.forEach((c, i) => { const s = PAY.sol[i]; s.a[0] = PAY.x + c[0]; s.a[1] = c[1]; s.a[2] = PAY.z + c[2]; s.b[0] = PAY.x + c[3]; s.b[1] = c[4]; s.b[2] = PAY.z + c[5]; });
+  if (state !== 'play' && state !== 'pause' || P.inPlane || P.hp <= 0) return;
+  if (over) { P.pos.z += dz; return; }
+  const ox = P.pos.x, oz = P.pos.z, fwd = dz > 0 || (dz === 0 && P.pos.z > PAY.z);
+  if (!payOut(2, fwd)) return; // não estava lá dentro
+  bodyBox(P, A0, A1);
+  if (SOLIDS.some((o) => boxHit(A0, A1, o))) { // empurrado contra alguma coisa: sai para o lado
+    P.pos.z = oz; payOut(0, ox > PAY.x); bodyBox(P, A0, A1);
+    if (SOLIDS.some((o) => boxHit(A0, A1, o))) P.pos.x = ox;
+  }
+}
+function payOut(i, up) { // tira o jogador das caixas da aeronave ao longo do eixo i (up: para o lado positivo); true se estava lá dentro
+  let hit = false;
+  for (let k = 0; k < PAY.sol.length; k++) {
+    let moved = false; bodyBox(P, A0, A1);
+    for (const s of PAY.sol) if (boxHit(A0, A1, s)) { P.pos.setComponent(i, up ? s.b[i] + P.r + 1e-4 : s.a[i] - P.r - 1e-4); bodyBox(P, A0, A1); moved = hit = true; }
+    if (!moved) break;
+  }
+  return hit;
+}
+function payHeal(dt) { // os atacantes dentro do anel curam devagar
+  if (PAY.boom || (NET.tm | 0) !== 0 || state !== 'play' || P.inPlane || P.hp <= 0 || Math.hypot(P.pos.x - PAY.x, P.pos.z - PAY.z) >= PAY.r) return false;
+  const h0 = Math.ceil(P.hp), m = maxHp(); if (P.hp >= m) return true;
+  P.hp = Math.min(m, P.hp + PAY_HEAL * dt); if (Math.ceil(P.hp) !== h0) updateHUD();
+  return true;
+}
 const payEl = $('payHud');
 function plSet(m) { // estado vindo do servidor
   const z = +m.z; if (Number.isFinite(z)) PAY.zt = Math.max(PAY.z0, Math.min(PAY.z1, z));
@@ -9997,15 +10040,18 @@ function payBoom() { // chegou às sanitas
 }
 function updatePay(dt) {
   const on = isPay(); PAYG.visible = on; PAY.marks.visible = on; payEl.hidden = !on || state === 'menu';
+  const had = paySolid(on && MAP === 'wc' && !PAY.boom);
   if (!on) return;
-  PAY.z += (PAY.zt - PAY.z) * Math.min(1, dt * 5);
+  const z0 = PAY.z; PAY.z += (PAY.zt - PAY.z) * Math.min(1, dt * 5);
+  if (!PAY.boom) payPlace(had ? PAY.z - z0 : 0);
   PAYG.position.set(PAY.x, 0, PAY.z);
+  const heal = payHeal(dt);
   PAY.blink += dt; PAY.lamp.visible = !PAY.boom && (PAY.st === 1 ? PAY.blink % 0.3 < 0.15 : PAY.blink % 1 < 0.2);
   PAY.ring.material.color.set(PAY.st === 1 ? 0x4aa8ff : PAY.st === 2 ? 0xffd23a : PAY.st === 3 ? 0xff5a48 : 0xffffff);
   const f = (PAY.z - PAY.z0) / (PAY.z1 - PAY.z0), pct = Math.round(f * 100) + '%';
   $('payFill').style.width = pct; $('payCart').style.left = pct; payEl.className = PAY.st > 1 ? 'st' + PAY.st : '';
   const me = NET.tm | 0, tt = $('payTeam');
-  tt.textContent = (me ? '🛡 SANITAS · defende' : '✈ DUCHES · escolta') + ' · ' + pct; tt.style.color = TEAM_CSS[me];
+  tt.textContent = (me ? '🛡 SANITAS · defende' : '✈ DUCHES · escolta') + ' · ' + pct + (heal ? ' · ✚ a curar' : ''); tt.style.color = TEAM_CSS[me];
   $('paySt').textContent = PAY.boom ? 'REBENTOU!' : PAY.st === 1 ? 'A AVANÇAR (' + PAY.a + ')' : PAY.st === 2 ? 'CONTESTADA ' + PAY.a + '×' + PAY.d : PAY.st === 3 ? 'A RECUAR' : 'PARADA';
 }
 function isAir() { return NET.on && NET.mode === 'air'; }
