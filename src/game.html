@@ -2157,13 +2157,12 @@ const BERTS_K = BOSS.length - 1;
 const MODS = [
   { id: '', name: '' },
   { id: 'escuro', name: 'ESCURIDÃO', ico: '🌑', css: '#8ea6dc', txt: 'falhou a luz: liga a lanterna (F) ou a visão noturna (N)' },
-  { id: 'acido', name: 'CHUVA ÁCIDA', ico: '☔', css: '#9aff30', txt: 'pinga ácido do teto: sai das marcas verdes' },
   { id: 'frenesim', name: 'FRENESIM', ico: '⚡', css: '#ffb040', txt: 'os inimigos andam e disparam mais depressa', spd: 1.35, cd: 0.7 },
   { id: 'blind', name: 'BLINDADOS', ico: '🛡', css: '#b8c4d0', txt: 'os inimigos têm mais 60% de vida', hp: 1.6 },
   { id: 'kamikaze', name: 'KAMIKAZE', ico: '💣', css: '#ff5a3a', txt: 'os inimigos rebentam ao morrer: não os mates de perto' },
   { id: 'nevoa', name: 'NEVOEIRO', ico: '🌫', css: '#d8dce0', txt: 'quase não se vê nada ao longe' },
 ];
-const VAGA = { w: 0, fac: FAC_MIL, bk: BERTS_K, bk2: -1, bmax2: 60, mod: 0, ph: 0, t: 0, order: [], n: 0, calls: 0, berts: false, bmax: 60, ui: '', bannerT: 0, acidT: 0 }; // ph: 0 pausa · 1 minions · 2 boss · 3 raid completo
+const VAGA = { w: 0, fac: FAC_MIL, bk: BERTS_K, bk2: -1, bmax2: 60, mod: 0, ph: 0, t: 0, order: [], n: 0, calls: 0, berts: false, bmax: 60, ui: '', bannerT: 0 }; // ph: 0 pausa · 1 minions · 2 boss · 3 raid completo
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const flashMat = new T.MeshBasicMaterial({ color: 0xffffff });
 
@@ -2756,7 +2755,7 @@ function killBot(b, by) {
 // ================= RAID: vagas de bots com um boss no fim de cada uma =================
 // 10 vagas, cada uma de uma fação (as 8 baralhadas). A vaga começa só com minions; quando restam 30% chega o boss
 // da fação (ou, raramente, a BERTS); na última vaga chegam DOIS bosses ao mesmo tempo. A partir da 3.ª vaga pode haver um
-// modificador (escuridão, chuva ácida...). Limpa a vaga: vida cheia, cada jogador escolhe 1 de 3 bónus, pausa e vem a seguinte,
+// modificador (escuridão, nevoeiro...). Limpa a vaga: vida cheia, cada jogador escolhe 1 de 3 bónus, pausa e vem a seguinte,
 // mais forte (vida, dano, cadência, pontaria e número de bots crescem com a vaga e com o nº de jogadores). Online, quem morreu volta
 // na vaga seguinte. O anfitrião decide tudo e manda o estado no snap (rw); os outros só vestem os bots e mostram os avisos.
 const VAGA_N = 10, VAGA_PAUSE = 9, BERTS_P = 0.12, MOD_P = 0.65; // nº de vagas, pausa entre vagas (s), probabilidade da Berts como boss e de haver modificador
@@ -2798,7 +2797,7 @@ function vagaStart(w) {
   const on = new Set([...Array(BOSS_I).keys()].sort((a, b) => far[b] - far[a]).slice(0, VAGA.n));
   for (let i = 0; i < BOSS_I; i++) { const b = bots[i]; b.s = SPAWNS[i]; b.inW = on.has(i); if (b.inW) resetBot(b); else retireBot(b); } // b.s: ovos e invocados mudam-no
   retireBot(bots[BOSS_I]); retireBot(bots[BOSS2_I]);
-  zonesClear(); VAGA.acidT = 3;
+  zonesClear();
   for (const a of allies) if (!a.off && (a.dead || a.ko > 0)) { a.dead = false; a.ko = 0; a.rv = 0; a.retarget = 0; } // aliados abatidos voltam na vaga nova
   vagaUI();
 }
@@ -2824,7 +2823,6 @@ function bossIn() {
 function vagaTick(dt) { // anfitrião / offline
   if (isFFA() || VAGA.ph === 3) return;
   if (VAGA.ph === 0) { if (activePlayers().length && (VAGA.t -= dt) <= 0) vagaStart(VAGA.w + 1); return; }
-  if (modOf().id === 'acido' && (VAGA.acidT -= dt) <= 0) acidDrop();
   if (VAGA.ph === 1) { let n = 0; for (let i = 0; i < BOSS_I; i++) if (bots[i].alive) n++; if (n <= Math.floor(VAGA.n * 0.3)) bossIn(); return; }
   if (aliveCount() === 0) {
     if (VAGA.w >= VAGA_N) { VAGA.ph = 3; if (!NET.on) setTimeout(() => { if (state === 'play' && VAGA.ph === 3) endGame(true); }, 1500); } // online acaba em checkRound()
@@ -2832,11 +2830,6 @@ function vagaTick(dt) { // anfitrião / offline
     zonesClear(); if (NET.on) netEv({ e: 'zc' });
     vagaUI();
   }
-}
-function acidDrop() { // CHUVA ÁCIDA: uma gota grande cai perto de um jogador e deixa uma poça
-  const pl = activePlayers(); VAGA.acidT = 1.6 / Math.sqrt(Math.max(1, pl.length)) + Math.random() * 0.6; if (!pl.length) return;
-  const q = pl[(Math.random() * pl.length) | 0].pos, a = Math.random() * 6.283, r = Math.random() * 0.45;
-  zoneAdd(1, q.x + Math.sin(a) * r, q.z + Math.cos(a) * r, 0.15 + Math.random() * 0.05);
 }
 function vagaSync(r) { // convidado: estado do raid que veio no snap [vaga, fação, boss, fase, vida do boss, nº de bots, modificador, 2.º boss, vida do 2.º]
   const w = Math.max(0, Math.min(VAGA_N, r[0] | 0)), fac = Math.max(0, Math.min(FAC.length - 1, r[1] | 0)), bk = Math.max(0, Math.min(BOSS.length - 1, r[2] | 0)), bm = Math.max(1, +r[4] || 60);
@@ -2938,9 +2931,8 @@ const ZK = [
 const ZONES = [], zDisc = new T.CircleGeometry(1, 24).rotateX(-Math.PI / 2), zRing = new T.RingGeometry(0.86, 1, 32).rotateX(-Math.PI / 2);
 for (let i = 0; i < 24; i++) {
   const disc = new T.Mesh(zDisc, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false })), ring = new T.Mesh(zRing, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }));
-  const drop = new T.Mesh(unitBox, new T.MeshBasicMaterial({ color: 0x9aff30, fog: false })); drop.scale.set(0.014, 0.035, 0.014);
-  disc.visible = ring.visible = drop.visible = false; disc.renderOrder = ring.renderOrder = 2; scene.add(disc, ring, drop);
-  ZONES.push({ on: false, k: 0, x: 0, y: 0, z: 0, r: 0.2, t: 0, disc, ring, drop, acc: 0, done: false });
+  disc.visible = ring.visible = false; disc.renderOrder = ring.renderOrder = 2; scene.add(disc, ring);
+  ZONES.push({ on: false, k: 0, x: 0, y: 0, z: 0, r: 0.2, t: 0, disc, ring, acc: 0, done: false });
 }
 function zoneAdd(k, x, z, r) { // anfitrião
   x = clamp(x, 0.05, W - 0.05); z = clamp(z, 0.05, D - 0.05); const y = surfaceY(x, z);
@@ -2952,21 +2944,17 @@ function zoneSpawn(k, x, y, z, r) {
   Object.assign(q, { on: true, k: ZK.indexOf(K), x, y, z, r: Math.max(0.05, Math.min(0.6, r)), t: 0, acc: 0, done: false });
   q.disc.material.color.setHex(K.c); q.ring.material.color.setHex(K.c);
   q.disc.position.set(x, y + 0.003, z); q.ring.position.set(x, y + 0.004, z); q.disc.scale.setScalar(q.r); q.ring.scale.setScalar(q.r);
-  q.ring.visible = true; q.disc.visible = false; q.drop.visible = K.id === 'acido';
+  q.ring.visible = true; q.disc.visible = false;
 }
-function zonesClear() { for (const q of ZONES) { q.on = false; q.disc.visible = q.ring.visible = q.drop.visible = false; } }
+function zonesClear() { for (const q of ZONES) { q.on = false; q.disc.visible = q.ring.visible = false; } }
 function zoneTick(dt) {
   for (const q of ZONES) {
     if (!q.on) continue;
     const K = ZK[q.k], end = K.warn + K.dur; q.t += dt;
-    if (q.t >= end) { q.on = false; q.disc.visible = q.ring.visible = q.drop.visible = false; continue; }
-    if (q.t < K.warn) { // aviso: anel a piscar (e a gota de ácido a cair do teto)
-      q.ring.material.opacity = 0.3 + 0.55 * (Math.floor(elapsed * 10) % 2);
-      if (q.drop.visible) { const f = q.t / K.warn; q.drop.position.set(q.x, 2.3 + (q.y + 0.02 - 2.3) * f * f, q.z); }
-      continue;
-    }
+    if (q.t >= end) { q.on = false; q.disc.visible = q.ring.visible = false; continue; }
+    if (q.t < K.warn) { q.ring.material.opacity = 0.3 + 0.55 * (Math.floor(elapsed * 10) % 2); continue; } // aviso: anel a piscar
     if (!q.disc.visible) { // começou agora
-      q.disc.visible = true; q.drop.visible = false; _h2.set(q.x, q.y + 0.01, q.z);
+      q.disc.visible = true; _h2.set(q.x, q.y + 0.01, q.z);
       if (K.id === 'raio') { spawnBeam(_o2.set(q.x, 2.35, q.z), _h2, 0xe8c8ff, 0.02, 0.2); sparks(_h2, 0xd8b0ff, 18, 1.4); SFX.at(_h2); SFX.noise(0.25, 0.45, 1800); SFX.at(null); }
       else if (K.id === 'acido') sparks(_h2, 0x9aff30, 10, 0.6);
     }
