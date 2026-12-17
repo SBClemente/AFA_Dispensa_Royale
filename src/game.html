@@ -2153,7 +2153,8 @@ const BOSS = [
   { name: 'BERTS', art: 'a', css: '#ff6ad5', berts: true, rig: RIG.berts, sc: 3, hp: 60, ring: 10, ringCol: 0xff4fd0, ringTxt: 'A BERTS VAI BERRAR!', ringHit: 'o BERRO da BERTS' },
 ];
 const BERTS_K = BOSS.length - 1;
-// modificadores de vaga (a partir da 3.ª, nem sempre): mudam a vaga toda para todos. hp/cd/spd mexem nos minions
+// debuffs de vaga: cada fação traz sempre o seu (FAC_MOD), em todas as vagas dela (17/12, Miguel: "um debuff para cada tipo de inimigo").
+// hp/cd/spd mexem nos minions; regen = os minions curam-se; pdmg = o teu dano; slow = cada tiro que levas abranda-te
 const MODS = [
   { id: '', name: '' },
   { id: 'escuro', name: 'ESCURIDÃO', ico: '🌑', css: '#8ea6dc', txt: 'falhou a luz: liga a lanterna (F) ou a visão noturna (N)' },
@@ -2161,7 +2162,13 @@ const MODS = [
   { id: 'blind', name: 'BLINDADOS', ico: '🛡', css: '#b8c4d0', txt: 'os inimigos têm mais 60% de vida', hp: 1.6 },
   { id: 'kamikaze', name: 'KAMIKAZE', ico: '💣', css: '#ff5a3a', txt: 'os inimigos rebentam ao morrer: não os mates de perto' },
   { id: 'nevoa', name: 'NEVOEIRO', ico: '🌫', css: '#d8dce0', txt: 'quase não se vê nada ao longe' },
+  { id: 'bencao', name: 'BÊNÇÃO', ico: '✨', css: '#ffe9a0', txt: 'os inimigos curam-se se os deixares 3 s em paz', regen: 0.12 },
+  { id: 'maldicao', name: 'MALDIÇÃO', ico: '☠', css: '#c890ff', txt: 'os teus tiros tiram menos 25% de vida', pdmg: 0.75 },
+  { id: 'veneno', name: 'VENENO', ico: '🧪', css: '#ffd040', txt: 'cada picada abranda-te um pouco', slow: 0.7 },
 ];
+// o debuff de cada fação (mesma ordem que FAC): robôs blindados, zombies kamikaze, militares em frenesim, demónios às escuras,
+// anjos com bênção, aliens no nevoeiro, cavaleiros com maldição, insetos com veneno
+const FAC_MOD = ['blind', 'kamikaze', 'frenesim', 'escuro', 'bencao', 'nevoa', 'maldicao', 'veneno'];
 const VAGA = { w: 0, fac: FAC_MIL, bk: BERTS_K, bk2: -1, bmax2: 60, mod: 0, ph: 0, t: 0, order: [], n: 0, calls: 0, berts: false, bmax: 60, ui: '', bannerT: 0 }; // ph: 0 pausa · 1 minions · 2 boss · 3 raid completo
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const flashMat = new T.MeshBasicMaterial({ color: 0xffffff });
@@ -2464,7 +2471,7 @@ function updateHUD() {
 }
 function resetWorld() {
   bots.forEach(retireBot); // raid: os bots chegam por vagas (deathmatch e companhia: zero bots, aliados e bosses; o Chipmunk e a carga ficam)
-  zonesClear(); bonusReset(); P.web = 0; for (let i = 0; i < BOSS_I; i++) if (bots[i].egg) eggSet(bots[i], false);
+  zonesClear(); bonusReset(); P.web = P.pois = 0; for (let i = 0; i < BOSS_I; i++) if (bots[i].egg) eggSet(bots[i], false);
   if (isFFA()) { VAGA.mod = 0; } else if (isAuth()) vagaReset(); else { VAGA.w = 0; VAGA.ph = 0; VAGA.ui = ''; VAGA.mod = 0; VAGA.bk2 = -1; } // o convidado recebe o estado no snap
   resetAllies();
   for (const a of allies) { a.off = isFFA() || a.i >= allyN(); allyVis(a); } // RAID: só os bots aliados que faltam para a equipa
@@ -2488,7 +2495,7 @@ function resetPlayer() {
   // online: nasces no lugar do bot que saiu para te dar lugar
   const sp = isFFA() ? ffaSpawnPoint() : NET.on ? SPAWNS[14 - (roomSlot(NET.id) % 15)] : SPAWN;
   P.pos.set(sp[0], sp[1], sp[2]); P.vel.set(0, 0, 0); P.yaw = 0.15; P.pitch = 0.05; P.cy = P.yaw; P.cp = P.pitch;
-  P.hp = maxHp(); P.web = 0; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
+  P.hp = maxHp(); P.web = 0; P.pois = 0; P.fireCd = 0; P.recoil = 0; P.hurt = 0; P.shake = 0; P.heat = 0; P.heatIdle = 9; P.overheat = false; P.shield = false; P.swap = 0;
   P.afk = false; P.lastHit = null; P.t0 = elapsed; P.ground = false; P.out = false;
   P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; standUp(); P.ldy = P.ldv = P.roll = 0;
   if (isFFA()) { FFA.sf0 += shotsFired; FFA.sh0 += shotsHit; }
@@ -2758,12 +2765,12 @@ function killBot(b, by) {
 // modificador (escuridão, nevoeiro...). Limpa a vaga: vida cheia, cada jogador escolhe 1 de 3 bónus, pausa e vem a seguinte,
 // mais forte (vida, dano, cadência, pontaria e número de bots crescem com a vaga e com o nº de jogadores). Online, quem morreu volta
 // na vaga seguinte. O anfitrião decide tudo e manda o estado no snap (rw); os outros só vestem os bots e mostram os avisos.
-const VAGA_N = 10, VAGA_PAUSE = 9, BERTS_P = 0.12, MOD_P = 0.65; // nº de vagas, pausa entre vagas (s), probabilidade da Berts como boss e de haver modificador
+const VAGA_N = 10, VAGA_PAUSE = 9, BERTS_P = 0.12; // nº de vagas, pausa entre vagas (s), probabilidade da Berts aparecer como boss
 const BOSS_SPOTS = [[2.2, 1.6], [2.0, 3.6], [3.0, 6.3], [1.4, 4.8], [3.6, 1.2], [2.6, 4.6]];
 const vagaEl = $('vagaTxt');
 function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function vagaReset() { // anfitrião / offline: começa o raid
-  VAGA.w = 0; VAGA.ph = 0; VAGA.t = 4; VAGA.calls = 0; VAGA.berts = false; VAGA.mod = 0; VAGA.lastMod = 0; VAGA.bk2 = -1;
+  VAGA.w = 0; VAGA.ph = 0; VAGA.t = 4; VAGA.calls = 0; VAGA.berts = false; VAGA.mod = 0; VAGA.bk2 = -1;
   VAGA.order = [...shuffled(FAC.length), ...shuffled(FAC.length)]; VAGA.ui = '';
   vagaUI();
 }
@@ -2778,16 +2785,15 @@ function vagaLook() {
   bossSet(VAGA.bk, VAGA.w || 1, VAGA.bmax); if (VAGA.bk2 >= 0) bossSet(VAGA.bk2, VAGA.w || 1, VAGA.bmax2, BOSS2_I);
 }
 function modOf() { return MODS[VAGA.mod] || MODS[0]; }
-function pickMod(w) { // nunca nas duas primeiras nem na última; nunca o mesmo duas vezes seguidas; às escuras só no quarto (tem interruptor e lanternas)
-  if (w < 3 || w >= VAGA_N || Math.random() > MOD_P) return 0;
-  const ok = MODS.map((m, i) => i).filter((i) => i && i !== VAGA.lastMod && (MODS[i].id !== 'escuro' || MAP === 'quarto'));
-  return (VAGA.lastMod = ok[(Math.random() * ok.length) | 0]);
+function pickMod(f) { // o debuff da fação f; às escuras só no quarto (tem interruptor e lanternas): nos outros mapas os demónios trazem nevoeiro
+  let id = FAC_MOD[f] || ''; if (id === 'escuro' && MAP !== 'quarto') id = 'nevoa';
+  return Math.max(0, MODS.findIndex((m) => m.id === id));
 }
 function vagaStart(w) {
   const np = NET.on ? NET.peers.size + 1 : 1, o = VAGA.order[w - 1];
   const berts = !VAGA.berts && w >= 2 && Math.random() < BERTS_P; if (berts) VAGA.berts = true;
   VAGA.w = w; VAGA.fac = o != null ? o : (Math.random() * FAC.length) | 0; VAGA.bk = berts ? BERTS_K : VAGA.fac; VAGA.ph = 1; VAGA.calls = 0;
-  VAGA.mod = pickMod(w);
+  VAGA.mod = pickMod(VAGA.fac);
   if (w === VAGA_N) { const L = FAC.map((f, i) => i).filter((i) => i !== VAGA.fac && i !== VAGA.bk); VAGA.bk2 = L[(Math.random() * L.length) | 0]; } else VAGA.bk2 = -1;
   VAGA.n = Math.min(BOSS_I, Math.round((4 + w + 2 * (np - 1)) * (FAC[VAGA.fac].many || 1)));
   const hk = (1 + 0.3 * (w - 1)) * (1 + 0.5 * (np - 1)) * (VAGA.bk2 >= 0 ? 0.8 : 1); // dois bosses: cada um com 80% da vida
@@ -2853,7 +2859,7 @@ function vagaUI() { // avisos no ecrã quando a fase muda (anfitrião e convidad
   const F = FAC[VAGA.fac], D = BOSS[VAGA.bk], M = modOf();
   if (VAGA.ph === 1) {
     bonusClose(true);
-    banner('VAGA ' + VAGA.w + '/' + VAGA_N + ' · ' + F.name, F.css, M.id ? M.ico + ' ' + M.name + ': ' + M.txt : VAGA.w === VAGA_N ? 'ÚLTIMA VAGA: vêm DOIS bosses' : 'o boss chega quando restarem poucos');
+    banner('VAGA ' + VAGA.w + '/' + VAGA_N + ' · ' + F.name, F.css, (VAGA.w === VAGA_N ? 'ÚLTIMA: vêm DOIS bosses · ' : '') + (M.id ? M.ico + ' ' + M.name + ': ' + M.txt : 'o boss chega quando restarem poucos'));
     addFeed('▶ vaga ' + VAGA.w + ': ' + F.name.toLowerCase()); if (M.id) addFeed(M.ico + ' ' + M.name + ': ' + M.txt);
     if (SFX.ctx) SFX.ready(); vagaRevive();
   } else if (VAGA.ph === 2) {
@@ -3119,6 +3125,7 @@ function updateBots(dt) {
       botPose(b, dt); continue;
     }
     if (b.tp && !activePlayers().includes(b.tp)) { b.tp = null; b.sees = false; }
+    const RG = modOf().regen; if (RG && b.hp < b.maxHp && (b.calm = (b.calm || 0) + dt) > 3) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * RG * dt); // BÊNÇÃO
     b.look -= dt;
     if (b.look <= 0) { // verificação de visão escalonada (performance): o jogador visível mais perto
       b.look = 0.2 + Math.random() * 0.1;
@@ -3228,6 +3235,7 @@ function updateShots(dt) {
       if (state === 'play') {
         hurt(s.dmg, 0.15, botSrc(s.bi));
         if (s.sty === 7) webbed(1.6); // teia da Aranha-Rainha: prende-te
+        else if (modOf().slow && !isFFA()) { if (!(P.pois > 0)) addFeed('🧪 envenenado: estás mais lento'); P.pois = 1.2; } // VENENO
       }
     } else if (s.life <= 0 || wall) gone();
   }
@@ -3359,7 +3367,7 @@ function damageBot(b, dmg, by, aw) { // acertos feitos por ti (arma, Chipmunk, A
   const mine = !ALLY_DEFS.some((d) => d.name === by);
   if (mine) foeSee(b); // os golpes dos aliados também passam por aqui
   b.hT = elapsed; b.hx = b.pos.x - camera.position.x; b.hz = b.pos.z - camera.position.z; // para onde o tiro empurra (recuo / queda)
-  if (!isFFA()) { const k = hitMul(b, mine ? camera.position : null); weakFX(b, k); dmg *= k * (mine ? BON.dmg : 1); } // RAID: pontos fracos e bónus de dano
+  if (!isFFA()) { const k = hitMul(b, mine ? camera.position : null); weakFX(b, k); dmg *= k * (mine ? BON.dmg * (modOf().pdmg || 1) : 1); } // RAID: pontos fracos, bónus de dano e MALDIÇÃO
   if (BON.vamp && mine && !isFFA()) { const was = b.alive; damageBot2(b, dmg, by, aw); if (was && (!b.alive || b.hp <= 0)) vampHeal(); return; }
   damageBot2(b, dmg, by, aw);
 }
@@ -3829,10 +3837,11 @@ function weakFX(b, k) { // faíscas cinzentas = protegido, amarelas = ponto frac
 
 // ================= ATAQUE AÉREO: mini avião a cada 30 s =================
 const plane = new T.Mesh(new T.BufferGeometry(), allyMat); plane.visible = false; scene.add(plane); // Alpha Jet (modelo feito com a frota)
-const RAID = { on: false, t: 0, dur: 1, next: 30, a: new T.Vector3(), b: new T.Vector3(), targets: [] };
+const RAID = { on: false, t: 0, dur: 1, a: new T.Vector3(), b: new T.Vector3(), targets: [] };
 const RAID_R = 0.7; // raio da explosão (m)
-// 17/12 (Miguel: "demasiado frequentes e OP"): de 20 s (online) / 30 s (sozinho) passou para AIR_T; dano máximo de 65 para AIR_DMG; o General só chama um a cada AIR_GEN s
-const AIR_T = { on: 40, off: 50 }, AIR_DMG = [6, 30], AIR_GEN = 25;
+// 17/12 (Miguel: "demasiado frequentes e OP" e depois "mete apenas com o General"): já não há avião de x em x segundos;
+// só vem quando o GENERAL o chama (callAir, no máximo um a cada AIR_GEN s). Dano máximo por rocket de 65 para AIR_DMG
+const AIR_DMG = [6, 30], AIR_GEN = 25;
 const markerGeo = new T.RingGeometry(RAID_R * 0.85, RAID_R, 32).rotateX(-Math.PI / 2);
 const markers = [], rockets = [];
 for (let i = 0; i < 8; i++) {
@@ -3851,7 +3860,7 @@ function surfaceY(x, z) { // altura da superfície por baixo de (x,z)
   const t = rayWorld(O, Dv, 2.4); return t < 2.4 ? 2.3 - t : 0;
 }
 function resetRaid() {
-  RAID.on = false; RAID.next = NET.on ? AIR_T.on : AIR_T.off; RAID.targets.length = 0; plane.visible = false;
+  RAID.on = false; RAID.targets.length = 0; plane.visible = false;
   for (const m of markers) m.visible = false;
   for (const r of rockets) { r.on = false; r.m.visible = false; }
   fxClear();
@@ -3917,7 +3926,7 @@ function updateRaid(dt) {
     fxAdd(SMOKE, q.x, q.y, q.z, (Math.random() - 0.5) * 0.05, 0.02, (Math.random() - 0.5) * 0.05, 1.2 + Math.random() * 0.8, 0.012, 0.06, 0.8, 0.8, 0.78, 0.45, 1.5, 0.02, 0.5);
     if (k >= 1) { r.on = false; r.m.visible = false; if (r.marker) r.marker.visible = false; explode(r.to); }
   }
-  if (!RAID.on) { raidEl.hidden = true; if (isAuth() && (RAID.next -= dt) <= 0) startRaid(); return; }
+  if (!RAID.on) { raidEl.hidden = true; return; } // só o GENERAL chama o avião (callAir)
   raidEl.hidden = Math.floor(elapsed * 4) % 2 === 0;
   RAID.t += dt; const f = RAID.t / RAID.dur;
   plane.visible = f < 1;
@@ -3937,7 +3946,7 @@ function updateRaid(dt) {
     }
   }
   if (f >= 1 && RAID.targets.every((t) => t.fired) && !rockets.some((r) => r.on)) {
-    RAID.on = false; RAID.next = NET.on ? Math.max(0.5, AIR_T.on - (elapsed - (RAID.t0 || 0))) : AIR_T.off; plane.visible = false; SFX.engine(0);
+    RAID.on = false; plane.visible = false; SFX.engine(0);
   }
 }
 
@@ -7558,7 +7567,6 @@ function setHost(id) {
   if (isAuth() && !was) { // passo a simular o mundo a partir do último estado recebido
     for (const b of bots) { b.tgt.copy(b.pos); b.look = 0; b.tp = null; b.cd = 1 + Math.random(); }
     for (const a of allies) { a.vel.set(0, 0, 0); a.target = null; a.retarget = 0; a.leap = false; }
-    if (!RAID.on) RAID.next = Math.max(RAID.next, 10);
     if (VAGA.ph === 0) VAGA.t = Math.max(VAGA.t, 3); VAGA.calls = 0;
     addFeed('és agora o anfitrião do mundo');
   }
@@ -9517,6 +9525,7 @@ function walk(dt) {
   const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd * BON.spd;
   let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;
   if (P.web > 0) { P.web -= dt; wx *= 0.18; wz *= 0.18; input.jump = false; } // preso numa teia
+  else if (P.pois > 0) { P.pois -= dt; wx *= modOf().slow || 1; wz *= modOf().slow || 1; } // envenenado
   if (P.chute) { wx *= 0.3; wz *= 0.3; input.jump = false; } // paraquedas: deriva lenta
   // peso: a velocidade chega à pretendida com aceleração (arranque e travagem curtos no chão, pouco controlo no ar)
   const kA = 1 - Math.exp(-dt * (P.chute ? 4 : !P.ground ? 3.5 : il > 0.1 ? 11 : 14));
