@@ -2779,7 +2779,7 @@ for (let i = 0; i < 90; i++) {
 // ================= JOGADOR =================
 const P = { heat: 0, heatIdle: 9, overheat: false, cy: 0, cp: 0, r: CFG.pr, h: CFG.ph, pos: new T.Vector3(), vel: new T.Vector3(), yaw: 0, pitch: 0, hp: 100, ground: false, fireCd: 0, recoil: 0, bob: 0, hurt: 0, shake: 0, chute: false, chuteT: 0, shield: false, swap: 0, afk: false, lastHit: null, kills: 0, t0: 0, played: false, out: false, sta: 1, staT: 1, staLock: false, sprint: false, spread: 0, bloom: 0, gb: 0, inv: 0, stance: 'stand', prone: false, eye: 1, inPlane: false,
   bobA: 0, ldy: 0, ldv: 0, roll: 0, swx: 0, swy: 0, swY: 0, swP: 0, spk: 0 }; // câmara e arma com peso (balanço, aterragem, inércia)
-function standUp() { P.stance = 'stand'; P.prone = false; P.eye = 1; P.h = CFG.ph; }
+function standUp() { P.stance = 'stand'; P.prone = false; input.crouch = false; P.eye = 1; P.h = CFG.ph; }
 const SPAWN = [1.5, 0, 6.4];
 function sfxVol(p) { return Math.max(0.15, Math.min(1, 1 - p.distanceTo(P.pos) / 4)); }
 function bodyBox(b, a0, a1) {
@@ -2854,7 +2854,7 @@ const KB_ACT = [ // c = tecla de origem (a que o jogo ouve) · n = nome · d = t
   { c: 'KeyD', n: 'Andar para a direita', d: ['KeyD'], g: 'Movimento', a: 'leme' },
   { c: 'Space', n: 'Saltar', d: ['Space'], g: 'Movimento', a: 'subir' },
   { c: 'ShiftLeft', n: 'Correr', d: ['ShiftLeft'], g: 'Movimento', a: 'pós-combustão' },
-  { c: 'KeyC', n: 'Agachar', d: ['KeyC', 'ControlLeft'], g: 'Movimento', a: 'descer' },
+  { c: 'KeyC', n: 'Agachar › deitar › de pé', d: ['KeyC', 'ControlLeft'], g: 'Movimento', a: 'descer' },
   { c: 'KeyZ', n: 'Deitar / levantar', d: ['KeyZ', 'KeyX'], g: 'Movimento' },
   { c: 'KeyR', n: 'Recarregar', d: ['KeyR'], g: 'Combate', a: 'trem de aterragem' },
   { c: 'Digit1', n: 'Voltar à arma (com ela na mão: recarregar)', d: ['Digit1'], g: 'Combate' },
@@ -2950,8 +2950,8 @@ addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
   if (e.code === 'Space') { input.jump = true; e.preventDefault(); }
-  if ((e.code === 'KeyZ' || e.code === 'KeyX') && !e.repeat) toggleProne();
-  if (e.code === 'KeyC' || e.code.startsWith('Control')) P.prone = false; // deitado -> agachado
+  if ((e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') && !e.repeat) cycleStance(); // um só botão: de pé > agachado > deitado > de pé
+  if ((e.code === 'KeyZ' || e.code === 'KeyX') && !e.repeat) toggleProne(); // atalho: deitar / levantar
   if (e.code.startsWith('Arrow')) e.preventDefault();
   if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && state === 'play') e.preventDefault();
   if (e.code === 'KeyH' && !e.repeat) khSet(KH.off);
@@ -2959,7 +2959,15 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'Tab') tabBoard(false); });
 addEventListener('blur', () => tabBoard(false));
-function toggleProne() { if (state === 'play' && !P.inPlane && !P.chute && !P.afk) P.prone = !P.prone; }
+// postura pedida: input.crouch (agachado) / P.prone (deitado); setStance em walk() só sobe se houver espaço por cima
+function stanceOk() { return state === 'play' && !P.inPlane && !P.chute && !P.afk; }
+function cycleStance() {
+  if (!stanceOk()) return;
+  if (P.prone) P.prone = input.crouch = false; // deitado -> de pé
+  else if (input.crouch) { input.crouch = false; P.prone = true; } // agachado -> deitado
+  else input.crouch = true; // de pé -> agachado
+}
+function toggleProne() { if (stanceOk()) { P.prone = !P.prone; input.crouch = false; } }
 let locked = false;
 function lockPointer() {
   if (!canvas.requestPointerLock) return;
@@ -3085,6 +3093,7 @@ function resetWorld() {
   elapsed = 0;
   updateHUD();
 }
+const SPAWN_INV = 2; // segundos de imunidade depois de (re)nascer
 function resetPlayer() {
   P.knife = false; P.kA = 0;
   // online: cada jogador nasce num sítio ligeiramente diferente
@@ -3095,7 +3104,7 @@ function resetPlayer() {
   P.afk = false; P.lastHit = null; P.t0 = elapsed; P.ground = false; P.out = false;
   P.sta = 1; P.staT = 1; P.staLock = false; P.sprint = false; P.spread = 0; P.bloom = 0; P.gb = 0; standUp(); P.ldy = P.ldv = P.roll = 0;
   if (isFFA()) { FFA.sf0 += shotsFired; FFA.sh0 += shotsHit; }
-  P.inv = isFFA() ? 1.5 : 0; FFA.dmgBy.clear(); // proteção de spawn
+  P.inv = NET.on ? SPAWN_INV : 0; FFA.dmgBy.clear(); // proteção de spawn (online): imune mas já te mexes; disparar acaba com ela
   if (!isFFA() || P.inPlane || CHIP.state === 'flying' || isAir()) resetChip(); // deathmatch: renascer não esconde o avião dos outros
   else { P.chute = false; chute.visible = false; chuteTxt.hidden = true; }
   meBody.visible = false; killTag.visible = false; killEl.hidden = true; $('hud').classList.remove('nobody');
@@ -8653,7 +8662,7 @@ function isGun() { return NET.on && NET.mode === 'gun'; }
 // aqui o anfitrião move-os pelo mapa (grelha de navegação), escolhe alvos que vê, dispara rajadas com uma arma de fogo e manda o estado
 // deles 10x por segundo. Os tiros dos outros nos bots chegam ao anfitrião pelo servidor ('pvp' com to); os tiros dos bots vão com bot: id.
 const DMB_W = ['ak47', 'g36', 'evo']; // armas dos bots (uma por bot, pelo número dele)
-const DMB_RESPAWN = 3, DMB_INV = 1.5, DMB_SPEED = 0.62;
+const DMB_RESPAWN = 3, DMB_INV = SPAWN_INV, DMB_SPEED = 0.62;
 const NAV = { map: '', c: 0.05, nx: 0, nz: 0, ok: null, prev: null, q: null };
 const NAV_DI = [1, -1, 0, 0, 1, 1, -1, -1], NAV_DJ = [0, 0, 1, -1, 1, -1, 1, -1];
 function navBuild() { // grelha de 5 cm do chão: onde cabe um boneco de pé (os degraus baixos contam como chão)
@@ -10158,7 +10167,7 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
       + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n' + n.dl + ' bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
-  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : ' ou ' + n.dd + ' deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar › deitar › de pé · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : ' ou ' + n.dd + ' deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
     + (isGun() ? '' : n.dr + ' trocar de arma · ' + n.dl + ' menu de armas\n')
     + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' lanterna ou avião (perto dele)\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
@@ -10530,7 +10539,7 @@ function museumBuild() {
   const panel = muPlane(1.0, 0.34, 2048, 696, (g, W, H) => {
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#16213d'); gr.addColorStop(1, '#0c1326');
     g.fillStyle = gr; g.fillRect(0, 0, W, H); g.strokeStyle = '#b8923a'; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
-    g.textAlign = 'center'; g.fillStyle = '#e0b44a'; g.font = 'bold 64px ' + MU_FONT; g.fillText('QUARTO 1:18 — OPERAÇÃO DISPENSA ROYALE', W / 2, 104);
+    g.textAlign = 'center'; g.fillStyle = '#e0b44a'; g.font = 'bold 64px ' + MU_FONT; g.fillText('AFA 1:18 — OPERAÇÃO DISPENSA ROYALE', W / 2, 104);
     g.fillStyle = '#efe6d2'; g.font = 'bold 40px ' + MU_FONT;
     let y = muWrap(g, 'Começou a 14 de dezembro de 2026 como um protótipo simples: um FPS à escala 1:18 dentro de um quarto da academia, para jogar a partir de um link. ' +
       'Em poucos dias passou a projeto de equipa no GitHub: servidor na rede local, RAID co-op contra a Berts, Deathmatch, Dogfight na Sala 1 com a frota da FAP, ' +
@@ -10702,7 +10711,7 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
     ? (CHIP.spec.heli ? K('KeyW') + '/' + K('KeyS') + ' frente/trás · ' + K('KeyA') + '/' + K('KeyD') + ' lados\n' + K('Space') + '/' + K('KeyC') + ' ou rato: subir/descer\nRato vira · paras = pairas\n' : K('KeyW') + '/' + K('KeyS') + ' motor · ' + K('KeyA') + '/' + K('KeyD') + ' leme' + (CHIP.spec.fm.ab ? '\n' + K('ShiftLeft') + ' pós-combustão' : '') + '\n' + K('KeyS') + ' no mínimo: travões/aerofreio\nRato ou ' + K('Space') + '/' + K('KeyC') + ': subir/descer\n')
       + (CHIP.spec.retract ? K('KeyR') + ' trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./' + K('KeyE') + ' ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : '') + (CHIP.spec.abil ? '\n' + K('KeyQ') + ' ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\n' + K('KeyB') + ' bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : K('KeyF') + ' sair (no ar: paraquedas)') + '\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda'
-    : kbMove() + ' mover · ' + K('Space') + ' saltar\n' + K('ShiftLeft') + ' correr · ' + K('KeyC') + ' agachar\n' + K('KeyZ') + ' deitar\n' + (P.knife ? 'Clique: facada (nas costas mata) · ' + K('Digit1') + ' arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · ' + K('KeyR') + ' recarregar\n' + K('Digit3') + ' faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + K('Digit3') + ' faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? K('KeyQ') + ' ou clique na roda: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · ' + K('KeyB') + ' armas' : '') + '\n' + K('KeyF') + ' lanterna | ' + K('KeyN') + ' visão noturna\n' + K('KeyF') + ' avião (perto dele)\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda';
+    : kbMove() + ' mover · ' + K('Space') + ' saltar\n' + K('ShiftLeft') + ' correr\n' + K('KeyC') + ' agachar › deitar › de pé\n' + (P.knife ? 'Clique: facada (nas costas mata) · ' + K('Digit1') + ' arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · ' + K('KeyR') + ' recarregar\n' + K('Digit3') + ' faca\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + K('Digit3') + ' faca\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? K('KeyQ') + ' ou clique na roda: escudo\n' : '') + 'Roda do rato: trocar de arma' + (pickOn() ? ' · ' + K('KeyB') + ' armas' : '') + '\n' + K('KeyF') + ' lanterna | ' + K('KeyN') + ' visão noturna\n' + K('KeyF') + ' avião (perto dele)\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
@@ -10748,7 +10757,9 @@ function walk(dt) {
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
   // sprint (Shift) com stamina: nunca com o escudo erguido
   if (P.prone && input.jump && P.ground) { P.prone = false; input.jump = false; } // deitado: saltar = levantar
-  setStance(P.chute ? 'stand' : P.prone ? 'prone' : (keys.ControlLeft || keys.ControlRight || keys.KeyC || input.crouch) && !P.afk ? 'crouch' : 'stand');
+  else if (input.crouch && input.jump && P.ground) input.crouch = false; // agachado: saltar levanta e salta
+  if (input.crouch && (keys.ShiftLeft || keys.ShiftRight) && iz < -0.1) input.crouch = false; // correr levanta
+  setStance(P.chute ? 'stand' : P.prone ? 'prone' : input.crouch && !P.afk ? 'crouch' : 'stand');
   const ST = STANCE[P.stance]; P.eye += (ST.eye - P.eye) * (1 - Math.exp(-dt * 14));
   const wantSp = (keys.ShiftLeft || keys.ShiftRight || input.sprint) && iz < -0.1 && !P.afk && !P.chute && P.stance === 'stand';
   P.sprint = wantSp && !P.shield && !P.staLock && P.sta > 0;
