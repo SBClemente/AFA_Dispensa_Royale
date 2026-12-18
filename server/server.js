@@ -10,7 +10,7 @@ const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
 const BUILD = (() => { try { return (/<meta name="dr-build" content="([0-9a-f]{12})">/.exec(fs.readFileSync(GAME, 'utf8')) || [])[1] || ''; } catch (e) { return ''; } })(); // versão da página no arranque
 const AUTH = require('./auth'); // Google e email (lê o .env)
-const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), BP = require('./botProfiles'), SK = require('../client/skins.js'), DY = require('./daily');
+const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), BP = require('./botProfiles'), SK = require('../client/skins.js'), DY = require('./daily'), TR = require('./training');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 25, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
@@ -23,23 +23,25 @@ const rooms = new Map();   // id -> { id, name, clients: Map, hostId, round }
 let nextId = 1, nextRoom = 1, colorI = 0;
 const started = Date.now();
 
-const pvp = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'air' || r.mode === 'gun' || r.mode === 'pay' || r.mode === 'comp'; // free for all, deathmatch, dogfight, gun race e payload: jogadores contra jogadores, com relógio
-const MODE_NAME = { coop: 'raid', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload', comp: 'competitivo' };
-const isMode = (x) => ['coop', 'ffa', 'tdm', 'air', 'gun', 'pay', 'comp'].includes(x);
+const pvp = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'air' || r.mode === 'gun' || r.mode === 'pay' || r.mode === 'comp' || r.mode === 'training'; // free for all, deathmatch, dogfight, gun race e payload: jogadores contra jogadores, com relógio
+const MODE_NAME = { coop: 'raid', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload', comp: 'competitivo', training: 'arena de treino' };
+// ARENA DE TREINO: 1 pessoa, sem relógio. Nada do que lá se faz conta: as funções que gravam (career, styleDone, roundDone, BP.*) param em isTrain
+const isTrain = (r) => !!r && r.mode === 'training';
+const isMode = (x) => ['coop', 'ffa', 'tdm', 'air', 'gun', 'pay', 'comp', 'training'].includes(x);
 const LIGHT_MS = 4000; // interruptor do quarto
-const MAP_OK = { ffa: ['wc'], tdm: ['wc'], gun: ['wc'], comp: ['wc'], air: ['anf'] }; // mapas que cada modo aceita além do seu (o anfiteatro é só para o dogfight) ('' = quarto; no dogfight '' = sala 1)
+const MAP_OK = { ffa: ['wc'], tdm: ['wc'], gun: ['wc'], comp: ['wc'], training: ['wc'], air: ['anf'] }; // mapas que cada modo aceita além do seu (o anfiteatro é só para o dogfight) ('' = quarto; no dogfight '' = sala 1)
 const MAP_NAME = { wc: 'casas de banho', anf: 'anfiteatro' };
 const mapOf = (mode, m) => (mode === 'pay' ? 'wc' : (MAP_OK[mode] || []).includes(m) ? m : ''); // 'wc' = casas de banho e corredor (o payload é sempre lá), 'anf' = anfiteatro
-const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'tdm' ? 'TDM' : r.mode === 'gun' ? 'GUN' : r.mode === 'pay' ? 'PAY' : r.mode === 'comp' ? 'COMP' : 'COOP'); // categoria do log de uma sala
-const teams = (r) => r.mode === 'pay' || r.mode === 'tdm' || r.mode === 'comp'; // modos com 2 equipas (ALUNOS 0 / COMANDO 1), sem fogo amigo
-const dmLike = (r) => r.mode === 'ffa' || r.mode === 'tdm'; // modos a pé com a aeronave da secretária
+const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'tdm' ? 'TDM' : r.mode === 'gun' ? 'GUN' : r.mode === 'pay' ? 'PAY' : r.mode === 'comp' ? 'COMP' : isTrain(r) ? 'SYS' : 'COOP'); // categoria do log de uma sala
+const teams = (r) => r.mode === 'pay' || r.mode === 'tdm' || r.mode === 'comp' || isTrain(r); // modos com 2 equipas (ALUNOS 0 / COMANDO 1), sem fogo amigo
+const dmLike = (r) => r.mode === 'ffa' || r.mode === 'tdm' || isTrain(r); // modos a pé com a aeronave da secretária
 // deathmatch (por equipas, como no CS): 1v1 a 5v5; só começa com a sala cheia e ganha a equipa com mais abates quando o relógio acaba
 const tdmSize = (m) => ([1, 2, 3, 4, 5].includes(m.size | 0) ? m.size | 0 : 2);
 // deathmatch com bots: o criador escolhe quantos (0 até todos os lugares menos 1). Os bots ocupam lugares das equipas e quem os simula é o anfitrião
 // da sala (src/game.html, "BOTS DO DEATHMATCH"); aqui só existem para as contas: equipa, abates, mortes, quadro e lugares livres.
 const tdmBots = (m, size) => Math.max(0, Math.min(2 * size - 1, m.bots | 0));
 const nBots = (r) => (r.bots ? r.bots.size : 0);
-const cap = (r) => r.max - nBots(r); // lugares para pessoas
+const cap = (r) => (isTrain(r) ? 1 : r.max - nBots(r)); // lugares para pessoas
 const BOT_FITS = ['campanha', 'tripulante', 'desporto', 'servico_interno'];
 const botList = () => BP.list(PF.players);
 const FFA_BOTS = 9; // free for all: até 9 bots na sala
@@ -62,9 +64,12 @@ function addBots(r, B) {
   r.bots = new Map(); const A = BP.mixed(botList(), B.filter((x) => !x.q).length, B.map((x) => x.q)), seen = {}; let k = 0;
   for (const x of B) {
     const q = x.q || A.pop(), i = seen[q.id] = (seen[q.id] | 0) + 1;
-    const b = { id: nextId++, bot: true, ai: { ...q.params, hot: q.real ? BP.hotOf(PF.styleOf(q.id.slice(2)), solidMap(r)) : [] }, name: q.displayName + (i > 1 ? ' ' + i : ''), color: '#c8c8c8', outfit: q.real ? q.outfitId + (q.gender === 'F' ? ':F' : '') : BOT_FITS[k++ % BOT_FITS.length], tm: x.tm, s: 0, hp: 100, cr: 0, cr0: 0, crAt: 0, wins: 0, kills: 0, deaths: 0 };
+    const b = newBot(r, q, i, x.tm, k++);
     zeroStats(b); r.bots.set(b.id, b);
   }
+}
+function newBot(r, q, i, tm, k) { // i: quantos há iguais (nome); k: nº do bot (uniforme)
+  return { id: nextId++, bot: true, ai: { ...q.params, hot: q.real ? BP.hotOf(PF.styleOf(q.id.slice(2)), solidMap(r)) : [] }, name: q.displayName + (i > 1 ? ' ' + i : ''), color: '#c8c8c8', outfit: q.real ? q.outfitId + (q.gender === 'F' ? ':F' : '') : BOT_FITS[k % BOT_FITS.length], tm, s: 0, hp: 100, cr: 0, cr0: 0, crAt: 0, wins: 0, kills: 0, deaths: 0 };
 }
 const who = (r, id) => r.clients.get(id | 0) || (r.bots && r.bots.get(id | 0)); // jogador ou bot da sala
 // gun race: cada abate passa para a arma seguinte (RACE em src/game.html); o último nível é a faca e quem abate com ela ganha
@@ -239,6 +244,7 @@ function toRoom(room, obj, except) {
 // ---- modo espectador: ver uma sala sem ocupar lugar (não conta para a lotação, equipas, anfitrião nem quadros) ----
 function watchRoom(c, r) {
   if (!c.ready || !r) return;
+  if (isTrain(r)) return toast(c, 'A Arena de Treino é só para um jogador.', 1);
   if (c.room) leaveRoom(c, true); unwatch(c, true);
   (r.specs || (r.specs = new Map())).set(c.id, c); c.watch = r;
   send(c, welcomeOf(r, c, true));
@@ -297,9 +303,9 @@ const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para teste
 function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.gl = 0; c.played = false; c.rd = null; c.mxp = c.actS = c.idlS = 0; c.ks = 0; c.ksAv = {}; } // ks: abates seguidos (killstreaks)
 // ---- contas: login, uniforme e carreira ----
 const XP_W = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50 }; // igual a XP em src/game.html
-const career = (c, d) => { if (c && c.acct) { for (const k in XP_W) c.mxp = (c.mxp || 0) + XP_W[k] * (d[k] || 0); PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
+const career = (c, d) => { if (c && c.acct && !isTrain(c.room)) { for (const k in XP_W) c.mxp = (c.mxp || 0) + XP_W[k] * (d[k] || 0); PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
-function styleDone(r, c) { const q = BP.finish(c, { pvp: pvp(r) && r.mode !== 'air', raid: !pvp(r), map: solidMap(r) }); if (q && c.acct) PF.playstyle(c.acct, q); } // estilo desta ronda -> média da conta
+function styleDone(r, c) { if (isTrain(r)) return; const q = BP.finish(c, { pvp: pvp(r) && r.mode !== 'air', raid: !pvp(r), map: solidMap(r) }); if (q && c.acct) PF.playstyle(c.acct, q); } // estilo desta ronda -> média da conta
 // BÓNUS DE SALA: mais pessoas a jogar a sério = mais XP no fim da partida (tudo o que o XP dela valeu × a parte extra). Só contam humanos na sala
 // com pelo menos 20 s ativos e mais tempo ativos do que parados; bots, espectadores e AFK ficam de fora. Teto fixo: 1,5x.
 const roomMult = (n) => (n >= 6 ? 1.5 : n === 5 ? 1.4 : n >= 3 ? 1.2 : 1);
@@ -310,6 +316,7 @@ function activity(c, m) { // a cada 'st' de quem está vivo: mexeu-se ou olhou p
   if (now - c.mvAt < 20000) c.actS += dt; else c.idlS += dt;
 }
 function roundDone(r, winner) { // fim de ronda: conta para quem jogou
+  if (isTrain(r)) return;
   const n = [...r.clients.values()].filter(isActive).length, x = roomMult(n);
   for (const c of r.clients.values()) {
     const won = winner === c || (winner === 'team' && c.played) || (winner && winner.tm != null && winner.tm === c.tm && c.played); // co-op: ganha a equipa toda; payload: a equipa vencedora
@@ -382,7 +389,7 @@ function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume)
   usersDirty = true;
 }
 // ---- jogadores registados e convites ----
-const MODE_N = { coop: 2, ffa: 3, air: 4, gun: 5, pay: 6, tdm: 7 };
+const MODE_N = { coop: 2, ffa: 3, air: 4, gun: 5, pay: 6, tdm: 7, comp: 8, training: 9 };
 function userList() { // [nome, estado (0 offline, 1 menu, 2 co-op, 3 ffa, 4 dogfight), segundos desde o último acesso, último aparelho]: online primeiro, depois o mais recente
   const on = new Map(); for (const c of clients.values()) if (c.ready) on.set(c.acct, Math.max(on.get(c.acct) || 0, c.room ? MODE_N[c.room.mode] : 1));
   const now = Date.now(), all = PF.list().map((p) => ({ n: p.name, s: on.get(p.key) || 0, seen: p.seen, dev: p.dev }));
@@ -424,6 +431,7 @@ function invite(c, name) {
   if (key === c.acct || !PF.has(name)) return;
   c.inv = (c.inv || []).filter((i) => now - i.t < 60000);
   if (c.inv.length >= 10 || c.inv.some((i) => i.key === key && now - i.t < 10000)) return toast(c, 'Espera um pouco antes de convidar outra vez.', 1);
+  if (isTrain(c.room)) return toast(c, 'A Arena de Treino é só para um jogador.', 1);
   if (!c.room) createRoom(c, 'coop'); // convidar a partir do menu abre logo uma sala co-op
   const r = c.room; if (!r) return toast(c, 'Não há lugar para mais salas agora.', 1);
   if (r.clients.size >= cap(r)) return toast(c, `A tua sala está cheia (${r.clients.size}/${cap(r)}).`, 1);
@@ -440,7 +448,7 @@ function invite(c, name) {
 function createRoom(c, mode, mins, name, max, map, size, vn, lu) { // lu: lineup() (bots escolhidos)
   if (rooms.size >= MAX_ROOMS) return toast(c, 'Não há lugar para mais salas agora.', 1);
   const r = { id: nextRoom++, name: clean(name, 16, c.name), clients: new Map(), hostId: 0, round: 1, t0: 0, mode: isMode(mode) ? mode : 'coop', endAt: 0, over: false };
-  r.max = r.mode === 'coop' ? COOP_MAX : r.mode === 'tdm' || r.mode === 'comp' ? 2 * (size || 2) : ROOM_MAX; r.map = mapOf(r.mode, map); if (r.mode === 'coop') r.vn = vn || 10;
+  r.max = r.mode === 'coop' ? COOP_MAX : r.mode === 'tdm' || r.mode === 'comp' ? 2 * (size || 2) : isTrain(r) ? 1 : ROOM_MAX; r.map = mapOf(r.mode, map); if (r.mode === 'coop') r.vn = vn || 10;
   r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
   r.bp = lu ? lu.bp : null; r.bkey = lu ? lu.key : ''; if (r.mode === 'tdm' || r.mode === 'ffa') addBots(r, lu ? lu.bots : []);
   { const N = r.bp ? [r.bp.displayName] : [...new Set((lu ? lu.bots : []).filter((b) => b.q).map((b) => b.q.displayName))]; r.bn = N.length ? N.slice(0, 2).join(', ') + (N.length > 2 ? ' +' + (N.length - 2) : '') : undefined; }
@@ -449,7 +457,7 @@ function createRoom(c, mode, mins, name, max, map, size, vn, lu) { // lu: lineup
   if (r.mode === 'tdm' || r.mode === 'comp') { r.round = 0; r.wait = true; r.ts = [0, 0]; } // deathmatch e competitivo: aquecimento até a sala encher
   else if (pvp(r)) { r.round = 0; startFfa(r); }
   if (dmLike(r)) { r.ct = -1; newCt(r); }
-  joinRoom(c, r, nBots(r) && r.mode === 'tdm' ? 0 : undefined); // com bots, quem cria é sempre dos ALUNOS (os aliados escolhidos também)
+  joinRoom(c, r, (nBots(r) && r.mode === 'tdm') || isTrain(r) ? 0 : undefined); // com bots, quem cria é sempre dos ALUNOS (os aliados escolhidos também)
 }
 const roomOf = (from) => { const o = from && [...clients.values()].find((x) => x.ready && x.room && x.acct === PF.keyOf(from)); return o && o.room; };
 function startFfa(r) {
@@ -630,10 +638,10 @@ function pushWins(r) {
 }
 setInterval(() => {
   const now = Date.now();
-  for (const r of rooms.values()) if (dmLike(r) && !r.chipBy && r.ctAt && now >= r.ctAt) toRoom(r, { t: 'chipType', ct: newCt(r) }); // aeronave parada: troca
+  for (const r of rooms.values()) if (dmLike(r) && !isTrain(r) && !r.chipBy && r.ctAt && now >= r.ctAt) toRoom(r, { t: 'chipType', ct: newCt(r) }); // aeronave parada: troca
   for (const r of rooms.values()) if (r.mode === 'pay' && !r.over) { payTick(r, Math.min(1, (now - (r.plT || now)) / 1000)); r.plT = now; }
   for (const r of rooms.values()) if (r.mode === 'comp' && !r.over && !r.wait) compTick(r, now); // competitivo: rondas (sem relógio da partida)
-  for (const r of rooms.values()) if (pvp(r) && r.mode !== 'comp' && !r.over && !r.wait && now >= r.endAt) {
+  for (const r of rooms.values()) if (pvp(r) && r.mode !== 'comp' && !isTrain(r) && !r.over && !r.wait && now >= r.endAt) {
     if (r.mode === 'pay') { if (!(r.pl && r.pl.boom)) endPay(r, 1); continue; } // tempo esgotado: a defesa aguentou
     if (r.mode === 'tdm') { endPay(r, r.ts[0] > r.ts[1] ? 0 : r.ts[1] > r.ts[0] ? 1 : -1); continue; } // mais abates da equipa
     const top = board(r)[0]; endPvp(r, top && top[2] > 0 ? r.clients.get(top[7]) : null); // vitória para quem acabou em 1.º (com abates)
@@ -661,7 +669,7 @@ function joinRoom(c, r, tm) {
   unwatch(c, true); // estava a ver: passa a jogar
   if (c.room) leaveRoom(c, true);
   c.tm = teams(r) ? (tm === undefined ? payTeam(r, c) : tm) : undefined; c.px = c.pz = undefined;
-  r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c); c.mv = null;
+  r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c); c.mv = null; c.awp = !!(r.awpOf && r.awpOf.k === c.acct && Date.now() - r.awpOf.at < 60000); if (c.awp) r.awpOf = null; // caiu a ligação com a AWP na mão: volta com ela
   if (r.mode === 'comp') { c.money = COMP.start; c.cn = {}; c.arm = 0; c.cAlive = !!(r.cp && r.cp.ph === 'buy'); } // competitivo: quem entra a meio da ronda espera pela seguinte
   pickHost(r);
   send(c, welcomeOf(r, c));
@@ -672,11 +680,12 @@ function joinRoom(c, r, tm) {
   pushRooms();
 }
 function welcomeOf(r, c, spec) { // estado da sala para quem entra (spec: espectador)
-  return { t: 'welcome', id: c.id, spec: spec ? 1 : undefined, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: spec ? undefined : c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, vn: r.vn, ts: r.ts, cp: r.mode === 'comp' && r.cp ? compMsg(r) : undefined, money: r.mode === 'comp' ? c.money | 0 : undefined, dk: r.dark ? 1 : undefined, nk: r.nuked ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, mk: r.mode === 'comp' ? undefined : mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info).concat(r.bots ? [...r.bots.values()].map((b) => ({ ...info(b), bot: 1, ai: b.ai })) : []), bp: r.mode === 'coop' && r.bp ? { name: r.bp.displayName, ai: r.bp.params } : undefined };
+  return { t: 'welcome', id: c.id, spec: spec ? 1 : undefined, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: spec ? undefined : c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, vn: r.vn, ts: r.ts, cp: r.mode === 'comp' && r.cp ? compMsg(r) : undefined, money: r.mode === 'comp' ? c.money | 0 : undefined, dk: r.dark ? 1 : undefined, nk: r.nuked ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, tr: isTrain(r) ? TR.LISTS : undefined, awp: c.awp && !spec ? 1 : undefined, mk: r.mode === 'comp' ? undefined : mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info).concat(r.bots ? [...r.bots.values()].map((b) => ({ ...info(b), bot: 1, ai: b.ai })) : []), bp: r.mode === 'coop' && r.bp ? { name: r.bp.displayName, ai: r.bp.params } : undefined };
 }
 function leaveRoom(c, quiet) {
   const r = c.room; if (!r) return;
   if (c.played && !r.over && !r.wait && !r.wonRound) styleDone(r, c); c.mv = null; // saiu a meio: o que jogou também conta
+  if (c.dead && c.awp) r.awpOf = { k: c.acct, at: Date.now() };
   r.clients.delete(c.id); c.room = null; c.s = 0;
   if (r.chipBy === c.id) { r.chipBy = 0; r.chipP = null; toRoom(r, { t: 'chip', from: c.id, o: 2, ...(dmLike(r) ? { ct: newCt(r) } : {}) }); } // o avião cai com quem sai
   toRoom(r, { t: 'leave', id: c.id });
@@ -731,6 +740,7 @@ function onMsg(c, txt) {
     c.dev = d; PF.setDev(c.acct, d); usersDirty = true; if (c.room) toRoom(c.room, { t: 'dev', id: c.id, dv: d }, c); return;
   }
   if (m.t === 'prefs') { if (c.acct) PF.setPrefs(c.acct, m); return; }
+  if (isTrain(c.room) && ['open', 'buy', 'sell', 'tradeNew', 'tradeAns'].includes(m.t)) return toast(c, 'Na Arena de Treino não se mexe em caixas nem em trocas.', 1);
   if (INV.handle(c, m)) return; // arsenal: caixas, equipar, vender, trocas
   if (m.t === 'outfit') { // só a string do uniforme, e só quando muda
     const o = c.acct ? PF.anyOutfit(m.o) : PF.validOutfit(m.o); if (o === c.outfit || (c.acct && !PF.setOutfit(c.acct, o))) return; // com conta: só os uniformes que tem (setOutfit verifica)
@@ -751,12 +761,13 @@ function onMsg(c, txt) {
   }
   if (m.t === 'watch') return watchRoom(c, rooms.get(m.room | 0)) || (!rooms.get(m.room | 0) && toast(c, 'Essa sala já fechou.', 1));
   if (m.t === 'leave') { if (c.watch) return unwatch(c); return leaveRoom(c); }
+  if (m.t === 'cmd') return command(c, c.room, m.x); // terminal: só a Arena de Treino executa
   const r = c.room; if (!r) return; // o resto só dentro de uma sala
   m.from = c.id;
   if (m.bot != null) return botMsg(c, r, m);
   switch (m.t) {
     case 'vis': c.vis = !!m.v; pickHost(r); break;
-    case 'dna': if (c.played && !r.over && !r.wait && !r.wonRound) BP.dna(c, m.d); break; // resumo de 10 s do estilo de quem joga (server/botProfiles.js)
+    case 'dna': if (c.played && !r.over && !r.wait && !r.wonRound && !isTrain(r)) BP.dna(c, m.d); break; // resumo de 10 s do estilo de quem joga (server/botProfiles.js)
     case 'st': {
       const s = m.s | 0;
       if (s !== c.s) { L.info(rc(r), `· [${r.name}] ${c.name}: ${STATE[s] || '?'}`); roomsDirty = true; } // o lobby mostra quem está a jogar
@@ -767,7 +778,8 @@ function onMsg(c, txt) {
       c.fly = s === 1 && !!m.f; const cr = s === 1 && !c.fly && (m.cr === 1 || m.cr === 2) ? m.cr : 0;
       if (cr !== c.cr) { c.cr0 = c.cr; c.cr = cr; c.crAt = Date.now(); }
       if (s === 1) SOL.seen(c, m, STANCE_H[cr], c.fly && Array.isArray(m.f) ? m.f : null); else c.trail = null; // morto ou no menu: o rasto recomeça onde renascer
-      if (s === 1 && !c.fly && !r.over && !r.wait && !r.wonRound) BP.sample(c, m); else BP.pause(c);
+      if (m.aw && !c.awp && r.mode !== 'gun') delete m.aw; // AWP na mão: só quem a apanhou
+      if (s === 1 && !c.fly && !r.over && !r.wait && !r.wonRound && !isTrain(r)) BP.sample(c, m); else BP.pause(c);
       if (m.sf != null) { if (!pvp(r) || !r.over) { c.sf = Math.max(0, m.sf | 0); c.sh = Math.min(c.sf, Math.max(0, m.sh | 0)); } delete m.sf; delete m.sh; }
       toRoom(r, m, c); break;
     }
@@ -775,10 +787,10 @@ function onMsg(c, txt) {
     case 'ev': {
       if (HOST_EVENTS.has(m.e) && c.id !== r.hostId) return;
       if (m.e === 'died') died(r, c, m);
-      if (m.e === 'feed' && typeof m.txt === 'string' && m.txt.includes(' eliminou ')) {
+      if (m.e === 'feed' && !isTrain(r) && typeof m.txt === 'string' && m.txt.includes(' eliminou ')) {
         const k = [...r.clients.values()].find((o) => m.txt.startsWith(o.name + ' ')); if (k) { k.kills++; career(k, { totalKills: 1 }); }
       }
-      if (m.e === 'win' && !r.wonRound) { // uma vitória por ronda
+      if (m.e === 'win' && !r.wonRound && !pvp(r)) { // uma vitória por ronda
         const ok = m.ok === 1; r.wonRound = true; if (ok) for (const o of r.clients.values()) if (o.played) o.wins++;
         const w = ok ? r.vn : Math.max(0, Math.min(r.vn - 1, m.w | 0)); // vagas limpas (o anfitrião conta)
         L.info('COOP', `★★ [${r.name}] raid ${r.round}: ${ok ? 'RAID COMPLETO' : 'derrota (equipa abatida)'} · ${w}/${r.vn} vagas · ${r.clients.size} jogadores`);
@@ -810,7 +822,7 @@ function onMsg(c, txt) {
     }
     case 'cargoTake': // tocou na caixa do C-130
       if (r.cargo && !r.cargo.taken && (m.id | 0) === r.cargo.id) {
-        r.cargo.taken = true; toRoom(r, { t: 'cargoTaken', id: r.cargo.id, by: c.id });
+        r.cargo.taken = true; c.awp = true; toRoom(r, { t: 'cargoTaken', id: r.cargo.id, by: c.id });
         L.info(rc(r), `🎯 [${r.name}] ${c.name} apanhou a AWP`);
       }
       break;
@@ -835,6 +847,7 @@ function onMsg(c, txt) {
       if (r.mode !== 'comp' || !r.cp || r.cp.ph !== 'live' || !c.cAlive || !COMP_NADE[k] || !((c.cn || {})[k] > 0) || !ok(m.p) || !ok(m.v)) break;
       c.cn[k]--; toRoom(r, { t: 'nade', from: c.id, k, p: m.p.map(Number), v: m.v.map(Number) }, c); break;
     }
+    case 'chat': chat(c, r, m.x); break;
     case 'ksUse': if (ksMode(r)) ksUse(r, c, m); break; // killstreak ganha: o servidor confirma e avisa a sala
     case 'ffaNew': if (pvp(r) && r.over) { if ((r.mode === 'tdm' || r.mode === 'comp') && r.clients.size < cap(r)) { r.over = false; r.wait = true; tdmWait(r); } else startFfa(r); } break; // deathmatch: sem a sala cheia, volta ao aquecimento
     case 'kc': { // killcam com o POV real (18/12): quem matou manda à vítima os ~4 s que viu (≈ 70 frames de números, < 16 KB).
@@ -860,8 +873,9 @@ function onMsg(c, txt) {
       const t = who(r, m.to), d = +m.d;
       if (t && !m.k && !t.fly && !hitOk(t, m.y, m.kn ? 0.02 : 0.002)) break; // tiro/facada por cima de quem está agachado ou deitado
       if (t && t !== c && pvp(r) && !covOk(r, c, t, m.k ? m.o || 0 : null)) break; // o alvo está tapado por uma parede ou um móvel
+      if (m.aw && !c.awp && r.mode !== 'gun') break; // AWP: só quem a apanhou na caixa (no gun race vem com o nível)
       if (t && teams(r) && t.tm === c.tm) break; // payload e deathmatch: sem fogo amigo
-      if (t && t !== c && pvp(r) && !r.over && !r.wait && d > 0 && !m.k && !m.kn && !m.sw && !c.fly) BP.hit(c, t, m.head === 1 || m.head === true);
+      if (t && t !== c && pvp(r) && !r.over && !r.wait && d > 0 && !m.k && !m.kn && !m.sw && !c.fly && !isTrain(r)) BP.hit(c, t, m.head === 1 || m.head === true);
       if (r.mode === 'comp' && !r.wait && (!r.cp || r.cp.ph !== 'live' || !c.cAlive)) break; // (no aquecimento luta-se à vontade) // competitivo: só se luta com a ronda a decorrer
       if (t && t.bot) { const h = r.clients.get(r.hostId), d2 = Math.min(+m.d || 0, m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40); if (h && pvp(r) && d2 > 0) send(h, { t: 'pvp', from: c.id, to: t.id, d: d2, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); break; } // tiro num bot: vai para quem o simula
       if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 40 (C96 na cabeça: 38)
@@ -870,18 +884,45 @@ function onMsg(c, txt) {
   }
 }
 function died(r, c, m) { // c (jogador ou bot do deathmatch) foi abatido por m.kp (jogador ou bot)
-  c.deaths++;
-  const k = who(r, m.kp); if (k && k !== c) k.kills++;
+  const tr = isTrain(r); c.awp = false; if (!tr) c.deaths++;
+  const k = who(r, m.kp); if (k && k !== c && !tr) k.kills++;
   c.kcBy = k && k !== c && !k.bot ? k.id : 0; c.kcAt = Date.now(); // killcam: só quem te matou te pode mandar o clip, e só agora
   if (r.mode === 'comp') compDied(r, c, k, m);
   if (ksMode(r) && !r.over && !r.wait) ksKill(r, c, k);
   if (pvp(r) && !r.over && !r.wait) { // deathmatch em aquecimento: não conta
-    c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; if (!k.bot) BP.kill(k, c); career(k, { totalKills: 1 }); }
+    c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; if (!k.bot && !tr) BP.kill(k, c); career(k, { totalKills: 1 }); }
     if (r.mode === 'tdm' && k && k !== c && k.tm !== c.tm && (k.tm === 0 || k.tm === 1)) { r.ts[k.tm]++; toRoom(r, { t: 'ts', ts: r.ts }); } // ponto para a equipa
     if (r.mode === 'gun' && k && k !== c) gunKill(r, k, c, m.kn === 1);
     if (Array.isArray(m.as)) for (const id of new Set(m.as.slice(0, 8))) { const a = who(r, id); if (a && a !== c && a !== k) { a.fa++; career(a, { totalAssists: 1 }); } }
   } else if (!pvp(r)) career(c, { totalDeaths: 1 });
   L.info(rc(r), `✝ [${r.name}] ${c.name} foi abatido ${por(m.by)}`);
+}
+// ---- terminal (Arena de Treino) e chat (todos os outros modos online) ----
+function command(c, r, x) { // fora do treino não executa nada: só avisa quem escreveu
+  const now = Date.now(); if (now - (c.cmdAt || 0) < 150) return; c.cmdAt = now;
+  if (!isTrain(r)) return toast(c, 'Comandos só na Arena de Treino.', 1);
+  const q = TR.parse(x, botList()), say = (msg, bad) => send(c, { t: 'cmdR', msg, bad: bad ? 1 : 0 });
+  if (q.err) return say(q.err, 1);
+  if (q.help) { for (const l of q.help) say(l); return; }
+  if (q.do === 'bot') {
+    if (!r.bots) r.bots = new Map();
+    if (r.bots.size >= TR.MAX_BOTS) return say(`Já tens ${TR.MAX_BOTS} bots: usa /clear.`, 1);
+    const i = [...r.bots.values()].filter((b) => b.qid === q.q.id).length + 1, b = newBot(r, q.q, i, q.tm, r.bots.size);
+    b.qid = q.q.id; zeroStats(b); r.bots.set(b.id, b); return send(c, { t: 'join', ...info(b), bot: 1, ai: b.ai });
+  }
+  if (q.do === 'clear') r.bots = null;
+  if (q.do === 'plane') { if (r.chipBy) return say('Sai primeiro do avião.', 1); r.ct = q.ct; }
+  if (q.do === 'gun' && q.it === 'awp') c.awp = true;
+  send(c, { ...q, t: 'cmdDo' });
+}
+const CHAT_MAX = 120; // caracteres por mensagem; anti-spam: 1 por 0,7 s e 5 em cada 10 s
+function chat(c, r, x) {
+  if (isTrain(r) || typeof x !== 'string') return;
+  const txt = x.slice(0, 1000).normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX); if (!txt) return; // sem HTML nem caracteres invisíveis
+  if (txt[0] === '/') return toast(c, 'Comandos só na Arena de Treino.', 1);
+  const now = Date.now(); c.chatT = (c.chatT || []).filter((t) => now - t < 10000);
+  if (c.chatT.length >= 5 || now - (c.chatT[c.chatT.length - 1] || 0) < 700) return toast(c, 'Estás a escrever depressa demais.', 1);
+  c.chatT.push(now); toRoom(r, { t: 'chat', from: c.id, name: c.name, tm: teams(r) ? c.tm : undefined, x: txt });
 }
 function botMsg(c, r, m) { // o anfitrião da sala fala pelos bots do deathmatch: estado, mortes, tiros e dano levado
   const b = r.bots && r.bots.get(m.bot | 0); if (!b || c.id !== r.hostId) return;

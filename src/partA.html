@@ -44,6 +44,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #keysHud{position:absolute;right:10px;bottom:24px;font-size:11px;line-height:1.45;white-space:pre;text-align:right;color:#eee;background:rgba(0,0,0,.38);padding:4px 8px;border-radius:3px;pointer-events:none;text-shadow:1px 1px 0 #000}
 #micTxt{position:absolute;left:14px;bottom:10px;font-size:13px;font-weight:bold;color:#9fd27a;text-shadow:1px 1px 0 #000}
 #micTxt.off{color:#999}
+#conLog{position:fixed;left:calc(14px + var(--sl,0px));bottom:84px;width:min(420px,44vw);z-index:6;pointer-events:none;font-size:13px;line-height:1.4;color:#fff;text-shadow:1px 1px 0 #000;overflow-wrap:anywhere}#conLog div{transition:opacity 1s}#conLog .old{opacity:0}
+#con{position:fixed;left:calc(14px + var(--sl,0px));bottom:36px;width:min(480px,calc(100vw - 28px));z-index:7}#con[hidden]{display:none}
+#con .ci{display:flex;gap:6px}#conIn{flex:1;min-width:0;font:14px/1.2 monospace;color:#fff;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:7px 9px;outline:none;user-select:text;-webkit-user-select:text}#conIn:focus{border-color:#ffd23a}#con.cmd #conIn:focus{border-color:#9fd2ff}
+#conGo{display:none;width:44px;border:1px solid rgba(255,255,255,.4);border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-size:16px}
+#conChips{display:flex;gap:5px;overflow-x:auto;margin-bottom:5px;scrollbar-width:none;touch-action:pan-x;position:relative}#conChips:empty{display:none}#conChips button{flex:none;font:12px/1.2 monospace;color:#fff;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:5px 8px}#conChips button.on{border-color:#ffd23a;color:#ffd23a}#conChips small{margin-left:5px;opacity:.65}
+.dn{position:absolute;transform:translate(-50%,-50%);font-weight:bold;font-size:16px;color:#ffd23a;text-shadow:1px 1px 0 #000;pointer-events:none;animation:dn .75s ease-out forwards}@keyframes dn{to{transform:translate(-50%,-210%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dn{animation:none}}
 #micTxt.talk{color:#7dff7d;text-shadow:0 0 8px #7dff7d,1px 1px 0 #000}
 #dcTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:18px;font-weight:bold;color:#ff4a3a;background:rgba(0,0,0,.6);padding:4px 12px;border:2px solid #ff4a3a;white-space:nowrap}
 #payHud{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:min(340px,70vw);font:bold 12px monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}#payHud .pt{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}#payHud .pb{position:relative;height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:5px}#payHud .pb i{position:absolute;left:0;top:0;bottom:0;background:#4aa8ff;border-radius:5px}#payHud .pb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffd23a}#payHud .pb em{position:absolute;top:-9px;font-style:normal;font-size:16px;transform:translateX(-50%)}#payHud.st2 .pb i{background:#ffd23a}#payHud.st3 .pb i{background:#ff5a48}
@@ -260,7 +267,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #home{width:100%;max-width:1100px;display:flex;flex-direction:column;gap:14px}#home[hidden]{display:none}
 .pg,#lbHome{display:flex;flex-direction:column;gap:14px;min-width:0}#lbHome[hidden]{display:none}
 #modeTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px}
-.coop{--m:#3a8a41}.ffa{--m:#c8352a}.tdm{--m:#a0306e}.air{--m:#2a74b8}.gun{--m:#c8741a}.pay{--m:#8a4ad0}.comp{--m:#1f8a8a}
+.coop{--m:#3a8a41}.ffa{--m:#c8352a}.tdm{--m:#a0306e}.air{--m:#2a74b8}.gun{--m:#c8741a}.pay{--m:#8a4ad0}.comp{--m:#1f8a8a}.training{--m:#5f7f95}
 #ovStart .mode{border-top:4px solid var(--m);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;font-weight:400}
 .mode b{font-size:14px;letter-spacing:.3px}.mode .d{font-size:12px;line-height:1.3;color:var(--mut)}.cnt{font-size:12px;font-weight:600;color:var(--mut);margin-top:auto}#ovStart .cnt.on{color:#8fe08a}
 #ovStart .mode.on,#ovStart .mapc.on{outline:2px solid var(--y);outline-offset:-1px;background:linear-gradient(color-mix(in srgb,var(--m,#555) 34%,transparent),color-mix(in srgb,var(--m,#555) 12%,transparent)),var(--bg2)}
@@ -397,6 +404,8 @@ html,body{overscroll-behavior:none}
 #feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#tdmHud,#boss,#boss2,#chipHud,#tabB,#killcam{margin-top:var(--st)}
 #fps,#keysHud,#micTxt,#lockHint,#hpBox,#wpnTxt,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
+.touch #con{top:calc(6px + var(--st));bottom:auto;width:clamp(230px,calc(100vw - 400px),480px)}.touch #conGo{display:block}.touch #conChips button{padding:8px 10px}.touch #conIn{font-size:16px}
+.touch #conLog{top:calc(8px + var(--st));bottom:auto;width:min(340px,42vw);font-size:11px}.touch #conLog.up{top:calc(92px + var(--st))}.touch #conLog div:nth-last-child(n+6){display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
 #btnFire{right:20px;bottom:44px;width:90px;height:90px}
@@ -553,6 +562,8 @@ html,body{overscroll-behavior:none}
 <div id="killcam" hidden><div id="kcCross" hidden></div><div id="kcHud" hidden><span id="kcHp"></span><span id="kcW"></span><span id="kcAm"></span></div><div id="kcVig"></div><div id="kcBig"></div><div id="kcSub"></div><div id="kcHint" hidden>clica ou toca para continuar</div></div>
 <div id="specTxt" hidden></div><button id="btnExit" class="quit" hidden>SAIR PARA O MENU</button>
 
+<div id="conLog" aria-live="polite"></div>
+<div id="con" hidden><div id="conChips"></div><div class="ci"><input id="conIn" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal ou chat"><button type="button" id="conGo" aria-label="Enviar">➤</button></div></div>
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
   <div id="btnJump" class="tbtn">SALTO</div>
@@ -574,7 +585,7 @@ html,body{overscroll-behavior:none}
   <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
   <div id="btnUp" class="tbtn">SOBE</div>
   <div id="btnDown" class="tbtn">DESCE</div>
-  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Escolher arma" hidden>🔫</button></div>
+  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Escolher arma" hidden>🔫</button><button id="btnMChat" aria-label="Terminal ou chat" hidden>💬</button></div>
   <div id="rotMsg">↻ Roda o telemóvel para horizontal</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
@@ -630,8 +641,10 @@ html,body{overscroll-behavior:none}
             <button type="button" class="mode gun" data-mode="gun" aria-pressed="false"><b>GUN RACE</b><span class="d">Cada abate dá a arma seguinte.</span><span class="cnt"></span></button>
             <button type="button" class="mode pay" data-mode="pay" aria-pressed="false"><b>PAYLOAD</b><span class="d">Escolta a aeronave-bomba.</span><span class="cnt"></span></button>
             <button type="button" class="mode air" data-mode="air" aria-pressed="false"><b>DOGFIGHT</b><span class="d">Combate aéreo com aviões da FAP.</span><span class="cnt"></span></button>
+            <button type="button" class="mode training" data-mode="training" aria-pressed="false"><b>ARENA DE TREINO</b><span class="d">Testa armas e táticas, sem contar.</span><span class="cnt"></span></button>
           </div>
           <div id="modeOpts">
+            <div class="mopt training" data-mode="training" hidden><p>Só tu, sem relógio: nada conta para XP, pontos, recordes, caixas ou para o teu _Bot. No terminal pedes mobs, bots, armas e equipamento: abre com Enter ou / (💬 no telemóvel) e completa com Tab.</p></div>
             <div class="mopt coop" data-mode="coop" hidden><p>Até 25 jogadores: quanto mais gente, mais inimigos e mais vida nos bosses. Cada vaga é uma fação ao calhas com o seu boss e no fim vem o DEVORADOR.</p><div class="qo"><label class="dur">Vagas <select class="vnSel"><option value="5">5 vagas</option><option value="10" selected>10 vagas</option><option value="15">15 vagas</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
             <div class="mopt tdm" data-mode="tdm" hidden><p>Contra jogadores, bots ou os dois. Começa quando a sala encher.</p><div class="qo"><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
             <div class="mopt ffa" data-mode="ffa" hidden><p>Ganha quem tiver mais abates. É aqui que se sobe de posto competitivo.</p><div class="qo"><label class="dur">Duração <select class="durSel"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
@@ -699,6 +712,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Arena de Treino e chat · 18/12</h3><ul><li><b>ARENA DE TREINO</b> (cartão novo em Jogar): só tu, sem relógio e sem contar para XP, pontos, recordes, caixas ou para o teu _Bot. Vês o dano que causas.</li><li><b>Terminal</b>: abre com <b>Enter</b> ou <b>/</b> (💬 no telemóvel), <b>Tab</b> completa. <b>/spawn mob</b>, <b>/spawn bot</b>, <b>/give</b>, <b>/clear</b>, <b>/god</b>, <b>/heal</b>, <b>/ammo</b>.</li><li><b>Chat</b>: nos outros modos online a mesma barra fala com a sala.</li></ul></article>
   <article><h3>Alunos contra Comando e peso das armas · 18/12</h3><ul><li>As equipas chamam-se agora <b>ALUNOS</b> (azul) e <b>COMANDO</b> (vermelho) em todos os modos por equipas.</li><li><b>Competitivo</b>: sem medkits nem aeronaves.</li><li><b>O peso conta</b>: com a faca ou a espada andas à velocidade normal, com arma leve a 92% e com arma pesada a 82%.</li><li>A <b>CZ Scorpion</b> passou a arma <b>leve</b> (podes levá-la com uma espingarda), com mais recuo e menos alcance; no competitivo custa $1300.</li><li><b>CZ 75</b>: mais dano (24) e já aparece na roda do Alt no competitivo.</li></ul></article>
   <article><h3>Bots mais parecidos contigo · 18/12</h3><ul><li>O teu <b>_Bot</b> passa a copiar também os <b>saltos</b>, como <b>viras a mira</b>, a <b>faca</b>, se <b>trocas de arma</b>, se <b>fechas o abate ou ficas na assistência</b> a <b>que distância matas</b>, se lutas <b>parado ou de lado</b>, se te <b>baixas</b> e se te <b>desvias</b> quando te apontam.</li><li>Precisa de algumas rondas tuas para apanhar os hábitos novos.</li></ul></article>
   <article><h3>Mais jogadores, mais XP · roda de compras · 18/12</h3><ul><li><b>Bónus de sala</b>: com 3 ou 4 pessoas a jogar ganhas 1,2x de XP, com 5 ganhas 1,4x e com 6 ou mais 1,5x. Bots e quem está parado não contam.</li><li><b>Roda de compras</b> no competitivo: PC <b>Alt</b>, comando <b>LB/L1</b>, telemóvel <b>segurar o botão da arma</b>. No comando, correr passa a ser só no <b>L3</b>.</li><li><b>Granadas</b> também no comando (cruz ↓) e no telemóvel (botão próprio).</li><li>O botão ⏻ pergunta antes de terminar a sessão.</li></ul></article>
