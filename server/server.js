@@ -672,6 +672,13 @@ function onMsg(c, txt) {
       L.info(rc(r), `💡 [${r.name}] ${c.name} ${r.dark ? 'apagou' : 'acendeu'} a luz`); break;
     }
     case 'ffaNew': if (pvp(r) && r.over) { if (r.mode === 'tdm' && r.clients.size < cap(r)) { r.over = false; r.wait = true; tdmWait(r); } else startFfa(r); } break; // deathmatch: sem a sala cheia, volta ao aquecimento
+    case 'kc': { // killcam com o POV real (18/12): quem matou manda à vítima os ~4 s que viu (≈ 70 frames de números, < 16 KB).
+      // Só passa para essa vítima, se o servidor a registou morta por este jogador há menos de 5 s, e só uma vez por morte.
+      const t = r.clients.get(m.to | 0);
+      if (!pvp(r) || !t || t === c || t.bot || t.kcBy !== c.id || Date.now() - t.kcAt > 5000 || !Array.isArray(m.f) || m.f.length > 120) break;
+      t.kcBy = 0; send(t, { t: 'kc', from: c.id, f: m.f });
+      break;
+    }
     case 'rtc': { // signaling de voz (offer/answer/ice) só para um jogador da mesma sala; o áudio vai direto P2P
       const t = r.clients.get(m.to | 0);
       if (t && t !== c && m.d && typeof m.d === 'object') { send(t, { t: 'rtc', from: c.id, d: m.d }); if (m.d.type === 'offer') L.info('VOICE', `[${r.name}] ${c.name} → ${t.name}: chamada de voz P2P`); }
@@ -697,6 +704,7 @@ function onMsg(c, txt) {
 function died(r, c, m) { // c (jogador ou bot do deathmatch) foi abatido por m.kp (jogador ou bot)
   c.deaths++;
   const k = who(r, m.kp); if (k && k !== c) k.kills++;
+  c.kcBy = k && k !== c && !k.bot ? k.id : 0; c.kcAt = Date.now(); // killcam: só quem te matou te pode mandar o clip, e só agora
   if (pvp(r) && !r.over && !r.wait) { // deathmatch em aquecimento: não conta
     c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; career(k, { totalKills: 1 }); }
     if (r.mode === 'tdm' && k && k !== c && k.tm !== c.tm && (k.tm === 0 || k.tm === 1)) { r.ts[k.tm]++; toRoom(r, { t: 'ts', ts: r.ts }); } // ponto para a equipa
