@@ -6,6 +6,7 @@ Pastas:
 - `client/uniforms.js` — os 10 uniformes do RUFA e as skins extra (texturas e modelos procedurais); o build mete-o dentro do `index.html`.
 - `data/` — contas dos jogadores (`profiles.json`) e feitos do dia e recordes do servidor (`daily.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
 - `client/index.html` — o jogo, gerado a partir de `src/` (não editar à mão). Também funciona sozinho com duplo clique (modo solo).
+- `server/maps.json` — caixas sólidas e rampas de cada mapa, geradas pelo mesmo `node src/build.js` (`src/colliders.js`) a partir do código que desenha os móveis: há uma só lista (`SOLIDS`), usada por jogadores, bots, balas, explosões e servidor. O servidor (`server/solids.js`) recusa tiros de jogadores e bots contra outros jogadores quando o alvo está tapado. `?debugColliders=1` na morada desenha as caixas. Móvel novo: com `solid: false` fica só visual; `ch: 1` = sólido, mas não conta para os aviões.
 - `logs/` — `server.log` (roda aos 2 MB para `server.log.1`). Formato: `HH:MM:SS NÍVEL [NET|COOP|FFA|VOICE|SYS] mensagem`.
 - `deploy/` — `AFA_Dispensa_Royale.service` (arranque automático), `monitor` (painel no terminal) e `update.sh` (atualizar a partir do GitHub).
 - `tools/check.js` — verificação antes de um Pull Request (`npm run check`); o GitHub corre-a sozinho em cada PR (`.github/workflows/check.yml`).
@@ -85,7 +86,7 @@ sudo ufw allow 8080/tcp
 
 - Liga o comando por USB ou Bluetooth e carrega num botão: aparece "🎮 comando ligado" e a ajuda (H) passa a mostrar os botões do teu comando. Mexer no rato volta à ajuda do teclado.
 - A pé: analógico esquerdo move · direito olha · **RT/R2** dispara · **LT/L2** mira (AWP, G3 e G36) · **A/✕** salta · **B/○** agacha (manter) · clicar **R3** ou D-pad ↓ deita (no RAID o D-pad ↓ é o escudo e deita-se só com o R3) · **LB/L1** (manter) ou clicar **L3** corre · **Y/△** faca ↔ arma · D-pad → troca de arma (2) · D-pad ← menu de armas (B: escolhe com o D-pad, **A/✕** equipa, **B/○** fecha) · **X/□** entra/sai do avião (F; ao pé dele a dica mostra "X · PILOTAR O …" ou "□ · …") · **RB/R1** = tecla R (recarrega) · **View/Share** (manter) quadro · D-pad ↑ micro · **Menu/Options** pausa
-- **Ajuda à mira** (só com comando, a pé): com um inimigo visível perto da mira (~7°), o analógico direito abranda e, enquanto te mexes ou disparas, a mira é puxada um pouco para ele. Empurrar o analógico para longe do alvo manda sempre. Contra jogadores a ajuda é metade (como no telemóvel); com a mira da AWP só abranda. Desliga-se em **Definições** ou na **Pausa** ("🎮 Ajuda à mira", aparece quando há um comando ligado).
+- **Ajuda à mira** (só com comando, a pé): com um inimigo visível perto da mira (~7°), o analógico direito abranda e, enquanto te mexes ou disparas, a mira é puxada um pouco para ele. Empurrar o analógico para longe do alvo manda sempre. Contra jogadores a ajuda é metade; com a mira da AWP só abranda. Desliga-se em **Definições** ou na **Pausa** ("🎮 Ajuda à mira", aparece quando há um comando ligado).
 - No avião: analógico esquerdo ↕ motor (no helicóptero frente/trás) e ↔ leme (no helicóptero lados) · direito aponta o avião (como o rato) · **A/✕**/**B/○** sobe/desce · **LB/L1** pós-combustão · **RT/R2** metralhadora · **LT/L2** arma secundária (nos pesados sem mísseis/foguetes, bomba) · **Y/△** flares ou Rajada Ás (Q) · D-pad ← bomba (B) · **RB/R1** = tecla R (trem) · **X/□** sai
 - Menus, pausa e escolha da aeronave: D-pad ou analógico escolhe, **A/✕** carrega, **B/○** fecha, **Menu/Options** carrega no botão principal (JOGAR, CONTINUAR, REINICIAR). Nas barras da pausa, ←/→ muda o valor. A ajuda dos controlos no ecrã (tecla H) liga e desliga na **Pausa** ("Mostrar os controlos no ecrã").
 - Cada botão envia a mesma tecla que o teclado, por isso faz sempre o mesmo que essa tecla. Chrome e Edge: funciona em http. Firefox: só com https ou em `localhost`.
@@ -93,12 +94,12 @@ sudo ufw allow 8080/tcp
 
 ### Telemóvel
 
-- Joga deitado. **Controlos simples** (de origem): polegar esquerdo move (até à borda: corre), direito aponta. O jogo dispara sozinho com a mira num inimigo visível, salta obstáculos ao andar contra eles e ajuda um pouco a apontar (metade contra jogadores). ⋯ abre AGACHAR, DEITAR e FACA. FOGO e SALTO continuam a funcionar à mão.
-- Cada ajuda desliga-se em **Definições** ou na **Pausa**. Sem "Controlos simples" tudo é manual (FOGO: manter premido).
-- A pé há botões para tudo o que o teclado faz: FOGO, SALTO, MIRA, RECARREGAR, troca de arma, FACA, AGACHAR, DEITAR, AVIÃO e 🔫 menu de armas (em cima). No RAID aparece também o ESCUDO (controlos simples: um toque liga, outro desliga; sem eles: manter premido).
-- No avião: joystick acelera e vira (todo para a frente: pós-combustão), SOBE/DESCE, FOGO (manual), MÍSSIL/FOGUETE, FLARES ou RAJADA ÁS, 💣 bomba, TREM (nas aeronaves com trem recolhível), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
+- Joga deitado. Polegar esquerdo move (até à borda: corre), direito aponta. **Não há botão de fogo**: um toque rápido (< 200 ms, < 10 px) na metade direita livre arma ou desarma (mira âmbar com um anel). Armado, dispara com a mira em cima de um inimigo à vista (ou do interruptor), a pé e no avião. Morrer, pausar, entrar/sair do avião ou perder o foco desarma.
+- **Aim Assist Mobile** (Definições ou Pausa): OFF, Fraco (de origem) ou Médio. A menos de 3° de um inimigo à vista a mira abranda 30/40 % e, só enquanto o dedo arrasta, acompanha-o um pouco na horizontal (metade contra jogadores). **Controlos simples**: salto automático e escudo por toque; ⋯ abre AGACHAR, DEITAR e FACA.
+- A pé há botões para tudo o que o teclado faz: SALTO, MIRA, RECARREGAR, troca de arma, FACA, AGACHAR, DEITAR, AVIÃO e 🔫 menu de armas (em cima). No RAID aparece também o ESCUDO (controlos simples: um toque liga, outro desliga; sem eles: manter premido).
+- No avião: joystick acelera e vira (todo para a frente: pós-combustão), SOBE/DESCE, MÍSSIL/FOGUETE, FLARES ou RAJADA ÁS, 💣 bomba, TREM (nas aeronaves com trem recolhível), SAIR. Em cima: pausa, quadro, micro e ecrã inteiro.
 - Sem barra de endereços: no menu do navegador (iPhone: Partilhar) escolhe **Adicionar ao Ecrã Principal** e abre o jogo pelo ícone. No iPhone é a forma mais segura de ter ecrã inteiro.
-- Código: `client/mobile.js` (embutido no `index.html` por `node src/build.js`).
+- Código: `client/mobile.js` e `touchAim()` em `src/game.html` (embutido no `index.html` por `node src/build.js`).
 - H mostra/esconde o bloco de controlos (canto inferior direito; muda sozinho a pé / no avião)
 - Tab (manter) quadro ao vivo · M liga/desliga o micro · ESC pausa: volume de efeitos, volume da voz, sensibilidade (desde 0,05) e SAIR PARA O MENU
 

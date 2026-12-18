@@ -28,6 +28,17 @@ if (b.status !== 0) bad('o build falhou\n' + b.stderr.trim());
 else if (html !== fs.readFileSync(path.join(ROOT, 'client', 'index.html'), 'utf8')) {
   bad('client/index.html está desatualizado: corre "node src/build.js" e faz commit do resultado');
 } else ok('client/index.html está em dia');
+if (b.status === 0) {
+  const a = fs.readFileSync(path.join(tmp, 'maps.json'), 'utf8'), f = path.join(ROOT, 'server', 'maps.json');
+  if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8').trim() !== a.trim()) bad('server/maps.json está desatualizado: corre "node src/build.js" e faz commit do resultado'); else ok('server/maps.json está em dia');
+}
+// um "// comentário" a meio de uma linha comprida já escondeu código duas vezes (a entrada nas salas a 18/12 e as sombras do telemóvel)
+for (const f of ['src/game.html', 'client/mobile.js', 'server/server.js']) {
+  fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((l, i) => {
+    const m = /(?:^|[^:'"`])\/\/ (.*)$/.exec(l);
+    if (m && /(?:[a-z)] |; )[\w$]+(?:\.[\w$]+)+ = [^;]+;|\) if \(.*\).*;\s*$/.test(m[1])) bad(f + ':' + (i + 1) + ': parece haver código escondido por um comentário: //' + m[1].slice(0, 90));
+  });
+}
 
 // 3. scripts embutidos
 console.log('3. Scripts dentro do index.html');
