@@ -6158,7 +6158,7 @@ function chipPose() {
   chip.updateMatrixWorld(); _cq.copy(chip.quaternion); _cqi.copy(_cq).invert();
 }
 function canBoard() {
-  if (isGun()) return false; // gun race: só as armas da escada
+  if (isGun() || isComp()) return false; // gun race: só as armas da escada; competitivo: sem aeronaves
   if (CHIP.state !== 'parked' || P.chute) return false;
   const dx = P.pos.x - chip.position.x, dz = P.pos.z - chip.position.z;
   return Math.hypot(dx, dz) < Math.max(0.42, CHIP.spec.span * 0.62) && Math.abs(P.pos.y - (chip.position.y - GEAR)) < 0.25;
@@ -7068,7 +7068,7 @@ function updateChip(dt) {
   if (C.state !== 'flying') { bombMark.visible = false; if (!lockEl.hidden) lockEl.hidden = true; SFX.seeker(0); if (!P.scope && camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); } }
   if (IS_TOUCH_ACTIVE) secBtn();
   if (isAir()) { airPads(dt); promptEl.hidden = true; btnPlane.style.display = 'none'; return; }
-  if (isPay()) { if (C.state === 'parked') { C.state = 'hidden'; chip.visible = false; chipTag.visible = false; } C.next = 20; promptEl.hidden = true; btnPlane.style.display = 'none'; return; } // payload: o avião é a bomba
+  if (isPay() || isComp()) { if (C.state === 'parked') { C.state = 'hidden'; chip.visible = false; chipTag.visible = false; } C.next = 20; promptEl.hidden = true; btnPlane.style.display = 'none'; return; } // payload: o avião é a bomba; competitivo: sem aeronaves
   if (C.state === 'hidden' || C.state === 'gone') { if (chipTaken()) { C.state = 'taken'; chip.visible = false; chipTag.visible = false; } else if ((C.next -= dt) <= 0) parkChip(); } // alguém já anda nela: não aparece outra na secretária
   else if (C.state === 'parked') {
     chipTag.visible = true; chipTag.position.set(chip.position.x, chip.position.y + CHIP.spec.bb.max.y + 0.06 + Math.sin(elapsed * 4) * 0.01, chip.position.z);
@@ -7450,14 +7450,14 @@ function mkHeal() {
 }
 const healEl = $('healTxt');
 function updateHeals(dt) {
-  const n = isAir() ? 0 : MK_N[MAP] || 0;
+  const n = isAir() || isComp() ? 0 : MK_N[MAP] || 0; // competitivo: sem medkits
   while (MK.list.length < n) MK.list.push(mkMake());
   MK.pend = Math.max(0, MK.pend - dt);
   const occ = (MK.occT -= dt) <= 0; if (occ) MK.occT = 0.15;
   let full = false;
   for (let i = 0; i < MK.list.length; i++) {
     const k = MK.list[i], g = MK.g[i] | 0, key = MAP + ':' + MK.s + ':' + g;
-    if (i >= n) { k.g.visible = k.beam.visible = k.ico.visible = false; continue; }
+    if (i >= n) { k.on = k.g.visible = k.beam.visible = k.ico.visible = false; continue; }
     if (k.key !== key) { k.key = key; [k.x, k.y, k.z] = mkPlace(i, g); k.g.position.set(k.x, k.y, k.z); k.beam.position.set(k.x, k.y, k.z); }
     k.on = elapsed >= k.at && (state === 'play' || state === 'spec');
     k.g.visible = k.beam.visible = k.ico.visible = k.on;
@@ -8672,7 +8672,7 @@ const WPN = {
       .cyl('z', 0, 0.026, -0.006, 0.0068, 0.008, 0x111214, 12)        // ocular
       .cyl('y', 0, 0.034, -0.032, 0.0026, 0.005, 0x1d1e20, 8)         // torreta de elevação
       .build() },
-  evo: { name: 'CZ Scorpion Evo 3', dmg: 6.5, rate: 0.06, auto: true, mag: 30, rl: 1.7, sp: 0.016, bloom: 0.0035, rec: 0.5, fall: [0.6, 2.6, 0.35], c: 9, snd: 'smg', mz: -0.093, my: 0.002,
+  evo: { name: 'CZ Scorpion Evo 3', dmg: 6.5, rate: 0.06, auto: true, mag: 30, rl: 1.7, sp: 0.016, bloom: 0.0045, rec: 0.65, fall: [0.5, 2.1, 0.3], c: 9, snd: 'smg', mz: -0.093, my: 0.002,
     geo: new Geo()
       .box(-0.0095, -0.011, -0.052, 0.0095, 0.013, 0.004, 0x2a2b2d)   // caixa da culatra angulosa
       .box(-0.004, 0.013, -0.05, 0.004, 0.016, 0.002, 0x151617)       // calha
@@ -8759,7 +8759,7 @@ const WPN = {
       .box(-0.0057, -0.034, -0.022, 0.0057, -0.03, -0.01, 0x472c18).box(-0.0057, -0.022, -0.022, 0.0057, -0.018, -0.01, 0x472c18) // estrias
       .box(-0.0025, -0.016, -0.044, 0.0025, -0.006, -0.028, 0x2a2c31) // guarda-mato
       .build() },
-  cz: { name: 'CZ 75', dmg: 20, rate: 0.15, auto: false, mag: 16, rl: 1.5, sp: 0.012, bloom: 0.007, /* 9 mm, 16 balas: a mais certeira das leves */ rec: 0.85, fall: [0.7, 2.9, 0.4], c: 19, snd: 'pistol', mz: -0.083, my: 0.006,
+  cz: { name: 'CZ 75', dmg: 24, rate: 0.15, auto: false, mag: 16, rl: 1.5, sp: 0.012, bloom: 0.007, /* 9 mm, 16 balas: a mais certeira das leves */ rec: 0.85, fall: [0.7, 2.9, 0.4], c: 19, snd: 'pistol', mz: -0.083, my: 0.006,
     geo: new Geo() // CZ 75: corrediça baixa que corre por dentro dos trilhos da armação, toda em aço, cão de espora e punho com talas de borracha
       .prism([[-0.083, 0.003], [-0.083, 0.0098], [-0.0815, 0.0112], [-0.0215, 0.0112], [-0.02, 0.0098], [-0.02, 0.003]], -0.0046, 0.0046, 0x1b1c1e) // corrediça estreita
       .box(-0.0048, 0.0025, -0.0815, 0.0048, 0.0045, -0.024, 0x2c2e31)  // trilhos da armação por fora da corrediça
@@ -8858,11 +8858,12 @@ function armReset() { // ao renascer: carregadores cheios; no gun race, a arma d
   if (P.wpn === 'awp') { P.awp = true; P.overheat = false; P.heat = 0; } else if (P.awp) dropAWP();
 }
 // ---- 3 LUGARES DE ARMAS (18/12): PESADA · LEVE · CORPO A CORPO ----
-// Cada jogador leva só 3 armas: uma pesada (espingardas, SMG, caçadeira, laser), uma leve (USP, Glock, Mauser, CZ) e uma de corpo a corpo
+// Cada jogador leva só 3 armas: uma pesada (espingardas, caçadeira, laser), uma leve (pistolas e Scorpion) e uma de corpo a corpo
 // (faca ou espada). 1/2/3 e a roda do rato mudam de lugar; o menu (B) e a roda do Alt escolhem a arma de um lugar (substitui a que lá
 // estava e vai para a mão). A AWP da caixa do C-130 entra no lugar das pesadas enquanto tiver balas (1 alterna entre ela e a pesada).
 // Fica guardado no navegador (dr_slots). No gun race não há lugares: a arma vem com o nível.
-const SLOT_N = ['PESADA', 'LEVE', 'CORPO A CORPO'], SLOT_LEVE = ['usp', 'glock', 'c96', 'cz'];
+const SLOT_N = ['PESADA', 'LEVE', 'CORPO A CORPO'], SLOT_LEVE = ['usp', 'glock', 'c96', 'cz', 'evo'];
+const ARM_SPD = [0.82, 0.92, 1], SPD_MIN = 0.2; // velocidade a andar com a pesada, a leve ou o corpo a corpo na mão (junta-se à postura) · mínimo em m/s, para a pesada deitada não ficar presa
 const slotOf = (id) => (id === 'knife' || id === 'sword' ? 2 : SLOT_LEVE.includes(id) ? 1 : 0);
 ARM.slots = ['ak47', 'usp', 'knife'];
 try { const v = JSON.parse(localStorage.getItem('dr_slots') || 'null'); if (Array.isArray(v)) v.slice(0, 3).forEach((id, i) => { if ((id === 'knife' || PICK_IDS.includes(id)) && slotOf(id) === i) ARM.slots[i] = id; }); } catch (e) { /* ignora */ }
@@ -8958,7 +8959,7 @@ function menuPick(id) {
 // A disposição escolhe-se em Teclas e comando e fica no navegador (localStorage dr_roda). Não se abre no avião nem no paraquedas.
 const WHEEL_DEF = ['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'evo', 'usp', 'sword', 'knife']; // N, NE, E, SE, S, SW, W, NW, centro
 const WHL_DIR = ['Cima', 'Cima-direita', 'Direita', 'Baixo-direita', 'Baixo', 'Baixo-esquerda', 'Esquerda', 'Cima-esquerda', 'Centro'];
-const WHL = { open: false, x: 0, y: 0, sel: 8, L: WHEEL_DEF.slice(), els: [] };
+const WHL = { open: false, x: 0, y: 0, sel: 8, L: WHEEL_DEF.slice(), V: WHEEL_DEF, els: [] }; // L: a disposição escolhida; V: a que se vê
 const whlId = (id) => id === '' || id === 'knife' || id === 'awp' || PICK_IDS.includes(id);
 try { const v = JSON.parse(localStorage.getItem('dr_roda') || 'null'); if (Array.isArray(v) && v.length === 9 && v.every(whlId)) WHL.L = v; } catch (e) { /* ignora */ }
 const whlEl = $('wheel');
@@ -8970,9 +8971,14 @@ function whlHas(id) { // a arma está disponível agora? (AWP só com balas; no 
   return id === 'awp' ? P.awpN > 0 : PICK_IDS.includes(id);
 }
 function whlCur(id) { return id === 'knife' ? P.knife : !P.knife && (id === 'awp' ? P.awp : !P.awp && P.wpn === id); }
+function whlView() { // competitivo: uma arma comprada que não está na roda ocupa a fatia de outra do mesmo lugar (que não tens)
+  const L = WHL.L.slice(); if (!compOn()) return L;
+  for (const id of ARM.slots) if (id && !L.includes(id)) { const i = L.findIndex((w) => WPN[w] && w !== 'awp' && slotOf(w) === slotOf(id) && !ARM.slots.includes(w)); if (i >= 0) L[i] = id; }
+  return L;
+}
 function whlBuild() {
   whlEl.textContent = '';
-  WHL.els = WHL.L.map((id, i) => {
+  WHL.V = whlView(); WHL.els = WHL.V.map((id, i) => {
     const d = el('div', 'ws' + (i === 8 ? ' wc' : '')), W = WPN[id];
     const cv = el('canvas'); cv.width = 132; cv.height = 66; cv.title = whlName(id); whlThumb(id, cv); // o desenho da arma (com a tua skin) em vez do nome
     d.append(id ? cv : el('b', '', '—'), el('small', '', !id ? '' : (id === 'awp' ? 'PESADA · ' + (P.awpN | 0) + ' balas' : SLOT_N[slotOf(id)] + (W && W.mag ? ' · ' + (P.ammo[id] | 0) + '/' + W.mag : ''))));
@@ -8985,14 +8991,14 @@ function whlThumb(id, cv) { // miniatura 3D como as do Arsenal (fica em cache de
   try { if (id === 'knife') itemThumb(ARS.eq.k || SKINS.DEFAULT_KNIFE.id, cv, 'knife'); else itemThumb(SKINS.get(skinOfW(ARS.eq, id)) ? skinOfW(ARS.eq, id) : '', cv, id); } catch (e) { /* sem WebGL: fica só o texto */ }
 }
 function whlWarm() { if (WHL.warm) return; WHL.warm = true; const cv = el('canvas'); cv.width = 132; cv.height = 66; for (const id of WHL.L) whlThumb(id, cv); } // ao entrar no jogo: a 1.ª abertura não engasga
-function whlPaint() { WHL.els.forEach((d, i) => { const id = WHL.L[i]; d.className = 'ws' + (i === 8 ? ' wc' : '') + (i === WHL.sel ? ' on' : '') + (whlHas(id) ? '' : ' off') + (whlCur(id) ? ' cur' : '') + (id && id !== 'awp' && ARM.slots[slotOf(id)] === id ? ' eq' : ''); }); }
+function whlPaint() { WHL.els.forEach((d, i) => { const id = WHL.V[i]; d.className = 'ws' + (i === 8 ? ' wc' : '') + (i === WHL.sel ? ' on' : '') + (whlHas(id) ? '' : ' off') + (whlCur(id) ? ' cur' : '') + (id && id !== 'awp' && ARM.slots[slotOf(id)] === id ? ' eq' : ''); }); }
 function whlOpen() {
   if (WHL.open || !whlCan()) return;
   WHL.open = true; WHL.x = WHL.y = 0; WHL.sel = 8; input.fire = false; whlBuild(); whlPaint(); whlEl.hidden = false; SFX.tone('triangle', 520, 640, 0.04, 0.04);
 }
 function whlClose(pick) {
   if (!WHL.open) return; WHL.open = false; whlEl.hidden = true;
-  if (pick && whlCan()) whlPick(WHL.L[WHL.sel]);
+  if (pick && whlCan()) whlPick(WHL.V[WHL.sel]);
 }
 function whlPick(id) { if (whlHas(id)) slotSet(id); } // ocupa o seu lugar (pesada, leve ou corpo a corpo) e vai para a mão
 function whlMove(dx, dy) { // o vetor desde o centro, limitado: basta mexer um pouco na direção certa
@@ -9309,6 +9315,7 @@ function addPeer(d) {
   NET.peers.set(id, p); return p;
 }
 function peerLabel(id, name) { return (CHAMP.ids.has(id) ? '👑 ' : '') + name; }
+function teamTag(p) { return isTeam() && TEAM_TXT[p.tm] ? ' (' + TEAM_TXT[p.tm] + ')' : ''; } // killfeed: a equipa de quem morreu
 function tagCss(p) { return isTeam() && p.tm >= 0 ? TEAM_CSS[p.tm] : p.color; } // payload e deathmatch: o nome tem a cor da equipa
 function retag(p) { dropTag(p.tag); p.tag = nameTag(peerLabel(p.id, p.name), tagCss(p), p.rp); p.tag.visible = false; p.tag.material.depthTest = true; }
 function dropPeer(p) {
@@ -9544,8 +9551,8 @@ function netEvent(m) {
     case 'died': {
       const p = NET.peers.get(m.from | 0); if (!p) break;
       if (isFFA() && !mate(p)) spawnSkull(p.pos.x, p.pos.y + 0.14 * BODY, p.pos.z); // jogadores contra jogadores: caveira nos inimigos
-      if ((m.kp | 0) === NET.id) { kcSend(m.from | 0); P.kills++; SFX.kill(); hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; if (isFFA() && state === 'play') { P.hp = Math.min(CFG.hp, P.hp + 20); updateHUD(); addFeed('+20 de vida'); } addFeed('✝ ELIMINASTE ' + p.name + '!'); voiceDeath(p.id, p.name); }
-      else addFeed('✝ ' + p.name + ' foi abatido ' + por(cleanTxt(m.by, 40)));
+      if ((m.kp | 0) === NET.id) { kcSend(m.from | 0); P.kills++; SFX.kill(); hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; if (isFFA() && state === 'play') { P.hp = Math.min(CFG.hp, P.hp + 20); updateHUD(); addFeed('+20 de vida'); } addFeed('✝ ELIMINASTE ' + p.name + teamTag(p) + '!'); voiceDeath(p.id, p.name); }
+      else addFeed('✝ ' + p.name + teamTag(p) + ' foi abatido ' + por(cleanTxt(m.by, 40)));
       break;
     }
     case 'pj': { // míssil/rocket de outro jogador (só visual; o dano vem de quem disparou)
@@ -9676,7 +9683,7 @@ function tdmHud() {
   if (sig === TDM.sig) return; TDM.sig = sig; tdmEl.hidden = !on; if (!on) return;
   $('tdmS0').textContent = TDM.ts[0]; $('tdmS1').textContent = TDM.ts[1];
   tdmEl.className = 'me' + me;
-  $('tdmSub').textContent = TDM.wait ? 'AQUECIMENTO · À ESPERA DE JOGADORES ' + TDM.n + '/' + TDM.max : compOn() ? compHudTxt() : 'ÉS ' + (me ? 'DAS SANITAS' : 'DOS DUCHES');
+  $('tdmSub').textContent = TDM.wait ? 'AQUECIMENTO · À ESPERA DE JOGADORES ' + TDM.n + '/' + TDM.max : compOn() ? compHudTxt() : 'ÉS ' + (me ? 'DO COMANDO' : 'DOS ALUNOS');
 }
 function isGun() { return NET.on && NET.mode === 'gun'; }
 // ================= COMPETITIVO (Fase 3): rondas como no CS =================
@@ -9684,7 +9691,7 @@ function isGun() { return NET.on && NET.mode === 'gun'; }
 // Na COMPRA (12 s) todos voltam à base da equipa com a vida cheia e não se podem mexer; quem sobreviveu à ronda anterior guarda as armas,
 // o colete e as granadas; quem morreu recomeça com a USP e a faca. Morrer a meio da ronda = ver os colegas até à ronda seguinte.
 // Preços iguais a COMP_SHOP em server/server.js. O aquecimento (à espera da sala cheia) é como no deathmatch: menu livre e renascer.
-const COMP_SHOP = { glock: 200, usp: 200, c96: 300, cz: 500, evo: 1200, nova: 1050, g36: 2200, ak47: 2700, hk416: 3100, hkg3: 4200, kev: 650, kevh: 1000, he: 300, fl: 200, sm: 300 };
+const COMP_SHOP = { glock: 200, usp: 200, c96: 300, cz: 500, evo: 1300, nova: 1050, g36: 2200, ak47: 2700, hk416: 3100, hkg3: 4200, kev: 650, kevh: 1000, he: 300, fl: 200, sm: 300 };
 const COMP_NADE = { he: 1, fl: 2, sm: 1 }, COMP_LATE = 15000; // máximo de cada granada · compra ainda nos 1.os 15 s da ronda
 const COMP_GEAR = [['kev', 'Colete', 'KeyQ', 'Q', 'corpo: −35% de dano'], ['kevh', 'Colete + capacete', 'KeyE', 'E', 'corpo e cabeça: −35% de dano'],
   ['he', 'Granada HE', 'KeyZ', 'Z', 'explode ao fim de 1,6 s'], ['fl', 'Granada flash', 'KeyX', 'X', 'cega quem estiver a olhar (até 2)'], ['sm', 'Granada de fumo', 'KeyV', 'V', 'nuvem que tapa a vista 15 s']];
@@ -9727,7 +9734,7 @@ function compCr(m) { // fase nova de uma ronda
     COMP.liveAt = performance.now(); menuCloseIf(); addFeed('▶ VAI! · 1:45 · abate a outra equipa toda'); SFX.bugle();
   } else if (COMP.ph === 'end' && was !== 'end') {
     const w = m.win, me = NET.tm | 0, why = cleanTxt(m.why || '', 40);
-    banner(w === me ? 'RONDA GANHA' : w === 0 || w === 1 ? 'RONDA PERDIDA' : 'EMPATE', w === me ? '#7dff7d' : '#ff6a5a', (w === 0 ? 'ganharam os DUCHES' : w === 1 ? 'ganharam as SANITAS' : 'ninguém ganhou') + (why ? ' · ' + why : ''));
+    banner(w === me ? 'RONDA GANHA' : w === 0 || w === 1 ? 'RONDA PERDIDA' : 'EMPATE', w === me ? '#7dff7d' : '#ff6a5a', (w === 0 ? 'ganharam os ALUNOS' : w === 1 ? 'ganhou o COMANDO' : 'ninguém ganhou') + (why ? ' · ' + why : ''));
     addFeed('🏁 ' + TDM.ts[0] + ' - ' + TDM.ts[1] + (w === me ? ' · ganhámos a ronda' : w === 0 || w === 1 ? ' · perdemos a ronda' : ' · empate'));
   }
   tdmHud(); ffaClock(); updateHUD();
@@ -10433,7 +10440,7 @@ function dmbThink(p, a, dt, live) {
   }
   if (a.detour > 0) { a.detour -= dt; gx = a.dx; gz = a.dz; }
   if (a.run && a.sta > 0) { sp *= 1.5; a.sta -= dt * 0.25; } else { a.run = false; a.sta = Math.min(1, a.sta + dt * 0.3); } // correr gasta a mesma stamina dos jogadores
-  sp *= STANCE[STANCES[a.st]].spd;
+  sp *= STANCE[STANCES[a.st]].spd * (a.cut > 0 ? 1 : ARM_SPD[slotOf(a.w)]); if (sp > 0) sp = Math.max(SPD_MIN, sp); // o peso da arma conta como para os jogadores
   const dx = gx - a.pos.x, dz = gz - a.pos.z, hd = Math.hypot(dx, dz);
   if (hd > 0.01) { const v = sp * Math.min(1, hd / 0.05 + 0.4); a.vel.x = dx / hd * v; a.vel.z = dz / hd * v; } else a.vel.x = a.vel.z = 0;
   const want = face != null ? face : hd > 0.01 ? Math.atan2(dx, dz) : a.yaw, da = angTo(a.yaw, want);
@@ -10468,12 +10475,12 @@ function dmbTick(dt) { // anfitrião, a cada frame do deathmatch
   for (const p of NET.peers.values()) if (p.bot) dmbBot(p, dmbAi(p), dt, !FFA.over && !NKC.on); // na cutscene da nuclear os bots também param
 }
 // ================= PAYLOAD (escolta) nas casas de banho =================
-// 2 equipas: DUCHES (0, atacam) empurram a aeronave-bomba do balneário pelo corredor até às sanitas; SANITAS (1) defendem.
+// 2 equipas: ALUNOS (0, atacam) empurram a aeronave-bomba do balneário pelo corredor até às sanitas; COMANDO (1) defende.
 // O servidor decide quem está ao pé dela e onde está (PL em server/server.js); aqui só se desenha e se mostra no HUD.
 function mate(p) { return isTeam() && p && p.tm === (NET.tm | 0); } // colega de equipa (payload e deathmatch)
 function isPay() { return NET.on && NET.mode === 'pay'; }
 const PAY = { x: 1.825, z0: 3.7, z1: 16.0, r: 0.45, cps: [5.1, 13.1], z: 3.7, zt: 3.7, st: 0, a: 0, d: 0, cp: 0, boom: false, blink: 0 };
-const TEAM_CSS = ['#4aa8ff', '#ff5a48'], TEAM_TXT = ['DUCHES', 'SANITAS'];
+const TEAM_CSS = ['#4aa8ff', '#ff5a48'], TEAM_TXT = ['🎓 ALUNOS', '🎖 COMANDO'];
 const PAY_SPAWNS = [ // cada equipa nasce na sua casa de banho
   [[1.0, 0.03, 0.6], [2.25, 0.03, 0.6], [1.6, 0, 2.0], [2.5, 0, 3.0], [1.2, 0, 4.4], [0.55, 0.86, 2.3], [2.3, 0, 3.9]],
   [[1.6, 0, 14.0], [2.3, 0, 14.8], [1.4, 0, 15.8], [0.6, 0.86, 15.5], [1.58, 0, 17.05], [2.2, 0, 17.0], [2.4, 0, 15.6]]];
@@ -10511,7 +10518,7 @@ PAY.box = [[-0.17, 0.04, -0.31, 0.17, 0.08, 0.31], [-0.07, 0.08, -0.24, 0.07, 0.
 PAY.fill = [[-0.17, 0, -0.31, 0.17, 0.04, 0.31], [-0.17, 0.08, -0.31, 0.17, 0.26, 0.34]];
 PAY.cov = PAY.fill.map(() => coverOf([{ a: [0, 0, 0], b: [0, 0, 0] }]));
 PAY.sol = PAY.box.map(() => ({ a: [0, 0, 0], b: [0, 0, 0], pay: 1 }));
-const PAY_HEAL = 3; // vida por segundo aos DUCHES dentro do anel da aeronave
+const PAY_HEAL = 3; // vida por segundo aos ALUNOS dentro do anel da aeronave
 function paySolid(on) { // mete/tira as caixas da aeronave em SOLIDS (setMap reconstrói SOLIDS, por isso verifica-se sempre)
   const i = SOLIDS.indexOf(PAY.sol[0]);
   if (on && i < 0) SOLIDS.push(...PAY.sol); else if (!on && i >= 0) SOLIDS.splice(i, PAY.sol.length);
@@ -10573,7 +10580,7 @@ function updatePay(dt) {
   const f = (PAY.z - PAY.z0) / (PAY.z1 - PAY.z0), pct = Math.round(f * 100) + '%';
   $('payFill').style.width = pct; $('payCart').style.left = pct; payEl.className = PAY.st > 1 ? 'st' + PAY.st : '';
   const me = NET.tm | 0, tt = $('payTeam');
-  tt.textContent = (me ? '🛡 SANITAS · defende' : '✈ DUCHES · escolta') + ' · ' + pct + (heal ? ' · ✚ a curar' : ''); tt.style.color = TEAM_CSS[me];
+  tt.textContent = (me ? TEAM_TXT[1] + ' · defende' : TEAM_TXT[0] + ' · escolta') + ' · ' + pct + (heal ? ' · ✚ a curar' : ''); tt.style.color = TEAM_CSS[me];
   $('paySt').textContent = PAY.boom ? 'REBENTOU!' : PAY.st === 1 ? 'A AVANÇAR (' + PAY.a + ')' : PAY.st === 2 ? 'CONTESTADA ' + PAY.a + '×' + PAY.d : PAY.st === 3 ? 'A RECUAR' : 'PARADA';
 }
 function isAir() { return NET.on && NET.mode === 'air'; }
@@ -10609,9 +10616,9 @@ function ffaStart(left) {
   if (isPay()) payReset();
   ksReset(); // partida nova: killstreaks a zero (como no servidor)
   addFeed((isAir() ? 'DOGFIGHT · ' : isGun() ? 'GUN RACE · ' : isPay() ? 'PAYLOAD · ' : isComp() ? 'COMPETITIVO · ' : isTdm() ? 'DEATHMATCH · ' : 'FREE FOR ALL · ') + (isComp() ? 'ganha a 1.ª equipa a 7 rondas' : Math.round(left / 60000) + ':00') + ' · boa sorte');
-  if (isComp()) addFeed(NET.tm ? '🚽 És das SANITAS (vermelho): abate os DUCHES todos em cada ronda!' : '🚿 És dos DUCHES (azul): abate as SANITAS todas em cada ronda!');
-  else if (isTdm()) addFeed(NET.tm ? '🚽 És das SANITAS (vermelho): mais abates que os DUCHES para ganhar!' : '🚿 És dos DUCHES (azul): mais abates que as SANITAS para ganhar!');
-  if (isPay()) addFeed(NET.tm ? '🛡 És das SANITAS (vermelho): não deixes a aeronave-bomba chegar cá!' : '✈ És dos DUCHES (azul): fica ao pé da aeronave-bomba para a levar até às sanitas!'); updateHUD(); ffaClock();
+  if (isComp()) addFeed(NET.tm ? '🎖 És do COMANDO (vermelho): abate os ALUNOS todos em cada ronda!' : '🎓 És dos ALUNOS (azul): abate o COMANDO todo em cada ronda!');
+  else if (isTdm()) addFeed(NET.tm ? '🎖 És do COMANDO (vermelho): mais abates que os ALUNOS para ganhar!' : '🎓 És dos ALUNOS (azul): mais abates que o COMANDO para ganhar!');
+  if (isPay()) addFeed(NET.tm ? '🎖 És do COMANDO (vermelho): não deixes a aeronave-bomba chegar às sanitas!' : '🎓 És dos ALUNOS (azul): fica ao pé da aeronave-bomba para a levar até às sanitas!'); updateHUD(); ffaClock();
 }
 function ffaClock() {
   ffaEl.hidden = !isFFA(); tdmHud(); if (!isFFA()) return;
@@ -10639,6 +10646,7 @@ function fillBoard(tb, list) {
     const tr = document.createElement('tr'); if ((r[7] | 0) === NET.id) tr.className = 'me';
     const td0 = document.createElement('td'), i = document.createElement('i'); i.style.background = safeColor(r[1]);
     td0.append(i, cleanName(r[0]), ' ', devIcon(r[11]));
+    if (isTeam()) { const q = NET.peers.get(r[7] | 0), tm = (r[7] | 0) === NET.id ? NET.tm : q ? q.tm : -1; if (tm === 0 || tm === 1) { const s = el('small', '', TEAM_TXT[tm]); s.style.color = TEAM_CSS[tm]; td0.append(' ', s); } } // equipa de cada um
     if (r[12] > 0) td0.append(' ', el('small', 'gl', 'nv. ' + (r[12] | 0) + ' · ' + RACE_TXT(Math.min(RACE.length, r[12] | 0) - 1))); // gun race: nível da arma
     if (CHAMP.ids.has(r[7] | 0)) { const c = document.createElement('span'); c.className = 'crown'; c.textContent = '👑'; c.title = 'mais vitórias nesta sala'; td0.appendChild(c); }
     tr.appendChild(td0);
@@ -10925,8 +10933,8 @@ function netOn(m) {
     case 'plCp': { const n = m.n | 0; PAY.cp = Math.max(PAY.cp, n); FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); ffaClock(); addFeed('🚩 PONTO DE CONTROLO ' + n + ' · +1:00 no relógio'); SFX.bugle(); break; }
     case 'ffaEnd': FFA.over = true; ffaClock(); menuClose();
       if (Array.isArray(m.ts)) TDM.ts = [m.ts[0] | 0, m.ts[1] | 0];
-      if (isTdm()) addFeed('🏆 ' + TDM.ts[0] + ' - ' + TDM.ts[1] + ' · ' + (m.tw === 0 ? 'ganharam os DUCHES!' : m.tw === 1 ? 'ganharam as SANITAS!' : 'empate!'));
-      else if (m.tw === 0 || m.tw === 1) addFeed('🏆 ' + (m.tw ? 'As SANITAS aguentaram: a defesa ganhou!' : 'Os DUCHES rebentaram as sanitas: o ataque ganhou!')); if (m.win) { addFeed('🏆 ' + cleanName(m.win) + ' ganhou o GUN RACE com a faca!'); grHud(); } showBoard(Array.isArray(m.board) ? m.board : []); break;
+      if (isTdm()) addFeed('🏆 ' + TDM.ts[0] + ' - ' + TDM.ts[1] + ' · ' + (m.tw === 0 ? 'ganharam os ALUNOS!' : m.tw === 1 ? 'ganhou o COMANDO!' : 'empate!'));
+      else if (m.tw === 0 || m.tw === 1) addFeed('🏆 ' + (m.tw ? 'O COMANDO aguentou: a defesa ganhou!' : 'Os ALUNOS rebentaram as sanitas: o ataque ganhou!')); if (m.win) { addFeed('🏆 ' + cleanName(m.win) + ' ganhou o GUN RACE com a faca!'); grHud(); } showBoard(Array.isArray(m.board) ? m.board : []); break;
     case 'gr': grSet(m); break;
     case 'pvp': if (m.to) dmbHitIn(m); else pvpIn(m); break; // to: tiro num bot do deathmatch (só chega ao anfitrião)
   }
@@ -12204,7 +12212,7 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
   return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar › deitar › de pé · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : ' ou ' + n.dd + ' deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
     + (isGun() ? '' : n.dr + ' trocar de arma · ' + n.dl + ' menu de armas\n')
-    + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + ' lanterna ou avião (perto dele)\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
+    + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + (isComp() ? ' lanterna\n' : ' lanterna ou avião (perto dele)\n') + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
 }
 { // pausa: mostrar/esconder a ajuda dos controlos (o mesmo que a tecla H), para quem joga com comando
   const l = document.createElement('label'), c = document.createElement('input'), host = $('ovPause'), before = $('pauseNote');
@@ -12743,7 +12751,7 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
     ? (CHIP.spec.heli ? K('KeyW') + '/' + K('KeyS') + ' frente/trás · ' + K('KeyA') + '/' + K('KeyD') + ' lados\n' + K('Space') + '/' + K('KeyC') + ' ou rato: subir/descer\nRato vira · paras = pairas\n' : K('KeyW') + '/' + K('KeyS') + ' motor · ' + K('KeyA') + '/' + K('KeyD') + ' leme' + (CHIP.spec.fm.ab ? '\n' + K('ShiftLeft') + ' pós-combustão' : '') + '\n' + K('KeyS') + ' no mínimo: travões/aerofreio\nRato ou ' + K('Space') + '/' + K('KeyC') + ': subir/descer\n')
       + (CHIP.spec.retract ? K('KeyR') + ' trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./' + K('KeyE') + ' ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : '') + (CHIP.spec.abil ? '\n' + K('KeyQ') + ' ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\n' + K('KeyB') + ' bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : K('KeyF') + ' sair (no ar: paraquedas)') + '\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda'
-    : kbMove() + ' mover · ' + K('Space') + ' saltar\n' + K('ShiftLeft') + ' correr\n' + K('KeyC') + ' agachar › deitar › de pé\n' + (P.knife ? 'Clique: facada (nas costas mata) · ' + K('Digit1') + ' arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · ' + K('KeyR') + ' recarregar\n' + K('Digit3') + ' corpo a corpo\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + K('Digit3') + ' corpo a corpo\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? K('KeyQ') + ' ou clique na roda: escudo\n' : '') + (isGun() ? 'Roda do rato: trocar de arma' : K('Digit1') + '/' + K('Digit2') + '/' + K('Digit3') + ' ou roda: pesada, leve, corpo a corpo\n' + K('AltLeft') + ' (segurar): roda de armas') + (pickOn() ? ' · ' + K('KeyB') + (compOn() ? ' comprar\n' + K('KeyG') + ' granada · ' + K('Digit4') + ' escolhe' : ' armas') : '') + (ksOn() ? '\n' + K('Digit5') + '-' + K('Digit8') + ' killstreaks' : '') + '\n' + K('KeyF') + ' lanterna | ' + K('KeyN') + ' visão noturna\n' + K('KeyF') + ' avião (perto dele)\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda';
+    : kbMove() + ' mover · ' + K('Space') + ' saltar\n' + K('ShiftLeft') + ' correr\n' + K('KeyC') + ' agachar › deitar › de pé\n' + (P.knife ? 'Clique: facada (nas costas mata) · ' + K('Digit1') + ' arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · ' + K('KeyR') + ' recarregar\n' + K('Digit3') + ' corpo a corpo\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + K('Digit3') + ' corpo a corpo\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? K('KeyQ') + ' ou clique na roda: escudo\n' : '') + (isGun() ? 'Roda do rato: trocar de arma' : K('Digit1') + '/' + K('Digit2') + '/' + K('Digit3') + ' ou roda: pesada, leve, corpo a corpo\n' + K('AltLeft') + ' (segurar): roda de armas') + (pickOn() ? ' · ' + K('KeyB') + (compOn() ? ' comprar\n' + K('KeyG') + ' granada · ' + K('Digit4') + ' escolhe' : ' armas') : '') + (ksOn() ? '\n' + K('Digit5') + '-' + K('Digit8') + ' killstreaks' : '') + '\n' + K('KeyF') + ' lanterna | ' + K('KeyN') + ' visão noturna\n' + (isComp() ? '' : K('KeyF') + ' avião (perto dele)\n') + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
@@ -12804,7 +12812,8 @@ function walk(dt) {
   P.bloom = Math.max(0, P.bloom - dt * (P.burst > 1 && performance.now() - P.lastShot < 250 ? 0.02 : 0.1)); // em rajada o cone quase não fecha
   const sp0 = !P.ground ? 0.026 : P.sprint ? 0.05 : il > 0.1 ? 0.014 : 0.003; // Fase 2: cones ~30% mais fechados (o recuo fica igual)
   P.spread += (Math.min(0.055, sp0 + P.bloom) * (P.ground ? ST.acc : 1) - P.spread) * Math.min(1, dt * 12);
-  const spd = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd * BON.spd;
+  const spd0 = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd * BON.spd * ARM_SPD[curSlot()];
+  const spd = Math.max(SPD_MIN, spd0);
   let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;
   sporeTick(dt);
   if (P.hemo) { if (!(P.hp > 0)) P.hemo = false; else if ((P.hemoT = (P.hemoT || 0) + dt) >= 1) { P.hemoT = 0; hurt(HEMO_DPS, 0, { ...(P.hemoSrc || { name: 'a HEMORRAGIA', bi: -1 }), dot: 1 }); } } // só um medkit a fecha
