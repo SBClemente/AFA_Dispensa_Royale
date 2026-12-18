@@ -7,8 +7,8 @@ die() { echo "✗ $*" >&2; exit 1; }
 
 vazio() { # todas as salas vazias? Com o jogo em baixo também se pode atualizar
   local j
-  if j=$(curl -sf -m 5 "${DISPENSA_URL:-http://127.0.0.1:8080/status.json}"); then grep -q '"rooms":\[\]' <<<"$j"; return; fi
-  ! systemctl --user is-active -q dispensa 2>/dev/null && ! systemctl is-active -q dispensa 2>/dev/null
+  if j=$(curl -sf -m 5 "${AFA_DISPENSA_ROYALE_URL:-http://127.0.0.1:8080/status.json}"); then grep -q '"rooms":\[\]' <<<"$j"; return; fi
+  ! systemctl --user is-active -q AFA_Dispensa_Royale 2>/dev/null && ! systemctl is-active -q AFA_Dispensa_Royale 2>/dev/null
 }
 
 main() { # dentro de uma função para o git pull poder trocar este ficheiro a meio
@@ -39,20 +39,20 @@ main() { # dentro de uma função para o git pull poder trocar este ficheiro a m
     if [ -f package-lock.json ]; then echo "→ dependências mudaram: npm ci"; npm ci --omit=dev
     else echo "→ package.json mudou, mas não há package-lock.json: nada a instalar"; fi
   fi
-  if grep -qx 'deploy/dispensa.service' <<<"$changed"; then
-    echo "! O dispensa.service mudou: volta a copiá-lo (vê 'Arrancar sozinho' no LEIA-ME.md)"
+  if grep -qx 'deploy/AFA_Dispensa_Royale.service' <<<"$changed"; then
+    echo "! O AFA_Dispensa_Royale.service mudou: volta a copiá-lo (vê 'Arrancar sozinho' no LEIA-ME.md)"
   fi
   node --check server/server.js || die "O server.js novo tem erros. Não reiniciei: o servidor continua na versão anterior."
 
-  if systemctl --user cat dispensa >/dev/null 2>&1; then sc="systemctl --user"     # serviço de utilizador
-  elif systemctl cat dispensa >/dev/null 2>&1; then sc="sudo systemctl"            # serviço de sistema
-  else echo "✓ Atualizado. Não há serviço 'dispensa': reinicia o servidor à mão."; return; fi
+  if systemctl --user cat AFA_Dispensa_Royale >/dev/null 2>&1; then sc="systemctl --user"     # serviço de utilizador
+  elif systemctl cat AFA_Dispensa_Royale >/dev/null 2>&1; then sc="sudo systemctl"            # serviço de sistema
+  else echo "✓ Atualizado. Não há serviço 'AFA_Dispensa_Royale': reinicia o servidor à mão."; return; fi
 
-  $sc restart dispensa
+  $sc restart AFA_Dispensa_Royale
   sleep 2
-  echo "→ serviço: $($sc is-active dispensa || true)"
+  echo "→ serviço: $($sc is-active AFA_Dispensa_Royale || true)"
   if [ -f "$log" ]; then tail -n 10 "$log"; fi
-  $sc is-active --quiet dispensa || die "O serviço não arrancou. Voltar atrás: git reset --hard $old && $sc restart dispensa"
+  $sc is-active --quiet AFA_Dispensa_Royale || die "O serviço não arrancou. Voltar atrás: git reset --hard $old && $sc restart AFA_Dispensa_Royale"
   echo "✓ Atualizado: ${old:0:7} → ${new:0:7}"
 }
 main "$@"; exit
