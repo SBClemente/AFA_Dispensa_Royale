@@ -23,15 +23,15 @@ const rooms = new Map();   // id -> { id, name, clients: Map, hostId, round }
 let nextId = 1, nextRoom = 1, colorI = 0;
 const started = Date.now();
 
-const pvp = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'air' || r.mode === 'gun' || r.mode === 'pay'; // free for all, deathmatch, dogfight, gun race e payload: jogadores contra jogadores, com relógio
-const MODE_NAME = { coop: 'raid', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload' };
-const isMode = (x) => ['coop', 'ffa', 'tdm', 'air', 'gun', 'pay'].includes(x);
+const pvp = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'air' || r.mode === 'gun' || r.mode === 'pay' || r.mode === 'comp'; // free for all, deathmatch, dogfight, gun race e payload: jogadores contra jogadores, com relógio
+const MODE_NAME = { coop: 'raid', ffa: 'free for all', tdm: 'deathmatch', air: 'dogfight', gun: 'gun race', pay: 'payload', comp: 'competitivo' };
+const isMode = (x) => ['coop', 'ffa', 'tdm', 'air', 'gun', 'pay', 'comp'].includes(x);
 const LIGHT_MS = 4000; // interruptor do quarto
-const MAP_OK = { ffa: ['wc'], tdm: ['wc'], gun: ['wc'], air: ['anf'] }; // mapas que cada modo aceita além do seu (o anfiteatro é só para o dogfight) ('' = quarto; no dogfight '' = sala 1)
+const MAP_OK = { ffa: ['wc'], tdm: ['wc'], gun: ['wc'], comp: ['wc'], air: ['anf'] }; // mapas que cada modo aceita além do seu (o anfiteatro é só para o dogfight) ('' = quarto; no dogfight '' = sala 1)
 const MAP_NAME = { wc: 'casas de banho', anf: 'anfiteatro' };
 const mapOf = (mode, m) => (mode === 'pay' ? 'wc' : (MAP_OK[mode] || []).includes(m) ? m : ''); // 'wc' = casas de banho e corredor (o payload é sempre lá), 'anf' = anfiteatro
-const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'tdm' ? 'TDM' : r.mode === 'gun' ? 'GUN' : r.mode === 'pay' ? 'PAY' : 'COOP'); // categoria do log de uma sala
-const teams = (r) => r.mode === 'pay' || r.mode === 'tdm'; // modos com 2 equipas (DUCHES 0 / SANITAS 1), sem fogo amigo
+const rc = (r) => (r.mode === 'air' ? 'AIR' : r.mode === 'ffa' ? 'FFA' : r.mode === 'tdm' ? 'TDM' : r.mode === 'gun' ? 'GUN' : r.mode === 'pay' ? 'PAY' : r.mode === 'comp' ? 'COMP' : 'COOP'); // categoria do log de uma sala
+const teams = (r) => r.mode === 'pay' || r.mode === 'tdm' || r.mode === 'comp'; // modos com 2 equipas (DUCHES 0 / SANITAS 1), sem fogo amigo
 const dmLike = (r) => r.mode === 'ffa' || r.mode === 'tdm'; // modos a pé com a aeronave da secretária
 // deathmatch (por equipas, como no CS): 1v1 a 5v5; só começa com a sala cheia e ganha a equipa com mais abates quando o relógio acaba
 const tdmSize = (m) => ([1, 2, 3, 4, 5].includes(m.size | 0) ? m.size | 0 : 2);
@@ -80,8 +80,8 @@ const info = (c) => ({ id: c.id, name: c.name, color: c.color, o: c.outfit, s: c
 const devOf = (m) => (m.dev === 'm' || m.dev === 'p' ? m.dev : ''); // aparelho dito pelo jogo: telemóvel (m) ou PC (p)
 const DEV_TXT = { m: ' 📱', p: ' 💻', x: ' 📱💻' };
 const roomList = () => [...rooms.values()].map((r) => { const cl = [...r.clients.values()]; // lobby: modo, lotação, quem está a jogar e tempo que falta
-  return { id: r.id, name: r.name, mode: r.mode, map: r.map || undefined, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, w: r.specs && r.specs.size ? r.specs.size : undefined, max: cap(r), vn: r.mode === 'coop' ? r.vn : undefined, b: nBots(r) || undefined, tv: r.mode === 'tdm' ? r.max / 2 : undefined, round: r.round,
-    play: cl.filter((c) => c.s === 1).length, cols: cl.map((c) => c.color), rk: cl.map(rpOf), over: !!r.over, wait: r.wait ? 1 : undefined, left: pvp(r) && !r.over && !r.wait ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0 }; });
+  return { id: r.id, name: r.name, mode: r.mode, map: r.map || undefined, mins: Math.round((r.dur || 0) / 60000), n: r.clients.size, w: r.specs && r.specs.size ? r.specs.size : undefined, max: cap(r), vn: r.mode === 'coop' ? r.vn : undefined, b: nBots(r) || undefined, tv: r.mode === 'tdm' || r.mode === 'comp' ? r.max / 2 : undefined, round: r.round,
+    play: cl.filter((c) => c.s === 1).length, cols: cl.map((c) => c.color), rk: cl.map(rpOf), over: !!r.over, wait: r.wait ? 1 : undefined, ts: r.mode === 'comp' && !r.wait ? r.ts : undefined, left: pvp(r) && r.mode !== 'comp' && !r.over && !r.wait ? Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000)) : 0 }; });
 
 function statusJson() { // tudo o que o monitor e o /status precisam
   const ffa = pvp;
@@ -268,7 +268,7 @@ function pickHost(r) { // anfitrião = quem já é (com a janela visível) ou o 
 }
 // ---- deathmatch (FFA): 5 min, estatísticas por jogador ----
 const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para testes
-function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.gl = 0; c.played = false; c.rd = null; }
+function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.gl = 0; c.played = false; c.rd = null; c.ks = 0; c.ksAv = {}; } // ks: abates seguidos (killstreaks)
 // ---- contas: login, uniforme e carreira ----
 const career = (c, d) => { if (c && c.acct) { PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
@@ -396,21 +396,22 @@ function invite(c, name) {
 function createRoom(c, mode, mins, name, max, map, size, nb, vn) {
   if (rooms.size >= MAX_ROOMS) return toast(c, 'Não há lugar para mais salas agora.', 1);
   const r = { id: nextRoom++, name: clean(name, 16, c.name), clients: new Map(), hostId: 0, round: 1, t0: 0, mode: isMode(mode) ? mode : 'coop', endAt: 0, over: false };
-  r.max = r.mode === 'coop' ? COOP_MAX : r.mode === 'tdm' ? 2 * (size || 2) : ROOM_MAX; r.map = mapOf(r.mode, map); if (r.mode === 'coop') r.vn = vn || 10;
+  r.max = r.mode === 'coop' ? COOP_MAX : r.mode === 'tdm' || r.mode === 'comp' ? 2 * (size || 2) : ROOM_MAX; r.map = mapOf(r.mode, map); if (r.mode === 'coop') r.vn = vn || 10;
   r.dur = process.env.FFA_SECS ? FFA_MS : Math.max(5, Math.min(30, (mins | 0) || 5)) * 60000; // FFA: 5 a 30 min
   if (r.mode === 'tdm') addBots(r, nb | 0);
-  rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]}${r.mode === 'coop' ? ' ' + r.vn + ' vagas' : ''}${r.mode === 'tdm' ? ' ' + r.max / 2 + 'v' + r.max / 2 + (nBots(r) ? ' com ' + nBots(r) + ' bots' : '') : ''}${r.map ? ' · ' + MAP_NAME[r.map] : ''})`);
-  if (r.mode === 'tdm') { r.round = 0; r.wait = true; r.ts = [0, 0]; } // deathmatch: aquecimento até a sala encher
+  rooms.set(r.id, r); L.info(rc(r), `＋ ${c.name} criou a sala "${r.name}" (${MODE_NAME[r.mode]}${r.mode === 'coop' ? ' ' + r.vn + ' vagas' : ''}${r.mode === 'tdm' || r.mode === 'comp' ? ' ' + r.max / 2 + 'v' + r.max / 2 + (nBots(r) ? ' com ' + nBots(r) + ' bots' : '') : ''}${r.map ? ' · ' + MAP_NAME[r.map] : ''})`);
+  if (r.mode === 'tdm' || r.mode === 'comp') { r.round = 0; r.wait = true; r.ts = [0, 0]; } // deathmatch e competitivo: aquecimento até a sala encher
   else if (pvp(r)) { r.round = 0; startFfa(r); }
   if (dmLike(r)) { r.ct = -1; newCt(r); }
   joinRoom(c, r);
 }
 const roomOf = (from) => { const o = from && [...clients.values()].find((x) => x.ready && x.room && x.acct === PF.keyOf(from)); return o && o.room; };
 function startFfa(r) {
-  r.endAt = Date.now() + r.dur; r.over = false; r.wait = false; r.round++; if (r.mode === 'tdm') r.ts = [0, 0];
+  r.endAt = Date.now() + r.dur; r.over = false; r.wait = false; r.round++; r.nuke = null; if (r.mode === 'tdm' || r.mode === 'comp') r.ts = [0, 0];
   for (const c of r.clients.values()) zeroStats(c);
   if (r.bots) for (const b of r.bots.values()) zeroStats(b);
   toRoom(r, { t: 'ffaStart', left: r.dur }); roomsDirty = true; if (r.mode === 'gun') sendGr(r, {}); if (r.mode === 'pay') { payReset(r); payTick(r, 0, true); }
+  if (r.mode === 'comp') compStart(r);
   L.info(rc(r), `⚔ [${r.name}] ${MODE_NAME[r.mode]}: ronda ${r.round} (${Math.round(r.dur / 60000)} min)`);
 }
 function board(r) { // ordena por abates, depois menos mortes, depois assistências (gun race: primeiro o nível da arma)
@@ -451,10 +452,101 @@ function endPay(r, tm) { // fim do payload ou do deathmatch: ganha uma equipa in
   roundDone(r, tm >= 0 ? { tm } : null); pushWins(r); roomsDirty = true;
   toRoom(r, { t: 'ffaEnd', board: board(r), tw: tm, ...(r.ts ? { ts: r.ts } : {}) });
   if (r.mode === 'tdm') L.info('TDM', `★★ [${r.name}] fim do deathmatch ${r.ts[0]}-${r.ts[1]}: ${tm < 0 ? 'empate' : 'ganharam ' + (tm ? 'as SANITAS' : 'os DUCHES')}`);
+  else if (r.mode === 'comp') L.info('COMP', `★★ [${r.name}] fim do competitivo ${r.ts[0]}-${r.ts[1]}: ganharam ${tm ? 'as SANITAS' : 'os DUCHES'}`);
   else L.info('PAY', `★★ [${r.name}] fim do payload: ganharam ${tm ? 'as SANITAS (defesa)' : 'os DUCHES (ataque)'}`);
 }
 function tdmWait(r) { // deathmatch: quantos faltam para começar (todos na sala veem; o lobby também)
   toRoom(r, { t: 'wait', n: r.clients.size + nBots(r), max: r.max }); roomsDirty = true;
+}
+// ---- COMPETITIVO (Fase 3): rondas como no CS. Compra (12 s, congelados) → ronda (1:45) → fim (5 s). Ganha a ronda a equipa que abater
+// a outra toda; se o tempo acabar, a que tiver mais gente viva (empate: ninguém). A partida acaba quando uma equipa chega a 7 rondas.
+// O DINHEIRO e as compras vivem aqui (o cliente só pede: 'cbuy'; 'buy' é a compra de caixas do arsenal); quem morre fica de fora até à ronda seguinte e perde o que comprou.
+// Preços iguais a COMP_SHOP em src/game.html.
+const COMP = { buy: 12000, live: 105000, end: 5000, late: 15000, win: 7, start: 800, max: 16000, kill: 300, knife: 1500, winR: 3250, lose: [1400, 1900, 2400, 2900, 3400] };
+const COMP_SHOP = { glock: 200, usp: 200, c96: 300, cz: 500, evo: 1200, nova: 1050, g36: 2200, ak47: 2700, hk416: 3100, hkg3: 4200, kev: 650, kevh: 1000, he: 300, fl: 200, sm: 300 };
+const COMP_NADE = { he: 1, fl: 2, sm: 1 }; // granadas: máximo de cada uma
+const compMsg = (r) => { const al = [0, 0]; for (const o of r.clients.values()) if (o.cAlive && (o.tm === 0 || o.tm === 1)) al[o.tm]++;
+  return { t: 'cr', ph: r.cp.ph, n: r.cp.n, left: Math.max(0, r.cp.until - Date.now()), ts: r.ts, al, win: r.cp.win, ...(r.cp.why ? { why: r.cp.why } : {}) }; };
+const money = (c, d) => { c.money = Math.max(0, Math.min(COMP.max, (c.money | 0) + d)); send(c, { t: 'money', v: c.money, d }); };
+function compStart(r) {
+  r.ts = [0, 0]; r.cp = { n: 0, ph: 'buy', until: 0, lose: [0, 0] };
+  for (const c of r.clients.values()) { c.money = COMP.start; c.cn = {}; c.arm = 0; c.cAlive = false; }
+  compRound(r);
+}
+function compRound(r) { // ronda nova: todos vivos; quem morreu na anterior perde o que tinha
+  const p = r.cp; p.n++; p.ph = 'buy'; p.until = Date.now() + COMP.buy; p.win = undefined; p.why = '';
+  for (const c of r.clients.values()) { if (!c.cAlive) { c.cn = {}; c.arm = 0; } c.cAlive = true; send(c, { t: 'money', v: c.money | 0, d: 0 }); }
+  toRoom(r, compMsg(r)); L.info('COMP', `▶ [${r.name}] ronda ${p.n} · ${r.ts[0]}-${r.ts[1]}`);
+}
+function compWin(r, tm, why) {
+  const p = r.cp; p.ph = 'end'; p.until = Date.now() + COMP.end; p.win = tm; p.why = why;
+  if (tm >= 0) { r.ts[tm]++; p.lose[tm] = 0; }
+  for (const c of r.clients.values()) {
+    if (c.tm !== 0 && c.tm !== 1) continue;
+    if (c.tm === tm) money(c, COMP.winR); else money(c, COMP.lose[Math.min(4, p.lose[c.tm])]); // quem perde seguidas ganha mais (até 3400)
+  }
+  if (tm >= 0) p.lose[1 - tm] = Math.min(4, p.lose[1 - tm] + 1);
+  toRoom(r, compMsg(r)); L.info('COMP', `■ [${r.name}] ronda ${p.n}: ${tm < 0 ? 'empate' : 'ganharam ' + (tm ? 'as SANITAS' : 'os DUCHES')} (${why}) · ${r.ts[0]}-${r.ts[1]}`);
+}
+function compTick(r, now) {
+  const p = r.cp; if (!p) return;
+  if (p.ph === 'buy' && now >= p.until) { p.ph = 'live'; p.until = now + COMP.live; p.liveAt = now; toRoom(r, compMsg(r)); return; }
+  if (p.ph === 'live') {
+    const al = compMsg(r).al, n = [0, 0]; for (const o of r.clients.values()) if (o.tm === 0 || o.tm === 1) n[o.tm]++;
+    if (n[0] && n[1] && (!al[0] || !al[1])) return compWin(r, al[0] ? 0 : al[1] ? 1 : -1, 'equipa abatida');
+    if (!n[0] || !n[1]) return compWin(r, n[0] ? 0 : n[1] ? 1 : -1, 'a outra equipa saiu');
+    if (now >= p.until) return compWin(r, al[0] > al[1] ? 0 : al[1] > al[0] ? 1 : -1, 'tempo');
+  }
+  if (p.ph === 'end' && now >= p.until) {
+    const w = r.ts[0] >= COMP.win ? 0 : r.ts[1] >= COMP.win ? 1 : -1;
+    if (w >= 0) return endPay(r, w); // fim da partida: mesmo quadro final do deathmatch
+    compRound(r);
+  }
+}
+function compDied(r, c, k, m) {
+  if (!r.cp || r.cp.ph !== 'live') return;
+  c.cAlive = false; c.cn = {}; c.arm = 0;
+  if (k && k !== c && !k.bot && k.tm !== c.tm) money(k, m.kn === 1 ? COMP.knife : COMP.kill); // facada: 1500
+}
+function compBuy(r, c, m) {
+  const p = r.cp, it = String(m.it || ''), now = Date.now(), no = (why) => send(c, { t: 'bought', it, no: why, v: c.money | 0 });
+  if (!p || r.over || !c.cAlive) return no('morto');
+  if (!(p.ph === 'buy' || (p.ph === 'live' && now - p.liveAt < COMP.late))) return no('tempo de compra acabou');
+  if (!(it in COMP_SHOP)) return no('?');
+  let cost = COMP_SHOP[it];
+  if (it === 'kev' && c.arm >= 1) return no('já tens colete');
+  if (it === 'kevh') { if (c.arm >= 2) return no('já tens colete e capacete'); if (c.arm === 1) cost = COMP_SHOP.kevh - COMP_SHOP.kev; }
+  if (COMP_NADE[it] && ((c.cn || {})[it] | 0) >= COMP_NADE[it]) return no('já tens o máximo');
+  if ((c.money | 0) < cost) return no('sem dinheiro');
+  c.money -= cost;
+  if (it === 'kev') c.arm = 1; else if (it === 'kevh') c.arm = 2; else if (COMP_NADE[it]) { c.cn = c.cn || {}; c.cn[it] = (c.cn[it] | 0) + 1; }
+  send(c, { t: 'bought', it, v: c.money });
+}
+// ---- KILLSTREAKS (Fase 3, só free for all, deathmatch e gun race): abates seguidos sem morrer. 3 = drone explosivo, 5 = míssil guiado pelo
+// portátil, 7 = ataque do A-10, 10 = bomba nuclear (mata toda a gente da outra equipa e acaba a partida). O servidor conta os abates e
+// só deixa usar o que foi ganho; o dano das explosões é calculado por cada vítima no seu PC (como o ataque aéreo do RAID).
+const KS = [[3, 'uav'], [5, 'msl'], [7, 'air'], [10, 'nuke']], KS_NUKE_MS = 10000;
+const ksMode = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'gun';
+function ksKill(r, c, k) {
+  c.ks = 0;
+  if (!k || k === c || k.bot || (teams(r) && k.tm === c.tm)) return;
+  k.ks = (k.ks | 0) + 1; const e = KS.find((x) => x[0] === k.ks); if (!e) return send(k, { t: 'ksN', n: k.ks }); // só a contagem (HUD)
+  k.ksAv = k.ksAv || {}; k.ksAv[e[1]] = (k.ksAv[e[1]] | 0) + 1;
+  send(k, { t: 'ksGet', k: e[1], n: k.ks }); L.info(rc(r), `🔥 [${r.name}] ${k.name}: ${k.ks} abates seguidos (${e[1]})`);
+}
+function ksUse(r, c, m) {
+  const k = String(m.k || ''); if (r.over || r.wait || !c.ksAv || !(c.ksAv[k] > 0) || r.nuke) return;
+  c.ksAv[k]--;
+  if (k === 'nuke') { // contagem de 10 s para todos; depois rebenta e a partida acaba
+    r.nuke = { by: c.id }; toRoom(r, { t: 'ksGo', from: c.id, k, ms: KS_NUKE_MS }); L.info(rc(r), `☢ [${r.name}] ${c.name} lançou a BOMBA NUCLEAR`);
+    setTimeout(() => {
+      if (rooms.get(r.id) !== r || r.over || !r.nuke || r.nuke.by !== c.id || !r.clients.has(c.id)) { r.nuke = null; return; }
+      toRoom(r, { t: 'nukeBoom', from: c.id }); // cada um que não é da equipa de quem a lançou morre no seu PC (o anfitrião trata dos bots)
+      setTimeout(() => { if (rooms.get(r.id) !== r || r.over) return; if (r.mode === 'tdm') endPay(r, c.tm); else endPvp(r, c); }, 2500);
+    }, KS_NUKE_MS);
+    return;
+  }
+  toRoom(r, { t: 'ksGo', from: c.id, k, tg: m.tg | 0 });
 }
 // ---- gun race ----
 function sendGr(r, ev) { toRoom(r, { ...ev, t: 'gr', l: [...r.clients.values()].map((c) => [c.id, c.gl | 0]) }); } // níveis de todos + o que mudou
@@ -486,7 +578,8 @@ setInterval(() => {
   const now = Date.now();
   for (const r of rooms.values()) if (dmLike(r) && !r.chipBy && r.ctAt && now >= r.ctAt) toRoom(r, { t: 'chipType', ct: newCt(r) }); // aeronave parada: troca
   for (const r of rooms.values()) if (r.mode === 'pay' && !r.over) { payTick(r, Math.min(1, (now - (r.plT || now)) / 1000)); r.plT = now; }
-  for (const r of rooms.values()) if (pvp(r) && !r.over && !r.wait && now >= r.endAt) {
+  for (const r of rooms.values()) if (r.mode === 'comp' && !r.over && !r.wait) compTick(r, now); // competitivo: rondas (sem relógio da partida)
+  for (const r of rooms.values()) if (pvp(r) && r.mode !== 'comp' && !r.over && !r.wait && now >= r.endAt) {
     if (r.mode === 'pay') { if (!(r.pl && r.pl.boom)) endPay(r, 1); continue; } // tempo esgotado: a defesa aguentou
     if (r.mode === 'tdm') { endPay(r, r.ts[0] > r.ts[1] ? 0 : r.ts[1] > r.ts[0] ? 1 : -1); continue; } // mais abates da equipa
     const top = board(r)[0]; endPvp(r, top && top[2] > 0 ? r.clients.get(top[7]) : null); // vitória para quem acabou em 1.º (com abates)
@@ -515,6 +608,7 @@ function joinRoom(c, r) {
   if (c.room) leaveRoom(c, true);
   c.tm = teams(r) ? payTeam(r, c) : undefined; c.px = c.pz = undefined;
   r.clients.set(c.id, c); c.room = r; c.s = 0; c.hp = 100; c.wins = 0; zeroStats(c);
+  if (r.mode === 'comp') { c.money = COMP.start; c.cn = {}; c.arm = 0; c.cAlive = !!(r.cp && r.cp.ph === 'buy'); } // competitivo: quem entra a meio da ronda espera pela seguinte
   pickHost(r);
   send(c, welcomeOf(r, c));
   toRoom(r, { t: 'join', id: c.id, name: c.name, color: c.color, o: c.outfit, rp: rpOf(c), sk: c.sk, dv: c.dev, tm: c.tm }, c);
@@ -524,7 +618,7 @@ function joinRoom(c, r) {
   pushRooms();
 }
 function welcomeOf(r, c, spec) { // estado da sala para quem entra (spec: espectador)
-  return { t: 'welcome', id: c.id, spec: spec ? 1 : undefined, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: spec ? undefined : c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, vn: r.vn, ts: r.ts, dk: r.dark ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, mk: mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info).concat(r.bots ? [...r.bots.values()].map((b) => ({ ...info(b), bot: 1 })) : []) };
+  return { t: 'welcome', id: c.id, spec: spec ? 1 : undefined, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: spec ? undefined : c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, vn: r.vn, ts: r.ts, cp: r.mode === 'comp' && r.cp ? compMsg(r) : undefined, money: r.mode === 'comp' ? c.money | 0 : undefined, dk: r.dark ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, mk: mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info).concat(r.bots ? [...r.bots.values()].map((b) => ({ ...info(b), bot: 1 })) : []) };
 }
 function leaveRoom(c, quiet) {
   const r = c.room; if (!r) return;
@@ -589,7 +683,7 @@ function onMsg(c, txt) {
   }
   if (m.t === 'create') return createRoom(c, m.mode, m.mins, m.name, 0, m.map, tdmSize(m), tdmBots(m, tdmSize(m)), vnOf(m));
   if (m.t === 'quick') { // JOGAR: a sala desse modo onde está quem convidou, senão a que tem mais gente e lugar; se não houver, cria
-    const mode = isMode(m.mode) ? m.mode : 'coop', f = roomOf(m.from), mx = mode === 'tdm' ? 2 * tdmSize(m) : 0, map = mapOf(mode, m.map), nb = mode === 'tdm' ? tdmBots(m, tdmSize(m)) : 0;
+    const mode = isMode(m.mode) ? m.mode : 'coop', f = roomOf(m.from), mx = mode === 'tdm' || mode === 'comp' ? 2 * tdmSize(m) : 0, map = mapOf(mode, m.map), nb = mode === 'tdm' ? tdmBots(m, tdmSize(m)) : 0;
     const r = f && f.mode === mode && f.clients.size < cap(f) ? f : [...rooms.values()].filter((x) => x.mode === mode && (x.map || '') === map && (!mx || x.max === mx) && (mode !== 'coop' || x.vn === vnOf(m)) && nBots(x) === nb && x.clients.size < cap(x)).sort((a, b) => b.clients.size - a.clients.size)[0];
     if (!r) return createRoom(c, mode, m.mins, m.name, 0, map, tdmSize(m), nb, vnOf(m));
     if (r !== c.room) joinRoom(c, r); return;
@@ -673,7 +767,14 @@ function onMsg(c, txt) {
       r.lightAt = now; r.dark = !r.dark; toRoom(r, { t: 'light', on: r.dark ? 0 : 1, by: c.name });
       L.info(rc(r), `💡 [${r.name}] ${c.name} ${r.dark ? 'apagou' : 'acendeu'} a luz`); break;
     }
-    case 'ffaNew': if (pvp(r) && r.over) { if (r.mode === 'tdm' && r.clients.size < cap(r)) { r.over = false; r.wait = true; tdmWait(r); } else startFfa(r); } break; // deathmatch: sem a sala cheia, volta ao aquecimento
+    case 'cbuy': if (r.mode === 'comp') compBuy(r, c, m); break; // competitivo: compra validada aqui (dinheiro do servidor)
+    case 'nade': { // competitivo: granada atirada; só se a compraste e ainda a tens, com a ronda a decorrer
+      const k = String(m.k || ''), ok = (a) => Array.isArray(a) && a.length === 3 && a.every((x) => Number.isFinite(+x) && Math.abs(+x) < 100);
+      if (r.mode !== 'comp' || !r.cp || r.cp.ph !== 'live' || !c.cAlive || !COMP_NADE[k] || !((c.cn || {})[k] > 0) || !ok(m.p) || !ok(m.v)) break;
+      c.cn[k]--; toRoom(r, { t: 'nade', from: c.id, k, p: m.p.map(Number), v: m.v.map(Number) }, c); break;
+    }
+    case 'ksUse': if (ksMode(r)) ksUse(r, c, m); break; // killstreak ganha: o servidor confirma e avisa a sala
+    case 'ffaNew': if (pvp(r) && r.over) { if ((r.mode === 'tdm' || r.mode === 'comp') && r.clients.size < cap(r)) { r.over = false; r.wait = true; tdmWait(r); } else startFfa(r); } break; // deathmatch: sem a sala cheia, volta ao aquecimento
     case 'kc': { // killcam com o POV real (18/12): quem matou manda à vítima os ~4 s que viu (≈ 70 frames de números, < 16 KB).
       // Só passa para essa vítima, se o servidor a registou morta por este jogador há menos de 5 s, e só uma vez por morte.
       const t = r.clients.get(m.to | 0);
@@ -697,6 +798,7 @@ function onMsg(c, txt) {
       const t = who(r, m.to), d = +m.d;
       if (t && !m.k && !t.fly && !hitOk(t, m.y, m.kn ? 0.02 : 0.002)) break; // tiro/facada por cima de quem está agachado ou deitado
       if (t && teams(r) && t.tm === c.tm) break; // payload e deathmatch: sem fogo amigo
+      if (r.mode === 'comp' && !r.wait && (!r.cp || r.cp.ph !== 'live' || !c.cAlive)) break; // (no aquecimento luta-se à vontade) // competitivo: só se luta com a ronda a decorrer
       if (t && t.bot) { const h = r.clients.get(r.hostId), d2 = Math.min(+m.d || 0, m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40); if (h && pvp(r) && d2 > 0) send(h, { t: 'pvp', from: c.id, to: t.id, d: d2, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); break; } // tiro num bot: vai para quem o simula
       if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 40 (C96 na cabeça: 38)
       break;
@@ -707,6 +809,8 @@ function died(r, c, m) { // c (jogador ou bot do deathmatch) foi abatido por m.k
   c.deaths++;
   const k = who(r, m.kp); if (k && k !== c) k.kills++;
   c.kcBy = k && k !== c && !k.bot ? k.id : 0; c.kcAt = Date.now(); // killcam: só quem te matou te pode mandar o clip, e só agora
+  if (r.mode === 'comp') compDied(r, c, k, m);
+  if (ksMode(r) && !r.over && !r.wait) ksKill(r, c, k);
   if (pvp(r) && !r.over && !r.wait) { // deathmatch em aquecimento: não conta
     c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; career(k, { totalKills: 1 }); }
     if (r.mode === 'tdm' && k && k !== c && k.tm !== c.tm && (k.tm === 0 || k.tm === 1)) { r.ts[k.tm]++; toRoom(r, { t: 'ts', ts: r.ts }); } // ponto para a equipa
