@@ -7,7 +7,7 @@ Pastas:
 - `data/` — contas dos jogadores (`profiles.json`) e feitos do dia e recordes do servidor (`daily.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
 - `client/index.html` — o jogo, gerado a partir de `src/` (não editar à mão). Também funciona sozinho com duplo clique (modo solo).
 - `logs/` — `server.log` (roda aos 2 MB para `server.log.1`). Formato: `HH:MM:SS NÍVEL [NET|COOP|FFA|VOICE|SYS] mensagem`.
-- `deploy/` — `dispensa.service` (arranque automático), `monitor` (painel no terminal) e `update.sh` (atualizar a partir do GitHub).
+- `deploy/` — `AFA_Dispensa_Royale.service` (arranque automático), `monitor` (painel no terminal) e `update.sh` (atualizar a partir do GitHub).
 - `tools/check.js` — verificação antes de um Pull Request (`npm run check`); o GitHub corre-a sozinho em cada PR (`.github/workflows/check.yml`).
 - `package.json` — atalhos `npm start`, `npm run build`, `npm run monitor` e `npm run check`.
 
@@ -18,9 +18,9 @@ node -v
 ```
 
 ## 2. Arrancar
-Copia a pasta para o Lenovo (por exemplo para `~/dispensa-online`) e:
+Copia a pasta para o Lenovo (por exemplo para `~/AFA_Dispensa_Royale`) e:
 ```bash
-cd ~/dispensa-online
+cd ~/AFA_Dispensa_Royale
 node server/server.js        # ou: npm start
 ```
 Aparece algo como `http://192.168.1.50:8080/`. É esse o endereço que os outros abrem no navegador
@@ -37,7 +37,7 @@ sudo ufw allow 8080/tcp
 - `http://<ip>:8080/status.json` — o mesmo em JSON (CPU/RAM/temp/rede/lag, salas, abates/mortes/assistências, anfitrião ⚑, piloto ✈, timer FFA, uptime).
 - **Monitor no terminal** (no Lenovo, com o servidor manual ou via systemd):
   ```bash
-  dispensa monitor                # atalho (também: dispensa logs · restart · estado) · ou deploy/monitor
+  AFA_Dispensa_Royale monitor                # atalho (também: AFA_Dispensa_Royale logs · restart · estado) · ou deploy/monitor
   ```
   Barras de CPU/RAM/temperatura/rede/lag (verde <60 %, amarelo 60–85 %, vermelho >85 %), salas e jogadores ao vivo e as últimas linhas de `logs/server.log`. Ctrl+C sai.
 - No próprio Lenovo, abre `http://localhost:8080/` e carrega em **ASSISTIR**: a câmara segue os jogadores
@@ -52,7 +52,7 @@ sudo ufw allow 8080/tcp
   - `GOOGLE_CLIENT_ID`: ID de cliente OAuth (tipo *Aplicação Web*) da Google Cloud, com o endereço do jogo nas *origens JavaScript autorizadas*. O popup da Google só funciona em `https://` ou `localhost`.
   - `GMAIL_USER` e `GMAIL_APP_PASSWORD`: conta Gmail que envia os códigos e a *palavra-passe de app* dela (precisa da verificação em dois passos).
   - Contas com PIN ligam o email ou o Google em **Definições → Conta**. O código do email tem 6 dígitos, vale 10 min e 5 tentativas.
-- **Sem PIN nem código**: no servidor, `dispensa recuperar <nome>` mostra um código de uma utilização, válido 24 h. Confirma que é mesmo o dono antes de lho dares.
+- **Sem PIN nem código**: no servidor, `AFA_Dispensa_Royale recuperar <nome>` mostra um código de uma utilização, válido 24 h. Confirma que é mesmo o dono antes de lho dares.
 - **Definições → Conta**: mudar o PIN, pedir outro código, sair dos outros aparelhos. Uma sessão sem uso durante 90 dias expira.
 - Cinco PIN errados bloqueiam a entrada nessa conta por 1 min (depois 2, 4… até 60). O código de recuperação continua a funcionar durante o bloqueio.
 - Os IP dos jogadores só aparecem em `/status` aberto no próprio servidor. Cuida da pasta `data/`: tem as contas todas.
@@ -250,10 +250,10 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 ## Arrancar sozinho no arranque (opcional)
 Serviço de utilizador (sem sudo):
 ```bash
-mkdir -p ~/.config/systemd/user && cp deploy/dispensa.service ~/.config/systemd/user/
-systemctl --user daemon-reload && systemctl --user enable --now dispensa
-systemctl --user restart dispensa    # depois de atualizar ficheiros
-tail -f logs/server.log              # ou: journalctl --user -u dispensa -f
+mkdir -p ~/.config/systemd/user && cp deploy/AFA_Dispensa_Royale.service ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now AFA_Dispensa_Royale
+systemctl --user restart AFA_Dispensa_Royale    # depois de atualizar ficheiros
+tail -f logs/server.log              # ou: journalctl --user -u AFA_Dispensa_Royale -f
 ```
 
 ## Créditos e licença
@@ -281,7 +281,7 @@ Vê o [CONTRIBUTING.md](CONTRIBUTING.md): como correr o jogo no teu PC e enviar 
 ## Atualizar o servidor no Lenovo
 Depois de aceitares um Pull Request:
 ```bash
-cd ~/dispensa-online && ./deploy/update.sh
+cd ~/AFA_Dispensa_Royale && ./deploy/update.sh
 ```
 Se houver novidades reinicia o jogo, mas só com todas as salas vazias: com gente lá dentro avisa e não muda nada (código 3).
 `./deploy/update.sh agora` publica à força e desliga quem estiver a jogar: só para emergências.
@@ -291,7 +291,7 @@ O `src/build.js` grava a versão na página (`dr-build`) e o servidor anuncia-a 
 
 Só da primeira vez, ligar a pasta do Lenovo ao GitHub. Substitui os ficheiros do jogo pelos do repositório; os `logs/` ficam:
 ```bash
-cd ~/dispensa-online
+cd ~/AFA_Dispensa_Royale
 git init -b main
 git remote add origin ENDERECO_DO_REPO
 git fetch origin

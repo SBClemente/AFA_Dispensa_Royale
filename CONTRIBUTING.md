@@ -7,8 +7,8 @@ Precisas de [Git](https://git-scm.com/downloads) e [Node.js](https://nodejs.org)
 
 Copia o endereço do repositório em **Code → HTTPS** e:
 ```bash
-git clone ENDERECO_DO_REPO dispensa-royale
-cd dispensa-royale
+git clone ENDERECO_DO_REPO AFA_Dispensa_Royale
+cd AFA_Dispensa_Royale
 node server/server.js
 ```
 Abre http://localhost:8080. Para testar o online sozinho, abre duas janelas. Ctrl+C para o servidor.

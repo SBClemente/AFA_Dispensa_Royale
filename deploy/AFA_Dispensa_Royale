@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Atalho: AFA_Dispensa_Royale monitor | logs | restart | start | stop | estado | recuperar <nome>
+DIR="$HOME/AFA_Dispensa_Royale"
+case "${1:-monitor}" in
+  monitor)  exec "$DIR/deploy/monitor" "${@:2}" ;;
+  logs)     exec tail -f "$DIR/logs/server.log" ;;
+  restart|start|stop) systemctl --user "$1" AFA_Dispensa_Royale && systemctl --user is-active AFA_Dispensa_Royale ;;
+  recuperar) export PATH="$HOME/.local/node/bin:$PATH"; exec node "$DIR/server/recovery.js" "${@:2}" ;; # código de 24 h para quem perdeu a conta
+  estado|status) systemctl --user status AFA_Dispensa_Royale --no-pager ;;
+  *) echo "uso: AFA_Dispensa_Royale [monitor|logs|restart|start|stop|estado|recuperar <nome>]"; exit 1 ;;
+esac
