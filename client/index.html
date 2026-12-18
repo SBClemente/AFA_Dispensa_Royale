@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-IIGTwGFGBFTlWhtsPciH+5oGKMQ2Q7E67aWMVFKGhFk=' 'sha256-qzdh0ehOgOli5Mh9t/hHcLqVEK2RWaIUIXfu1sMcutU=' 'sha256-KlahGQbIgOigtygAJVzTT903wiEXxeU8TBlYOeAyEB8=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-IIGTwGFGBFTlWhtsPciH+5oGKMQ2Q7E67aWMVFKGhFk=' 'sha256-qzdh0ehOgOli5Mh9t/hHcLqVEK2RWaIUIXfu1sMcutU=' 'sha256-D1rUuJj29uGou00vhlsyAI91CELnSW/Sku3Pke4L+ow=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="865ac4eb4e15">
+<meta name="dr-build" content="9aee5cd4637e">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -55,6 +55,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #wheel .ws{position:absolute;width:27%;height:19%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid rgba(125,255,125,.35);border-radius:10px;background:rgba(0,0,0,.45);color:#dfe;font-size:clamp(10px,1.9vmin,14px);text-align:center;line-height:1.1;transition:transform .06s}
 #wheel .ws small{opacity:.75;font-size:.8em}#wheel .ws canvas{width:92%;height:auto;max-height:70%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#wheel .ws.wc{left:50%;top:50%;border-radius:50%;width:22%;height:22%}
 #wheel .ws.on{border-color:#ffd23a;background:rgba(255,210,58,.25);color:#fff;transform:translate(-50%,-50%) scale(1.12)}#wheel .ws.cur b{color:#7dff7d}#wheel .ws.eq{border-color:rgba(125,255,125,.85)}#wheel .ws.off{opacity:.35}
+#wheel .ws:empty{display:none}#wheel .ws small+small{color:#ffd23a;opacity:1}#wheel .wh{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:12px;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px}
 #whlCfg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:460px}#whlCfg label{display:flex;flex-direction:column;font-size:12px;opacity:.9}#whlCfg select{margin-top:2px}
 #buyMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow:auto;background:rgba(12,16,12,.9);border:2px solid #7dff7d;border-radius:8px;padding:10px 14px;pointer-events:auto;z-index:20;color:#fff}
 #buyMenu header{display:flex;justify-content:space-between;align-items:baseline;font-weight:bold;color:#7dff7d;margin-bottom:4px}#buyMenu header b{font-size:20px}
@@ -141,7 +142,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 .ov button{font:bold 20px "Courier New",monospace;padding:12px 34px;border:3px solid #fff;background:#c0281e;color:#fff;
   cursor:pointer;letter-spacing:2px;box-shadow:4px 4px 0 #000}
 .ov button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
-#ovQuit{z-index:40;background:rgba(0,0,0,.6)}#ovQuit>div{padding:18px 22px;border:2px solid #fff;border-radius:8px;background:#141a14;max-width:92vw}#ovQuit h2{font-size:20px;margin-bottom:14px}#ovQuit button{font-size:16px;padding:10px 20px}#btnQuitNo#btnQuitNo{background:#2b3a26}
+#ovQuit,#ovOut{z-index:40;background:rgba(0,0,0,.6)}#ovQuit>div,#ovOut>div{padding:18px 22px;border:2px solid #fff;border-radius:8px;background:#141a14;max-width:92vw}#ovQuit h2,#ovOut h2{font-size:20px;margin-bottom:14px}#ovQuit button,#ovOut button{font-size:16px;padding:10px 20px}#btnOutNo#btnOutNo,#btnQuitNo#btnQuitNo{background:#2b3a26}
 #ovWin h1{animation:pulse .6s steps(2) infinite}
 @keyframes pulse{50%{color:#fff}}
 #touch{position:fixed;inset:0;pointer-events:none}
@@ -403,8 +404,9 @@ html,body{overscroll-behavior:none}
 #btnShield,#btnUp{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
 #btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
 #btnProne{right:266px;bottom:18px;width:56px;height:56px;background:rgba(150,110,220,.5);font-size:10px}
+#btnNade{right:122px;bottom:96px;width:64px;height:64px;background:rgba(120,130,70,.6);font-size:11px}#touch.fly #btnNade{display:none}
 #btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
-#btnScope,#btnReload{right:36px;bottom:146px;width:58px;height:58px}
+#btnScope{right:36px;bottom:146px;width:58px;height:58px}#btnReload{right:114px;bottom:170px;width:54px;height:54px;font-size:9px}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
 #btnWpn{right:198px;bottom:218px;width:52px;height:52px;font-size:10px}
 #touch.fly #btnKnife,#touch.fly #btnWpn,#touch.fly #btnReload{display:none}
@@ -559,6 +561,7 @@ html,body{overscroll-behavior:none}
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnKnife" class="tbtn">FACA</div>
   <div id="btnWpn" class="tbtn">ARMA ⇄</div>
+  <div id="btnNade" class="tbtn" hidden>HE</div>
   <div id="btnReload" class="tbtn">RECAR&shy;REGAR</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnGear" class="tbtn">TREM ▲</div>
@@ -698,6 +701,7 @@ html,body{overscroll-behavior:none}
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
   <article><h3>Alunos contra Comando e peso das armas · 18/12</h3><ul><li>As equipas chamam-se agora <b>ALUNOS</b> (azul) e <b>COMANDO</b> (vermelho) em todos os modos por equipas.</li><li><b>Competitivo</b>: sem medkits nem aeronaves.</li><li><b>O peso conta</b>: com a faca ou a espada andas à velocidade normal, com arma leve a 92% e com arma pesada a 82%.</li><li>A <b>CZ Scorpion</b> passou a arma <b>leve</b> (podes levá-la com uma espingarda), com mais recuo e menos alcance; no competitivo custa $1300.</li><li><b>CZ 75</b>: mais dano (24) e já aparece na roda do Alt no competitivo.</li></ul></article>
   <article><h3>Bots mais parecidos contigo · 18/12</h3><ul><li>O teu <b>_Bot</b> passa a copiar também os <b>saltos</b>, como <b>viras a mira</b>, a <b>faca</b>, se <b>trocas de arma</b>, se <b>fechas o abate ou ficas na assistência</b> a <b>que distância matas</b>, se lutas <b>parado ou de lado</b>, se te <b>baixas</b> e se te <b>desvias</b> quando te apontam.</li><li>Precisa de algumas rondas tuas para apanhar os hábitos novos.</li></ul></article>
+  <article><h3>Mais jogadores, mais XP · roda de compras · 18/12</h3><ul><li><b>Bónus de sala</b>: com 3 ou 4 pessoas a jogar ganhas 1,2x de XP, com 5 ganhas 1,4x e com 6 ou mais 1,5x. Bots e quem está parado não contam.</li><li><b>Roda de compras</b> no competitivo: PC <b>Alt</b>, comando <b>LB/L1</b>, telemóvel <b>segurar o botão da arma</b>. No comando, correr passa a ser só no <b>L3</b>.</li><li><b>Granadas</b> também no comando (cruz ↓) e no telemóvel (botão próprio).</li><li>O botão ⏻ pergunta antes de terminar a sessão.</li></ul></article>
   <article><h3>Menu novo · 18/12</h3><ul><li>Tudo em abas no topo: <b>Jogar, Arsenal, Cases, Postos, Records e Jogadores</b>.</li><li>Para jogar escolhes o <b>modo</b>, depois o <b>mapa</b>, e carregas em <b>ENTRAR</b>.</li><li><b>Records</b>: Hall of Fame com os melhores K/D, abates, vitórias e rondas. <b>Postos</b>: patente de carreira, que conta em todos os modos.</li></ul></article>
   <article><h3>Bots que jogam como vocês · 18/12</h3><ul><li>Cada conta tem agora um clone, o <b>Nome_Bot</b>: aponta, reage, mexe-se, baixa-se e passa pelos mesmos sítios que o jogador, com a farda dele.</li><li>No <b>DEATHMATCH</b> escolhes o bot de <b>cada lugar</b>: a tua dupla e os adversários. Também há bots no <b>FREE FOR ALL</b> e no <b>RAID</b>.</li><li>O jogo aprende o teu estilo ronda a ronda (Rushador, ADAD Duelista, Sniper Deitado…). Até às 3 rondas o clone aparece «Em calibração».</li><li>Raids com um bot escolhido não contam para os recordes e o Free For All com bots não conta para os postos.</li></ul></article>
   <article><h3>Bomba nuclear: cutscene, mapa destruído e regra dos 80% · 18/12</h3><ul><li>Quando a <b>BOMBA NUCLEAR</b> rebenta há uma <b>cutscene</b> igual para todos: a câmara sobe, vês o clarão, o cogumelo e a onda de choque. Durante ela ninguém se mexe.</li><li>Só <b>acaba a partida</b> se já tiver passado <b>80% do tempo</b> (no Gun Race: quando o líder vai em 80% dos níveis).</li><li>Antes disso mata os adversários, os abates contam, e o jogo <b>continua no mapa destruído</b>: céu laranja, móveis carbonizados, fogos e cinza a cair, até ao fim da partida.</li></ul></article>
@@ -774,11 +778,12 @@ html,body{overscroll-behavior:none}
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Voz <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1 id="winTitle">DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><small id="bxTxt" hidden></small><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="ovPick" class="ov" hidden><h1>ESCOLHE A AERONAVE</h1><div id="pickGrid"></div><p id="pickT"></p></div>
 <div id="revTxt" hidden></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="ovQuit" class="ov" role="dialog" aria-modal="true" aria-labelledby="quitT" hidden><div><h2 id="quitT">Sair da partida?</h2><div class="row"><button id="btnQuitYes">Confirmar</button><button id="btnQuitNo">Cancelar</button></div></div></div>
+<div id="ovOut" class="ov" role="dialog" aria-modal="true" aria-labelledby="outT" hidden><div><h2 id="outT">Terminar sessão?</h2><div class="row"><button id="btnOutYes">Confirmar</button><button id="btnOutNo">Cancelar</button></div></div></div>
 <div id="ovErr" class="ov" hidden><h1>ERRO</h1><p id="errTxt"></p></div>
 
 <!-- Three.js r149 (MIT, (c) 2010-2023 Three.js Authors) embutido: verificado contra o SRI sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R -->
@@ -5622,7 +5627,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { if (!NET.on) { lightSet(true, true); LIGHT.next = 0; P.fl = P.nv = false; mkReset((Math.random() * 1e9) | 0); } resetWorld(); P.awpN = 0; resetPlayer(); P.kills = 0; if (P.awp) dropAWP(); } // offline: medkits noutros sítios a cada ronda
-function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovBots', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit', 'ovKeys']) $(id).hidden = true; KB.open = false; AIR.open = false; }
+function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovBots', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit', 'ovOut', 'ovKeys']) $(id).hidden = true; KB.open = false; AIR.open = false; }
 function startPlay() {
   if (!WHL.warm) setTimeout(() => { if (state === 'play') whlWarm(); }, 800); // miniaturas da roda de armas
   SFX.init(); hideOverlays(); musicStop();
@@ -5704,6 +5709,17 @@ $('btnQuitYes').addEventListener('click', () => { ovQuit.hidden = true; quitToMe
 $('btnQuitNo').addEventListener('click', () => { ovQuit.hidden = true; });
 addEventListener('keydown', (e) => { // com a pergunta aberta o jogo não ouve teclas; Esc = cancelar
   if (ovQuit.hidden) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); ovQuit.hidden = true; }
+}, true);
+// ⏻ do topo do menu: "Terminar sessão?" antes de sair da conta (Enter carrega no botão marcado, Esc cancela, setas/Tab mudam)
+const ovOut = $('ovOut');
+function outAsk() { ovOut.hidden = false; $('btnOutNo').focus(); }
+function outEnd() { ovOut.hidden = true; $('btnLogout').focus(); }
+$('btnOutYes').addEventListener('click', () => { outEnd(); netRaw({ t: 'logout', token: ACC.saved ? ACC.saved.token : '' }); });
+$('btnOutNo').addEventListener('click', outEnd);
+addEventListener('keydown', (e) => {
+  if (ovOut.hidden) return; e.stopImmediatePropagation();
+  if (e.code === 'Escape') { e.preventDefault(); outEnd(); }
+  else if (e.code === 'Tab' || e.code.startsWith('Arrow')) { e.preventDefault(); $(document.activeElement === $('btnOutYes') ? 'btnOutNo' : 'btnOutYes').focus(); }
 }, true);
 // AFK: 90 s sem teclado, rato ou toque a meio de uma partida -> aviso e volta ao menu (quem só está a ver não conta)
 const IDLE = { at: performance.now(), el: null, n: 0 }, IDLE_S = 90, IDLE_WARN = 15;
@@ -10396,7 +10412,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat || e.target && e.target.tagName === 'INPUT') return;
   if (e.code === 'Digit3' || e.code === 'Numpad3') slotKey(2); else if (e.code === 'Digit1' || e.code === 'Numpad1') slotKey(0); else if (e.code === 'Digit2' || e.code === 'Numpad2') slotKey(1); else if (false) armCycle(1);
 });
-$('btnKnife').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); if (isGun()) setSlot(!P.knife); else slotGo(curSlot() === 2 ? 0 : 2); }, { passive: false });
+$('btnKnife').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); if (isGun()) setSlot(!P.knife); else slotGo(curSlot() !== 2 ? 2 : slotFull(0) ? 0 : 1); }, { passive: false });
 function knifeAttack() {
   P.fireCd = KNIFE.rate; P.kA = 1; P.inv = 0; DNA.stab = elapsed;
   SFX.noise(0.1, 0.22, 1400); SFX.tone('triangle', 900, 300, 0.08, 0.05);
@@ -10745,6 +10761,7 @@ function slotGo(i) { // pega na arma do lugar i; devolve false se ela já estava
   if (!P.knife && (P.awp ? false : P.wpn === id)) return false;
   armEquip(id); armFeed(); return true;
 }
+const slotFull = (i) => !!ARM.slots[i] || (i === 0 && P.awpN > 0);
 function slotKey(i) { if (isGun()) { setSlot(i === 2); return; } if (!slotGo(i) && i < 2 && !P.awp) armReload(); } // na mão: recarrega
 function slotSet(id) { // esta arma passa a ocupar o seu lugar e vai para a mão
   if (id === 'awp') { if (P.awpN > 0 && !P.awp) { armEquip('awp'); armFeed(); } return; }
@@ -10755,7 +10772,8 @@ function slotSet(id) { // esta arma passa a ocupar o seu lugar e vai para a mão
 }
 function armCycle(dir) { // roda do rato / botão do telemóvel: lugar seguinte
   if (state !== 'play' || P.inPlane || P.chute || isGun()) return;
-  slotGo((curSlot() + dir + 3) % 3);
+  let i = (curSlot() + dir + 3) % 3; if (!slotFull(i)) i = (i + dir + 3) % 3; // competitivo sem pesada: salta o lugar vazio
+  slotGo(i);
 }
 function armFeed() {
   const W = WPN[P.wpn], q = IS_TOUCH_ACTIVE ? 'MIRA' : 'botão direito';
@@ -10835,6 +10853,7 @@ const whlEl = $('wheel');
 function whlName(id) { return id === 'knife' ? 'FACA' : id === 'awp' ? 'AWP' : id && WPN[id] ? WPN[id].name : '—'; }
 function whlCan() { return state === 'play' && !P.inPlane && !P.chute && P.hp > 0 && !MENU.open && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying'); }
 function whlHas(id) { // a arma está disponível agora? (AWP só com balas; no gun race só a faca)
+  if (WHL.buy) return whlBuyOk(id);
   if (!id) return false; if (id === 'knife') return !(isGun() && RACE[GR.me] === 'knife');
   if (isGun()) return false; if (compOn()) return id === 'awp' ? P.awpN > 0 : ARM.slots.includes(id); // competitivo: só o que compraste
   return id === 'awp' ? P.awpN > 0 : PICK_IDS.includes(id);
@@ -10863,13 +10882,13 @@ function whlWarm() { if (WHL.warm) return; WHL.warm = true; const cv = el('canva
 function whlPaint() { WHL.els.forEach((d, i) => { const id = WHL.V[i]; d.className = 'ws' + (i === 8 ? ' wc' : '') + (i === WHL.sel ? ' on' : '') + (whlHas(id) ? '' : ' off') + (whlCur(id) ? ' cur' : '') + (id && id !== 'awp' && ARM.slots[slotOf(id)] === id ? ' eq' : ''); }); }
 function whlOpen() {
   if (WHL.open || !whlCan()) return;
-  WHL.open = true; WHL.x = WHL.y = 0; WHL.sel = 8; input.fire = false; whlBuild(); whlPaint(); whlEl.hidden = false; SFX.tone('triangle', 520, 640, 0.04, 0.04);
+  WHL.open = true; WHL.x = WHL.y = 0; WHL.sel = 8; input.fire = false; WHL.own = WHL.L; WHL.pg = 0; WHL.buy = compCanBuy(); whlShow(); whlEl.hidden = false; SFX.tone('triangle', 520, 640, 0.04, 0.04);
 }
-function whlClose(pick) {
+function whlShut(pick) { // usa whlClose
   if (!WHL.open) return; WHL.open = false; whlEl.hidden = true;
   if (pick && whlCan()) whlPick(WHL.V[WHL.sel]);
 }
-function whlPick(id) { if (whlHas(id)) slotSet(id); } // ocupa o seu lugar (pesada, leve ou corpo a corpo) e vai para a mão
+function whlPick(id) { if (WHL.buy) { if (whlBuyOk(id)) compBuy(id); else if (id) SFX.tone('square', 200, 140, 0.12, 0.03); return; } if (whlHas(id)) slotSet(id); } // ocupa o seu lugar (pesada, leve ou corpo a corpo) e vai para a mão
 function whlMove(dx, dy) { // o vetor desde o centro, limitado: basta mexer um pouco na direção certa
   WHL.x += dx; WHL.y += dy; const L = Math.hypot(WHL.x, WHL.y), M = 90;
   if (L > M) { WHL.x *= M / L; WHL.y *= M / L; }
@@ -10883,6 +10902,46 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => { if (e.code === 'AltLeft') { e.preventDefault(); whlClose(true); } });
 addEventListener('mousedown', (e) => { if (WHL.open) { e.preventDefault(); e.stopImmediatePropagation(); whlClose(true); } }, true); // clique confirma (e não dispara)
 addEventListener('blur', () => whlClose(false));
+// ---- roda de COMPRAS (competitivo, enquanto se pode comprar): a mesma roda mostra preços; duas páginas (armas e equipamento) ----
+// PC: Alt (roda do rato muda de página) · comando: LB/L1 · telemóvel: segurar o botão da arma (outro dedo muda de página).
+const WHL_BUY = [['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'evo', 'cz', 'usp', ''], ['kev', 'kevh', 'he', 'fl', 'sm', 'glock', 'c96', '', '']];
+const GEAR_ICO = { kev: '🦺', kevh: '🪖', he: '💣', fl: '✨', sm: '💨' };
+function whlOpenBy(by) { if (WHL.open) return; WHL.by = by; whlOpen(); if (!WHL.open) WHL.by = ''; } // 'pad' ou 'touch'; com o teclado fica vazio
+function whlClose(pick) { if (!WHL.open) return; whlShut(pick); WHL.L = WHL.own; WHL.buy = false; WHL.by = ''; } // a disposição do jogador volta
+function whlShow() { if (WHL.buy) whlBuyBuild(); else whlBuild(); whlEl.appendChild(el('small', 'wh', whlHint())); whlPaint(); }
+function whlHint() {
+  const pg = WHL.buy ? (WHL.pg ? 'armas' : 'equipamento') : '';
+  if (WHL.by === 'pad') { const n = padNames(); return n.a + (pg ? ' comprar · ' : ' escolher · ') + n.b + ' fechar' + (pg ? ' · ' + n.rb + ' ' + pg : ''); }
+  if (WHL.by === 'touch') return 'arrasta e larga para ' + (pg ? 'comprar · toca com outro dedo: ' + pg : 'escolher');
+  return pg ? 'larga para comprar · roda do rato: ' + pg : 'larga para escolher';
+}
+function whlHave(id) { return id === 'kev' ? COMP.arm >= 1 : id === 'kevh' ? COMP.arm >= 2 : COMP_NADE[id] ? (COMP.cn[id] | 0) >= COMP_NADE[id] : ARM.slots.includes(id); }
+function whlBuyOk(id) { return !!id && (WPN[id] && whlHave(id) ? true : !whlHave(id) && COMP.money >= it2cost(id)); } // arma que já tens: pega nela
+function whlBuyBuild() {
+  whlEl.textContent = ''; WHL.L = WHL.V = WHL_BUY[WHL.pg];
+  WHL.els = WHL.L.map((id, i) => {
+    const d = el('div', 'ws');
+    if (i === 8) d.append(el('b', '', '$' + COMP.money), el('small', '', (WHL.pg + 1) + '/2'));
+    else if (id) {
+      const cv = el('canvas'); if (WPN[id]) { cv.width = 132; cv.height = 66; whlThumb(id, cv); }
+      d.append(WPN[id] ? cv : el('b', '', GEAR_ICO[id]), el('small', '', compName(id)), el('small', '', whlHave(id) ? 'TENS' : '$' + it2cost(id)));
+    }
+    if (i < 8) { const a = i * Math.PI / 4; d.style.left = (50 + Math.sin(a) * 37).toFixed(2) + '%'; d.style.top = (50 - Math.cos(a) * 37).toFixed(2) + '%'; }
+    whlEl.appendChild(d); return d;
+  });
+}
+function whlFlip() { if (!WHL.open || !WHL.buy) return; WHL.pg = 1 - WHL.pg; WHL.sel = 8; WHL.x = WHL.y = 0; whlShow(); SFX.tone('square', 700, 900, 0.02, 0.03); }
+function whlTick() { // acabou o tempo de compra, morreste, pausa…: a roda fecha sem comprar
+  if (WHL.open && (!whlCan() || (WHL.buy && !compCanBuy()) || !$('ovPause').hidden)) whlClose(false);
+}
+function whlStick(x, y) { // analógico: só conta bem empurrado, e a fatia só muda depois de passar um pouco a fronteira (não treme)
+  if (Math.hypot(x, y) < 0.5) return;
+  const a = Math.atan2(x, -y) / (Math.PI / 4), s = ((Math.round(a) % 8) + 8) % 8;
+  if (s === WHL.sel) return;
+  if (WHL.sel < 8) { const d = Math.abs(((a - WHL.sel) % 8 + 12) % 8 - 4); if (d < 0.65) return; }
+  WHL.sel = s; whlPaint(); SFX.tone('square', 900, 900, 0.015, 0.025);
+}
+addEventListener('wheel', (e) => { if (!WHL.open) return; e.stopImmediatePropagation(); if (Math.abs(e.deltaY) > 1 && performance.now() - ARM.wheelT > 200) { ARM.wheelT = performance.now(); whlFlip(); } }, { passive: true, capture: true });
 function whlCfg() { // Teclas e comando: uma grelha 3×3 com o que fica em cada direção
   const box = $('whlCfg'); if (!box) return; box.textContent = '';
   const opts = [['', '— vazio —'], ['knife', 'Faca'], ['awp', 'AWP (quando a tiveres)'], ...PICK_IDS.map((id) => [id, WPN[id].name])];
@@ -10908,7 +10967,17 @@ addEventListener('keydown', (e) => { // com o menu aberto, os números escolhem 
   else if (e.code === 'Escape') menuClose();
 }, true);
 { const b = document.getElementById('btnMBuy'); if (b) b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); menuToggle(); }, { passive: false }); }
-{ const b = document.getElementById('btnWpn'); if (b) b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); armCycle(1); }, { passive: false }); }
+function tapHold(id, tap, hold, up, drag) { // telemóvel: toque curto = tap; segurar = hold (e up ao largar)
+  const b = document.getElementById(id); if (!b) return; let T = 0, tid = null, on = false, x = 0, y = 0;
+  const at = (e) => [...e.changedTouches].find((t) => t.identifier === tid);
+  b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); if (tid !== null) return; const t = e.changedTouches[0]; tid = t.identifier; x = t.clientX; y = t.clientY; on = false; T = setTimeout(() => { on = true; hold(); }, 260); }, { passive: false });
+  b.addEventListener('touchmove', (e) => { e.preventDefault(); e.stopPropagation(); const t = at(e); if (!t) return; if (on && drag) drag(t.clientX - x, t.clientY - y); if (on) { x = t.clientX; y = t.clientY; } }, { passive: false });
+  const end = (e) => { if (!at(e)) return; clearTimeout(T); tid = null; e.stopPropagation(); const ok = e.type === 'touchend'; if (on) { if (up) up(ok); } else if (ok) tap(); on = false; };
+  b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
+}
+tapHold('btnWpn', () => armCycle(1), () => whlOpenBy('touch'), (ok) => whlClose(ok), whlMove); // toque: arma seguinte · segurar: roda
+tapHold('btnNade', nadeThrow, nadeKey); // toque: atira · segurar: escolhe outra
+document.addEventListener('touchstart', (e) => { if (WHL.open && WHL.by === 'touch' && !(e.target && e.target.id === 'btnWpn')) { e.preventDefault(); e.stopImmediatePropagation(); whlFlip(); } }, { passive: false, capture: true });
 { const b = document.getElementById('btnReload'); if (b) b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); armReload(); }, { passive: false }); }
 function armReload() { // devolve true se a arma na mão tem carregador (mesmo cheio ou já a recarregar): aí o R não ergue o escudo
   const W = WPN[P.wpn];
@@ -11093,7 +11162,7 @@ function grHud() {
     (who && top >= 0 ? '  |  ' + (top > me ? '1.º ' : 'atrás de ti: ') + who + ' (' + (top + 1) + ')' : '');
   e.className = last ? 'knife' : '';
 }
-const HEAT_TXT = heatTxt.textContent;
+const HEAT_TXT = heatTxt.textContent, nadeBtn = $('btnNade');
 function armTick(dt) {
   if (!input.fire) P.semi = false;
   if (state === 'play' && !P.inPlane) { // AWP na mão = P.wpn 'awp'; sem balas volta à outra arma
@@ -11101,6 +11170,7 @@ function armTick(dt) {
     else if (!P.awp && P.wpn === 'awp') { if (P.awpN > 0) { P.awp = true; P.overheat = false; P.heat = 0; P.fireCd = Math.max(P.fireCd, 0.4); setScope(0); } else P.wpn = armList()[0] || 'usp'; }
   }
   if (MENU.open && !menuCan()) menuClose();
+  if (IS_TOUCH_ACTIVE) { const n = compOn() && COMP.cn.he + COMP.cn.fl + COMP.cn.sm > 0; uiHide(nadeBtn, !n); if (n) uiTxt(nadeBtn, '💣 ' + NADE_TXT[COMP.nade]); }
   if (isGun() && RACE[GR.me] === 'knife' && !P.knife && !P.shield && state === 'play' && !P.inPlane) P.knife = true; // a faca volta depois de baixar o escudo
   if (P.pump > 0 && (P.pump -= dt) <= 0 && P.wpn === 'nova' && state === 'play') SFX.arm('pump', 1); // caçadeira: clac-clac da bomba
   if (P.rl > 0 && (P.rl -= dt) <= 0) { P.rl = 0; const W = WPN[P.rlW]; if (W && W.mag && P.rlW === P.wpn) { P.ammo[P.rlW] = W.mag; SFX.arm('rack', 1); } }
@@ -11114,7 +11184,7 @@ function armTick(dt) {
     : ok ? W.name + (W.mag ? '  ' + (P.ammo[P.wpn] | 0) + '/' + W.mag : '') + (IS_TOUCH_ACTIVE ? '' : (W.mag ? '  · R recarrega' : '') + (W.zoom ? '  · btn dir. mira' : '') + (isGun() ? '' : '  · ' + SLOT_N[curSlot()].toLowerCase())) : '';
   if (t !== ARM.hud) { ARM.hud = t; wpnTxtEl.textContent = t; wpnTxtEl.hidden = !t; }
   if (btnWpnEl) uiCss(btnWpnEl, 'display', IS_TOUCH_ACTIVE && !P.inPlane && !isGun() ? '' : 'none');
-  if (btnReloadEl) uiCss(btnReloadEl, 'display', IS_TOUCH_ACTIVE && gun ? '' : 'none');
+  if (btnReloadEl) uiCss(btnReloadEl, 'display', IS_TOUCH_ACTIVE && gun ? 'flex' : 'none');
   if (btnBuyEl) btnBuyEl.hidden = !(IS_TOUCH_ACTIVE && pickOn());
 }
 const heatEl = $('heat'), wpnTxtEl = $('wpnTxt'), btnWpnEl = $('btnWpn'), btnReloadEl = $('btnReload'), btnBuyEl = $('btnMBuy');
@@ -11609,14 +11679,14 @@ function compCr(m) { // fase nova de uma ronda
   tdmHud(); ffaClock(); updateHUD();
 }
 function menuCloseIf() { if (MENU.open && isComp() && !compCanBuy()) menuClose(); }
-function compMoney(m) { COMP.money = Math.max(0, m.v | 0); const d = m.d | 0; if (d > 0 && isComp()) addFeed('💵 +$' + d + ' · tens $' + COMP.money); if (MENU.open) menuFill(); tdmHud(); }
+function compMoney(m) { COMP.money = Math.max(0, m.v | 0); const d = m.d | 0; if (d > 0 && isComp()) addFeed('💵 +$' + d + ' · tens $' + COMP.money); if (MENU.open) menuFill(); if (WHL.buy) whlShow(); tdmHud(); }
 function compBought(m) {
   const it = String(m.it || ''); COMP.money = Math.max(0, m.v | 0);
   if (m.no) { addFeed('🛒 ' + cleanTxt(m.no, 40)); SFX.tone('square', 200, 140, 0.12, 0.03); if (MENU.open) menuFill(); return; }
   if (it === 'kev') COMP.arm = 1; else if (it === 'kevh') COMP.arm = 2;
   else if (COMP_NADE[it]) { COMP.cn[it] = (COMP.cn[it] | 0) + 1; COMP.nade = it; }
   else if (WPN[it]) slotSet(it);
-  addFeed('🛒 ' + compName(it) + ' · sobram $' + COMP.money); SFX.swap(); if (MENU.open) menuFill(); tdmHud();
+  addFeed('🛒 ' + compName(it) + ' · sobram $' + COMP.money); SFX.swap(); if (MENU.open) menuFill(); if (WHL.buy) whlShow(); tdmHud();
 }
 const compName = (it) => (WPN[it] ? WPN[it].name : (COMP_GEAR.find((g) => g[0] === it) || ['', it])[1]);
 function compBuy(it) { // pede ao servidor (o dinheiro é dele)
@@ -12783,6 +12853,10 @@ function netOn(m) {
     case 'feats': renderFeats(m); break;
     case 'hall': drawHall(m); break;
     case 'prof': renderProf(m); break;
+    case 'roomBx': { // bónus de sala: no quadro final (e num aviso no RAID, que não tem quadro)
+      const x = Math.max(1, Math.min(1.5, +m.x || 1)), t = 'Bónus de sala: ' + String(x).replace('.', ',') + 'x (' + (m.n | 0) + ' jogadores)' + (m.xp > 0 ? ' · +' + (m.xp | 0) + ' XP' : '');
+      $('bxTxt').textContent = t; $('bxTxt').hidden = x <= 1; if (x > 1 && !isFFA()) toast(t); break;
+    }
     case 'coopRec': coopRec(m); break;
     case 'rank': onRank(m); break;
     case 'board': if (TABB.on) fillBoard($('tabBody'), Array.isArray(m.board) ? m.board : []); break;
@@ -13611,7 +13685,7 @@ function acctInit() {
   pin.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   ni.addEventListener('keydown', (e) => { if (e.key === 'Enter') (ACC.rec ? $('recIn') : pin).focus(); });
   $('btnLogin').addEventListener('click', go); $('tabLogin').addEventListener('click', () => gateMode(false)); $('tabNew').addEventListener('click', () => gateMode(true));
-  $('btnLogout').addEventListener('click', () => netRaw({ t: 'logout', token: ACC.saved ? ACC.saved.token : '' }));
+  $('btnLogout').addEventListener('click', outAsk);
   $('btnLb').addEventListener('click', openLb); $('btnWard').addEventListener('click', openWard);
   $('btnFeats').addEventListener('click', () => netRaw({ t: 'feats' })); $('btnDev').addEventListener('click', () => { $('ovDev').hidden = false; });
   for (const b of document.querySelectorAll('.xclose')) b.addEventListener('click', () => { b.parentElement.hidden = true; });
@@ -13687,7 +13761,7 @@ function menuTab(p) {
   if (p === 'Ars') drawArs(); else if (p === 'Cases') drawCases(); else if (p === 'Ranks') drawXp(true); else if (p === 'Rec') netRaw({ t: 'hall' }); else if (p === 'Users') { USERS.sig = ''; renderUsers(); }
 }
 // patente de carreira: XP das estatísticas que a conta já tem (todos os modos, nunca desce). Nomes e divisas dos postos; 10 XP por cada ponto da tabela deles
-const XP = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50 }, XP_K = 10;
+const XP = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50, bonusXp: 1 }, XP_K = 10;
 const xpOf = (s) => { let n = 0; for (const k in XP) n += XP[k] * Math.max(0, +s[k] || 0); return Math.round(n); };
 const xpSeen = (v) => { const k = 'dr_xp_' + (ACC.me ? ACC.me.name.toLowerCase() : ''); try { if (v !== undefined) localStorage.setItem(k, v); return +(localStorage.getItem(k) || 0); } catch (e) { return 99; } };
 function menuDots() { // pontos discretos: caixas por abrir, patente nova por ver (Jogadores: em renderUsers)
@@ -13699,7 +13773,7 @@ function drawXp(seen) {
   const s = ACC.me.stats, xp = xpOf(s), i = RANKS.of(xp / XP_K), c = RANKS.LIST[i], nx = RANKS.LIST[i + 1], a = c.min * XP_K, b = nx && nx.min * XP_K;
   const M = $('xpMe'), t = el('div', 't'), bar = el('div', 'rkbar'), f = el('i'); M.textContent = ''; f.style.width = (nx ? Math.round(100 * (xp - a) / (b - a)) : 100) + '%'; bar.appendChild(f);
   t.append(el('b', '', c.name), bar, el('span', '', nf(xp) + ' XP' + (nx ? ' · faltam ' + nf(b - xp) + ' para ' + nx.name : ' · chegaste ao topo'))); M.append(RANKS.canvas(i, 46), t);
-  $('xpRule').textContent = [['Abate', 'totalKills'], ['assistência', 'totalAssists'], ['ronda', 'roundsPlayed'], ['vitória', 'wins']].map(([n, k]) => n + ' ' + XP[k] + ' XP (tens ' + nf(s[k]) + ')').join(' · ');
+  $('xpRule').textContent = [['Abate', 'totalKills'], ['assistência', 'totalAssists'], ['ronda', 'roundsPlayed'], ['vitória', 'wins']].map(([n, k]) => n + ' ' + XP[k] + ' XP (tens ' + nf(s[k]) + ')').join(' · ') + ' · bónus de sala: 1,2x a 1,5x com 3 ou mais jogadores (tens ' + nf(s.bonusXp || 0) + ' XP)';
   const L = $('xpList'); L.textContent = '';
   RANKS.LIST.forEach((r, k) => { const d = el('div', k === i ? 'on' : k < i ? 'got' : ''), x = el('span', '', r.name); x.appendChild(el('small', '', nf(r.min * XP_K) + ' XP')); d.append(RANKS.canvas(k, 18), x); L.appendChild(d); });
   const K = $('rkCard'); K.textContent = ''; K.appendChild(rankBox(myRp())); if (seen) { xpSeen(i); menuDots(); }
@@ -14041,7 +14115,7 @@ function updateSpec(dt) {
 // exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
 // Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
 // 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
-const PAD = { i: -1, on: false, ps: false, prev: [], rprev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [] };
+const PAD = { i: -1, on: false, ps: false, prev: [], rprev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [], lookT: 0, nadeT: 0 };
 try { PAD.aim = localStorage.getItem('dr_padaim') !== '0'; } catch (e) { /* ignora */ }
 const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
 function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
@@ -14078,7 +14152,7 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
       + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n' + n.dl + ' bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
-  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar › deitar › de pé · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : ' ou ' + n.dd + ' deitar') + '\n' + n.lb + ' ou ' + n.ls + ' correr\n'
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar › deitar › de pé · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : compOn() ? ' deitar' : ' ou ' + n.dd + ' deitar') + '\n' + n.ls + ' correr · ' + (isGun() ? '' : n.lb + ' (segurar) ' + (compCanBuy() ? 'roda de COMPRAS' : 'roda de armas')) + '\n' + (compOn() ? n.dd + ' granada (segurar: trocar)\n' : '')
     + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
     + (isGun() ? '' : n.dr + ' trocar de arma · ' + n.dl + ' menu de armas\n')
     + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + (isComp() ? ' lanterna\n' : ' lanterna ou avião (perto dele)\n') + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
@@ -14099,9 +14173,9 @@ function padSeen() { for (const o of PAD.opts) o.hidden = false; for (const b of
 // ---- ecrã "Teclas e comando" (Definições e Pausa): cada jogador escolhe as suas teclas e os botões do comando ----
 const KB_PAD = [ // botão lógico (o que o jogo usa) -> o que faz
   'Saltar · avião: subir', 'Agachar · avião: descer', 'Lanterna / entrar e sair do avião', 'Arma ou faca · avião: flares',
-  'Correr · avião: pós-combustão', 'Recarregar · avião: trem', 'Mira · avião: arma secundária', 'Disparar',
+  'Roda de armas e compras (segurar) · avião: pós-combustão', 'Recarregar · avião: trem', 'Mira · avião: arma secundária', 'Disparar',
   'Quadro de pontos', 'Pausa', 'Correr (premir o analógico esq.)', 'Deitar (premir o analógico dir.)',
-  'Micro', 'Deitar · RAID: escudo', 'Menu de armas · avião: bomba', 'Trocar de arma'
+  'Micro', 'Deitar · RAID: escudo · Competitivo: granada', 'Menu de armas · avião: bomba', 'Trocar de arma'
 ];
 const KB_PADN = { x: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'VIEW', 'MENU', 'LS', 'RS', '↑', '↓', '←', '→'], ps: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'SHARE', 'OPTIONS', 'L3', 'R3', '↑', '↓', '←', '→'] };
 function kbPadPhys(i) { return KB.pad ? KB.pad[i] : i; } // botão lógico -> botão físico
@@ -14194,8 +14268,16 @@ addEventListener('gamepaddisconnected', (e) => {
 // rato ou teclado de verdade: a ajuda e o "olhar na borda" voltam ao modo PC
 addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
 addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
+function padWheel(hitR, b, lx, ly, rx, ry) { // roda aberta com o comando: o analógico aponta, A confirma, B fecha; largar o botão escolhe (nas compras só fecha)
+  whlStick(rx, ry); if (WHL.buy && Math.hypot(rx, ry) < 0.5) whlStick(lx, ly); // nas compras estás parado: o esquerdo também serve
+  if (hitR(5)) whlFlip();
+  if (hitR(1)) whlClose(false);
+  else if (hitR(0)) { if (!WHL.buy) whlClose(WHL.sel < 8); else if (WHL.sel < 8) whlPick(WHL.L[WHL.sel]); }
+  else if (!b(4)) whlClose(!WHL.buy && WHL.sel < 8);
+  if (!WHL.open) { PAD.mute = [...Array(16).keys()].filter(b); PAD.lookT = performance.now() + 300; } // o que ainda está carregado não salta, não agacha nem dispara; a mira espera que o analógico volte ao centro (300 ms no máximo)
+}
 function padTargets() { // o que se pode escolher no ecrã aberto
-  return [...document.querySelectorAll(!ovQuit.hidden ? '#ovQuit button' : KB.open ? '#ovKeys button:not([disabled])' : '.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
+  return [...document.querySelectorAll(!ovOut.hidden ? '#ovOut button' : !ovQuit.hidden ? '#ovQuit button' : KB.open ? '#ovKeys button:not([disabled])' : '.ov:not([hidden]) button:not([disabled]), .ov:not([hidden]) input[type=range], .ov:not([hidden]) input[type=checkbox]:not([disabled]), #buyMenu:not([hidden]) button, #toasts .inv button')].filter((el) => el.offsetParent !== null); // + menu de armas (B) e convites
 }
 function padFocus(el) {
   if (PAD.f && PAD.f !== el) PAD.f.classList.remove('padf');
@@ -14216,7 +14298,7 @@ function padNear(from, els, dir) { // o mais próximo nessa direção (navegaç�
   return best;
 }
 function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/analógico escolhe, A carrega, B volta
-  const els = padTargets(), main = ['btnQuitNo', 'btnResume', 'btnGo', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
+  const els = padTargets(), main = ['btnOutNo', 'btnQuitNo', 'btnResume', 'btnGo', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
   if (PAD.f && !els.includes(PAD.f)) padFocus(null);
   if (MENU.open && !PAD.f) padFocus($('buyList').querySelector('button.own') || els[0] || null); // menu de armas: começa na arma que tens na mão
   const ax = g.axes, b = (i) => g.buttons[i] && g.buttons[i].pressed;
@@ -14231,10 +14313,14 @@ function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/anal�
       f.dispatchEvent(new Event('input', { bubbles: true }));
     } else padFocus(f ? padNear(f, els, dir) || f : main || els[0]);
   }
+  if ((hit(4) || hit(5)) && !$('topNav').hidden && document.querySelectorAll('.ov:not([hidden])').length === 1) { // LB/RB: aba anterior/seguinte do menu
+    const T = [...$('topNav').children].filter((x) => !x.hidden), i = T.findIndex((x) => x.dataset.p === MTAB.tab), t = T[(i + (hit(5) ? 1 : -1) + T.length) % T.length]; if (t) { t.click(); padFocus(t); }
+  }
   if (hit(0)) { // A: carrega no que está selecionado (sem nada selecionado, primeiro seleciona)
-    const f = PAD.f; if (f && f.type !== 'range') { f.click(); padFocus(null); } else if (!f) padFocus(main || els[0] || null);
+    const f = PAD.f; if (f && f.type !== 'range') { f.click(); padFocus(null); PAD.mute = [0]; } else if (!f) padFocus(main || els[0] || null);
   }
   if (hit(9) && main) { main.click(); padFocus(null); } // Start: o botão principal do ecrã (jogar, continuar, reiniciar)
+  else if (hit(1) && main && main.id === 'btnResume') { main.click(); padFocus(null); PAD.mute = [1]; } // B na pausa: volta ao jogo (sem agachar)
   else if (hit(1) || hit(9)) padTap('Escape'); // B: fechar/voltar
 }
 function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
@@ -14249,7 +14335,7 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
   const prev = PAD.prev, hit = (i) => b(i) && !prev[i];
   const done = () => { for (let i = 0; i < btn.length; i++) { prev[i] = b(i); rprev[i] = rb(i); } };
   if (KB.open && KB.padWait >= 0) { kbPadPoll(g); done(); return; } // ecrã das teclas à espera de um botão
-  const [lx, ly] = padStick(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = padStick(g.axes[2] || 0, g.axes[3] || 0);
+  const [lx, ly] = padStick(g.axes[0] || 0, g.axes[1] || 0); let [rx, ry] = padStick(g.axes[2] || 0, g.axes[3] || 0);
   let used = lx || ly || rx || ry; for (let i = 0; i < btn.length; i++) if (b(i)) used = true;
   if (used) { if (!PAD.on) { PAD.on = true; KH.txt = null; padSeen(); } active(); }
   const paused = !$('ovPause').hidden, bon0 = BONP.open && !paused && !MENU.open;
@@ -14264,6 +14350,10 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     if (!IS_TOUCH_ACTIVE) {
       // analógico esquerdo = joystick do telemóvel (mover; no avião motor/leme; no helicóptero cíclico)
       if (lx || ly || PAD.mv) { input.mx = lx; input.mz = ly; PAD.mv = !!(lx || ly); }
+    }
+    if (WHL.open && WHL.by === 'pad') { padHold(new Set()); PAD.fire = input.fire = false; padWheel(hitR, b, g.axes[0] || 0, g.axes[1] || 0, g.axes[2] || 0, g.axes[3] || 0); done(); return; } // com a roda aberta só se anda e se escolhe
+    if (PAD.lookT) { if ((!rx && !ry) || performance.now() > PAD.lookT) PAD.lookT = 0; else rx = ry = 0; }
+    if (!IS_TOUCH_ACTIVE) {
       // analógico direito = rato (olhar; no avião é para onde ele aponta)
       // ajuda à mira (só com comando, a pé, como nos shooters de consola): perto de um inimigo visível a mira abranda
       // e, enquanto te mexes ou disparas, é puxada um pouco para ele; empurrar o analógico para longe do alvo manda sempre
@@ -14279,16 +14369,20 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
         }
       }
       if (rx || ry) { const zs = (P.scope ? camera.fov / 72 : 1) * slow; P.yaw -= rx * Math.abs(rx) * dt * 3.2 * sens * zs; P.pitch -= ry * Math.abs(ry) * dt * 2.2 * sens * zs; }
-      if (b(7) !== PAD.fire) { PAD.fire = b(7); input.fire = PAD.fire; } // RT/R2 = clique esquerdo
+      const fr = b(7) && !PAD.mute.includes(7); if (fr !== PAD.fire) { PAD.fire = fr; input.fire = fr; } // RT/R2 = clique esquerdo
       if (hit(6)) { if (CHIP.state === 'flying') toggleShield(); else cycleScope(); } // LT/L2 = botão direito: mira (AWP, G3, G36); no avião arma secundária
       if (hit(13) && raidOn() && !P.inPlane) toggleShield(); // D-pad ↓ = escudo no RAID; nos outros modos deita
     }
     if (hit(10)) PAD.run = true; if (ly > -0.3) PAD.run = false; // L3: sprint até largares o analógico
     const want = new Set();
-    if (b(0) && !PAD.mute.includes(0)) want.add('Space'); if (b(1) && !PAD.mute.includes(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5)) want.add('KeyR');
-    if (b(4) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12) && !bon0) want.add('KeyM'); if ((b(13) && !raidOn()) || (b(11) && !P.inPlane)) want.add('KeyZ'); // clicar o analógico direito (R3) deita; o D-pad ↓ também, menos no RAID (aí é o escudo)
+    if (b(0) && !PAD.mute.includes(0)) want.add('Space'); if (b(1) && !PAD.mute.includes(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5) && !PAD.mute.includes(5)) want.add('KeyR');
+    if (hit(4) && !P.inPlane) whlOpenBy('pad'); // LB/L1: roda de armas (ou de compras)
+    if (compOn() && !P.inPlane) { // D-pad ↓ no competitivo: toque atira a granada, segurar escolhe outra
+      if (hit(13)) PAD.nadeT = performance.now(); else if (PAD.nadeT && !b(13)) { PAD.nadeT = 0; padTap('KeyG'); } else if (PAD.nadeT && performance.now() - PAD.nadeT > 350) { PAD.nadeT = 0; padTap('Digit4'); }
+    } else PAD.nadeT = 0;
+    if ((b(4) && P.inPlane) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12) && !bon0) want.add('KeyM'); if ((b(13) && !raidOn() && !compOn()) || (b(11) && !P.inPlane)) want.add('KeyZ'); // clicar o analógico direito (R3) deita; o D-pad ↓ também, menos no RAID (aí é o escudo)
     padHold(want);
-    if (hit(3)) padTap(P.inPlane ? 'KeyQ' : curSlot() === 2 ? 'Digit1' : 'Digit3'); // Y/△: arma <-> corpo a corpo; no avião flares / mísseis ×2 (Q)
+    if (hit(3)) padTap(P.inPlane ? 'KeyQ' : curSlot() !== 2 ? 'Digit3' : slotFull(0) || isGun() ? 'Digit1' : 'Digit2'); // Y/△: arma <-> corpo a corpo; no avião flares / mísseis ×2 (Q)
     if (!bon0) { if (hit(15)) padTap('Digit2'); if (hit(14)) padTap('KeyB'); } // D-pad: → troca de arma · ← menu de armas (B); no avião bomba (B)
     if (hit(9)) { if (document.exitPointerLock && locked) document.exitPointerLock(); else pause(); } // Start = ESC
   } else {
@@ -14766,7 +14860,7 @@ function updateFX(dt) {
   P.recoil = Math.max(0, P.recoil - dt * 8);
   P.hurt = Math.max(0, P.hurt - dt * 2.5);
   dmgEl.style.opacity = P.hurt.toFixed(2); hpFX(dt); dmgDirTick(dt);
-  if (WHL.open && !whlCan()) whlClose(false); // morreste / entraste no avião com a roda aberta
+  whlTick(); // morreste / entraste no avião com a roda aberta
   if (P.shield && !raidOn()) P.shield = false; // fora do RAID não há escudo
   { // erguer/baixar o escudo: 130 ms fixos; pisca ao ficar erguido
     const tg = P.shield ? 1 : 0, was = P.swap, sm = shieldVM.children[1].material;
