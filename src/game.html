@@ -10623,6 +10623,7 @@ function netOn(m) {
     }
     case 'leave': { const p = NET.peers.get(m.id | 0); if (p) { addFeed('◀ ' + p.name + ' saiu da sala'); dropPeer(p); NET.peers.delete(p.id); renderLobby(); } break; }
     case 'outfit': { const p = NET.peers.get(m.id | 0); if (p) wear(p.mesh, m.o); break; }
+    case 'myOutfit': setOutfit(m.o); toast('Já não tens o uniforme que tinhas vestido: voltaste ao de origem.'); break; // vendido ou trocado
     case 'acct': acctIn(m); break;
     case 'sk': { const p = NET.peers.get(m.id | 0); if (p) { p.sk = cleanSk(m.sk); setKitSkins(p.mesh, p.sk); } break; }
     case 'dev': { const p = NET.peers.get(m.id | 0); if (p) { p.dv = cleanDev(m.dv); renderLobby(); } break; }
@@ -10826,7 +10827,7 @@ function updatePlayersHUD() { // só colegas: a vida dos adversários aparece na
 // ================= CONTA (Nome + PIN) E VESTIÁRIO =================
 const ACC = { me: null, saved: null, outfit: RUFA.DEFAULT, quiet: false, prefT: 0, create: false, ready: false }; // me = perfil vindo do servidor; saved = { name, token }
 try {
-  ACC.outfit = RUFA.valid(localStorage.getItem('dr_outfit')); const s = JSON.parse(localStorage.getItem('dr_acct') || 'null');
+  ACC.outfit = RUFA.valid(localStorage.getItem('dr_outfit')); if ((RUFA.LIST.find((o) => o.id === ACC.outfit.split(':')[0]) || {}).crate) ACC.outfit = RUFA.DEFAULT + (ACC.outfit.endsWith(':F') ? ':F' : ''); /* uniforme de caixa: a conta repõe-no quando entrar */ const s = JSON.parse(localStorage.getItem('dr_acct') || 'null');
   if (s && typeof s.name === 'string' && typeof s.token === 'string') ACC.saved = s;
 } catch (e) { /* sem armazenamento */ }
 wear(meBody, ACC.outfit);
@@ -10835,13 +10836,13 @@ function acctMsg(txt, bad) { const el = $('acctMsg'); el.textContent = txt; el.c
 function setOutfit(id) {
   ACC.outfit = RUFA.valid(id); wear(meBody, ACC.outfit); thumb(ACC.outfit, $('myThumb')); wardThumbs();
   try { localStorage.setItem('dr_outfit', ACC.outfit); } catch (e) { /* ignora */ }
-  for (const b of $('wardGrid').children) { const on = b.dataset.id === ACC.outfit.split(':')[0]; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); }
+  for (const b of $('wardGrid').children) { const on = b.dataset.id === ACC.outfit.split(':')[0]; b.className = (on ? 'on' : '') + (ownsOutfit(b.dataset.id) ? '' : ' lock'); b.setAttribute('aria-pressed', on); }
   for (const [k, on] of [['sexM', !sexOf()], ['sexF', !!sexOf()]]) { $(k).className = on ? 'on' : ''; $(k).setAttribute('aria-pressed', on); }
 }
 function acctIn(m) { // conta validada pelo servidor: abre o menu
   $('pinIn').value = '';
   if (!m.name) return;
-  ACC.me = { name: cleanName(m.name), stats: m.stats || {}, coop: m.coop && typeof m.coop === 'object' ? m.coop : null, rp: Math.max(0, +m.rp || 0), rpPeak: +m.rpPeak || 0, rpGames: +m.rpGames || 0, sec: m.sec || { code: true } }; $('recIn').value = ''; $('ntfyIn').value = cleanTxt(m.ntfy, 64);
+  ACC.me = { name: cleanName(m.name), stats: m.stats || {}, coop: m.coop && typeof m.coop === 'object' ? m.coop : null, rp: Math.max(0, +m.rp || 0), rpPeak: +m.rpPeak || 0, rpGames: +m.rpGames || 0, sec: m.sec || { code: true }, unlocked: Array.isArray(m.unlocked) ? m.unlocked.map(String) : [] }; $('recIn').value = ''; $('ntfyIn').value = cleanTxt(m.ntfy, 64);
   if (typeof m.token === 'string') acctStore({ name: ACC.me.name, token: m.token });
   setOutfit(m.outfit);
   const p = m.prefs || {}; ACC.quiet = true; // aplica as preferências guardadas pelos próprios sliders
@@ -11010,7 +11011,7 @@ function rankBox(rp) {
 }
 // ---------------- ARSENAL: inventário, abrir caixas e propostas de troca ----------------
 const ARSU = { tab: 'inv', filt: 'all', other: null, give: new Set(), get: new Set(), reel: null, seenTrades: new Set() };
-const SLOT_PT = { gun: 'USP', glock: 'Glock', c96: 'C96', evo: 'Evo 3', ak47: 'AK-47', hk416: 'HK416', nova: 'Supernova', g36: 'G36', hkg3: 'G3', laser: 'Laser', awp: 'AWP', sword: 'Espada', shield: 'Escudo', knife: 'Faca' };
+const SLOT_PT = { uniform: 'Uniforme', gun: 'USP', glock: 'Glock', c96: 'C96', evo: 'Evo 3', ak47: 'AK-47', hk416: 'HK416', nova: 'Supernova', g36: 'G36', hkg3: 'G3', laser: 'Laser', awp: 'AWP', sword: 'Espada', shield: 'Escudo', knife: 'Faca' };
 const slotGeo = (w) => (w === 'gun' ? WPN.usp.geo : w === 'laser' ? gunGeo : w === 'awp' ? awpGeo : w === 'sword' ? swordGeo : w === 'shield' ? shieldVM.children[0].geometry : WPN[w] && WPN[w].geo);
 const cleanSk = (o) => { // skins que outro jogador diz ter: só ids que existem e do espaço certo
   o = o && typeof o === 'object' ? o : {}; const r = {};
@@ -11047,25 +11048,29 @@ function itemCard(id, opts = {}) {
   d.append(cv, el('b', '', s.name), el('span', 'rr', s.w === 'knife' ? (s.r === 5 ? '★ Faca rara · ' : 'Padrão · ') + SKINS.KNIVES[s.knife] : r.name + ' · ' + SLOT_PT[s.w]));
   if (s.note) d.appendChild(el('small', '', s.note));
   if (SKINS.anim(s)) d.appendChild(el('span', 'anim', '✦ ANIMADA'));
-  itemThumb(s.id, cv); return d;
+  if (s.w === 'uniform') thumb(s.uni + sexOf(), cv); else itemThumb(s.id, cv); return d; // uniforme: fotografia do boneco vestido
 }
+const CRATE_ART = { // cores (topo, lado, frente, fita, letras) e as marcas das duas faces
+  mil: ['#5b6b3a', '#3e4a27', '#4b5a30', '#c9b36a', '#e8dcae', '★', 'FAP'], fan: ['#d94cc6', '#7b2bd6', '#a43ad8', '#ffe14a', '#fff', '?!', '☺'],
+  farda: ['#4a6a8a', '#24384e', '#33506c', '#e0b44a', '#f0e6c8', '✈', 'RUFA'], palha: ['#f2a83a', '#c2501a', '#e0702a', '#3ad0ff', '#fff', '🤡', 'LOL'] };
 function crateArt(k, cv) { // a caixa desenhada (sem imagens externas)
-  const x = cv.getContext('2d'), w = cv.width, h = cv.height, mil = k === 'mil';
+  const x = cv.getContext('2d'), w = cv.width, h = cv.height, A = CRATE_ART[k] || CRATE_ART.mil;
   x.clearRect(0, 0, w, h);
-  const top = mil ? '#5b6b3a' : '#d94cc6', side = mil ? '#3e4a27' : '#7b2bd6', front = mil ? '#4b5a30' : '#a43ad8';
+  const [top, side, front] = A;
   x.fillStyle = top; x.beginPath(); x.moveTo(w * .15, h * .3); x.lineTo(w * .5, h * .12); x.lineTo(w * .85, h * .3); x.lineTo(w * .5, h * .48); x.fill();
   x.fillStyle = front; x.beginPath(); x.moveTo(w * .15, h * .3); x.lineTo(w * .5, h * .48); x.lineTo(w * .5, h * .9); x.lineTo(w * .15, h * .72); x.fill();
   x.fillStyle = side; x.beginPath(); x.moveTo(w * .85, h * .3); x.lineTo(w * .5, h * .48); x.lineTo(w * .5, h * .9); x.lineTo(w * .85, h * .72); x.fill();
-  x.strokeStyle = mil ? '#c9b36a' : '#ffe14a'; x.lineWidth = 3; x.beginPath(); x.moveTo(w * .325, h * .21); x.lineTo(w * .675, h * .39); x.lineTo(w * .675, h * .81); x.stroke();
-  x.font = `bold ${h * .16 | 0}px system-ui`; x.textAlign = 'center'; x.fillStyle = mil ? '#e8dcae' : '#fff';
-  x.save(); x.translate(w * .33, h * .62); x.transform(1, 0.5, 0, 1, 0, 0); x.fillText(mil ? '★' : '?!', 0, 0); x.restore();
-  x.save(); x.translate(w * .68, h * .62); x.transform(1, -0.5, 0, 1, 0, 0); x.fillText(mil ? 'FAP' : '☺', 0, 0); x.restore();
+  x.strokeStyle = A[3]; x.lineWidth = 3; x.beginPath(); x.moveTo(w * .325, h * .21); x.lineTo(w * .675, h * .39); x.lineTo(w * .675, h * .81); x.stroke();
+  x.font = `bold ${h * .16 | 0}px system-ui`; x.textAlign = 'center'; x.fillStyle = A[4];
+  x.save(); x.translate(w * .33, h * .62); x.transform(1, 0.5, 0, 1, 0, 0); x.fillText(A[5], 0, 0); x.restore();
+  x.save(); x.translate(w * .68, h * .62); x.transform(1, -0.5, 0, 1, 0, 0); x.fillText(A[6], 0, 0); x.restore();
 }
 function invIn(m) {
   if (!m || typeof m !== 'object') return;
   ARS.inv = { coins: Math.max(0, m.coins | 0), crates: m.crates && typeof m.crates === 'object' ? m.crates : {}, items: Array.isArray(m.items) ? m.items.filter((i) => Array.isArray(i) && SKINS.get(i[1])).map((i) => [i[0] | 0, String(i[1])]) : [],
     eq: m.eq && typeof m.eq === 'object' ? m.eq : {}, prog: m.prog | 0, every: m.every | 0 || 3, price: m.price | 0 || 120 };
   ARS.eq = eqFromInv(ARS.inv); applyMySkins(); renderArsenal();
+  if (!$('ovWard').hidden) setOutfit(ACC.outfit); // cadeados do vestiário (abriu ou vendeu um uniforme)
 }
 function tradesIn(m) {
   ARS.trades = Array.isArray(m.list) ? m.list.slice(0, 50) : [];
@@ -11104,16 +11109,17 @@ function renderInv(B, I) {
   }
   B.appendChild(row);
   const f = el('div'); f.id = 'arsFilt';
-  for (const [k, t] of [['all', 'Tudo'], ...SKINS.SLOTS.map((w) => [w, w === 'knife' ? 'Facas' : SLOT_PT[w]])]) {
+  for (const [k, t] of [['all', 'Tudo'], ['uniform', 'Uniformes'], ...SKINS.SLOTS.map((w) => [w, w === 'knife' ? 'Facas' : SLOT_PT[w]])]) {
     const b = el('button', ARSU.filt === k ? 'on' : '', t); b.addEventListener('click', () => { ARSU.filt = k; renderArsenal(); }); f.appendChild(b);
   }
   B.append(el('h3', '', `INVENTÁRIO (${I.items.length})`), f);
   const g = el('div', 'igrid'), list = sortItems(I.items).filter((i) => ARSU.filt === 'all' || SKINS.get(i[1]).w === ARSU.filt);
   if (!list.length) g.appendChild(el('p', '', 'Ainda não tens skins aqui: abre caixas no separador Caixas.'));
   for (const [u, id] of list) {
-    const s = SKINS.get(id), d = itemCard(id), on = eqU.has(u) && I.eq[s.w] === u, bt = el('div', 'bt');
-    if (on) d.appendChild(el('span', 'eqd', 'EQUIPADO'));
-    const be = el('button', on ? '' : 'pri', on ? 'Tirar' : 'Equipar'); be.addEventListener('click', () => netRaw({ t: 'equip', slot: s.w, u: on ? 0 : u }));
+    const s = SKINS.get(id), d = itemCard(id), uni = s.w === 'uniform', on = uni ? ACC.outfit.split(':')[0] === s.uni : eqU.has(u) && I.eq[s.w] === u, bt = el('div', 'bt');
+    if (on) d.appendChild(el('span', 'eqd', uni ? 'VESTIDO' : 'EQUIPADO'));
+    const be = el('button', on ? '' : 'pri', uni ? (on ? 'Despir' : 'Vestir') : on ? 'Tirar' : 'Equipar');
+    be.addEventListener('click', () => { if (uni) { pickOutfit((on ? RUFA.DEFAULT : s.uni) + sexOf()); renderArsenal(); } else netRaw({ t: 'equip', slot: s.w, u: on ? 0 : u }); }); // uniforme: veste-se como no vestiário
     const bs = el('button', 'bad', 'Vender +' + SKINS.RARITY[s.r].sell);
     bs.addEventListener('click', () => { if (s.r < 3 || confirm(`Vender ${s.name} por ${SKINS.RARITY[s.r].sell} créditos?`)) netRaw({ t: 'sell', u }); });
     bt.append(be, bs); d.appendChild(bt); g.appendChild(d);
@@ -11133,8 +11139,8 @@ function renderCrates(B, I) {
     const od = el('div', 'odds');
     for (let r = SKINS.RARITY.length - 1; r >= 0; r--) {
       const its = SKINS.LIST.filter((s) => s.crate === k && s.r === r && SKINS.drops(s)); if (!its.length) continue;
-      const R = SKINS.RARITY[r], line = el('div'), b = el('b', '', R.name); b.style.color = R.color;
-      line.append(b, el('span', '', r === 5 ? `${[...new Set(its.map((s) => SKINS.KNIVES[s.knife]))].join(', ')} · acabamentos ${[...new Set(its.map((s) => s.fin))].join(', ')}` : its.map((s) => s.name + ' (' + SLOT_PT[s.w] + ')').join(', ')), el('i', '', R.p + '%'));
+      const R = SKINS.RARITY[r], line = el('div'), b = el('b', '', R.name); b.style.color = R.color; if (!SKINS.pOf(k, r)) continue;
+      line.append(b, el('span', '', r === 5 ? `${[...new Set(its.map((s) => SKINS.KNIVES[s.knife]))].join(', ')} · acabamentos ${[...new Set(its.map((s) => s.fin))].join(', ')}` : its.map((s) => s.name + ' (' + SLOT_PT[s.w] + ')').join(', ')), el('i', '', String(+SKINS.pOf(k, r).toFixed(2)).replace('.', ',') + '%'));
       od.appendChild(line);
     }
     d.appendChild(od); wrap.appendChild(d);
@@ -11162,18 +11168,20 @@ function reelDone(s) {
   o.style.setProperty('--rc', r.color); h.style.color = r.color;
   const row = el('div', 'row'), be = el('button', 'pri', 'Equipar'), bk = el('button', '', 'Continuar');
   const it = ARS.inv && sortItems(ARS.inv.items).find((i) => i[1] === s.id);
-  be.addEventListener('click', () => { const u = ARS.inv && ARS.inv.items.filter((i) => i[1] === s.id).sort((a, b) => b[0] - a[0])[0]; if (u) netRaw({ t: 'equip', slot: s.w, u: u[0] }); closeReel(); });
+  be.addEventListener('click', () => { if (s.w === 'uniform') { pickOutfit(s.uni + sexOf()); return closeReel(); } const u = ARS.inv && ARS.inv.items.filter((i) => i[1] === s.id).sort((a, b) => b[0] - a[0])[0]; if (u) netRaw({ t: 'equip', slot: s.w, u: u[0] }); closeReel(); });
+  if (s.w === 'uniform') be.textContent = 'Vestir';
   bk.addEventListener('click', closeReel); if (!it) be.disabled = true;
   // o que saiu ao lado do que tens equipado nesse lugar (para comparar)
   const I = ARS.inv, eu = I && I.eq && I.eq[s.w], eit = I && I.items.find((i) => i[0] === eu), cmp = el('div', 'reelCmp');
   let cur;
-  if (eit) cur = itemCard(eit[1], { w: 240, h: 160 });
+  if (s.w === 'uniform') { const o = uniOf(ACC.outfit); cur = el('div', 'icard'); const cv = el('canvas'); cv.width = 240; cv.height = 160; cur.append(cv, el('b', '', o ? o.name : ''), el('span', 'rr', 'vestido agora')); thumb(ACC.outfit, cv); }
+  else if (eit) cur = itemCard(eit[1], { w: 240, h: 160 });
   else if (s.w === 'knife') cur = itemCard(SKINS.DEFAULT_KNIFE.id, { w: 240, h: 160 });
   else { cur = el('div', 'icard'); const cv = el('canvas'); cv.width = 240; cv.height = 160; cur.append(cv, el('b', '', SLOT_PT[s.w] + ' de série'), el('span', 'rr', 'sem skin')); itemThumb('', cv, s.w); }
   const lw = el('div', 'reelSide'), lc = el('div', 'reelSide');
   lw.append(el('small', '', 'SAIU'), d); lc.append(el('small', '', 'EQUIPADO AGORA · ' + SLOT_PT[s.w]), cur);
   cmp.append(lw, el('span', 'arrow', '⇄'), lc);
-  if (eit && eit[1] === s.id) { be.disabled = true; be.textContent = 'Já equipada'; }
+  if (s.w === 'uniform' ? ACC.outfit.split(':')[0] === s.uni : eit && eit[1] === s.id) { be.disabled = true; be.textContent = s.w === 'uniform' ? 'Já vestido' : 'Já equipada'; }
   row.append(be, bk); o.append(h, cmp, row);
   if (s.r >= 4) SFX.gold(); else if (s.r >= 2) SFX.heal(); else SFX.ready();
 }
@@ -11262,7 +11270,7 @@ function gateMode(create, rec) { // rec = esqueci-me do PIN
   $('btnLogin').textContent = rec ? 'Recuperar conta' : create ? 'Criar conta' : 'Entrar'; $('pinIn').autocomplete = create || rec ? 'new-password' : 'current-password'; acctMsg('');
 }
 function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da conta
-  ACC.me = null; ACC.ready = true; acctStore(null); USERS.list = []; NET.conn = true;
+  ACC.me = null; ACC.ready = true; acctStore(null); USERS.list = []; NET.conn = true; ARS.inv = null; if (!ownsOutfit(ACC.outfit)) setOutfit(RUFA.DEFAULT + sexOf()); // sem conta: só os uniformes de todos
   $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = $('ovRanks').hidden = $('ovArs').hidden = $('ovFeats').hidden = $('ovProf').hidden = true;
   if (!$('ovCode').hidden) { $('ovCode').hidden = true; ACC.then = null; }
   if (ACC.rec || ACC.create) gateMode(false);
@@ -11434,13 +11442,24 @@ function thumb(id, cv) { // fotografa o boneco 3D com o uniforme para um canvas 
   cv.getContext('2d').putImageData(im, 0, 0);
 }
 const sexOf = () => (ACC.outfit.endsWith(':F') ? ':F' : '');
-function pickOutfit(id) { setOutfit(id); netRaw({ t: 'outfit', o: ACC.outfit }); }
+const uniOf = (id) => RUFA.LIST.find((x) => x.id === String(id).split(':')[0]);
+function ownsOutfit(id) { // uniformes das caixas: só com o item no Arsenal (o servidor confirma; isto é só para o vestiário)
+  const o = uniOf(id); if (!o || !o.crate) return true;
+  if (ARS.inv) return ARS.inv.items.some((i) => i[1] === 'u_' + o.id); // inventário já chegou: é o mais recente
+  return !!(ACC.me && ACC.me.unlocked && ACC.me.unlocked.includes(o.id));
+}
+function pickOutfit(id) {
+  const o = uniOf(id);
+  if (!ownsOutfit(id)) return toast(`${o.name}: sai na ${SKINS.CRATES[o.crate].name} (Arsenal › Caixas).`);
+  setOutfit(id); netRaw({ t: 'outfit', o: ACC.outfit });
+}
 function openWard() {
   const g = $('wardGrid');
   if (!g.children.length) for (const o of RUFA.LIST) {
     const b = el('button'), cv = el('canvas'), sw = el('span', 'sw'); cv.width = 216; cv.height = 324; b.dataset.id = o.id;
     for (const c of o.sw) { const i = el('i'); i.style.background = c; sw.appendChild(i); }
     b.append(cv, el('b', '', o.name), sw, el('span', '', o.desc)); g.appendChild(b);
+    if (o.crate) { const R = SKINS.RARITY[o.r], t = el('small', 'crt', R.name + ' · ' + SKINS.CRATES[o.crate].name); t.style.color = R.color; b.style.setProperty('--rc', R.color); b.appendChild(t); } // das caixas: raridade e onde sai
     b.addEventListener('click', () => pickOutfit(o.id + sexOf()));
   }
   $('ovWard').hidden = false; setOutfit(ACC.outfit);

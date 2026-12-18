@@ -3,7 +3,10 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const L = require('./log');
 const REC = require('./recovery'), { keyOf, sha, same } = REC;
-const { IDS, norm } = require('../client/uniforms.js');
+const { FREE, DEFAULT, norm } = require('../client/uniforms.js');
+// uniformes: os FREE são de todos; os das caixas (Fardas/Palhaçada) só para quem tem o item 'u_<id>' no Arsenal
+const freeNorm = (v) => { const o = norm(v), [id, s] = o.split(':'); return FREE.includes(id) ? o : DEFAULT + (s ? ':F' : ''); };
+const owned = (p) => new Set([...FREE, ...((p.arsenal && p.arsenal.items) || []).map((it) => String(it.s)).filter((s) => s.startsWith('u_')).map((s) => s.slice(2))]);
 
 const DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), FILE = path.join(DIR, 'profiles.json');
 const MAX_PROFILES = 5000, MAX_TOKENS = 5, MAX_NEW_PER_HOUR = 10;
@@ -26,7 +29,7 @@ function load() {
       if (p.raid && !p.raidBy) p.raidBy = { ['10:' + raidG(p.raid.n)]: p.raid }; // recordes de antes das vagas à escolha: eram todos de 10 vagas
       if (!p.createdAt) { p.createdAt = p.created || new Date().toISOString(); delete p.created; } // contas antigas
       if (!p.lastSeen) p.lastSeen = p.createdAt;
-      p.unlockedOutfits = [...new Set([...(p.unlockedOutfits || []), ...IDS])]; // uniformes novos ficam logo disponíveis
+      delete p.unlockedOutfits; // antigo: agora calcula-se (FREE + uniformes no Arsenal)
       p.tokens = (p.tokens || []).map((t) => (typeof t === 'string' ? { h: t, t: Date.now() } : t)); // sessões antigas passam a ter validade
       profiles.set(k, p);
     }
@@ -133,9 +136,9 @@ function canCreate(ip) { // '' = pode
   news.set(ip, [...recent, Date.now()]); return '';
 }
 function newProfile(name, outfit) {
-  const now = new Date().toISOString(), [outfitId, sex] = norm(outfit).split(':');
+  const now = new Date().toISOString(), [outfitId, sex] = freeNorm(outfit).split(':');
   return { name: String(name), salt: '', pinHash: '', tokens: [], createdAt: now, lastSeen: now,
-    outfitId, sex: sex || 'M', unlockedOutfits: [...IDS], stats: Object.fromEntries(STATS.map((k) => [k, 0])), prefs: {} };
+    outfitId, sex: sex || 'M', stats: Object.fromEntries(STATS.map((k) => [k, 0])), prefs: {} };
 }
 // recuperar: nome (ou email) + código (o da conta, um de 24 h dado pelo administrador, ou os 6 dígitos do email) + PIN novo. Fecha todas as sessões e troca o código.
 const recover = (name, code, pin, ip) => queue(async () => {
@@ -249,7 +252,7 @@ function resume(name, token) { // auto-login; usar a sessão renova os 90 dias
 }
 function logout(key, token) { const p = profiles.get(key), h = sha(String(token)); if (p) { p.tokens = (p.tokens || []).filter((x) => x.h !== h); save(); } }
 function view(key) { // o que o próprio jogador pode ver (sem PIN nem tokens)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: p.unlockedOutfits, stats: p.stats, prefs: p.prefs, coop: p.raid || null,
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), ntfy: p.ntfyTopic || '', unlocked: [...owned(p)], stats: p.stats, prefs: p.prefs, coop: p.raid || null,
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, sec: { code: !!p.recHash, weak: !!p.weak, pin: !!p.pinHash, email: p.email || '', google: !!p.googleSub } };
 }
 function add(key, delta) { // estatísticas de carreira
@@ -258,8 +261,12 @@ function add(key, delta) { // estatísticas de carreira
   save();
 }
 function setOutfit(key, o) { // 'id' (homem) ou 'id:F' (mulher)
-  const p = profiles.get(key), [id, sex] = norm(o).split(':'); if (!p || !p.unlockedOutfits.includes(id)) return false;
+  const p = profiles.get(key), [id, sex] = norm(o).split(':'); if (!p || !owned(p).has(id)) return false;
   p.outfitId = id; p.sex = sex || 'M'; save(); return true;
+}
+function fixOutfit(key) { // vendeu/trocou o uniforme que tinha vestido: volta ao de origem. Devolve o novo (ou null se não mudou)
+  const p = profiles.get(key); if (!p || owned(p).has(p.outfitId)) return null;
+  p.outfitId = DEFAULT; save(); return DEFAULT + (p.sex === 'F' ? ':F' : '');
 }
 function touch(key) { const p = profiles.get(key); if (p) { p.lastSeen = new Date().toISOString(); save(); } } // ao entrar e ao sair
 // aparelho: 'm' telemóvel, 'p' PC, 'x' misto, '' não se sabe (contas e recordes antigos). É o que o jogo diz, não uma prova
@@ -346,4 +353,4 @@ function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load(); upgrade();
-module.exports = { raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };

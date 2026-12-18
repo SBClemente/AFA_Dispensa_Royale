@@ -359,7 +359,11 @@ function userList() { // [nome, estado (0 offline, 1 menu, 2 co-op, 3 ffa, 4 dog
 const INVITE_MS = 15 * 60000, pending = new Map(); // conta do alvo -> convites à espera que abra o jogo
 const toast = (c, msg, bad) => send(c, { t: 'toast', msg, bad: bad ? 1 : 0 });
 INV.init({ send, toast, L, clientsOf: (key) => [...clients.values()].filter((c) => c.ready && !c.dead && c.acct === key),
-  skins(c, sk) { c.sk = sk; if (c.room) toRoom(c.room, { t: 'sk', id: c.id, sk }, c); } }); // skins equipadas: os outros da sala veem
+  skins(c, sk) { c.sk = sk; if (c.room) toRoom(c.room, { t: 'sk', id: c.id, sk }, c); }, // skins equipadas: os outros da sala veem
+  outfit(key) { // a conta deixou de ter o uniforme vestido (vendeu/trocou): todas as janelas dela voltam ao de origem, e a sala vê a mudança
+    const o = PF.fixOutfit(key); if (!o) return;
+    for (const c of [...clients.values()].filter((x) => x.acct === key)) { c.outfit = o; send(c, { t: 'myOutfit', o }); if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c); }
+  } });
 const inviteMsg = (from, r, key) => ({ t: 'invite', from, key, room: r.id, name: r.name, mode: r.mode });
 function takeInvites(key) {
   const a = (pending.get(key) || []).filter((i) => i.exp > Date.now() && rooms.has(i.room)); pending.delete(key);
@@ -684,7 +688,7 @@ function onMsg(c, txt) {
   if (m.t === 'prefs') { if (c.acct) PF.setPrefs(c.acct, m); return; }
   if (INV.handle(c, m)) return; // arsenal: caixas, equipar, vender, trocas
   if (m.t === 'outfit') { // só a string do uniforme, e só quando muda
-    const o = PF.validOutfit(m.o); if (o === c.outfit || (c.acct && !PF.setOutfit(c.acct, o))) return;
+    const o = c.acct ? PF.anyOutfit(m.o) : PF.validOutfit(m.o); if (o === c.outfit || (c.acct && !PF.setOutfit(c.acct, o))) return; // com conta: só os uniformes que tem (setOutfit verifica)
     c.outfit = o; if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c);
     return;
   }
