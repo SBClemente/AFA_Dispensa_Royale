@@ -12,8 +12,8 @@ const RARITY = [ // p = probabilidade (%) de cada raridade ao abrir uma caixa
   { name: '★ Faca', color: '#e4ae39', p: 0.3, sell: 1500 },
 ];
 // "gun" é a USP (a pistola com que todos começam): as skins da antiga arma laser passaram para ela; cada arma tem o seu espaço
-const SLOTS = ['gun', 'glock', 'c96', 'evo', 'nova', 'ak47', 'hk416', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife'];
-const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', c96: 'Mauser C96', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', hk416: 'HK416', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Espingarda de precisão (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
+const SLOTS = ['gun', 'glock', 'c96', 'evo', 'nova', 'ak47', 'hk416', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife', 'wings'];
+const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', c96: 'Mauser C96', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', hk416: 'HK416', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Espingarda de precisão (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca', wings: 'Asas' };
 const CRATES = {
   mil: { name: 'Caixa Esquadra', desc: 'Skins militares a sério: camuflados, carbono, insígnias e ouro de oficial.', color: '#5a7a3a', price: 120 },
   fan: { name: 'Caixa Delírio', desc: 'Skins troll, fantásticas e fascinantes: néon, galáxias, pizza… e a lenda do dragão.', color: '#c03ad0', price: 120 },
@@ -97,6 +97,12 @@ const LIST = [
   { id: 'sw_baguete', w: 'sword', crate: 'fan', r: 0, name: 'Baguete', p: { t: 'cardboard', c: ['#d89a4a', '#a8682a', '#f0c88a'] }, m: 0, r2: 0.85 },
   { id: 'sw_arcoiris', w: 'sword', crate: 'fan', r: 3, name: 'Lâmina Arco-Íris', p: { t: 'fade', c: ['#ff3a3a', '#ffd23a', '#3aff6a', '#3a8aff', '#b03aff'] }, m: 0.8, r2: 0.15 },
 ];
+// ---------- asas (Lendárias): as únicas peças que mudam o jogo; as regras do voo estão em WING (aqui em baixo) ----------
+LIST.push(
+  { id: 'x_fap', w: 'wings', crate: 'mil', r: 4, name: 'Asas da Força Aérea', note: 'salta e carrega outra vez no ar: voas sem levar dano', p: { t: 'stripes', c: ['#eef1f5', '#1d4fa3', '#eef1f5', '#c8202a'] }, m: 0.2, r2: 0.45 },
+  { id: 'x_dragao', w: 'wings', crate: 'fan', r: 4, name: 'Asas de Dragão', note: 'salta e carrega outra vez no ar: voas sem levar dano', p: { t: 'lava', c: ['#1a0a14', '#a02ae8', '#ff6ad0'] }, g: 0.5, m: 0.3, r2: 0.4 },
+);
+const WING = { max: 6, min: 1, refill: 0.25 }; // segundos de voo com o depósito cheio, mínimo para abrir, e segundos que recupera por segundo sem voar
 // ---------- facas: 4 modelos x acabamentos (a raridade mais alta de todas) ----------
 const KNIVES = { karambit: 'Karambit', butterfly: 'Borboleta', baioneta: 'Baioneta', messe: 'Faca da Messe' };
 const FINISH = {
@@ -134,7 +140,7 @@ function roll(crate, rnd) {
 }
 const pOf = (crate, r) => RARITY[r].p + (r === 4 && crate && CRATES[crate] && CRATES[crate].uni ? RARITY[5].p : 0); // nas caixas sem facas, os 0,3% passam para a Lendária
 const chance = (crate, s) => pOf(crate, s.r) / LIST.filter((o) => o.crate === crate && o.r === s.r && drops(o)).length; // % de sair esta skin
-const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance, drops, pOf };
+const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance, drops, pOf, WING };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // no servidor pára aqui
 
 // ---------------- padrões (canvas 256x256, sem costuras: tudo o que sai da borda volta do outro lado) ----------------

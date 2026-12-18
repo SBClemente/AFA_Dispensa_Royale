@@ -187,6 +187,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #pickT{font-size:12px;color:#98a2b5}
 @media (max-height:520px){#pickGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}#ovPick button.pk{padding:5px 7px}#ovPick .pb{display:none}}
 #prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:clamp(14px,2.6vw,20px);font-weight:bold;color:#7fd8ff;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #7fd8ff;white-space:nowrap}
+#wingTxt{position:absolute;left:50%;top:92px;margin-top:var(--st,0px);transform:translateX(-50%);text-align:center;font-size:13px;font-weight:bold;color:#8fe8ff;text-shadow:1px 1px 0 #000;white-space:nowrap}#wingTxt i{display:block;width:120px;height:5px;margin:4px auto 0;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5)}#wingTxt b{display:block;height:100%;background:#8fe8ff}#wingTxt.low{color:#ffb03a}#wingTxt.low b{background:#ffb03a}#hud.nobody #wingTxt{display:none}
 #chuteTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(14px,2.8vw,22px);font-weight:bold;color:#ffb03a;text-shadow:2px 2px 0 #000;white-space:nowrap}
 #btnShield{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:30px;width:62px;height:62px;background:rgba(60,200,140,.5);font-size:11px}
 #btnPlane{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:102px;width:62px;height:62px;background:rgba(40,160,220,.6);display:none}
@@ -404,7 +405,7 @@ html,body{overscroll-behavior:none}
 #feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#tdmHud,#boss,#boss2,#chipHud,#tabB,#killcam{margin-top:var(--st)}
 #fps,#keysHud,#micTxt,#lockHint,#hpBox,#wpnTxt,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
-.touch #con{top:calc(6px + var(--st));bottom:auto;width:clamp(230px,calc(100vw - 400px),480px)}.touch #conGo{display:block}.touch #conChips button{padding:8px 10px}.touch #conIn{font-size:16px}
+.touch #ffaTimer#ffaTimer{top:46px}.touch #con{top:calc(6px + var(--st));bottom:auto;width:clamp(230px,calc(100vw - 439px),480px)}.touch #conGo{display:block}.touch #conChips button{padding:8px 10px}.touch #conIn{font-size:16px}
 .touch #conLog{top:calc(8px + var(--st));bottom:auto;width:min(340px,42vw);font-size:11px}.touch #conLog.up{top:calc(92px + var(--st))}.touch #conLog div:nth-last-child(n+6){display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
@@ -554,6 +555,7 @@ html,body{overscroll-behavior:none}
   <div id="gVig"></div>
   <div id="fhud" hidden><div id="fhWarn"></div><div id="fhSpd" class="fh"></div><div id="fhAlt" class="fh"></div><div id="fhG"></div><div id="fhThr"><i></i></div></div>
   <div id="prompt" hidden>F · PILOTAR O CHIPMUNK</div>
+  <div id="wingTxt" hidden><span></span><i><b></b></i></div>
   <div id="chuteTxt" hidden>PARAQUEDAS · sem armas até aterrares</div>
   <div id="players"></div>
   <div id="dmg"></div>
@@ -585,7 +587,7 @@ html,body{overscroll-behavior:none}
   <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
   <div id="btnUp" class="tbtn">SOBE</div>
   <div id="btnDown" class="tbtn">DESCE</div>
-  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Escolher arma" hidden>🔫</button><button id="btnMChat" aria-label="Terminal ou chat" hidden>💬</button></div>
+  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Escolher arma" hidden>🔫</button><button id="btnMCam" aria-label="Vista em 1.ª ou 3.ª pessoa">👤</button><button id="btnMChat" aria-label="Terminal ou chat" hidden>💬</button></div>
   <div id="rotMsg">↻ Roda o telemóvel para horizontal</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
@@ -712,6 +714,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>3.ª pessoa e asas · 18/12</h3><ul><li><b>Vista em 3.ª pessoa</b>: tecla <b>V</b> (👤 no telemóvel). A mira mostra sempre onde o tiro vai bater. No competitivo continua só a 1.ª pessoa.</li><li><b>Asas</b> (Lendárias): <b>Asas da Força Aérea</b> na Caixa Esquadra (0,24%) e <b>Asas de Dragão</b> na Caixa Delírio (0,17%). Salta e carrega outra vez em saltar no ar: voas até 6 s <b>sem levar dano</b>, mas também sem disparar. Recuperam em 24 s. Não entram no competitivo nem no dogfight.</li><li><b>Colete e capacete</b> do competitivo passam a ver-se no corpo de quem os comprou.</li></ul></article>
   <article><h3>Arena de Treino e chat · 18/12</h3><ul><li><b>ARENA DE TREINO</b> (cartão novo em Jogar): só tu, sem relógio e sem contar para XP, pontos, recordes, caixas ou para o teu _Bot. Vês o dano que causas.</li><li><b>Terminal</b>: abre com <b>Enter</b> ou <b>/</b> (💬 no telemóvel), <b>Tab</b> completa. <b>/spawn mob</b>, <b>/spawn bot</b>, <b>/give</b>, <b>/clear</b>, <b>/god</b>, <b>/heal</b>, <b>/ammo</b>.</li><li><b>Chat</b>: nos outros modos online a mesma barra fala com a sala.</li></ul></article>
   <article><h3>Alunos contra Comando e peso das armas · 18/12</h3><ul><li>As equipas chamam-se agora <b>ALUNOS</b> (azul) e <b>COMANDO</b> (vermelho) em todos os modos por equipas.</li><li><b>Competitivo</b>: sem medkits nem aeronaves.</li><li><b>O peso conta</b>: com a faca ou a espada andas à velocidade normal, com arma leve a 92% e com arma pesada a 82%.</li><li>A <b>CZ Scorpion</b> passou a arma <b>leve</b> (podes levá-la com uma espingarda), com mais recuo e menos alcance; no competitivo custa $1300.</li><li><b>CZ 75</b>: mais dano (24) e já aparece na roda do Alt no competitivo.</li></ul></article>
   <article><h3>Bots mais parecidos contigo · 18/12</h3><ul><li>O teu <b>_Bot</b> passa a copiar também os <b>saltos</b>, como <b>viras a mira</b>, a <b>faca</b>, se <b>trocas de arma</b>, se <b>fechas o abate ou ficas na assistência</b> a <b>que distância matas</b>, se lutas <b>parado ou de lado</b>, se te <b>baixas</b> e se te <b>desvias</b> quando te apontam.</li><li>Precisa de algumas rondas tuas para apanhar os hábitos novos.</li></ul></article>
