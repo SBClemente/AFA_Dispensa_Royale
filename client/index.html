@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-IIGTwGFGBFTlWhtsPciH+5oGKMQ2Q7E67aWMVFKGhFk=' 'sha256-qzdh0ehOgOli5Mh9t/hHcLqVEK2RWaIUIXfu1sMcutU=' 'sha256-RQntOJKF022e7hwfmSYbr1hgvZl1RiqLRbJhVvi8TUg=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-IIGTwGFGBFTlWhtsPciH+5oGKMQ2Q7E67aWMVFKGhFk=' 'sha256-qzdh0ehOgOli5Mh9t/hHcLqVEK2RWaIUIXfu1sMcutU=' 'sha256-mFvjHN+MkhZFB9SenLk7An1g4IeiIJfFtY+pRq3ddxw=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="e93b30ea93d8">
+<meta name="dr-build" content="8d4f3f284a6e">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -212,10 +212,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #kcVig{position:fixed;inset:0;background:radial-gradient(transparent 45%,rgba(90,0,0,.55));pointer-events:none}
 #specTxt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;font-weight:bold;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #9fd27a;color:#dfe;pointer-events:none;white-space:nowrap}
 /* ---- menu: entrada (conta) e lobby em painéis ---- */
-#ovStart,#ovWard,#ovSet,#ovKeys{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
+#ovStart,#ovWard,#ovSet,#ovKeys,#ovBots{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
 #ovStart{justify-content:flex-start;gap:14px;padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
-#ovStart button,#ovWard button,#ovSet button,#ovKeys button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
-#ovStart button:hover,#ovWard button:hover,#ovSet button:hover,#ovKeys button:hover{border-color:#5d6a85}
+#ovStart button,#ovWard button,#ovSet button,#ovKeys button,#ovBots button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
+#ovStart button:hover,#ovWard button:hover,#ovSet button:hover,#ovKeys button:hover,#ovBots button:hover{border-color:#5d6a85}
 .ov button:focus-visible,.ov input:focus-visible,.ov select:focus-visible{outline:2px solid #ffd23a;outline-offset:2px}
 .ov .padf{outline:3px solid #ffd23a;outline-offset:3px} /* comando: o que está selecionado com o D-pad */
 .padset{display:flex;align-items:center;gap:8px;min-height:28px;font:14px system-ui,"Segoe UI",Roboto,sans-serif}.padset[hidden]{display:none}.padset input{width:20px;height:20px;accent-color:#ffd23a}
@@ -259,6 +259,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 .mode{background:var(--bg2);background:linear-gradient(color-mix(in srgb,var(--m) 14%,transparent),transparent 60px),var(--bg2);border:1px solid var(--ln);border-top:4px solid var(--m);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .mode b{font-size:17px;letter-spacing:.5px}.mode p{font-size:12.5px;line-height:1.35;color:var(--mut);max-width:none;margin:0}
 .mode .cnt{font-size:13px;font-weight:600}.mode .cnt.on{color:#8fe08a}
+#ovStart .bpBtn{padding:8px 10px;font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ovBots{justify-content:flex-start;background:rgba(8,10,16,.97);z-index:20;padding-top:0}
+#bkHead{position:sticky;top:0;z-index:3;width:100%;max-width:980px;padding:12px 0 8px;background:#080a10;display:flex;flex-direction:column;gap:8px}#bkHead header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ovBots h1{font:700 20px system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-shadow:none;color:var(--tx);margin-right:auto}
+#bkSlots{position:relative;display:flex;align-items:center;gap:6px;overflow-x:auto;touch-action:pan-x;padding-bottom:4px}#bkSlots[hidden]{display:none}#bkSlots>*{flex:none;font-size:13px}#bkSlots .lb{color:var(--mut)}#bkSlots .ally{color:#7fc0ff}#bkSlots .foe{color:#ff8a7a;margin-left:8px}#bkSlots .me{padding:9px 12px;border:1px dashed var(--ln);border-radius:8px}
+#ovBots #bkSlots .free{color:var(--mut);border-style:dashed}#ovBots #bkSlots .on,#ovBots #bkGrid .on{border-color:var(--y);background:#26241a}
+#bkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;width:100%;max-width:980px}
+#ovBots #bkGrid button{font-weight:400;font-size:12px;text-align:left;display:flex;flex-direction:column;gap:5px;color:var(--mut);min-width:0}#bkGrid b{font-size:14px;color:var(--tx);overflow-wrap:anywhere}#bkGrid .sw{display:flex;gap:4px}#bkGrid .sw i{width:20px;height:8px;border-radius:3px}
+@media (max-height:520px){#bkHead{padding:6px 0 4px;gap:5px}#ovBots h1{font-size:16px}#ovStart~#ovBots button,#ovBots button{font-size:13px;padding:7px 10px}}
+.mode .bpInfo{font-size:11px;line-height:1.3;color:var(--mut)}
 .mode .act{display:flex;gap:6px;margin-top:auto;padding-top:4px;align-items:center}
 #ovStart .mode .go{background:var(--m);border-color:var(--m);color:#fff;flex:1;padding:9px;font-size:15px}#ovStart .mode .new{padding:9px 10px;font-size:13px}
 .dur{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}#ovStart .dur select{padding:4px 6px;font-size:12px;width:62%;min-width:0}
@@ -594,10 +604,10 @@ html,body{overscroll-behavior:none}
       <div id="lbHome">
         <h2>ESCOLHE O MODO</h2>
         <div id="modeTiles">
-          <div class="mode coop" data-mode="coop"><b>RAID</b><p>Até 25 jogadores, sem bots: quanto mais gente, mais inimigos e mais vida nos bosses. Cada vaga é uma fação ao calhas com o seu boss e no fim vem o DEVORADOR.</p><span class="cnt"></span><label class="dur">Vagas <select class="vnSel"><option value="5">5 vagas</option><option value="10" selected>10 vagas</option><option value="15">15 vagas</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: contra jogadores, bots ou os dois. Começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Bots <select class="botSel"><option value="0">Sem bots</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode coop" data-mode="coop"><b>RAID</b><p>Até 25 jogadores, sem bots: quanto mais gente, mais inimigos e mais vida nos bosses. Cada vaga é uma fação ao calhas com o seu boss e no fim vem o DEVORADOR.</p><span class="cnt"></span><label class="dur">Vagas <select class="vnSel"><option value="5">5 vagas</option><option value="10" selected>10 vagas</option><option value="15">15 vagas</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: contra jogadores, bots ou os dois. Começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode comp" data-mode="comp"><b>COMPETITIVO</b><p>Rondas como no CS: compras armas, colete e granadas com o dinheiro que ganhas; quem morre fica de fora até à ronda seguinte. Ganha a 1.ª equipa a 7 rondas.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode pay" data-mode="pay"><b>PAYLOAD</b><p>Casas de banho, 2 equipas: os DUCHES escoltam a aeronave-bomba pelo corredor até às sanitas; as SANITAS defendem. A aeronave é sólida (serve de abrigo) e cura devagar os DUCHES que estão ao pé dela. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode air" data-mode="air"><b>DOGFIGHT</b><p>Aviões da FAP na Sala 1 ou no Anfiteatro. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="sala">Sala 1</option><option value="anf">Anfiteatro</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
@@ -646,6 +656,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Bots que jogam como vocês · 18/12</h3><ul><li>Cada conta tem agora um clone, o <b>Nome_Bot</b>: aponta, reage, mexe-se, baixa-se e passa pelos mesmos sítios que o jogador, com a farda dele.</li><li>No <b>DEATHMATCH</b> escolhes o bot de <b>cada lugar</b>: a tua dupla e os adversários. Também há bots no <b>FREE FOR ALL</b> e no <b>RAID</b>.</li><li>O jogo aprende o teu estilo ronda a ronda (Rushador, ADAD Duelista, Sniper Deitado…). Até às 3 rondas o clone aparece «Em calibração».</li><li>Raids com um bot escolhido não contam para os recordes e o Free For All com bots não conta para os postos.</li></ul></article>
   <article><h3>Bomba nuclear: cutscene, mapa destruído e regra dos 80% · 18/12</h3><ul><li>Quando a <b>BOMBA NUCLEAR</b> rebenta há uma <b>cutscene</b> igual para todos: a câmara sobe, vês o clarão, o cogumelo e a onda de choque. Durante ela ninguém se mexe.</li><li>Só <b>acaba a partida</b> se já tiver passado <b>80% do tempo</b> (no Gun Race: quando o líder vai em 80% dos níveis).</li><li>Antes disso mata os adversários, os abates contam, e o jogo <b>continua no mapa destruído</b>: céu laranja, móveis carbonizados, fogos e cinza a cair, até ao fim da partida.</li></ul></article>
   <article><h3>Rampas sólidas também por baixo · 18/12</h3><ul><li>Saltar debaixo de uma rampa já não a atravessa: <b>bates com a cabeça</b>. A cair de alto também já não passas por ela.</li></ul></article>
   <article><h3>Caixas de uniformes: Fardas e Palhaçada · 18/12</h3><ul><li><b>Duas caixas novas</b> no Arsenal › Caixas, com <b>16 uniformes novos</b> (120 🪙 cada; também podem sair na caixa grátis a cada 3 rondas).</li><li><b>Caixa Fardas</b>: Paraquedista, Ártico, Deserto, Farda Branca de Verão, Piloto de Caça, Busca e Salvamento, Atirador Ghillie e, lendária, <b>Operações Especiais</b> com visão noturna.</li><li><b>Caixa Palhaçada</b>: Pijama, Turista Havaiano, Fato de Banana, Palhaço, Astronauta, Dinossauro Insuflável, Rei do Disco e, lendário, o <b>Capitão Bacalhau</b>.</li><li>Os 11 uniformes de sempre continuam de todos. Os novos aparecem no vestiário com 🔒 até te saírem; depois vestes no vestiário ou com <b>Vestir</b> no Arsenal. Vendem-se e trocam-se como as skins.</li></ul></article>
@@ -694,6 +705,7 @@ html,body{overscroll-behavior:none}
 </div><button class="xclose">FECHAR</button></div>
 <div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no FREE FOR ALL com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
 <div id="ovLb" class="ov" hidden><h1>🏆 RECORDES RAID</h1><p id="lbNote">Melhor raid de cada conta em cada tabela: mais vagas limpas, depois menos tempo, depois mais precisão. Há uma tabela por nº de vagas e por tamanho da equipa (mais gente = inimigos mais fortes).</p><div id="lbVn" class="row"><button class="small" data-v="5">5 vagas</button><button class="small" data-v="10">10 vagas</button><button class="small" data-v="15">15 vagas</button></div><div id="lbG" class="row"><button class="small" data-g="">Qualquer equipa</button><button class="small" data-g="1">Solo</button><button class="small" data-g="2-4">2–4</button><button class="small" data-g="5-10">5–10</button><button class="small" data-g="11-25">11–25</button></div><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th title="vagas limpas">Vagas</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="raids que contaram">Raids</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
+<div id="ovBots" class="ov" hidden><div id="bkHead"><header><h1 id="bkTitle">Bots</h1><button id="bkAuto">Tudo automático</button><button id="bkNone">Sem bots</button><button id="btnBotsClose">Pronto</button></header><div id="bkSlots"></div></div><div id="bkGrid"></div></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
   <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
@@ -1831,6 +1843,7 @@ const CFG = {
   resH: 720                                  // resolução vertical interna máxima (ajusta-se sozinha para manter 60 FPS; era 540)
 };
 const IS_TOUCH = MOBILE.isTouch;
+const RBP = { ai: null, name: '' }; // RAID: perfil de bot escolhido na sala (null = Automático)
 // posturas: h = altura do corpo (hitbox), eye = altura dos olhos, spd = velocidade, acc = imprecisão (frações de estar de pé)
 const STANCES = ['stand', 'crouch', 'prone']; // na rede vai o índice; alturas iguais em server/server.js (STANCE_H)
 const STANCE = { stand: { h: 1, eye: 1, spd: 1, acc: 1 }, crouch: { h: 0.62, eye: 1.05 / 1.7, spd: 0.6, acc: 0.65 }, prone: { h: 0.3, eye: 0.45 / 1.7, spd: 0.3, acc: 0.35 } };
@@ -5086,6 +5099,8 @@ function botFac(b, f, w = 1) {
   b.maxHp = Math.round(B.hp * F.hp * (1 + 0.15 * k) * (M.hp || 1) * 10) / 10; b.dmg = Math.round(B.dmg * F.dmg * (1 + 0.08 * k) * 10) / 10;
   const cd = F.cd * Math.max(0.55, 1 - 0.05 * k) * (M.cd || 1); b.cdA = B.cdMin * cd; b.cdB = B.cdMax * cd;
   b.spr = B.spread * F.spread * Math.max(0.5, 1 - 0.06 * k); b.speed = B.speed * F.speed * (1 + 0.04 * k) * (M.spd || 1);
+  const A = RBP.ai; b.cad = A ? 1.05 / A.strafeCadence : 1; b.rct = A ? A.reactionMs / 1000 : 0; // perfil escolhido: pontaria, velocidade, cadência, esquiva e reação (1 = Médio)
+  if (A) { b.spr *= A.aimSpread / 0.045; b.speed *= A.speed / 0.62; b.cdA *= A.firePause; b.cdB *= A.firePause; }
   b.rng = F.range; b.sight = F.sight || F.range; b.ss = F.ss; b.sty = F.sty; b.burst = F.burst || 1; b.chase = !!F.chase; b.hov = !!F.hover; b.fly = !!F.fly;
   b.hh = 0.105 * BODY * (F.hf || 1);
 }
@@ -5564,7 +5579,7 @@ function resetPlayer() {
   updateHUD();
 }
 function resetGame() { if (!NET.on) { lightSet(true, true); LIGHT.next = 0; P.fl = P.nv = false; mkReset((Math.random() * 1e9) | 0); } resetWorld(); P.awpN = 0; resetPlayer(); P.kills = 0; if (P.awp) dropAWP(); } // offline: medkits noutros sítios a cada ronda
-function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit', 'ovKeys']) $(id).hidden = true; KB.open = false; AIR.open = false; }
+function hideOverlays() { for (const id of ['ovStart', 'ovArs', 'ovBots', 'ovWard', 'ovSet', 'ovLb', 'ovRanks', 'ovFeats', 'ovProf', 'ovDev', 'ovPause', 'ovWin', 'ovLose', 'ovBoard', 'ovPick', 'ovQuit', 'ovKeys']) $(id).hidden = true; KB.open = false; AIR.open = false; }
 function startPlay() {
   if (!WHL.warm) setTimeout(() => { if (state === 'play') whlWarm(); }, 800); // miniaturas da roda de armas
   SFX.init(); hideOverlays(); musicStop();
@@ -6283,7 +6298,7 @@ function updateBots(dt) {
         const fwd = (Math.sin(b.yaw) * dx + Math.cos(b.yaw) * dz) / (Math.hypot(dx, dz) || 1);
         if ((b.alert > 0 || pl.chute || fwd > B.fov || dist < 0.8) && botLOS(b, pl)) { b.tp = pl; bestD = dist; }
       }
-      if (b.tp) { b.sees = true; b.alert = 5; }
+      if (b.tp) { if (b.rct && !(b.lastSee > elapsed - 1.5)) b.cd = Math.max(b.cd, b.rct * (0.7 + Math.random() * 0.6)); b.lastSee = elapsed; b.sees = true; b.alert = 5; } // alvo novo: tempo de reação do perfil
     }
     b.alert -= dt;
     if (b.sees && b.tp) {
@@ -6299,7 +6314,7 @@ function updateBots(dt) {
       else if (b.chase) { // infetados: vão direitos a quem veem e só cospem de perto
         if (Math.hypot(dx, dz) > 0.12) slideStep(b, tp.x, tp.z, (b.speed || B.speed) * 1.25, dt);
       } else if ((b.strafe = (b.strafe || 0) - dt) <= 0) { // esquiva lateral enquanto dispara
-        b.strafe = 0.7 + Math.random() * 1.1;
+        b.strafe = (0.7 + Math.random() * 1.1) * (b.cad || 1);
         const side = Math.random() < 0.5 ? -1 : 1, d = 0.12 + Math.random() * 0.2, s = b.s;
         b.tgt.set(clamp(b.pos.x + Math.cos(b.yaw) * side * d, s[3], s[5]), b.pos.y, clamp(b.pos.z - Math.sin(b.yaw) * side * d, s[4], s[6]));
       }
@@ -7184,7 +7199,7 @@ function explode(p) {
       if (blastHits(p, P.pos.x, P.pos.y, P.pos.z, P.h, P.r, 0.06)) { const d = 30 + 80 * (1 - dp / R); FFA.dmgBy.set(RAID.by, elapsed); netRaw({ t: 'took', by: RAID.by, d: Math.round(Math.min(d, Math.max(0, P.hp)) * 10) / 10 }); hurt(d, 0, { name: 'o A-10 de ' + ksName(RAID.by), pid: RAID.by, bi: -1, plane: true, point: p.clone() }); }
       else coverFX(p);
     }
-    if (isAuth() && isTdm()) ksBots(p, R, 110, RAID.by);
+    if (isAuth() && botsOn()) ksBots(p, R, 110, RAID.by);
     return;
   }
   if (dp < R && state === 'play') { // atrás de cobertura total não há dano
@@ -10126,7 +10141,7 @@ function nums(a, n) {
   const o = []; for (let i = 0; i < n; i++) { const v = +a[i]; if (!Number.isFinite(v)) return null; o.push(v); }
   return o;
 }
-function cleanName(s) { return String(s || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 12) || 'Soldado'; }
+function cleanName(s) { const b = /_Bot( \d)?$/.test(s); /* <Nome>_Bot: nome + sufixo, posto pelo servidor */ return String(s || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, b ? 22 : 12) || 'Soldado'; }
 function cleanTxt(s, n) { return String(s || '').replace(/[\u0000-\u001f]/g, '').slice(0, n); }
 // "por" + artigo: por a BERTS -> pela BERTS, por o BERRO -> pelo BERRO
 function por(n) { const m = /^(as|os|a|o) (.*)$/i.exec(n); return m ? 'pel' + m[1].toLowerCase() + ' ' + m[2] : 'por ' + n; } // «por o ATAQUE AÉREO» -> «pelo ATAQUE AÉREO», «pelos DESTROÇOS»
@@ -11086,7 +11101,7 @@ function nameTag(text, css, rp) {
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 20;
   const g = cv.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 128, 20);
   const ri = rkIdx(rp); if (ri >= 0) g.drawImage(RANKS.draw(ri), 2, 1, 13, 18); // divisa do posto à esquerda
-  g.font = 'bold 14px monospace'; g.fillStyle = css; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, ri >= 0 ? 71 : 64, 11);
+  g.font = 'bold 14px monospace'; g.fillStyle = css; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, ri >= 0 ? 71 : 64, 11, ri >= 0 ? 110 : 124);
   const t = new T.CanvasTexture(cv); t.magFilter = t.minFilter = T.LinearFilter; t.generateMipmaps = false;
   const s = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false, depthTest: false }));
   s.scale.set(0.09, 0.014, 1); s.renderOrder = 5; scene.add(s); return s;
@@ -11101,6 +11116,10 @@ const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
   }
 })();
 
+// parâmetros de um bot (server/botProfiles.js), com limites; sem eles valem os do nível Médio
+const BOT_AI = { speed: [0.62, 0.4, 0.72], strafeCadence: [1.05, 0.3, 3], crouchChance: [0, 0, 0.9], proneChance: [0, 0, 0.9], aimSpread: [0.045, 0.02, 0.12], reactionMs: [500, 150, 1500], burst: [4, 1, 10], headshot: [0.1, 0, 0.3], dropShot: [0.08, 0, 0.9], peek: [0.5, 0, 1], reloadCover: [0.4, 0, 1], firePause: [1, 0.4, 2], preferredRange: [1.4, 0.5, 4], sprintChance: [0, 0, 1], shieldUseChance: [0, 0, 1] };
+function botAi(o) { const a = {}; for (const k in BOT_AI) { const [d, lo, hi] = BOT_AI[k], v = o && +o[k]; a[k] = Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
+  a.hot = (o && Array.isArray(o.hot) ? o.hot : []).slice(0, 10).filter((h) => Array.isArray(h) && h.length === 3 && h.every(Number.isFinite) && h[2] > 0); return a; } // hot: zonas favoritas neste mapa [x, z, peso]
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
   let p = NET.peers.get(id); if (p) return p;
@@ -11109,7 +11128,7 @@ function addPeer(d) {
   const rp = typeof d.rp === 'number' ? d.rp : -1;
   p = { id, name, color, rp, tm, isPeer: true, h: CFG.ph, mesh, tag: nameTag(peerLabel(id, name), tagCss({ tm, color }), rp), plane: null,
     pos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), npos: new T.Vector3(SPAWN[0], 0, SPAWN[2]), yaw: 0, nyaw: 0,
-    hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false, stance: 'stand', lie: 0, bot: d.bot === 1 };
+    hp: 100, st: PEER_ST[d.s | 0] || 'menu', chute: false, fly: null, fall: 0, seen: false, stance: 'stand', lie: 0, bot: d.bot === 1, bp: botAi(d.ai) };
   p.tag.visible = false; p.tag.material.depthTest = true; // o nome não se vê através das paredes
   p.sk = cleanSk(d.sk); setKitSkins(mesh, p.sk); p.dv = cleanDev(d.dv);
   NET.peers.set(id, p); return p;
@@ -11456,7 +11475,7 @@ function roundWon(ok) {
 }
 function leaveRoomLocal() {
   CHAMP.ids = new Set(); CHAMP.wins.clear(); CHAMP.me = false;
-  NET.on = false; NET.spec = false; NET.room = null; NET.mode = 'coop'; setMap('quarto'); P.played = false; P.out = false; ffaClock(); grHud(); micHUD();
+  NET.on = false; NET.spec = false; NET.room = null; NET.mode = 'coop'; RBP.ai = null; RBP.name = ''; botsLoad(); setMap('quarto'); P.played = false; P.out = false; ffaClock(); grHud(); micHUD();
   for (const p of NET.peers.values()) dropPeer(p);
   NET.peers.clear(); menuClose();
   if (state !== 'menu') {
@@ -11470,6 +11489,7 @@ function leaveRoomLocal() {
 const FFA = { over: false, endAt: 0, join: false, sf0: 0, sh0: 0, deaths: 0, dmgBy: new Map() };
 const PVP_MODES = ['ffa', 'tdm', 'air', 'gun', 'pay', 'comp'];
 function isFFA() { return NET.on && PVP_MODES.includes(NET.mode); } // free for all, deathmatch, dogfight, gun race e payload (jogadores contra jogadores)
+const botsOn = () => isTdm() || (NET.on && NET.mode === 'ffa'); // modos com bots <Nome>_Bot, simulados pelo anfitrião
 function isTdm() { return NET.on && (NET.mode === 'tdm' || NET.mode === 'comp'); } // o competitivo usa as mesmas equipas, bases, aquecimento e placar
 function isTeam() { return NET.on && (NET.mode === 'pay' || NET.mode === 'tdm' || NET.mode === 'comp'); } // 2 equipas, sem fogo amigo
 // deathmatch (como no CS): 1v1 a 5v5; aquecimento até a sala encher, depois ganha a equipa com mais abates. Morrer perde as armas compradas.
@@ -11755,14 +11775,14 @@ function ksBoom(k, p, by, send) { // explosão do drone ou do míssil em p (send
       P.lastKn = 0; hurt(dmg, 0.4, { name: (k === 'msl' ? 'o MÍSSIL de ' : 'o DRONE de ') + ksName(by), pid: by, bi: -1, point: p.clone() });
     } else coverFX(p);
   }
-  if (isAuth() && isTdm()) ksBots(p, RD[0], RD[1], by); // os bots do deathmatch são do anfitrião
+  if (isAuth() && botsOn()) ksBots(p, RD[0], RD[1], by); // os bots do deathmatch são do anfitrião
   if (k === 'uav') { const i = KS.drones.findIndex((x) => x.by === by); if (i >= 0) { scene.remove(KS.drones[i].m); KS.drones.splice(i, 1); } }
   if (k === 'msl') { const q = KSM.peers.get(by); if (q) { scene.remove(q.m); KSM.peers.delete(by); } }
 }
 function ksBots(p, R, dmg, by) { // anfitrião: explosões das killstreaks nos bots do deathmatch (sem fogo amigo)
   const tm = by === NET.id ? NET.tm | 0 : (NET.peers.get(by) || {}).tm;
   for (const b of NET.peers.values()) {
-    if (!b.bot || b.st !== 'play' || b.id === by || b.tm === tm) continue;
+    if (!b.bot || b.st !== 'play' || b.id === by || (isTeam() && b.tm === tm)) continue;
     const d = Math.hypot(p.x - b.pos.x, p.y - (b.pos.y + (b.h || CFG.ph) * 0.5), p.z - b.pos.z);
     if (d < R && blastPeer(p, b)) dmbDamage(b, dmg * (1 - d / R), by);
   }
@@ -11880,7 +11900,7 @@ function nukeEnd() { // fim da cutscene: morrem os adversários de quem a lanço
   const by = NKC.by, was = NKC.on; NKC.on = false; NKG.visible = false;
   if (state === 'play' || state === 'dead' || state === 'spec') $('hud').classList.toggle('nobody', state !== 'play');
   if (state === 'play' && ksFoe(by)) { FFA.dmgBy.set(by, elapsed); P.lastKn = 0; P.hp = 0; startDeathCam({ name: 'a BOMBA NUCLEAR de ' + ksName(by), pid: by, bi: -1 }); }
-  if (isAuth() && isTdm()) ksBots(new T.Vector3(W / 2, 0, D / 2), 1e9, 999, by);
+  if (isAuth() && botsOn()) ksBots(new T.Vector3(W / 2, 0, D / 2), 1e9, 999, by);
   nukedSet(true, was);
 }
 
@@ -11961,8 +11981,51 @@ function compAlive(tm) { // quantos estão vivos nessa equipa (contado aqui, pel
 // Quem cria a sala escolhe quantos (cartão do DEATHMATCH, "Bots"). O servidor guarda-os como lugares das equipas e conta abates e mortes;
 // aqui o anfitrião move-os pelo mapa (grelha de navegação), escolhe alvos que vê, dispara rajadas com uma arma de fogo e manda o estado
 // deles 10x por segundo. Os tiros dos outros nos bots chegam ao anfitrião pelo servidor ('pvp' com to); os tiros dos bots vão com bot: id.
+// ---- DNA de playstyle: o que só se sabe aqui (linha de vista, 1.º tiro, rajadas, duelos, recargas). 10x/s, um raio ao inimigo mais perto à tua frente;
+// de 10 em 10 s vai um resumo de 14 números para o servidor, que faz a média e cria o teu <Nome>_Bot (server/botProfiles.js).
+const DNA = { d: new Array(14).fill(0), t: 0, at: 0, seen: -9, on: false, t0: 0, p0: [0, 0], dir: [0, 0], shot: 0, st0: 0, drop: false, pk: false, sf: 0, bt: -9, bn: 0, side: 0, hurtAt: -9, hw: false, rl: false, foe: null };
+function dnaFoe(front) { // o inimigo mais perto que se vê (front: só à tua frente)
+  let best = null, bd = 6; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), y = P.pos.y + P.h * 0.85, F = isFFA();
+  for (const e of F ? NET.peers.values() : bots) {
+    if (F ? e.st !== 'play' || e.hp <= 0 || e.fly || mate(e) : !e.alive) continue;
+    const dx = e.pos.x - P.pos.x, dz = e.pos.z - P.pos.z, d = Math.hypot(dx, dz); if (d < bd && (!front || (dx * fx + dz * fz) > d * 0.7)) { best = e; bd = d; }
+  }
+  return best && lineClear(P.pos.x, y, P.pos.z, best.pos.x, best.pos.y + (best.h || best.hh || CFG.ph) * 0.6, best.pos.z) ? best : null;
+}
+function dnaTick(dt) {
+  const A = DNA, d = A.d, sf = shotsFired, fired = sf > A.sf; A.sf = sf;
+  if (!NET.on || NET.spec || isAir()) return;
+  if ((A.at += dt) > 10) { A.at = 0; if (d.some((v) => v)) { netRaw({ t: 'dna', d: d.map((v) => Math.round(v * 100) / 100) }); d.fill(0); } }
+  if (state !== 'play' || P.inPlane || P.afk) { A.on = false; A.seen = -9; A.bn = 0; A.hw = false; return; }
+  const st = STANCES.indexOf(P.stance);
+  if (fired) { // 1.º tiro do confronto e rajadas (tiros com menos de 0,35 s entre eles)
+    if (A.on && !A.shot) { A.shot = elapsed; A.st0 = st; A.drop = false; d[7]++; if (elapsed - A.t0 < 3) { d[0] += (elapsed - A.t0) * 1000; d[1]++; } }
+    A.bn++; A.bt = elapsed;
+  } else if (A.bn && elapsed - A.bt > 0.35) { d[2] += A.bn; d[3]++; A.bn = 0; }
+  if (A.shot && !A.drop && st > A.st0 && elapsed - A.shot < 0.5) { A.drop = true; d[6]++; }
+  if (raidOn()) { // escudo erguido até 1,2 s depois de levar dano
+    if (P.hurtAt !== A.hurtAt) { A.hurtAt = P.hurtAt; if (!P.shield && !A.hw) { A.hw = elapsed; d[11]++; } }
+    if (A.hw !== false) { if (P.shield) { d[10]++; A.hw = false; } else if (elapsed - A.hw > 1.2) A.hw = false; }
+  }
+  const rl = P.rl > 0; if (rl && !A.rl && elapsed - A.seen < 5) { d[13]++; if (!dnaFoe(false)) d[12]++; } A.rl = rl; // recarregou em combate: estava tapado?
+  if ((A.t += dt) < 0.1) return; const step = A.t; A.t = 0;
+  const e = dnaFoe(true);
+  if (e) {
+    const q = A.foe; if (A.on && q !== e && (isFFA() ? q.st !== 'play' || q.hp <= 0 : !q.alive)) A.on = false; // o anterior caiu: confronto novo
+    A.foe = e; if (!A.on) { A.on = true; A.t0 = elapsed - 0.05; A.shot = A.bn ? -9 : 0; /* já ia a disparar: não diz nada da reação */ A.pk = false; A.side = 0; A.p0 = [P.pos.x, P.pos.z]; const x = e.pos.x - P.pos.x, z = e.pos.z - P.pos.z, L = Math.hypot(x, z) || 1; A.dir = [x / L, z / L]; }
+    A.seen = elapsed; d[5] += step;
+    const lat = P.vel.x * Math.cos(P.yaw) - P.vel.z * Math.sin(P.yaw), s = lat > 0.25 ? 1 : lat < -0.25 ? -1 : 0; if (s && A.side && s !== A.side) d[4]++; if (s) A.side = s;
+  } else if (A.on && elapsed - A.seen > 1.5) A.on = false;
+  if (A.on && !A.pk && elapsed - A.t0 > 1.5) { A.pk = true; d[9]++; d[8] += clamp(((P.pos.x - A.p0[0]) * A.dir[0] + (P.pos.z - A.p0[1]) * A.dir[1]) / 0.5, -1, 1); } // avançou ou recuou meio metro no 1.º segundo e meio
+}
 const DMB_W = ['ak47', 'g36', 'evo']; // armas dos bots (uma por bot, pelo número dele)
-const DMB_RESPAWN = 3, DMB_INV = SPAWN_INV, DMB_SPEED = 0.62;
+const DMB_RESPAWN = 3, DMB_INV = SPAWN_INV;
+const dmbGun = (p) => (p.bp.preferredRange < 1 ? 'evo' : p.bp.preferredRange > 2 ? 'g36' : DMB_W[p.id % DMB_W.length]); // a arma condiz com a distância preferida
+function dmbStance(a, want) { // baixar é imediato; para subir tem de caber (caixas e tábuas), como nos jogadores
+  if (want < a.st) { const h = CFG.ph * STANCE[STANCES[want]].h; bodyBox(a, A0, A1); A0[1] = a.pos.y + a.h; A1[1] = a.pos.y + h;
+    if (SOLIDS.some((s) => boxHit(A0, A1, s)) || RAMPS.some((rp) => { const c = rampUnder(rp, a.pos, a.r); return c !== null && c > a.pos.y + a.h - 0.002 && c < a.pos.y + h; })) return; }
+  a.st = want; a.h = CFG.ph * STANCE[STANCES[want]].h;
+}
 const NAV = { map: '', c: 0.05, nx: 0, nz: 0, ok: null, prev: null, q: null };
 const NAV_DI = [1, -1, 0, 0, 1, 1, -1, -1], NAV_DJ = [0, 0, 1, -1, 1, -1, 1, -1];
 function navBuild() { // grelha de 5 cm do chão: onde cabe um boneco de pé (os degraus baixos contam como chão)
@@ -12024,27 +12087,29 @@ function dmbAi(p) { // estado de simulação de um bot (criado a partir do que s
   if (p.ai) return p.ai;
   const live = p.st === 'play' && p.hp > 0;
   return (p.ai = { pos: p.pos.clone(), vel: new T.Vector3(), r: CFG.pr, h: CFG.ph, ground: true, yaw: p.yaw, hp: live ? p.hp : 0, dead: !live, respawn: 0.5 + Math.random(), inv: 0,
-    w: DMB_W[p.id % DMB_W.length], tgt: null, react: 0, lookT: 0, seenT: -9, hitT: -9, last: null, path: null, pi: 0, planT: 0, goal: null, goalT: 0,
-    burst: 0, shotT: 0, cd: 0.6, strafe: 1, strafeT: 0, stuck: 0, detour: 0, dx: 0, dz: 0, dmgBy: new Map(), stT: 0 });
+    st: 0, sta: 1, run: false, w: dmbGun(p), tgt: null, react: 0, lookT: 0, seenT: -9, hitT: -9, last: null, path: null, pi: 0, planT: 0, goal: null, goalT: 0,
+    burst: 0, shotT: 0, cd: 0.6, strafe: 1, strafeT: 0, stuck: 0, detour: 0, dx: 0, dz: 0, dmgBy: new Map(), stT: 0, aim: 1, first: true, lastId: 0, bn: 0, mag: WPN[dmbGun(p)].mag, rl: 0, cov: null });
 }
 const DMB_F = [];
-function dmbFoes(tm) { // quem um bot desta equipa pode atacar: tu (anfitrião), os outros jogadores a pé e os bots da outra equipa
+function dmbFoes(p) { // quem este bot pode atacar: tu (anfitrião), os outros jogadores a pé e os outros bots (menos os da equipa dele)
+  const tm = isTeam() ? p.tm : -9;
   DMB_F.length = 0;
   if (state === 'play' && P.hp > 0 && (NET.tm | 0) !== tm && CHIP.state !== 'flying') DMB_F.push({ id: NET.id, pos: P.pos, h: P.h, inv: P.inv > 0, me: true });
   for (const q of NET.peers.values()) {
-    if (q.tm === tm) continue;
-    if (q.bot) { if (q.ai && !q.ai.dead) DMB_F.push({ id: q.id, pos: q.ai.pos, h: CFG.ph, inv: q.ai.inv > 0, q }); }
+    if (q === p || q.tm === tm) continue;
+    if (q.bot) { if (q.ai && !q.ai.dead) DMB_F.push({ id: q.id, pos: q.ai.pos, h: q.ai.h, inv: q.ai.inv > 0, q }); }
     else if (q.st === 'play' && q.hp > 0 && !q.fly) DMB_F.push({ id: q.id, pos: q.pos, h: q.h, inv: !!q.inv, q });
   }
   return DMB_F;
 }
 function dmbAlive(f) { return f.me ? state === 'play' && P.hp > 0 && CHIP.state !== 'flying' : f.q.bot ? !!f.q.ai && !f.q.ai.dead : f.q.st === 'play' && f.q.hp > 0 && !f.q.fly; }
 function dmbSpawn(p, a) { // nasce na metade do mapa da equipa, no sítio mais longe dos inimigos
-  const all = tdmSpawns(p.tm), floor = all.filter((s) => s[1] < 0.05), L = floor.length ? floor : all, foes = dmbFoes(p.tm);
+  const all = isTeam() ? tdmSpawns(p.tm) : FFA_SPAWNS, floor = all.filter((s) => s[1] < 0.05), L = floor.length ? floor : all, foes = dmbFoes(p);
   let best = L[0], bd = -1;
   for (const s of L) { let d = 9; for (const f of foes) d = Math.min(d, Math.hypot(f.pos.x - s[0], f.pos.z - s[2])); d += Math.random() * 0.4; if (d > bd) { bd = d; best = s; } }
   a.pos.set(best[0], best[1], best[2]); a.vel.set(0, 0, 0); a.hp = 100; a.dead = false; a.inv = DMB_INV; a.tgt = null; a.last = null; a.path = null; a.goal = null;
-  a.dmgBy.clear(); a.cd = 0.6; a.burst = 0; a.stuck = 0; a.detour = 0; a.yaw = Math.atan2(W / 2 - a.pos.x, D / 2 - a.pos.z); a.stT = 0;
+  a.dmgBy.clear(); a.cd = 0.6; a.burst = 0; a.stuck = 0; a.detour = 0; a.yaw = Math.atan2(W / 2 - a.pos.x, D / 2 - a.pos.z); a.stT = 0; a.st = 0; a.h = CFG.ph; a.sta = 1; a.run = false;
+  a.aim = 1; a.first = true; a.lastId = 0; a.bn = 0; a.mag = WPN[a.w].mag; a.rl = 0; a.cov = null;
 }
 function dmbReset() { let i = 0; for (const p of NET.peers.values()) if (p.bot) { const a = dmbAi(p); a.dead = true; a.hp = 0; a.respawn = 0.2 + 0.15 * i++; } } // ronda nova: todos voltam a nascer
 function dmbName(id) { if (id === NET.id) return NET.name; const q = NET.peers.get(id); return q ? q.name : 'fogo inimigo'; }
@@ -12061,14 +12126,28 @@ function dmbDamage(p, d, from) { // anfitrião: dano num bot (de um jogador, de 
   p.hp = 0; netEvent({ e: 'died', from: p.id, by, kp: from }); // o servidor não manda de volta ao anfitrião
 }
 function dmbHitIn(m) { // tiro de alguém num bot, encaminhado pelo servidor para quem os simula
-  if (!isAuth() || !isTdm()) return;
+  if (!isAuth() || !botsOn()) return;
   const p = NET.peers.get(m.to | 0), d = Math.min(m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 40, +m.d || 0);
   if (p && p.bot) dmbDamage(p, d, m.from | 0);
 }
-function dmbShot(p, a, t, Wp) { // um tiro de um bot: falha mais ao longe, como um jogador médio
+function dmbReload(p, a, t) { // carregador como o dos jogadores; com inimigo à vista, quem costuma recarregar tapado procura o sítio mais perto sem linha até ao alvo
+  a.rl = WPN[a.w].rl; a.burst = 0; a.cov = null; if (!t || Math.random() >= p.bp.reloadCover) return;
+  let bd = 9; for (let k = 0; k < 24; k++) {
+    const g = Math.random() * Math.PI * 2, r = 0.2 + Math.random() * 1.4, x = a.pos.x + Math.sin(g) * r, z = a.pos.z + Math.cos(g) * r;
+    if (r >= bd || x < 0.1 || z < 0.1 || x > W - 0.1 || z > D - 0.1 || !NAV.ok[navCell(x, z)]) continue;
+    if (!lineClear(t.pos.x, t.pos.y + t.h * 0.85, t.pos.z, x, a.pos.y + CFG.ph * 0.6, z)) { bd = r; a.cov = [x, z]; }
+  }
+  a.path = null;
+}
+function dmbHot(B) { // uma das zonas favoritas do jogador neste mapa (quanto mais lá esteve, mais provável); null se não houver
+  let s = 0; for (const h of B.hot) s += h[2]; s *= Math.random();
+  for (const h of B.hot) if ((s -= h[2]) <= 0) { const x = h[0] + (Math.random() - 0.5) * 0.8, z = h[1] + (Math.random() - 0.5) * 0.8; return x > 0.1 && z > 0.1 && x < W - 0.1 && z < D - 0.1 && navNear(navCell(x, z)) >= 0 ? [x, z] : null; }
+  return null;
+}
+function dmbShot(p, a, t, Wp) { // um tiro de um bot: falha mais ao longe; o aimSpread do perfil (0,045 = médio) e a postura mudam a pontaria
   const d = Math.hypot(t.pos.x - a.pos.x, t.pos.y - a.pos.y, t.pos.z - a.pos.z);
-  const acc = clamp(0.62 - d * 0.1 - (Wp.sp > 0.01 ? 0.08 : 0) - (elapsed - a.hitT < 0.6 ? 0.1 : 0), 0.12, 0.6), hit = Math.random() < acc;
-  const head = hit && Math.random() < 0.1, hy = head ? t.h * 0.92 : t.h * (0.3 + Math.random() * 0.55);
+  const acc = clamp(0.62 - d * 0.1 - (Wp.sp > 0.01 ? 0.08 : 0) - (elapsed - a.hitT < 0.6 ? 0.1 : 0), 0.12, 0.6) * Math.min(1.45, 0.045 / p.bp.aimSpread) * (1 - 0.65 * a.aim) / (1 + 0.05 * a.bn++) * (1 + (1 - STANCE[STANCES[a.st]].acc) * 0.25), hit = Math.random() < acc;
+  const head = hit && Math.random() < p.bp.headshot, hy = head ? t.h * 0.92 : t.h * (0.3 + Math.random() * 0.55);
   const from = _o2.set(a.pos.x + Math.sin(a.yaw) * 0.03, a.pos.y + a.h * 0.72, a.pos.z + Math.cos(a.yaw) * 0.03), to = _h2.set(t.pos.x, t.pos.y + hy, t.pos.z);
   if (!hit) { // falhou: passa ao lado e vai bater onde calhar
     const s = (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.08);
@@ -12085,54 +12164,71 @@ function dmbShot(p, a, t, Wp) { // um tiro de um bot: falha mais ao longe, como 
   else netSend({ t: 'pvp', bot: p.id, to: t.id, d: dmg, head: head ? 1 : 0, y: r3(hy) });
 }
 function dmbThink(p, a, dt, live) {
-  const eye = a.pos.y + a.h * 0.85;
+  const eye = a.pos.y + a.h * 0.85, B = p.bp;
   if ((a.lookT -= dt) <= 0) { // 4x por segundo: o inimigo mais perto que se vê (os de costas só de perto ou se acabaram de disparar contra ele)
     a.lookT = 0.25; let best = null, bd = 7;
-    if (live) for (const f of dmbFoes(p.tm)) {
+    if (live) for (const f of dmbFoes(p)) {
       const dx = f.pos.x - a.pos.x, dz = f.pos.z - a.pos.z, d = Math.hypot(dx, dz);
       const behind = Math.abs(angTo(a.yaw, Math.atan2(dx, dz))) > 1.4 && d > 0.6 && elapsed - a.hitT > 1.5;
       const k = d * (behind ? 3 : 1) * (f.inv ? 4 : 1);
       if (k < bd && lineClear(a.pos.x, eye, a.pos.z, f.pos.x, f.pos.y + f.h * 0.6, f.pos.z)) { bd = k; best = f; }
     }
-    if (best && (!a.tgt || a.tgt.id !== best.id)) a.react = 0.35 + Math.random() * 0.3; // tempo de reação a um alvo novo
+    if (best && (!a.tgt || a.tgt.id !== best.id)) { // alvo novo: tempo de reação e mira por afinar; o mesmo que se tapou por instantes: quase nada
+      const again = a.lastId === best.id && elapsed - a.seenT < 1.2; a.react = B.reactionMs / 1000 * (0.7 + Math.random() * 0.6) * (again ? 0.3 : 1);
+      if (!again) { a.aim = 1; a.first = true; } a.lastId = best.id;
+    }
     a.tgt = best; if (best) { a.seenT = elapsed; a.last = [best.pos.x, best.pos.z]; }
   }
   const t = a.tgt && dmbAlive(a.tgt) ? a.tgt : null; a.react -= dt;
-  let gx = a.pos.x, gz = a.pos.z, sp = DMB_SPEED, face = null, goal = null;
+  if (a.rl > 0 && (a.rl -= dt) <= 0) { a.mag = WPN[a.w].mag; a.cov = null; a.path = null; }
+  else if (!t && a.rl <= 0 && a.mag < WPN[a.w].mag * 0.5 && elapsed - a.seenT > 1.5) dmbReload(p, a, null);
+  let gx = a.pos.x, gz = a.pos.z, sp = B.speed, face = null, goal = null;
   if (t) { // combate: de frente para o alvo, a mexer-se de lado; aproxima-se se estiver longe, recua se estiver colado
     const dx = t.pos.x - a.pos.x, dz = t.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1;
     face = Math.atan2(dx, dz);
-    if ((a.strafeT -= dt) <= 0) { a.strafeT = 0.5 + Math.random() * 0.9; a.strafe = Math.random() < 0.2 ? 0 : Math.random() < 0.5 ? -1 : 1; }
-    const fw = d > 2 ? 1 : d < 0.5 ? -1 : 0, mx = dx / d * fw + dz / d * a.strafe, mz = dz / d * fw - dx / d * a.strafe;
-    if (mx || mz) { gx = a.pos.x + mx * 0.15; gz = a.pos.z + mz * 0.15; if (!navLine(a.pos.x, a.pos.z, gx, gz)) { a.strafe = -a.strafe; gx = a.pos.x; gz = a.pos.z; } }
-    sp = DMB_SPEED * 0.6;
-    const Wp = WPN[a.w];
-    if (live && a.react <= 0 && !t.inv && Math.abs(angTo(a.yaw, face)) < 0.3) {
-      if (a.burst > 0) { if ((a.shotT -= dt) <= 0) { a.shotT = Wp.burst ? Wp.bi : Wp.rate; a.burst--; dmbShot(p, a, t, Wp); } }
-      else if ((a.cd -= dt) <= 0) { a.burst = Wp.burst ? 3 : 3 + Math.floor(Math.random() * 3); a.shotT = 0; a.cd = 0.55 + Math.random() * 0.6; }
+    a.run = false; a.aim *= Math.exp(-dt * 2 * Math.min(1.6, 0.045 / B.aimSpread)); // a mira vai assentando no alvo, mais depressa nos melhores
+    if ((a.strafeT -= dt) <= 0) { // de tempos a tempos: para que lado se mexe e em que postura dispara
+      a.strafeT = (0.5 + Math.random() * 0.9) * 1.05 / B.strafeCadence; a.strafe = Math.random() < 0.2 ? 0 : Math.random() < 0.5 ? -1 : 1;
+      const q = Math.random(); dmbStance(a, d > 1 && q < B.proneChance ? 2 : q < B.proneChance + B.crouchChance ? 1 : 0); if (a.st === 2) { a.strafe = 0; a.strafeT += 0.8; }
     }
-  } else if (live) { // sem alvo à vista: vai onde o viu ou ouviu por último; senão, à procura do inimigo mais perto
+    const R = B.preferredRange, hold = B.peek < 0.3 && d < R * 2.2; // peek: 1 avança para cima do alvo, 0 segura o ângulo e recua
+    const fw = a.st === 2 ? 0 : d > R * 1.45 && !hold ? 1 : d < R * (0.36 + 0.6 * Math.max(0, 0.5 - B.peek)) ? -1 : B.peek > 0.65 && d > R * 0.6 ? 1 : 0, mx = dx / d * fw + dz / d * a.strafe, mz = dz / d * fw - dx / d * a.strafe;
+    if (mx || mz) { gx = a.pos.x + mx * 0.15; gz = a.pos.z + mz * 0.15; if (!navLine(a.pos.x, a.pos.z, gx, gz)) { a.strafe = -a.strafe; gx = a.pos.x; gz = a.pos.z; } }
+    sp = B.speed * 0.6;
+    const Wp = WPN[a.w];
+    if (a.cov) goal = a.cov;
+    if (live && a.react <= 0 && a.rl <= 0 && !t.inv && Math.abs(angTo(a.yaw, face)) < 0.3) {
+      if (a.burst > 0) { if ((a.shotT -= dt) <= 0) {
+        if (a.first) { a.first = false; if (!a.st && Math.random() < B.dropShot) { dmbStance(a, Math.random() * (B.proneChance + B.crouchChance + 0.01) < B.proneChance ? 2 : 1); a.strafeT = Math.max(a.strafeT, 0.9); } } // baixa-se logo ao disparar
+        a.shotT = Wp.burst ? Wp.bi : Wp.rate; a.burst--; a.mag--; dmbShot(p, a, t, Wp); if (a.mag <= 0) dmbReload(p, a, t);
+      } }
+      else if ((a.cd -= dt) <= 0) { a.burst = Wp.burst ? 3 : Math.max(1, Math.round(B.burst) - 1 + Math.floor(Math.random() * 3)); a.bn = 0; a.shotT = 0; a.cd = (0.55 + Math.random() * 0.6) * B.firePause; }
+    }
+  } else if (live) { if (a.st && elapsed - a.seenT > 0.8) dmbStance(a, 0); // sem alvo à vista: levanta-se e vai onde o viu ou ouviu por último; senão, à procura do inimigo mais perto
     if (a.last && elapsed - a.seenT < 4) goal = a.last;
     else {
       if (!a.goal || (a.goalT -= dt) <= 0 || Math.hypot(a.goal[0] - a.pos.x, a.goal[1] - a.pos.z) < 0.15) {
-        a.goalT = 1.5; let f = null, fd = Infinity;
-        for (const o of dmbFoes(p.tm)) { const d = Math.hypot(o.pos.x - a.pos.x, o.pos.z - a.pos.z); if (d < fd) { fd = d; f = o; } }
+        const hot = Math.random() < 0.45 ? dmbHot(B) : null; // de vez em quando passa pelos sítios preferidos do jogador
+        a.goalT = hot ? 6 : 1.5; a.path = null; let f = null, fd = Infinity;
+        for (const o of dmbFoes(p)) { const d = Math.hypot(o.pos.x - a.pos.x, o.pos.z - a.pos.z); if (d < fd) { fd = d; f = o; } }
         const s = f ? null : FFA_SPAWNS[Math.floor(Math.random() * FFA_SPAWNS.length)];
-        a.goal = f ? [f.pos.x + (Math.random() - 0.5) * 0.3, f.pos.z + (Math.random() - 0.5) * 0.3] : [s[0], s[2]];
+        a.goal = hot || (f ? [f.pos.x + (Math.random() - 0.5) * 0.3, f.pos.z + (Math.random() - 0.5) * 0.3] : [s[0], s[2]]);
       }
       goal = a.goal;
     }
   }
   if (goal) {
-    if ((a.planT -= dt) <= 0 || !a.path) { a.planT = 0.8; a.path = navPath(a.pos.x, a.pos.z, goal[0], goal[1]); a.pi = 0; }
+    if ((a.planT -= dt) <= 0 || !a.path) { a.planT = 0.8; a.run = !a.st && a.sta > 0.3 && Math.random() < B.sprintChance; a.path = navPath(a.pos.x, a.pos.z, goal[0], goal[1]); a.pi = 0; }
     const k = navSteer(a); if (k != null) { gx = navX(k); gz = navZ(k); } else { gx = goal[0]; gz = goal[1]; }
     if (Math.hypot(goal[0] - a.pos.x, goal[1] - a.pos.z) < 0.1 && goal === a.last) a.last = null; // chegou e não está ninguém
   }
   if (a.detour > 0) { a.detour -= dt; gx = a.dx; gz = a.dz; }
+  if (a.run && a.sta > 0) { sp *= 1.5; a.sta -= dt * 0.25; } else { a.run = false; a.sta = Math.min(1, a.sta + dt * 0.3); } // correr gasta a mesma stamina dos jogadores
+  sp *= STANCE[STANCES[a.st]].spd;
   const dx = gx - a.pos.x, dz = gz - a.pos.z, hd = Math.hypot(dx, dz);
   if (hd > 0.01) { const v = sp * Math.min(1, hd / 0.05 + 0.4); a.vel.x = dx / hd * v; a.vel.z = dz / hd * v; } else a.vel.x = a.vel.z = 0;
   const want = face != null ? face : hd > 0.01 ? Math.atan2(dx, dz) : a.yaw, da = angTo(a.yaw, want);
-  a.yaw += Math.sign(da) * Math.min(Math.abs(da), dt * 7);
+  a.yaw += Math.sign(da) * Math.min(Math.abs(da), dt * (face != null ? Math.min(7, 1.5 + Math.abs(da) * 9) : 7)); // roda como quem mexe o rato: trava ao chegar ao alvo, nunca salta para lá
   return Math.hypot(a.vel.x, a.vel.z) * dt;
 }
 const wrapAng = (x) => Math.atan2(Math.sin(x), Math.cos(x));
@@ -12152,12 +12248,12 @@ function dmbBot(p, a, dt, live) {
   }
   // o boneco do bot no ecrã do anfitrião (os outros recebem o estado pela rede)
   const pyaw = wrapAng(a.yaw + Math.PI); // o bot conta o ângulo para onde anda (+sen); os jogadores para onde olham (-sen): sem isto via-se o bot a disparar de costas
-  p.npos.copy(a.pos); p.pos.copy(a.pos); p.nyaw = p.yaw = pyaw; p.hp = Math.max(0, a.hp); p.inv = a.inv > 0; p.wp = a.w; p.stance = 'stand'; p.h = CFG.ph; p.seen = true; p.fly = null; p.sd = p.aw = p.kn = false; // sem escudo, AWP nem faca na mão
+  p.npos.copy(a.pos); p.pos.copy(a.pos); p.nyaw = p.yaw = pyaw; p.hp = Math.max(0, a.hp); p.inv = a.inv > 0; p.wp = a.w; p.stance = STANCES[a.st]; p.h = a.h; p.seen = true; p.fly = null; p.sd = p.aw = p.kn = false; // sem escudo, AWP nem faca na mão
   const st = a.dead ? 'dead' : 'play'; if (st !== p.st) { if (st === 'dead') p.fall = 0; p.st = st; renderLobby(); }
-  if ((a.stT -= dt) <= 0) { a.stT = 0.1; if (!a.dead) histPush(p.hist || (p.hist = []), { t: elapsed, x: a.pos.x, y: a.pos.y, z: a.pos.z, yaw: pyaw, pit: 0 }); netSend({ t: 'st', bot: p.id, x: r3(a.pos.x), y: r3(a.pos.y), z: r3(a.pos.z), yaw: r3(pyaw), hp: Math.ceil(p.hp), s: a.dead ? 2 : 1, wp: WLIST.indexOf(a.w), ...(a.inv > 0 ? { iv: 1 } : {}) }); }
+  if ((a.stT -= dt) <= 0) { a.stT = 0.1; if (!a.dead) histPush(p.hist || (p.hist = []), { t: elapsed, x: a.pos.x, y: a.pos.y, z: a.pos.z, yaw: pyaw, pit: 0 }); netSend({ t: 'st', bot: p.id, x: r3(a.pos.x), y: r3(a.pos.y), z: r3(a.pos.z), yaw: r3(pyaw), hp: Math.ceil(p.hp), s: a.dead ? 2 : 1, wp: WLIST.indexOf(a.w), ...(a.st ? { cr: a.st } : {}), ...(a.inv > 0 ? { iv: 1 } : {}) }); }
 }
 function dmbTick(dt) { // anfitrião, a cada frame do deathmatch
-  if (!isTdm() || !isAuth()) return;
+  if (!botsOn() || !isAuth()) return;
   navBuild();
   for (const p of NET.peers.values()) if (p.bot) dmbBot(p, dmbAi(p), dt, !FFA.over && !NKC.on); // na cutscene da nuclear os bots também param
 }
@@ -12297,7 +12393,7 @@ function ffaStart(left) {
   FFA.over = false; FFA.endAt = performance.now() + left; FFA.deaths = 0; P.kills = 0;
   shotsFired = shotsHit = 0; FFA.sf0 = FFA.sh0 = 0;
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
-  if (isTdm()) { TDM.wait = false; TDM.ts = [0, 0]; P.awpN = 0; if (isAuth()) dmbReset(); } // deathmatch: a sala encheu, começa a sério (os bots voltam a nascer)
+  if (isTdm()) { TDM.wait = false; TDM.ts = [0, 0]; P.awpN = 0; } if (botsOn() && isAuth()) dmbReset(); // deathmatch: a sala encheu, começa a sério (os bots voltam a nascer)
   if (go) { if (isAir()) { airPickOpen(() => { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); }, 12); } else { resetPlayer(); FFA.sf0 = FFA.sh0 = 0; startPlay(); } }
   if (isGun()) { GR.lv.clear(); GR.me = 0; grApply(); }
   if (isPay()) payReset();
@@ -12535,6 +12631,7 @@ function netOn(m) {
     case 'welcome': { // entraste numa sala
       NET.on = true; NET.hostId = m.host | 0; NET.room = { id: m.room | 0, name: cleanTxt(m.roomName, 16) };
       CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = PVP_MODES.includes(m.mode) ? m.mode : 'coop'; VAGA_N = VAGA_NS.includes(m.vn) ? m.vn : 10; /* vagas desta sala (antes do resetGame, que recomeça o raid) */ if (PVP_MODES.includes(NET.mode) && VAGA.bannerT > 0 && vagaEl.textContent.startsWith('RAID')) { vagaEl.hidden = true; VAGA.bannerT = 0; } /* o aviso do RAID saiu antes de se saber o modo */ TDM.wait = !!m.wait; TDM.max = Math.min(10, m.max | 0); TDM.n = (Array.isArray(m.players) ? m.players.length : 0) + 1; TDM.ts = Array.isArray(m.ts) ? [m.ts[0] | 0, m.ts[1] | 0] : [0, 0]; NET.tm = m.tm === 1 ? 1 : 0; compJoin(m); payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(m.map === 'anf' ? 'anf' : NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
+      { const b = NET.mode === 'coop' && m.bp && typeof m.bp === 'object' ? m.bp : null; RBP.ai = b ? botAi(b.ai) : null; RBP.name = b ? cleanName(b.name) : ''; } // antes do resetGame, que veste e arma os bots
       for (const p of NET.peers.values()) dropPeer(p);
       NET.peers.clear();
       if (Array.isArray(m.players)) for (const d of m.players) if (d && typeof d === 'object') addPeer(d);
@@ -12542,7 +12639,7 @@ function netOn(m) {
       { const p = !CHIP.by && nums(m.chipP, 4); if (p && !isAir() && !isPay() && !isGun()) chipPark(p); } // ou vê-a onde o último piloto a deixou
       if (m.cargo && typeof m.cargo === 'object') cargoGround(m.cargo.id | 0, m.cargo.s | 0);
       if (m.mk && typeof m.mk === 'object') mkReset(m.mk.s | 0, m.mk.g); // medkits: a semente da sala e os que já foram apanhados
-      addFeed('entraste na sala ' + NET.room.name);
+      addFeed('entraste na sala ' + NET.room.name); if (RBP.ai) addFeed('🤖 os inimigos lutam como ' + RBP.name + ' (não conta para os recordes)');
       NET.spec = m.spec === 1; // espectador: não ocupa lugar, não fala e não joga
       if (!NET.spec) { voiceCtx(); micHUD(); voiceMic().then(() => { for (const p of NET.peers.values()) if (!p.bot) voiceCall(p.id); }); } // os bots não têm voz
       renderLobby();
@@ -12733,7 +12830,7 @@ function renderLobby() {
     b.append(el('i', 'badge', MODE_TXT[m]), document.createTextNode(cleanTxt(r.name, 16)));
     const nb = r.b | 0, tv = (r.tv | 0) || max / 2; // deathmatch com bots: max = lugares para pessoas
     const info = n + '/' + max + ' jogadores' + (r.map === 'wc' ? ' · casas de banho' : r.map === 'anf' ? ' · anfiteatro' : '') + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
-      (m === 'tdm' || m === 'comp' ? ' · ' + tv + 'v' + tv + (nb ? ' · ' + nb + (nb === 1 ? ' bot' : ' bots') : '') : '') + (m === 'comp' && Array.isArray(r.ts) ? ' · rondas ' + (r.ts[0] | 0) + '-' + (r.ts[1] | 0) : '') +
+      (m === 'tdm' || m === 'comp' ? ' · ' + tv + 'v' + tv + (nb ? ' · ' + nb + (nb === 1 ? ' bot' : ' bots') : '') : '') + (r.bn ? ' · 🤖 ' + cleanTxt(r.bn, 60) : '') + (m === 'comp' && Array.isArray(r.ts) ? ' · rondas ' + (r.ts[0] | 0) + '-' + (r.ts[1] | 0) : '') +
       (m !== 'coop' ? (r.wait ? ' · à espera de ' + (max - n) + (max - n === 1 ? ' jogador' : ' jogadores') : r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ' + (VAGA_NS.includes(r.vn) ? r.vn : 10) + ' vagas · ronda ' + ((r.round | 0) || 1));
     t.append(b, el('small', '', info));
     const rks = Array.isArray(r.rk) ? r.rk : [];
@@ -13209,7 +13306,7 @@ function gateMode(create, rec) { // rec = esqueci-me do PIN
 }
 function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da conta
   ACC.me = null; ACC.ready = true; acctStore(null); USERS.list = []; NET.conn = true; ARS.inv = null; if (!ownsOutfit(ACC.outfit)) setOutfit(RUFA.DEFAULT + sexOf()); // sem conta: só os uniformes de todos
-  $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = $('ovRanks').hidden = $('ovArs').hidden = $('ovFeats').hidden = $('ovProf').hidden = true;
+  $('ovBots').hidden = $('ovWard').hidden = $('ovSet').hidden = $('ovLb').hidden = $('ovRanks').hidden = $('ovArs').hidden = $('ovFeats').hidden = $('ovProf').hidden = true;
   if (!$('ovCode').hidden) { $('ovCode').hidden = true; ACC.then = null; }
   if (ACC.rec || ACC.create) gateMode(false);
   acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); ggRender(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
@@ -13281,6 +13378,7 @@ function renderProf(m) {
   c('ABATES/MORTES', d ? (k / d).toFixed(2).replace('.', ',') : k ? '∞' : '0,00', k >= d ? 'good' : 'bad');
   c('DANO TOTAL', nf(S.totalDamage));
   c('RONDAS', nf(S.roundsPlayed) + ' jogadas · ' + nf(S.wins) + ' vitórias (' + (S.roundsPlayed ? Math.round(100 * S.wins / S.roundsPlayed) : 0) + '%)');
+  if (m.style) c('ESTILO', cleanTxt(m.style, 20));
   const dr = m.devRounds || {}; c('JOGA EM', dr.m || dr.p ? '📱 ' + nf(dr.m) + ' · 💻 ' + nf(dr.p) + ' rondas' : m.dev ? DEV[cleanDev(m.dev) || 'p'].join(' ') : 'Ainda não se sabe.');
   c('POSTO', 'Máximo ' + nf(m.rpPeak) + ' pts · ' + nf(m.rpGames) + ' free for all');
   c('MELHOR SÉRIE', nf(m.bestStreak) + ' abates seguidos', 'good');
@@ -13436,24 +13534,65 @@ function acctInit() {
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && !ARSU.reel) $('ovArs').hidden = true; });
   $('btnSet').addEventListener('click', () => { $('ovSet').hidden = false; $('ntfyBox').hidden = $('secBox').hidden = !ACC.me; secMsg(''); $('secPin').value = $('secNew').value = ''; mailReset(); secNote(); });
   for (const [b, o] of [['btnLbClose', 'ovLb'], ['btnWardClose', 'ovWard'], ['btnSetClose', 'ovSet']]) $(b).addEventListener('click', () => { $(o).hidden = true; });
-  addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = $('ovWard').hidden = $('ovSet').hidden = true; });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovLb').hidden = $('ovWard').hidden = $('ovSet').hidden = $('ovBots').hidden = true; });
   $('sexM').addEventListener('click', () => pickOutfit(ACC.outfit.split(':')[0])); $('sexF').addEventListener('click', () => pickOutfit(ACC.outfit.split(':')[0] + ':F'));
   $('btnNtfy').addEventListener('click', () => netRaw({ t: 'ntfy', topic: $('ntfyIn').value }));
   $('btnNotif').addEventListener('click', () => { const r = Notification.requestPermission(notifBtn); if (r && r.then) r.then(notifBtn); });
   notifBtn();
 }
+// bots nos cartões (RAID, DEATHMATCH e FREE FOR ALL): lista de GET /api/bots. A escolha é por lugar: 'livre' (pessoa), '' (Automático) ou o id de um bot; fica no aparelho
+const BOTS = { list: [], at: -1e9, pick: { coop: [''], ffa: [], ally: [], foe: [] }, mode: '', cur: 0 };
+try { const v = JSON.parse(localStorage.getItem('dr_bots2') || '{}'); for (const k in BOTS.pick) if (v && Array.isArray(v[k])) BOTS.pick[k] = v[k].filter((x) => typeof x === 'string').slice(0, 9); } catch (e) { /* sem armazenamento */ }
+const kdTxt = (b) => 'K/D ' + (+b.kdRef || 0).toFixed(2).replace('.', ',') + ' · ' + cleanTxt(b.archetype, 20);
+const botCard = (m) => document.querySelector('.mode[data-mode=' + m + ']'), botOf = (id) => BOTS.list.find((b) => b.id === id), botTag = (id) => { const b = id && botOf(id); return id === 'livre' ? 'Livre' : b ? cleanName(b.displayName) : 'Automático'; };
+function botSlots(m) { // lugares deste cartão: [grupo, índice, id]. Deathmatch: primeiro a tua equipa, depois os adversários (a ordem que o servidor espera)
+  const n = m === 'tdm' ? +botCard(m).querySelector('.sizeSel').value : 0, L = m === 'tdm' ? [...Array(n - 1).keys()].map((i) => ['ally', i]).concat([...Array(n).keys()].map((i) => ['foe', i])) : [...Array(m === 'ffa' ? 9 : 1).keys()].map((i) => [m, i]);
+  return L.map(([g, i]) => [g, i, BOTS.pick[g][i] === undefined ? (m === 'coop' ? '' : 'livre') : BOTS.pick[g][i]]);
+}
+const botIds = (m) => botSlots(m).map((s) => s[2]);
+function botSet(m, k, id) { const s = botSlots(m), [g, i] = s[k]; for (const [h, j, v] of s) if (BOTS.pick[h][j] === undefined) BOTS.pick[h][j] = v; BOTS.pick[g][i] = id; }
+function botSave() { try { localStorage.setItem('dr_bots2', JSON.stringify(BOTS.pick)); } catch (e) { /* sem armazenamento */ } botsFill(); }
+function botsLoad() {
+  if (!/^http/.test(location.protocol) || performance.now() - BOTS.at < 20000) return; BOTS.at = performance.now();
+  fetch('/api/bots').then((r) => r.json()).then((d) => { if (Array.isArray(d.bots)) { BOTS.list = d.bots.filter((b) => b && typeof b.id === 'string').slice(0, 140); botsFill(); if (!$('ovBots').hidden) botsDraw(); } }).catch(() => { /* fica só o Automático */ });
+}
+function botsFill() { // resumo em cada cartão
+  for (const m of ['coop', 'tdm', 'ffa']) {
+    const c = botCard(m), s = botSlots(m), on = s.filter((x) => x[2] !== 'livre'), a = on.filter((x) => x[0] === 'ally').length, f = on.length - a, b = botOf(s[0][2]), q = (n, t, p) => n + ' ' + (n === 1 ? t : p);
+    c.querySelector('.bpBtn').textContent = '🤖 ' + (m === 'coop' ? botTag(s[0][2]) : !on.length ? 'Sem bots · escolher' : m === 'ffa' ? q(f, 'bot', 'bots') : [a ? q(a, 'aliado', 'aliados') : '', f ? q(f, 'adversário', 'adversários') : ''].filter(Boolean).join(' · '));
+    const n = [...new Set(on.filter((x) => x[2] && botOf(x[2])).map((x) => botTag(x[2])))];
+    c.querySelector('.bpInfo').textContent = m === 'coop' ? (b ? kdTxt(b) + '. Os inimigos lutam assim; não conta para os recordes.' : 'Dificuldade normal. Conta para os recordes.') : !on.length ? 'Só pessoas.' : (n.length ? n.slice(0, 2).join(', ') + (n.length > 2 ? ' +' + (n.length - 2) : '') : 'Automático, misto por K/D') + (m === 'ffa' ? ' · não conta para os postos' : '');
+  }
+}
+function botsOpen(m) {
+  BOTS.mode = m; BOTS.cur = 0; $('bkTitle').textContent = m === 'coop' ? 'Como lutam os inimigos do RAID' : m === 'ffa' ? 'Bots do Free For All' : 'Bots do Deathmatch'; $('bkAuto').hidden = $('bkNone').hidden = m === 'coop';
+  $('ovBots').hidden = false; botsLoad(); botsDraw(); $('ovBots').scrollTop = 0;
+}
+function botsDraw() {
+  const m = BOTS.mode, S = botSlots(m), row = $('bkSlots'), g = $('bkGrid'), x0 = row.scrollLeft; row.textContent = ''; g.textContent = ''; row.hidden = m === 'coop'; BOTS.cur = Math.min(BOTS.cur, S.length - 1);
+  if (m === 'tdm') { row.append(el('span', 'lb ally', 'A tua equipa'), el('span', 'me', 'Tu')); }
+  S.forEach(([h, , id], k) => {
+    if (h === 'foe' && (!k || S[k - 1][0] !== 'foe')) row.append(el('span', 'lb foe', 'Adversários'));
+    const b = el('button', (k === BOTS.cur ? 'on' : '') + (id === 'livre' ? ' free' : ''), botTag(id)); b.setAttribute('aria-pressed', k === BOTS.cur); b.addEventListener('click', () => { BOTS.cur = k; botsDraw(); }); row.append(b);
+  });
+  row.scrollLeft = x0; const on = row.querySelector('.on'); if (on && (on.offsetLeft < x0 || on.offsetLeft + on.offsetWidth > x0 + row.clientWidth)) row.scrollLeft = on.offsetLeft - 60;
+  const pick = S[BOTS.cur][2], card = (id, name, txt, sw, tag) => {
+    const b = el('button', pick === id ? 'on' : ''); b.setAttribute('aria-pressed', pick === id); b.append(el('b', '', name), el('span', '', txt));
+    if (sw) { const w = el('span', 'sw'); for (const c of sw) { const i = el('i'); i.style.background = c; w.appendChild(i); } b.append(w); } if (tag) b.append(el('small', '', tag));
+    b.addEventListener('click', () => { botSet(m, BOTS.cur, id); if (m !== 'coop' && BOTS.cur < S.length - 1) BOTS.cur++; botSave(); botsDraw(); }); g.append(b); // passa logo ao lugar seguinte
+  };
+  if (m !== 'coop') card('livre', 'Livre', 'Lugar para uma pessoa');
+  card('', 'Automático', m === 'coop' ? 'Dificuldade normal de cada fação' : 'Misto por K/D');
+  for (const b of BOTS.list) { const o = b.real && RUFA.LIST.find((u) => u.id === b.outfitId); card(b.id, cleanName(b.displayName), kdTxt(b), o ? o.sw : null, b.real ? '' : 'Nível'); }
+}
 function netInit() {
-  acctInit();
+  acctInit(); botsFill(); botsLoad();
+  $('btnBotsClose').addEventListener('click', () => { $('ovBots').hidden = true; });
+  for (const [id, v] of [['bkAuto', ''], ['bkNone', 'livre']]) $(id).addEventListener('click', () => { botSlots(BOTS.mode).forEach((s, k) => botSet(BOTS.mode, k, v)); botSave(); botsDraw(); });
   try { $('nameIn').value = ACC.saved ? ACC.saved.name : localStorage.getItem('dr_name') || ''; } catch (e) { /* sem armazenamento */ }
   for (const c of document.querySelectorAll('#modeTiles .mode')) { // JOGAR = entra numa sala desse modo (ou cria-a) e começa; Criar sala = sala nova, à espera dos outros
-    const ask = (t) => { const d = c.querySelector('.durSel') || c.querySelector('select'), mp = c.querySelector('.mapSel'), sz = c.querySelector('.sizeSel'), bs = c.querySelector('.botSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { vn: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), ...(sz ? { size: +sz.value } : {}), ...(bs ? { bots: +bs.value } : {}), name: $('roomIn').value.trim() || NET.name }); };
-    const sz = c.querySelector('.sizeSel'), bs = c.querySelector('.botSel');
-    if (sz && bs) { // deathmatch: até todos os lugares menos o teu podem ser bots (1v1 com 1 bot = tu contra um bot)
-      const fill = () => { const max = 2 * +sz.value - 1, was = Math.min(max, +bs.value || 0); bs.textContent = '';
-        for (let k = 0; k <= max; k++) { const o = el('option', '', k ? k + (k === 1 ? ' bot' : ' bots') : 'Sem bots'); o.value = k; bs.appendChild(o); }
-        bs.value = was; };
-      sz.addEventListener('change', fill); fill();
-    }
+    const ask = (t) => { const d = c.querySelector('.durSel') || c.querySelector('select'), mp = c.querySelector('.mapSel'), sz = c.querySelector('.sizeSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { vn: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), ...(sz ? { size: +sz.value } : {}), ...(c.querySelector('.bpBtn') ? { selectedBotIds: botIds(c.dataset.mode) } : {}), name: $('roomIn').value.trim() || NET.name }); };
+    const bp = c.querySelector('.bpBtn'); if (bp) { bp.addEventListener('click', () => botsOpen(c.dataset.mode)); const sz = c.querySelector('.sizeSel'); if (sz) sz.addEventListener('change', botsFill); }
     c.querySelector('.go').addEventListener('click', () => { NET.auto = true; ask('quick'); });
     c.querySelector('.new').addEventListener('click', () => ask('create'));
   }
@@ -14306,7 +14445,7 @@ const clock = new T.Clock();
 function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   updateChip(dt);
   if (P.inPlane && CHIP.state === 'flying') { input.jump = false; chipFly(dt); } else { P.inPlane = false; walk(dt); }
-  updateHeat(dt); foeTick(dt);
+  updateHeat(dt); foeTick(dt); dnaTick(dt);
   // mira vermelha quando aponta a um bot
   aimRay(); const ab = rayBots(rayWorld(O, Dv, 10), false).bot;
   crossEl.className = ab ? 'on' : '';

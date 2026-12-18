@@ -3,6 +3,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const L = require('./log');
 const REC = require('./recovery'), { keyOf, sha, same } = REC;
+const BP = require('./botProfiles');
 const { FREE, DEFAULT, norm } = require('../client/uniforms.js');
 // uniformes: os FREE são de todos; os das caixas (Fardas/Palhaçada) só para quem tem o item 'u_<id>' no Arsenal
 const freeNorm = (v) => { const o = norm(v), [id, s] = o.split(':'); return FREE.includes(id) ? o : DEFAULT + (s ? ':F' : ''); };
@@ -260,6 +261,8 @@ function add(key, delta) { // estatísticas de carreira
   for (const k of STATS) if (delta[k]) p.stats[k] = Math.round(((+p.stats[k] || 0) + delta[k]) * 10) / 10;
   save();
 }
+function playstyle(key, round) { const p = profiles.get(key); if (p && round) { p.playstyle = BP.merge(p.playstyle, round); save(); } } // DNA de jogo (média móvel por ronda), ver server/botProfiles.js
+const players = () => [...profiles].map(([key, p]) => ({ key, name: p.name, outfitId: p.outfitId, sex: p.sex, stats: p.stats, playstyle: p.playstyle })); // só o que os bots precisam
 function setOutfit(key, o) { // 'id' (homem) ou 'id:F' (mulher)
   const p = profiles.get(key), [id, sex] = norm(o).split(':'); if (!p || !owned(p).has(id)) return false;
   p.outfitId = id; p.sex = sex || 'M'; save(); return true;
@@ -347,10 +350,10 @@ function arsenal(key) { // objeto vivo do inventário da conta (criado na 1.ª v
   return p.arsenal;
 }
 function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens, ntfy nem preferências)
-  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, coop: p.raid || null, coopRuns: p.raidRuns || 0,
+  const p = profiles.get(key); return p && { name: p.name, outfit: p.outfitId + (p.sex === 'F' ? ':F' : ''), stats: p.stats, style: p.playstyle ? p.playstyle.archetype : '', coop: p.raid || null, coopRuns: p.raidRuns || 0,
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, dev: p.dev || '', devRounds: p.devRounds || null, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
 }
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load(); upgrade();
-module.exports = { raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
+module.exports = { playstyle, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
