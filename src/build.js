@@ -20,4 +20,6 @@ html = html.replace('<meta name="dr-build" content="">', `<meta name="dr-build" 
 const out = process.argv[2] || path.join(__dirname, '..', 'client', 'index.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
+// caixas sólidas dos mapas para o servidor confirmar os tiros (ver src/colliders.js)
+fs.writeFileSync(process.argv[2] ? path.join(path.dirname(out), 'maps.json') : path.join(__dirname, '..', 'server', 'maps.json'), JSON.stringify(require('./colliders')(B)) + '\n');
 console.log('ok', out, hashes.length, 'scripts', (html.length / 1024).toFixed(0) + ' KB');

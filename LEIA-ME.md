@@ -6,6 +6,7 @@ Pastas:
 - `client/uniforms.js` — os 10 uniformes do RUFA e as skins extra (texturas e modelos procedurais); o build mete-o dentro do `index.html`.
 - `data/` — contas dos jogadores (`profiles.json`) e feitos do dia e recordes do servidor (`daily.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
 - `client/index.html` — o jogo, gerado a partir de `src/` (não editar à mão). Também funciona sozinho com duplo clique (modo solo).
+- `server/maps.json` — caixas sólidas e rampas de cada mapa, geradas pelo mesmo `node src/build.js` (`src/colliders.js`) a partir do código que desenha os móveis: há uma só lista (`SOLIDS`), usada por jogadores, bots, balas, explosões e servidor. O servidor (`server/solids.js`) recusa tiros de jogadores e bots contra outros jogadores quando o alvo está tapado. `?debugColliders=1` na morada desenha as caixas. Móvel novo: com `solid: false` fica só visual; `ch: 1` = sólido, mas não conta para os aviões.
 - `logs/` — `server.log` (roda aos 2 MB para `server.log.1`). Formato: `HH:MM:SS NÍVEL [NET|COOP|FFA|VOICE|SYS] mensagem`.
 - `deploy/` — `AFA_Dispensa_Royale.service` (arranque automático), `monitor` (painel no terminal) e `update.sh` (atualizar a partir do GitHub).
 - `tools/check.js` — verificação antes de um Pull Request (`npm run check`); o GitHub corre-a sozinho em cada PR (`.github/workflows/check.yml`).
