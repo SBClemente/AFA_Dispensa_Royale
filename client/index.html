@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-2+vmmtiK7fxjNfp8ufiwmIoB1SNRDEXQG4FM7++MfrY=' 'sha256-K5E6RDExnJUVewPmkgiQjzcj/RhAZOzYkByHyPi0e3Y=' 'sha256-y3AD39wbiEAS1EdNZdHXlFiJlr/nucEEGsDzpZQzPXc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-2+vmmtiK7fxjNfp8ufiwmIoB1SNRDEXQG4FM7++MfrY=' 'sha256-K5E6RDExnJUVewPmkgiQjzcj/RhAZOzYkByHyPi0e3Y=' 'sha256-R4Rtwt33tFAyNYfeP+QWQWtzxl3DZmtvdWU7PPnLDWc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="d902ccec9274">
+<meta name="dr-build" content="a43a0d1d0867">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -320,7 +320,7 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #lbTab td:nth-child(2),#lbTab th:nth-child(2){text-align:left}
 #lbTab tr.me{background:rgba(255,210,58,.22)}
 #lbTab tr:nth-child(1) td:first-child{color:#ffd23a}#lbTab tr:nth-child(2) td:first-child{color:#d8d8e8}#lbTab tr:nth-child(3) td:first-child{color:#e0955a}
-#lbTab td:nth-child(3),#lbTab th:nth-child(3){text-align:center}.ov #lbDev button.on{background:#ffd23a;color:#17130a}.dev{font-size:.9em;white-space:nowrap;font-family:system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif}#roomPlayers .pl .dev{flex:none}
+#lbTab td:nth-child(3),#lbTab th:nth-child(3){text-align:center}.ov #lbDev button.on,.ov #lbVn button.on,.ov #lbG button.on{background:#ffd23a;color:#17130a}.dev{font-size:.9em;white-space:nowrap;font-family:system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif}#roomPlayers .pl .dev{flex:none}
 #winStats .rec{display:block;margin-top:8px;color:#ffd23a;font-weight:bold}
 #lbNote,#lbMine{max-width:640px;text-align:center;color:#cdd}
 #ovWard,#ovSet{justify-content:flex-start;background:rgba(8,10,16,.96);z-index:20}
@@ -581,7 +581,7 @@ html,body{overscroll-behavior:none}
       <div id="lbHome">
         <h2>ESCOLHE O MODO</h2>
         <div id="modeTiles">
-          <div class="mode coop" data-mode="coop"><b>RAID</b><p>10 vagas de 10 fações (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais e culto do sangue), do boss mais fácil ao mais difícil, e no fim o DEVORADOR.</p><span class="cnt"></span><label class="dur">Equipa <select><option value="1">1 jogador</option><option value="2">2 jogadores</option><option value="3" selected>3 jogadores</option><option value="4">4 jogadores</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
+          <div class="mode coop" data-mode="coop"><b>RAID</b><p>Até 25 jogadores, sem bots: quanto mais gente, mais inimigos e mais vida nos bosses. Cada vaga é uma fação ao calhas com o seu boss e no fim vem o DEVORADOR.</p><span class="cnt"></span><label class="dur">Vagas <select class="vnSel"><option value="5">5 vagas</option><option value="10" selected>10 vagas</option><option value="15">15 vagas</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: contra jogadores, bots ou os dois. Começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Bots <select class="botSel"><option value="0">Sem bots</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
           <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
@@ -632,6 +632,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>RAID até 25 jogadores, 7 fações novas, inimigos que voam e um DEVORADOR novo · 18/12</h3><ul><li><b>RAID até 25 jogadores</b> e sem bots aliados: quanto mais gente, mais inimigos (entram reforços à medida que caem) e mais vida nos bosses.</li><li>Ao criar a sala escolhes <b>5, 10 ou 15 vagas</b>. A ordem das fações é ao calhas e os bosses foram nivelados: a dificuldade sobe com a vaga e com a equipa.</li><li><b>7 fações novas</b>, cada uma com 2 tipos e o seu boss: <b>piratas</b> (CAPITÃ MARÉ-NEGRA), <b>aliens</b> (SOBERANO ESTELAR), <b>fantasmas</b> (DAMA DO VÉU), <b>ents</b> (ANCIÃO DA FLORESTA), <b>elfos</b> (SENHORA DAS FOLHAS), <b>orcs</b> (CHEFE ROMPE-OSSOS) e <b>anões</b> (REI DA FORJA).</li><li><b>Inimigos voadores</b>: drones e fantasmas sobem, dão voltas à tua volta e mergulham.</li><li><b>O DEVORADOR</b> engole os bosses que derrotaste e usa os ataques deles, tem uma 4.ª fase (FOME FINAL) e a <b>arena fecha-se</b> a cada fase: fora do círculo vermelho perdes vida.</li><li><b>Recordes</b> por n.º de vagas e por tamanho da equipa (Solo, 2–4, 5–10, 11–25).</li><li>AK-47 e HK416 voltaram a um dano normal contra o RAID (continuam iguais no PvP).</li><li><b>Faca</b>: o golpe conta num cone à frente da mira, já não falha golpes que pareciam certos.</li></ul></article>
   <article><h3>Killcam com o POV real, 3 lugares de armas, roda do Alt, CZ 75 e dano direcional · 18/12</h3><ul><li><b>Killcam a sério</b>: ao morrer vês o ecrã de quem te matou tal como ele o viu: a arma e a skin dele, a mira, o recuo, os tiros, a mira telescópica, a recarga, a vida e as balas.</li><li><b>3 lugares de armas</b>: <b>pesada</b>, <b>leve</b> (USP, Glock, Mauser e a nova <b>CZ 75</b>) e <b>corpo a corpo</b> (faca ou espada). 1/2/3 ou a roda do rato mudam de lugar; o menu (B) troca a arma de um lugar.</li><li><b>Roda de armas</b>: segura <b>Alt</b>, aponta com o rato e larga. Mostra o desenho de cada arma; a escolhida substitui a do seu lugar. Escolhe o que fica em cada direção em Teclas e comando.</li><li><b>Dano direcional</b>: um arco vermelho à volta da mira aponta para quem te acertou e acompanha quando te viras.</li><li>Correção: as balas da HK416 apareciam aos outros como as do canhão do A-10.</li></ul></article>
   <article><h3>Espectador, killcam, recargas, skins animadas e AK/HK mais fortes · 17/12</h3><ul><li><b>Modo espectador</b>: na lista de salas carrega em <b>👁 Ver</b> para assistir a uma partida sem ocupar lugar. <b>V</b> troca entre 3.ª pessoa, 1.ª pessoa e <b>câmara livre</b> (WASD, Espaço/C, Shift; arrasta o rato para rodar); clique ou ←/→ muda de jogador.</li><li><b>Killcam</b> no deathmatch e nos outros modos de jogadores: ao morrer vês 3 s do ponto de vista de quem te matou (clica para saltar). E os <b>bots do deathmatch já não disparam de costas</b>.</li><li><b>AK-47 e HK416</b>: um tiro na cabeça mata, três no peito.</li><li><b>Animações de recarga</b> em todas as armas, também vistas pelos outros.</li><li><b>Caixas</b>: no fim vês o que saiu ao lado do que tens equipado. <b>Skins raras e acima animadas</b> (padrão a correr, cor a mudar, brilho a passar) e as militares com desgaste e riscos.</li><li><b>Créditos</b> conforme o tempo jogado: 4 por minuto, ×1,6 se ganhares e ×0,8 se perderes.</li><li><b>Payload</b>: os medkits estão repartidos pelo mapa todo (já não ficam todos do lado dos DUCHES).</li><li><b>RAID</b>: o <b>ERRANTE ESCRAVO</b> é agora um cavaleiro errante de capa e capuz vermelhos esfarrapados, com um montante partido e o sino na mão; os <b>vazios</b> passaram a cavaleiros de armadura negra, com anéis de espigões e lâminas em brasa (desenhos nossos).</li></ul></article>
   <article><h3>Payload: a aeronave serve de abrigo e cura · 17/12</h3><ul><li>A <b>aeronave-bomba</b> passou a ser <b>sólida</b>: o carrinho, a bomba, a fuselagem e as asas param as balas e os jogadores. Os DUCHES podem abrigar-se atrás dela enquanto a empurram, e quem estiver à frente é empurrado quando ela avança.</li><li><b>Cura</b>: os DUCHES dentro do anel da aeronave recuperam <b>3 de vida por segundo</b> (no HUD aparece «✚ a curar»). As SANITAS não curam.</li><li>Continua a dar para ficar <b>deitado debaixo dela</b>: o carrinho é alto o suficiente para passares por baixo a rastejar (de pé ou agachado não cabes).</li></ul></article>
@@ -672,7 +673,7 @@ html,body{overscroll-behavior:none}
   <article><h3>Dogfight · 15/12</h3><ul><li>Modo DOGFIGHT AÉREO na Sala 1, com os aviões estacionados nas bancadas.</li></ul></article>
 </div><button class="xclose">FECHAR</button></div>
 <div id="ovRanks" class="ov" hidden><h1>🎖 POSTOS DA FORÇA AÉREA</h1><p id="rkNote">Todos começam a Soldado. Sobe-se no FREE FOR ALL com conta: no fim de cada ronda ganhas ou perdes pontos de posto conforme a classificação e o posto dos adversários. Ganhar a quem tem posto mais alto dá muitos pontos; perder para quem tem posto mais baixo custa muitos.</p><div id="rkMine"></div><div id="rkGrid"></div><button id="btnRanksClose">FECHAR</button></div>
-<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES RAID</h1><p id="lbNote">Melhor raid de cada conta: mais vagas limpas (de 10), depois menos tempo, depois mais precisão.</p><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th title="vagas limpas">Vagas</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="raids que contaram">Raids</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
+<div id="ovLb" class="ov" hidden><h1>🏆 RECORDES RAID</h1><p id="lbNote">Melhor raid de cada conta em cada tabela: mais vagas limpas, depois menos tempo, depois mais precisão. Há uma tabela por nº de vagas e por tamanho da equipa (mais gente = inimigos mais fortes).</p><div id="lbVn" class="row"><button class="small" data-v="5">5 vagas</button><button class="small" data-v="10">10 vagas</button><button class="small" data-v="15">15 vagas</button></div><div id="lbG" class="row"><button class="small" data-g="">Qualquer equipa</button><button class="small" data-g="1">Solo</button><button class="small" data-g="2-4">2–4</button><button class="small" data-g="5-10">5–10</button><button class="small" data-g="11-25">11–25</button></div><div id="lbDev" class="row"><button class="small" data-d="">Todos</button><button class="small" data-d="m">📱 Telemóvel</button><button class="small" data-d="p">💻 PC</button></div><table id="lbTab"><thead><tr><th>#</th><th>Jogador</th><th title="onde foi feito o recorde">Aparelho</th><th title="vagas limpas">Vagas</th><th>Tempo</th><th>Precisão</th><th title="jogadores na ronda">Equipa</th><th title="raids que contaram">Raids</th><th>Data</th></tr></thead><tbody id="lbBody"></tbody></table><p id="lbMine"></p><button id="btnLbClose">FECHAR</button></div>
 <div id="ovWard" class="ov" hidden><header><h1>Vestiário</h1><div class="seg"><button id="sexM">Homem (M)</button><button id="sexF">Mulher (F)</button></div><button id="btnWardClose">Fechar</button></header><div id="wardGrid"></div></div>
 <div id="ovSet" class="ov" hidden><h1>Definições</h1><div class="panel">
   <label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label>
@@ -1985,6 +1986,7 @@ const RIG = { // alturas na malha (m, antes da escala): anca, ombro, pescoço; a
   robot:   { hip: 0.04,  legX: 0.007,  sh: 0.069, shX: 0.018,  armX: 0.0155, neck: 0.075, h: 0.1,   depth: 0.01,  armed: true },
   berts:   { hip: 0.046, legX: 0.0075, sh: 0.091, shX: 0.02,   armX: 0.0175, neck: 0.095, h: 0.12,  depth: 0.016 },
   human:   { hip: 0.055, legX: 0.008,  sh: 0.094, shX: 0.021,  armX: 0.0175, neck: 0.098, h: 0.123, depth: 0.01 },
+  dwarf:   { hip: 0.0368, legX: 0.0065, sh: 0.06, shX: 0.0165, armX: 0.0135, neck: 0.0624, h: 0.0792, depth: 0.009, armed: true }, // anões (fação nova da Fase 2)
   rufa:    { hip: 0.056, legX: 0.008,  sh: 0.096, shX: 0.0212, armX: 0.0166, neck: 0.097, h: 0.125, depth: 0.01,  armed: true },
 };
 // ossos: 0 raiz (base de plástico), 1 bacia, 2 tronco, 3 cabeça, 4/5 braço +x/-x, 6/7 perna +x/-x
@@ -4467,6 +4469,220 @@ function devourerGeo() { // O DEVORADOR: massa enorme que engoliu um bocado de c
     .build();
 }
 // fações: aspeto (variantes por lugar), alcunha, cor e como lutam. hp/dmg/cd/spread/speed multiplicam CFG.bot; ss = velocidade do tiro; sty = estilo do tiro
+// ================= Fase 2: 7 fações novas (desenhos nossos) =================
+// GB: construtor com escala vertical (sy) para os anões, que são mais baixos (RIG.dwarf); humB: o boneco base (pernas, tronco, cabeça,
+// braços esticados para a frente a segurar a arma, com +z para a frente) a que cada fação junta o que a distingue.
+function GB(sy = 1) {
+  const g = new Geo(), o = {
+    b(x0, y0, z0, x1, y1, z1, c) { g.box(x0, y0 * sy, z0, x1, y1 * sy, z1, c); return o; },
+    p(x0, y0, z0, x1, y1, z1, c) { g.pair(x0, y0 * sy, z0, x1, y1 * sy, z1, c); return o; },
+    build() { return g.build(); } };
+  return o;
+}
+function humB(o, sy = 1) { // o: base, pants, shoe, shirt, sleeve, skin, eye, hand
+  const g = GB(sy), sk = o.skin, hand = o.hand || sk;
+  g.b(-0.017, 0, -0.015, 0.017, 0.004, 0.015, o.base || 0x2a2a2a)
+    .b(-0.011, 0.004, -0.006, -0.002, 0.046, 0.006, o.pants).b(0.002, 0.004, -0.006, 0.011, 0.046, 0.006, o.pants)
+    .p(0.0015, 0.004, -0.0045, 0.0115, 0.009, 0.0095, o.shoe)
+    .b(-0.013, 0.046, -0.008, 0.013, 0.078, 0.008, o.shirt)
+    .b(-0.0075, 0.078, -0.007, 0.0075, 0.093, 0.007, sk)
+    .b(-0.0058, 0.0855, 0.007, -0.0024, 0.0885, 0.0077, o.eye || 0x1a1a1a).b(0.0024, 0.0855, 0.007, 0.0058, 0.0885, 0.0077, o.eye || 0x1a1a1a)
+    .p(0.013, 0.064, -0.004, 0.019, 0.077, 0.007, o.sleeve || o.shirt)
+    .p(0.013, 0.064, 0.007, 0.019, 0.071, 0.026, o.sleeve2 || o.sleeve || o.shirt)
+    .p(0.0128, 0.0632, 0.026, 0.0192, 0.0718, 0.0315, hand);
+  return g;
+}
+// ---- PIRATAS: bucaneiro de pistola de pederneira e abordador de sabre ----
+function pirateGeo(shirt, pants, cut) {
+  const sk = 0xd8a878, red = 0xb82020, wood = 0x5a3418, iron = 0x4a4a52, steel = 0xd8dce4;
+  const g = humB({ base: 0x3a2a1a, pants, shoe: 0x2a1a10, shirt, skin: sk, eye: 0x2a1a10 })
+    .b(-0.0132, 0.052, -0.0082, 0.0132, 0.0545, 0.0082, red).b(-0.0132, 0.06, -0.0082, 0.0132, 0.0625, 0.0082, red).b(-0.0132, 0.068, -0.0082, 0.0132, 0.0705, 0.0082, red) // riscas
+    .b(-0.0135, 0.044, -0.0085, 0.0135, 0.049, 0.0085, 0x2a1a10).b(-0.003, 0.0445, 0.0085, 0.003, 0.0485, 0.0092, 0xd8b040) // cinto e fivela
+    .b(-0.0062, 0.0855, 0.0072, -0.0018, 0.0895, 0.0082, 0x101010).b(-0.008, 0.089, -0.007, 0.008, 0.0902, 0.0078, 0x101010) // pala no olho e fita
+    .b(-0.0065, 0.079, 0.007, 0.0065, 0.083, 0.0078, 0x3a2414) // barba curta
+    .p(0.0074, 0.0835, -0.001, 0.0082, 0.0855, 0.001, 0xd8b040); // argolas
+  if (cut) g.b(-0.0085, 0.093, -0.0085, 0.0085, 0.097, 0.0085, 0x1a1a1a).b(-0.013, 0.096, -0.006, 0.013, 0.099, 0.006, 0x1a1a1a).b(-0.004, 0.097, -0.012, 0.004, 0.099, 0.012, 0x1a1a1a) // chapéu de três bicos
+    .b(0.0145, 0.066, 0.031, 0.0175, 0.069, 0.08, steel).b(0.0135, 0.064, 0.029, 0.0185, 0.071, 0.032, 0xd8b040).b(0.015, 0.069, 0.07, 0.0175, 0.072, 0.082, steel); // sabre
+  else g.b(-0.008, 0.091, -0.008, 0.008, 0.097, 0.008, red).b(-0.003, 0.089, -0.012, 0.003, 0.093, -0.008, red) // lenço na cabeça e nó
+    .b(0.0145, 0.064, 0.024, 0.0175, 0.073, 0.034, wood).b(0.0148, 0.068, 0.034, 0.0172, 0.071, 0.058, iron).b(0.0145, 0.0675, 0.057, 0.0175, 0.0715, 0.06, 0xd8b040); // pistola de pederneira
+  return g.build();
+}
+function captainGeo() { // CAPITÃ MARÉ-NEGRA: casaca comprida azul-escura com galões, chapéu enorme com pena, gancho e duas pistolas
+  const coat = 0x1a2a4a, gold = 0xd8b040, sk = 0xe0b088, hair = 0x2a1a10, wood = 0x5a3418, iron = 0x4a4a52;
+  return humB({ base: 0x1a1a24, pants: 0x2a2a2a, shoe: 0x1a1010, shirt: coat, sleeve: coat, skin: sk, eye: 0x2a6a4a, hand: sk })
+    .b(-0.0135, 0.02, -0.0085, 0.0135, 0.047, 0.0085, coat) // abas da casaca
+    .b(-0.004, 0.046, 0.008, 0.004, 0.078, 0.0088, 0xe8e0d0) // camisa
+    .p(0.0045, 0.05, 0.008, 0.0065, 0.076, 0.009, gold).p(0.012, 0.07, -0.0086, 0.0195, 0.078, 0.0086, gold) // galões e dragonas
+    .b(-0.0135, 0.044, -0.0085, 0.0135, 0.049, 0.0085, 0x6a1a1a) // faixa
+    .b(-0.008, 0.06, -0.012, 0.008, 0.093, -0.007, hair).p(0.0068, 0.076, -0.007, 0.0085, 0.09, 0.004, hair) // cabelo comprido
+    .b(-0.0095, 0.093, -0.0095, 0.0095, 0.098, 0.0095, 0x101018).b(-0.016, 0.097, -0.008, 0.016, 0.1, 0.008, 0x101018).b(-0.005, 0.098, -0.015, 0.005, 0.1, 0.015, 0x101018)
+    .b(-0.0165, 0.0965, -0.0085, 0.0165, 0.0975, 0.0085, gold) // debrum do chapéu
+    .b(0.004, 0.1, -0.012, 0.007, 0.114, 0.004, 0xe03050).b(0.005, 0.108, -0.016, 0.0075, 0.12, -0.006, 0xff6080) // pena
+    .b(-0.0185, 0.0645, 0.031, -0.0135, 0.0675, 0.036, 0xc8ccd4).b(-0.0175, 0.0655, 0.036, -0.0145, 0.0665, 0.041, 0xc8ccd4) // gancho
+    .b(0.0145, 0.064, 0.024, 0.0175, 0.073, 0.034, wood).b(0.0148, 0.068, 0.034, 0.0172, 0.071, 0.06, iron) // pistola
+    .b(-0.012, 0.05, 0.0088, -0.006, 0.058, 0.0115, wood).b(-0.011, 0.056, 0.0115, -0.008, 0.058, 0.02, iron) // segunda pistola no cinto
+    .build();
+}
+// ---- ALIENS: drone voador (disco) e rastejante de olhos grandes ----
+function droneGeo(hull, glow) {
+  return new Geo()
+    .box(-0.022, 0.058, -0.022, 0.022, 0.062, 0.022, hull)            // disco
+    .box(-0.016, 0.055, -0.016, 0.016, 0.058, 0.016, tone(hull, 0.7)) // barriga
+    .box(-0.026, 0.0595, -0.006, 0.026, 0.0605, 0.006, tone(hull, 1.15)).box(-0.006, 0.0595, -0.026, 0.006, 0.0605, 0.026, tone(hull, 1.15)) // aba
+    .box(-0.009, 0.062, -0.009, 0.009, 0.072, 0.009, 0x80ffb0)        // cúpula
+    .box(-0.004, 0.064, -0.004, 0.004, 0.07, 0.004, 0x2a5a3a)         // piloto lá dentro
+    .box(-0.0155, 0.0525, -0.0155, 0.0155, 0.055, 0.0155, glow)       // luz de baixo
+    .box(-0.0025, 0.052, 0.015, 0.0025, 0.057, 0.03, 0x606870).box(-0.0012, 0.053, 0.03, 0.0012, 0.056, 0.034, glow) // canhão
+    .box(0.019, 0.0585, -0.002, 0.024, 0.0615, 0.002, glow).box(-0.024, 0.0585, -0.002, -0.019, 0.0615, 0.002, glow) // luzes da aba
+    .build();
+}
+function alienGeo(skin, suit) {
+  const eye = 0x050508, claw = 0x2a3a2a;
+  return humB({ base: 0x1a2a1e, pants: suit, shoe: tone(skin, 0.6), shirt: suit, sleeve: skin, skin, eye, hand: claw })
+    .b(-0.0095, 0.085, -0.009, 0.0095, 0.104, 0.008, skin)            // cabeça comprida
+    .b(-0.0075, 0.084, 0.0075, -0.0015, 0.093, 0.0088, eye).b(0.0015, 0.084, 0.0075, 0.0075, 0.093, 0.0088, eye) // olhos enormes
+    .b(-0.002, 0.079, 0.007, 0.002, 0.0805, 0.0076, tone(skin, 0.5)) // boca
+    .b(-0.004, 0.055, 0.008, 0.004, 0.065, 0.0092, 0x80ffb0)          // emblema que brilha
+    .p(0.004, 0.104, -0.002, 0.0055, 0.114, 0.001, skin).p(0.0035, 0.113, -0.003, 0.006, 0.116, 0.002, 0x80ffb0) // antenas
+    .p(0.013, 0.0625, 0.031, 0.0195, 0.065, 0.038, claw)              // garras
+    .build();
+}
+function starlordGeo() { // SOBERANO ESTELAR: alien alto de capa de energia, coroa de cristal, olhos que brilham e ceptro
+  const skin = 0x6a8a9a, robe = 0x2a2a5a, glow = 0x80ffb0, cry = 0xb0e8ff;
+  return humB({ base: 0x10101a, pants: robe, shoe: robe, shirt: robe, sleeve: robe, skin, eye: glow, hand: skin })
+    .b(-0.0095, 0.085, -0.009, 0.0095, 0.106, 0.008, skin).b(-0.0075, 0.086, 0.0075, -0.0015, 0.094, 0.0088, glow).b(0.0015, 0.086, 0.0075, 0.0075, 0.094, 0.0088, glow)
+    .b(-0.016, 0.03, -0.013, 0.016, 0.078, -0.009, 0x40ffa0)          // capa de energia
+    .b(-0.014, 0.004, -0.008, 0.014, 0.046, 0.008, robe)              // túnica até ao chão
+    .p(0.004, 0.106, -0.004, 0.006, 0.118, 0.002, cry).b(-0.0015, 0.106, -0.003, 0.0015, 0.122, 0.003, cry).p(0.007, 0.104, -0.002, 0.009, 0.112, 0.002, cry) // coroa
+    .p(0.013, 0.072, -0.009, 0.022, 0.08, 0.009, 0x3a3a7a)            // ombreiras
+    .b(0.0155, 0.04, 0.03, 0.0175, 0.1, 0.033, 0xc8ccd4).b(0.0135, 0.098, 0.028, 0.0195, 0.106, 0.035, glow) // ceptro
+    .build();
+}
+// ---- FANTASMAS: almas penadas e espectros (voam e atravessam o ar) ----
+function ghostGeo(sheet, eye, chain) {
+  const g = new Geo()
+    .box(-0.012, 0.03, -0.009, 0.012, 0.08, 0.009, sheet)             // lençol
+    .box(-0.014, 0.024, -0.011, 0.014, 0.034, 0.011, tone(sheet, 0.85)).box(-0.01, 0.017, -0.008, -0.002, 0.026, 0.0, tone(sheet, 0.8)).box(0.003, 0.019, -0.002, 0.011, 0.026, 0.007, tone(sheet, 0.8)) // fiapos
+    .box(-0.009, 0.08, -0.008, 0.009, 0.095, 0.008, sheet)            // cabeça
+    .box(-0.0062, 0.084, 0.0078, -0.0018, 0.0905, 0.0088, eye).box(0.0018, 0.084, 0.0078, 0.0062, 0.0905, 0.0088, eye) // olhos
+    .box(-0.003, 0.0805, 0.0078, 0.003, 0.0835, 0.0086, 0x101018)    // boca a gemer
+    .box(0.012, 0.058, -0.003, 0.018, 0.072, 0.012, sheet).box(-0.018, 0.058, -0.003, -0.012, 0.072, 0.012, sheet) // braços
+    .box(0.012, 0.056, 0.012, 0.018, 0.064, 0.028, tone(sheet, 0.9)).box(-0.018, 0.056, 0.012, -0.012, 0.064, 0.028, tone(sheet, 0.9));
+  if (chain) g.box(-0.0125, 0.05, 0.009, 0.0125, 0.053, 0.0105, 0x6a6a72).box(0.0125, 0.04, -0.003, 0.0145, 0.053, 0.003, 0x6a6a72).box(-0.003, 0.036, 0.009, 0.006, 0.044, 0.014, 0x5a5a62); // correntes e grilheta
+  return g.build();
+}
+function veilGeo() { // DAMA DO VÉU: vestido comprido esfarrapado, véu, coroa de velas e lanterna de alma
+  const d = 0xc8d8ff, v = 0xe8f0ff, glow = 0x9ae0ff;
+  return new Geo()
+    .box(-0.015, 0.01, -0.012, 0.015, 0.05, 0.012, tone(d, 0.85)).box(-0.018, 0.004, -0.014, 0.018, 0.016, 0.014, tone(d, 0.75)) // saia
+    .box(-0.012, 0.05, -0.008, 0.012, 0.078, 0.008, d)
+    .box(-0.0075, 0.078, -0.007, 0.0075, 0.093, 0.007, 0xdfe8f8)
+    .box(-0.0095, 0.072, -0.009, 0.0095, 0.097, -0.004, v).box(-0.0095, 0.08, 0.0068, 0.0095, 0.097, 0.0078, v) // véu
+    .box(-0.0055, 0.0855, 0.0078, -0.002, 0.0885, 0.0086, glow).box(0.002, 0.0855, 0.0078, 0.0055, 0.0885, 0.0086, glow)
+    .box(-0.0085, 0.097, -0.0085, 0.0085, 0.099, 0.0085, 0x5a5a62).box(-0.007, 0.099, -0.001, -0.005, 0.105, 0.001, 0xf0f0e0).box(0.005, 0.099, -0.001, 0.007, 0.105, 0.001, 0xf0f0e0).box(-0.001, 0.099, -0.007, 0.001, 0.106, -0.005, 0xf0f0e0) // coroa de velas
+    .box(-0.0072, 0.105, -0.0008, -0.0048, 0.108, 0.0008, glow).box(0.0048, 0.105, -0.0008, 0.0072, 0.108, 0.0008, glow)
+    .box(0.012, 0.064, -0.004, 0.018, 0.077, 0.007, d).box(-0.018, 0.064, -0.004, -0.012, 0.077, 0.007, d)
+    .box(0.012, 0.064, 0.007, 0.018, 0.07, 0.026, d).box(-0.018, 0.064, 0.007, -0.012, 0.07, 0.026, d)
+    .box(0.0125, 0.05, 0.026, 0.0175, 0.066, 0.031, 0x3a3a42).box(0.012, 0.042, 0.024, 0.018, 0.05, 0.033, glow) // lanterna
+    .box(-0.012, 0.02, -0.0145, 0.012, 0.075, -0.012, tone(v, 0.9)) // cauda do véu
+    .build();
+}
+// ---- ENTS: rebentos que correm e ents de casca grossa que atiram pedras ----
+function entGeo(bark, leaf, big) {
+  const moss = 0x5a7a2a, eye = 0xffe070;
+  const g = humB({ base: 0x3a2a14, pants: bark, shoe: tone(bark, 0.7), shirt: bark, sleeve: bark, skin: tone(bark, 1.1), eye, hand: tone(bark, 0.8) })
+    .b(-0.0135, 0.05, 0.008, -0.004, 0.062, 0.0095, moss).b(0.003, 0.03, 0.006, 0.0105, 0.04, 0.0075, moss) // musgo
+    .b(-0.002, 0.046, 0.008, 0.002, 0.078, 0.009, tone(bark, 0.75)) // veio da casca
+    .b(-0.011, 0.093, -0.011, 0.011, 0.104, 0.011, leaf).b(-0.007, 0.104, -0.007, 0.007, 0.11, 0.007, tone(leaf, 1.15)) // copa
+    .p(0.0075, 0.086, -0.003, 0.014, 0.089, 0.0, tone(bark, 0.9)).p(0.012, 0.089, -0.003, 0.0145, 0.096, 0.0, tone(bark, 0.9)) // ramos
+    .p(0.0128, 0.0632, 0.031, 0.0192, 0.065, 0.036, tone(bark, 0.7)); // dedos de raiz
+  if (big) g.b(-0.016, 0.046, -0.011, 0.016, 0.08, 0.011, tone(bark, 0.85)).b(-0.013, 0.104, -0.013, 0.013, 0.112, 0.013, leaf).p(0.004, 0.11, -0.003, 0.009, 0.118, 0.003, 0xd85a8a) // tronco largo, mais copa e flores
+    .b(0.0125, 0.071, 0.026, 0.0195, 0.078, 0.033, 0x7a7a72); // pedra na mão
+  return g.build();
+}
+function elderGeo() { // ANCIÃO DA FLORESTA: árvore enorme, barba de musgo, raízes em vez de pés e copa com frutos
+  const bark = 0x4a3420, leaf = 0x3a7a2a, moss = 0x6a8a3a, eye = 0xffd040;
+  return humB({ base: 0x2a1a0a, pants: bark, shoe: bark, shirt: bark, sleeve: bark, skin: tone(bark, 1.1), eye, hand: tone(bark, 0.8) })
+    .b(-0.016, 0.004, -0.012, 0.016, 0.046, 0.012, tone(bark, 0.9))  // tronco grosso em vez de pernas
+    .p(0.012, 0.0, -0.016, 0.024, 0.008, -0.004, tone(bark, 0.7)).p(0.006, 0.0, 0.01, 0.02, 0.007, 0.022, tone(bark, 0.7)) // raízes
+    .b(-0.006, 0.07, 0.007, 0.006, 0.084, 0.0095, moss)              // barba de musgo
+    .b(-0.016, 0.093, -0.016, 0.016, 0.108, 0.016, leaf).b(-0.012, 0.108, -0.012, 0.012, 0.118, 0.012, tone(leaf, 1.2))
+    .p(0.006, 0.106, 0.012, 0.01, 0.11, 0.0165, 0xd84030).b(-0.004, 0.112, -0.013, 0.0, 0.116, -0.012, 0xd84030) // frutos
+    .p(0.012, 0.074, -0.004, 0.026, 0.078, 0.0, tone(bark, 0.9)).p(0.022, 0.078, -0.004, 0.026, 0.09, 0.0, tone(bark, 0.9)) // ramos dos ombros
+    .build();
+}
+// ---- ELFOS: arqueiros de capuz verde e dançarinos de lâminas ----
+function elfGeo(cloak, trim, blades) {
+  const sk = 0xf0d0b0, hair = 0xf4e8b0, bow = 0x8a6a30, steel = 0xe0e8f0;
+  const g = humB({ base: 0x2a3a1a, pants: 0x4a3a2a, shoe: 0x5a3a1a, shirt: cloak, skin: sk, eye: 0x3a8a5a })
+    .b(-0.0132, 0.05, -0.0085, 0.0132, 0.053, 0.0085, trim).b(-0.003, 0.053, 0.008, 0.003, 0.078, 0.0088, trim)
+    .b(-0.008, 0.085, -0.009, 0.008, 0.095, -0.004, hair).b(-0.0078, 0.093, -0.0078, 0.0078, 0.096, 0.007, hair) // cabelo
+    .p(0.0074, 0.086, -0.001, 0.0095, 0.096, 0.002, sk)             // orelhas bicudas
+    .b(-0.014, 0.04, -0.012, 0.014, 0.078, -0.009, tone(cloak, 0.8)); // manto
+  if (blades) g.p(0.0145, 0.066, 0.03, 0.0165, 0.068, 0.062, steel).p(0.0135, 0.064, 0.028, 0.0175, 0.07, 0.031, trim); // duas lâminas
+  else g.b(-0.0105, 0.055, -0.013, -0.0045, 0.08, -0.009, 0x6a4a2a).b(-0.0095, 0.078, -0.012, -0.0055, 0.086, -0.01, 0xe8e8d8) // aljava
+    .b(0.0155, 0.05, 0.03, 0.0175, 0.09, 0.033, bow).b(0.0157, 0.052, 0.027, 0.0173, 0.088, 0.0285, 0xf0f0e0); // arco e corda
+  return g.build();
+}
+function leafQueenGeo() { // SENHORA DAS FOLHAS: armadura de folhas douradas, coroa de ramos, capa verde comprida e duas lâminas curvas
+  const sk = 0xf0d4b8, gold = 0xd8c060, green = 0x2a6a3a, hair = 0xc8e0a0, steel = 0xe8f0f8;
+  return humB({ base: 0x1a2a10, pants: green, shoe: 0x4a3a1a, shirt: gold, sleeve: green, skin: sk, eye: 0x40c080 })
+    .b(-0.016, 0.01, -0.013, 0.016, 0.078, -0.009, green)             // capa
+    .p(0.004, 0.05, 0.008, 0.011, 0.07, 0.0095, tone(gold, 1.15)).b(-0.002, 0.056, 0.008, 0.002, 0.074, 0.0095, green) // folhas do peitoral
+    .b(-0.008, 0.06, -0.009, 0.008, 0.095, -0.004, hair).p(0.0074, 0.086, -0.001, 0.0098, 0.097, 0.002, sk)
+    .p(0.004, 0.093, -0.002, 0.0065, 0.104, 0.001, gold).b(-0.0015, 0.094, -0.002, 0.0015, 0.107, 0.001, gold).p(0.007, 0.091, -0.002, 0.0095, 0.1, 0.001, gold) // coroa de ramos
+    .p(0.0145, 0.066, 0.03, 0.0165, 0.068, 0.07, steel).p(0.015, 0.068, 0.068, 0.0165, 0.073, 0.075, steel) // lâminas curvas
+    .build();
+}
+// ---- ORCS: brutos de machado e lançadores de machadinhas ----
+function orcGeo(skin, armor, thrower) {
+  const tusk = 0xf0e8c8, iron = 0x5a5a5a, wood = 0x5a3418, hair = 0x1a1a10;
+  const g = humB({ base: 0x2a1a10, pants: 0x4a3a2a, shoe: 0x2a1a10, shirt: armor, sleeve: skin, skin, eye: 0xff3010, hand: skin })
+    .b(-0.0145, 0.06, -0.0095, 0.0145, 0.08, 0.0095, armor)          // peito largo
+    .p(0.013, 0.074, -0.008, 0.021, 0.082, 0.008, iron).p(0.016, 0.082, -0.002, 0.0175, 0.086, 0.002, 0xd8d8d0) // ombreiras com espigão
+    .b(-0.0085, 0.078, -0.007, 0.0085, 0.092, 0.0075, skin)          // cabeçorra
+    .p(0.0025, 0.0795, 0.0075, 0.004, 0.0845, 0.0085, tusk)          // presas
+    .b(-0.0015, 0.091, -0.009, 0.0015, 0.098, 0.004, hair)           // crista de cabelo
+    .b(-0.0062, 0.0885, 0.0072, 0.0062, 0.0905, 0.008, tone(skin, 0.6)); // sobrolho
+  if (thrower) g.b(0.0145, 0.064, 0.025, 0.0175, 0.067, 0.045, wood).b(0.0135, 0.067, 0.04, 0.0185, 0.076, 0.046, iron) // machadinha
+    .b(-0.012, 0.048, -0.0125, -0.004, 0.07, -0.0095, 0x4a3420).b(-0.011, 0.066, -0.012, -0.009, 0.078, -0.01, iron); // mais machadinhas às costas
+  else g.b(0.0145, 0.06, 0.025, 0.0175, 0.064, 0.06, wood).b(0.0125, 0.055, 0.05, 0.0195, 0.072, 0.064, iron); // machado grande
+  return g.build();
+}
+function warchiefGeo() { // CHEFE ROMPE-OSSOS: orc enorme de armadura de placas, crânios nos ombros, capa de pele e um cutelo duplo
+  const skin = 0x5a7a2a, plate = 0x4a4a52, fur = 0x6a5a40, bone = 0xe8e0c8, iron = 0x6a6a72;
+  return humB({ base: 0x1a1008, pants: 0x3a2a1a, shoe: 0x1a1008, shirt: plate, sleeve: skin, skin, eye: 0xff2010, hand: skin })
+    .b(-0.016, 0.058, -0.011, 0.016, 0.082, 0.011, plate).b(-0.017, 0.036, -0.012, 0.017, 0.08, -0.01, fur) // peitoral e capa de pele
+    .p(0.013, 0.076, -0.009, 0.023, 0.086, 0.009, iron).p(0.015, 0.086, -0.004, 0.021, 0.093, 0.004, bone).p(0.016, 0.088, 0.003, 0.0195, 0.091, 0.0045, 0x101010) // crânios nos ombros
+    .b(-0.009, 0.078, -0.0075, 0.009, 0.094, 0.008, skin).p(0.0025, 0.079, 0.008, 0.0045, 0.086, 0.009, bone)
+    .b(-0.0095, 0.093, -0.0095, 0.0095, 0.097, 0.0095, iron).p(0.008, 0.095, -0.002, 0.014, 0.098, 0.002, bone) // elmo com cornos
+    .b(0.0145, 0.06, 0.025, 0.0175, 0.064, 0.07, 0x4a3420).b(0.0125, 0.052, 0.058, 0.0195, 0.078, 0.074, iron).b(0.0125, 0.05, 0.068, 0.0195, 0.08, 0.071, 0xd8dce4) // cutelo duplo
+    .build();
+}
+// ---- ANÕES (mais baixos, RIG.dwarf): besteiros e mineiros de picareta ----
+function dwarfGeo(tunic, beard, miner) {
+  const sk = 0xe8b890, iron = 0x7a7a82, wood = 0x6a4a2a, gold = 0xd8b040, sy = 0.8;
+  const g = humB({ base: 0x2a2018, pants: 0x4a3a2a, shoe: 0x3a2414, shirt: tunic, skin: sk, eye: 0x2a1a10 }, sy)
+    .b(-0.0145, 0.044, -0.009, 0.0145, 0.05, 0.009, 0x3a2414).b(-0.003, 0.0445, 0.009, 0.003, 0.0495, 0.0098, gold) // cinto largo
+    .b(-0.007, 0.06, 0.007, 0.007, 0.084, 0.0098, beard).b(-0.004, 0.054, 0.0075, 0.004, 0.06, 0.0095, beard) // barba até à barriga
+    .b(-0.0045, 0.0835, 0.0072, 0.0045, 0.0855, 0.0082, beard)       // bigode
+    .b(-0.0045, 0.0875, 0.0074, 0.0045, 0.089, 0.008, sk);            // nariz grande
+  if (miner) g.b(-0.0085, 0.092, -0.0085, 0.0085, 0.098, 0.0085, 0xd8b040).b(-0.002, 0.094, 0.0085, 0.002, 0.097, 0.01, 0xfff0a0) // capacete com lanterna
+    .b(0.0145, 0.06, 0.025, 0.0175, 0.064, 0.055, wood).b(0.0125, 0.06, 0.048, 0.0195, 0.064, 0.052, iron).b(0.0125, 0.05, 0.05, 0.0135, 0.074, 0.052, iron); // picareta
+  else g.b(-0.0085, 0.092, -0.0085, 0.0085, 0.099, 0.0085, iron).p(0.008, 0.094, -0.002, 0.012, 0.102, 0.002, 0xe8e0c8) // elmo com cornos
+    .b(0.0145, 0.064, 0.02, 0.0175, 0.07, 0.05, wood).b(0.006, 0.068, 0.042, 0.026, 0.07, 0.045, iron); // besta
+  return g.build();
+}
+function forgeKingGeo() { // REI DA FORJA: anão de armadura de ouro e brasa, barba em tranças com anéis, coroa e martelo de forja em brasa
+  const sk = 0xe8b890, gold = 0xd8b040, plate = 0x8a6a2a, ember = 0xff6a1a, beard = 0xb84a1a, sy = 0.8;
+  return humB({ base: 0x1a1008, pants: 0x4a3a2a, shoe: 0x2a1a10, shirt: plate, sleeve: plate, skin: sk, eye: 0x2a1a10 }, sy)
+    .b(-0.0155, 0.046, -0.01, 0.0155, 0.08, 0.01, plate).b(-0.005, 0.056, 0.01, 0.005, 0.066, 0.0112, ember) // peitoral com runa em brasa
+    .p(0.013, 0.074, -0.009, 0.022, 0.082, 0.009, gold)
+    .b(-0.0075, 0.056, 0.007, 0.0075, 0.084, 0.0098, beard).p(0.003, 0.046, 0.0075, 0.006, 0.058, 0.0095, beard).p(0.003, 0.05, 0.0095, 0.0062, 0.053, 0.0105, gold) // tranças com anéis
+    .b(-0.0088, 0.092, -0.0088, 0.0088, 0.097, 0.0088, gold).p(0.005, 0.097, -0.002, 0.0075, 0.103, 0.002, gold).b(-0.0015, 0.097, 0.005, 0.0015, 0.104, 0.008, 0xd02030) // coroa
+    .b(0.0145, 0.056, 0.025, 0.0175, 0.062, 0.06, 0x3a2414).b(0.0105, 0.048, 0.052, 0.0215, 0.07, 0.07, 0x3a3a42).b(0.011, 0.05, 0.07, 0.021, 0.068, 0.0715, ember) // martelo de forja
+    .build();
+}
 const FAC = [
   { id: 'robo', name: 'ROBÔS', one: 'ROBÔ', css: '#7fd8ff', rig: RIG.robot, geos: [robotGeo(), robotGeo(0x5a616e, 0x3a3f48, 0x6d7480, 0x40c8ff)],
     hp: 1.4, dmg: 0.9, cd: 0.9, spread: 0.75, speed: 0.75, range: 2.6, ss: 4.6, sty: 1, burst: 2 },
@@ -4495,33 +4711,71 @@ const FAC = [
   { id: 'cul', name: 'CULTO DO SANGUE', one: 'CULTISTA', css: '#e0283a', rig: RIG.soldier, geos: [cultistGeo(0x8a1220, 0x2a0a0e), cultistGeo(0x3a0a12, 0xd8b040, true)],
     hp: 0.9, dmg: 1.2, cd: 0.75, spread: 0.6, speed: 1.4, range: 0.19, sight: 3.3, ss: 3.0, sty: 13, chase: true, // só corpo a corpo
     vars: [{ one: 'FANÁTICO' }, { one: 'SACERDOTE', hp: 1.5, dmg: 1.7, cd: 1.15, speed: 1.0, range: 0.22, ss: 3.4 }] },
+  // ---- Fase 2: 7 fações novas, cada uma com 2 variantes e o seu boss. fly = voa a sério (flyMove): sobe, dá voltas à presa e mergulha ----
+  { id: 'pir', name: 'PIRATAS', one: 'BUCANEIRO', css: '#e0b060', rig: RIG.soldier, geos: [pirateGeo(0xe8e0d0, 0x3a3a5a), pirateGeo(0x7a2a2a, 0x2a2a2a, true)],
+    hp: 1.0, dmg: 1.2, cd: 1.05, spread: 1.0, speed: 1.1, range: 2.4, ss: 4.0, sty: 0,
+    vars: [{}, { one: 'ABORDADOR', chase: true, range: 0.2, sight: 3.3, ss: 3.2, sty: 12, dmg: 1.35, hp: 1.2 }] },
+  { id: 'ali', name: 'ALIENS', one: 'ALIEN', css: '#80ff9a', rig: RIG.soldier, geos: [droneGeo(0xa8b0bc, 0x80ffb0), alienGeo(0x8aa890, 0x2a3a4a)],
+    hp: 0.9, dmg: 1.0, cd: 0.9, spread: 0.8, speed: 1.2, range: 2.8, ss: 5.0, sty: 15,
+    vars: [{ fly: true, one: 'DRONE', hp: 0.7, hf: 0.6 }, { one: 'RASTEJANTE', chase: true, range: 0.8, sight: 3.2, ss: 2.6, sty: 5, speed: 1.45 }] },
+  { id: 'fan', name: 'FANTASMAS', one: 'FANTASMA', css: '#9ae0ff', rig: RIG.soldier, geos: [ghostGeo(0xe8f0ff, 0x101018), ghostGeo(0xb8c8e8, 0x60d0ff, true)],
+    hp: 0.8, dmg: 1.1, cd: 1.0, spread: 0.9, speed: 1.1, range: 2.6, ss: 3.4, sty: 16, fly: true,
+    vars: [{ one: 'ALMA PENADA', un: 'uma', chase: true, range: 0.22, sight: 3.4, ss: 3.0, sty: 12 }, { one: 'ESPECTRO' }] },
+  { id: 'ent', name: 'ENTS', one: 'ENT', css: '#8ac050', rig: RIG.soldier, geos: [entGeo(0x6a4a2a, 0x4a8a2a), entGeo(0x4a3420, 0x2a6a20, true)],
+    hp: 1.3, dmg: 1.2, cd: 1.2, spread: 1.0, speed: 0.8, range: 2.4, ss: 3.4, sty: 17,
+    vars: [{ one: 'REBENTO', chase: true, range: 0.2, sight: 3.0, ss: 3.0, sty: 12, hp: 0.8, speed: 1.3 }, { hp: 2.0, speed: 0.6 }] },
+  { id: 'elf', name: 'ELFOS', one: 'ELFO', css: '#7ae0a0', rig: RIG.soldier, geos: [elfGeo(0x3a6a3a, 0xd8c060), elfGeo(0x2a4a5a, 0xc8d8e8, true)],
+    hp: 0.85, dmg: 1.2, cd: 0.95, spread: 0.55, speed: 1.3, range: 3.4, sight: 3.6, ss: 5.6, sty: 9,
+    vars: [{ one: 'ARQUEIRO ELFO' }, { one: 'DANÇARINO', chase: true, range: 0.2, sight: 3.4, ss: 3.4, sty: 12, speed: 1.6 }] },
+  { id: 'orc', name: 'ORCS', one: 'ORC', css: '#9ac040', rig: RIG.soldier, geos: [orcGeo(0x5a7a2a, 0x4a3a2a), orcGeo(0x6a8a3a, 0x5a4a4a, true)],
+    hp: 1.6, dmg: 1.4, cd: 1.15, spread: 1.2, speed: 1.05, range: 0.22, sight: 3.2, ss: 3.2, sty: 13, chase: true, // brutos só corpo a corpo
+    vars: [{ one: 'BRUTO' }, { one: 'LANÇADOR', chase: false, range: 2.6, ss: 3.8, sty: 11, hp: 1.2 }] },
+  { id: 'ana', name: 'ANÕES', one: 'ANÃO', css: '#e0a060', rig: RIG.dwarf, geos: [dwarfGeo(0x5a3a6a, 0xb84a1a), dwarfGeo(0x3a4a6a, 0x8a5a2a, true)],
+    hp: 1.5, dmg: 1.15, cd: 1.1, spread: 0.7, speed: 0.85, range: 2.8, ss: 4.8, sty: 9, hf: 0.8,
+    vars: [{ one: 'BESTEIRO' }, { one: 'MINEIRO', chase: true, range: 0.2, sight: 3.0, ss: 3.0, sty: 12, hp: 1.8 }] },
 ];
-const FAC_MIL = 2, FAC_FEI = 5, FAC_INS = 6, FAC_OCO = 7, FAC_SAM = 8, FAC_CUL = 9;
+const FAC_MIL = 2, FAC_FEI = 5, FAC_INS = 6, FAC_OCO = 7, FAC_SAM = 8, FAC_CUL = 9, FAC_PIR = 10, FAC_ALI = 11, FAC_FAN = 12, FAC_ENT = 13, FAC_ELF = 14, FAC_ORC = 15, FAC_ANA = 16;
 // bosses: um por fação (mesmo índice) + a BERTS (rara). sc = escala da malha; sp = ataque especial a cada spT s
 // weak: ponto fraco (costas: só leva dano a sério por trás; cura: só enquanto cura; exposto/flor: só depois do contra-ataque / com a flor aberta)
 // todos mudam aos 50% e aos 25% da vida (fases 2 e 3: bossStage)
 const BOSS = [
-  { name: 'EXTERMINADOR', art: 'o', css: '#7fd8ff', geo: exterGeo(), rig: RIG.robot, sc: 2.6, hp: 45, dmg: 11, sty: 1, ss: 4.8, burst: 3, cd: 1.7, speed: 0.22, range: 3.4,
+  { name: 'EXTERMINADOR', art: 'o', css: '#7fd8ff', geo: exterGeo(), rig: RIG.robot, sc: 2.6, hp: 50, dmg: 11, sty: 1, ss: 4.8, burst: 3, cd: 1.7, speed: 0.22, range: 3.4,
     sp: 'salva', spT: 7, weak: 'costas', warn: 'O EXTERMINADOR vai disparar uma salva!' },
-  { name: 'ASCO', art: 'o', css: '#d8d060', geo: ascoGeo(), rig: RIG.soldier, sc: 2.9, hp: 60, dmg: 15, sty: 2, ss: 2.6, burst: 1, fan: 3, cd: 1.3, speed: 0.34, range: 1.8,
+  { name: 'ASCO', art: 'o', css: '#d8d060', geo: ascoGeo(), rig: RIG.soldier, sc: 2.9, hp: 54, dmg: 15, sty: 2, ss: 2.6, burst: 1, fan: 3, cd: 1.3, speed: 0.34, range: 1.8,
     chase: true, regen: true, sp: 'vomito', spT: 6 },
-  { name: 'GENERAL', art: 'o', css: '#e0c070', geo: generalGeo(), rig: RIG.soldier, sc: 2.4, hp: 42, dmg: 12, sty: 0, ss: 4.4, burst: 4, cd: 1.8, speed: 0.26, range: 3.2,
+  { name: 'GENERAL', art: 'o', css: '#e0c070', geo: generalGeo(), rig: RIG.soldier, sc: 2.4, hp: 50, dmg: 12, sty: 0, ss: 4.4, burst: 4, cd: 1.8, speed: 0.26, range: 3.2,
     sp: 'reforcos', spT: 11 },
-  { name: 'SENHOR DO INFERNO', art: 'o', css: '#ff6a3a', geo: lordGeo(), rig: RIG.soldier, sc: 3.0, hp: 55, dmg: 15, sty: 3, ss: 3.2, burst: 1, fan: 5, cd: 2.3, speed: 0.2, range: 3.0,
+  { name: 'SENHOR DO INFERNO', art: 'o', css: '#ff6a3a', geo: lordGeo(), rig: RIG.soldier, sc: 3.0, hp: 54, dmg: 15, sty: 3, ss: 3.2, burst: 1, fan: 5, cd: 2.3, speed: 0.2, range: 3.0,
     ring: 9, ringCol: 0xff6a10, ringTxt: 'O SENHOR DO INFERNO VAI LANÇAR FOGO!', ringHit: 'a ONDA DE FOGO', sp: 'chamas', spT: 5 },
-  { name: 'ARCANJO', art: 'o', css: '#ffe9a0', geo: archGeo(), rig: RIG.soldier, sc: 2.8, hp: 50, dmg: 10, sty: 4, ss: 5.2, burst: 2, fan: 3, cd: 1.5, speed: 0.3, range: 3.6,
+  { name: 'ARCANJO', art: 'o', css: '#ffe9a0', geo: archGeo(), rig: RIG.soldier, sc: 2.8, hp: 52, dmg: 10, sty: 4, ss: 5.2, burst: 2, fan: 3, cd: 1.5, speed: 0.3, range: 3.6,
     sp: 'luz', spT: 7, hover: true, weak: 'cura' },
   { name: 'ARQUIMAGO', art: 'o', css: '#c890ff', geo: archmageGeo(), rig: RIG.soldier, sc: 2.7, hp: 52, dmg: 12, sty: 6, ss: 4.0, burst: 3, cd: 1.7, speed: 0.24, range: 3.4,
     sp: 'raios', spT: 6, blink: true },
-  { name: 'ARANHA-RAINHA', art: 'a', css: '#ffd040', geo: spiderQueenGeo(), rig: RIG.soldier, sc: 4.2, hf: 0.42, hp: 48, dmg: 6, sty: 7, ss: 3.0, burst: 1, fan: 3, cd: 1.4, speed: 0.34, range: 2.8,
+  { name: 'ARANHA-RAINHA', art: 'a', css: '#ffd040', geo: spiderQueenGeo(), rig: RIG.soldier, sc: 4.2, hf: 0.42, hp: 50, dmg: 6, sty: 7, ss: 3.0, burst: 1, fan: 3, cd: 1.4, speed: 0.34, range: 2.8,
     sp: 'ninhada', spT: 9 },
-  { name: 'ERRANTE ESCRAVO', art: 'o', css: '#d04030', geo: bellGeo(), rig: RIG.soldier, sc: 2.9, hp: 58, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.7, speed: 0.26, range: 0.4,
+  { name: 'ERRANTE ESCRAVO', art: 'o', css: '#d04030', geo: bellGeo(), rig: RIG.soldier, sc: 2.9, hp: 54, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.7, speed: 0.26, range: 0.4,
     far: { t: 4.5, n: 3, sty: 14, ss: 3.4, arc: 0.7 }, // montante partido de perto; ao longe lança ONDAS DE CORTE (Miguel: ataques à distância como um boss de Souls, desenho nosso)
     chase: true, ring: 8, ringCol: 0xd8a040, ringTxt: 'O ERRANTE ESCRAVO VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO', sp: 'sino', spT: 10, rise: true },
-  { name: 'RONIN', art: 'o', css: '#ff6a6a', geo: roninGeo(), rig: RIG.soldier, sc: 2.6, hp: 50, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.3, speed: 0.32, range: 0.4,
+  { name: 'RONIN', art: 'o', css: '#ff6a6a', geo: roninGeo(), rig: RIG.soldier, sc: 2.6, hp: 52, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.3, speed: 0.32, range: 0.4,
     chase: true, sp: 'guarda', spT: 6, weak: 'exposto' },
   { name: 'LÂMINA ESCARLATE', art: 'a', css: '#ff4a5a', geo: scarletGeo(), rig: RIG.soldier, sc: 2.8, hp: 54, dmg: 7, sty: 13, ss: 6.0, burst: 1, cd: 1.2, speed: 0.3, range: 0.4,
     chase: true, sp: 'sangue', spT: 8, weak: 'cansada', fury: true }, // grã-mestra do culto: só corpo a corpo, mais forte a cada golpe que acerta (FURIA_N)
+  // Fase 2: bosses das fações novas. Usam os ataques especiais (sp) dos outros com a sua fação (call) a acudir; tip/stTxt: textos próprios
+  { name: 'CAPITÃ MARÉ-NEGRA', art: 'a', css: '#e0b060', geo: captainGeo(), rig: RIG.soldier, sc: 2.6, hp: 52, dmg: 12, sty: 0, ss: 4.6, burst: 2, fan: 3, cd: 1.6, speed: 0.26, range: 3.2,
+    sp: 'salva', spT: 7, call: FAC_PIR, tip: 'dispara BORDADAS em leque e, da fase 2 em diante, a toda a volta: abriga-te atrás dos móveis', stTxt: ['BORDADAS A 360°', 'bordadas ainda mais seguidas'] },
+  { name: 'SOBERANO ESTELAR', art: 'o', css: '#80ff9a', geo: starlordGeo(), rig: RIG.soldier, sc: 2.7, hp: 52, dmg: 12, sty: 15, ss: 5.0, burst: 3, cd: 1.6, speed: 0.26, range: 3.4,
+    sp: 'raios', spT: 6, blink: true, hover: true, call: FAC_ALI, tip: 'marca o chão com RAIOS ORBITAIS e teletransporta-se: não pares quieto', stTxt: ['chamou aliens', 'ESCUDO: abate os aliens que o protegem'] },
+  { name: 'DAMA DO VÉU', art: 'a', css: '#9ae0ff', geo: veilGeo(), rig: RIG.soldier, sc: 2.8, hp: 50, dmg: 11, sty: 16, ss: 3.6, burst: 2, fan: 3, cd: 1.5, speed: 0.3, range: 3.2,
+    sp: 'luz', spT: 7, hover: true, weak: 'cura', call: FAC_FAN, tip: 'só fica vulnerável enquanto canaliza o LAMENTO: dispara nessa altura', stTxt: ['ficou mais forte', 'chamou as almas penadas'] },
+  { name: 'ANCIÃO DA FLORESTA', art: 'o', css: '#8ac050', geo: elderGeo(), rig: RIG.soldier, sc: 3.3, hp: 56, dmg: 13, sty: 17, ss: 3.4, burst: 1, fan: 3, cd: 1.8, speed: 0.18, range: 3.0,
+    sp: 'ninhada', spT: 9, call: FAC_ENT, tip: 'as RAÍZES prendem-te: desvia-te das marcas e mata os rebentos', stTxt: ['pedras em leque', 'cobriu o chão de raízes'] },
+  { name: 'SENHORA DAS FOLHAS', art: 'a', css: '#7ae0a0', geo: leafQueenGeo(), rig: RIG.soldier, sc: 2.6, hp: 52, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.2, speed: 0.34, range: 0.4,
+    chase: true, sp: 'guarda', spT: 6, weak: 'exposto', call: FAC_ELF, tip: 'em GUARDA não sente os tiros; depois do contra-ataque fica EXPOSTA', stTxt: ['investidas entre as guardas', 'chamou elfos e guarda menos tempo'] },
+  { name: 'CHEFE ROMPE-OSSOS', art: 'o', css: '#9ac040', geo: warchiefGeo(), rig: RIG.soldier, sc: 3.0, hp: 56, dmg: 8, sty: 13, ss: 6.0, burst: 1, cd: 1.25, speed: 0.3, range: 0.42,
+    chase: true, sp: 'sangue', spT: 8, weak: 'cansada', fury: true, call: FAC_ORC, tip: 'só luta corpo a corpo e fica mais forte a cada golpe: mantém distância e ataca quando fica sem fôlego', stTxt: ['chamou a horda', 'FÚRIA: a raiva já não baixa'] },
+  { name: 'REI DA FORJA', art: 'o', css: '#e0a060', geo: forgeKingGeo(), rig: RIG.dwarf, sc: 3.2, hf: 0.8, hp: 56, dmg: 14, sty: 3, ss: 3.2, burst: 1, fan: 5, cd: 2.2, speed: 0.2, range: 3.0,
+    ring: 9, ringCol: 0xff8a20, ringTxt: 'O REI DA FORJA VAI BATER NA BIGORNA!', ringHit: 'a ONDA DA BIGORNA', sp: 'chamas', spT: 5, call: FAC_ANA,
+    tip: 'ONDA DA BIGORNA e metal em brasa no chão: salta a onda e foge das brasas', stTxt: ['a bigorna bate mais vezes', 'brasas por todo o lado'] },
   { name: 'DEVORADOR', art: 'o', css: '#ff3040', geo: devourerGeo(), rig: RIG.soldier, sc: 3.4, hp: 110, dmg: 13, sty: 6, ss: 4.2, burst: 2, fan: 3, cd: 1.6, speed: 0.24, range: 3.2,
     sp: 'devora', spT: 5, final: true, ringCol: 0xd8a040, ringTxt: 'O DEVORADOR VAI TOCAR O SINO!', ringHit: 'o TOQUE DO SINO', ringW: 'sino', ringBig: 'TOQUE DO SINO' }, // boss final, depois da 10.ª vaga (não tem fação)
   { name: 'BERTS', art: 'a', css: '#ff6ad5', berts: true, rig: RIG.berts, sc: 3, hp: 60, ring: 10, ringCol: 0xff4fd0, ringTxt: 'A BERTS VAI BERRAR!', ringHit: 'o BERRO da BERTS' },
@@ -4541,12 +4795,14 @@ const MODS = [
   { id: 'veneno', name: 'VENENO', ico: '🧪', css: '#ffd040', txt: 'cada picada abranda-te um pouco', slow: 0.7 },
   { id: 'erguem', name: 'MORTOS-VIVOS', ico: '💀', css: '#c8b48a', txt: 'metade dos inimigos levanta-se uma vez depois de cair', rise: 0.5 },
   { id: 'sangra', name: 'SANGRAMENTO', ico: '🩸', css: '#ff4a4a', txt: 'cada golpe que levas deixa-te a sangrar 3 s', bleed: 1.5 },
+  { id: 'saque', name: 'ABORDAGEM', ico: '🏴', css: '#e0b060', txt: 'os inimigos andam mais depressa e têm mais 25% de vida', hp: 1.25, spd: 1.15 },
+  { id: 'forja', name: 'AÇO DA FORJA', ico: '⚒', css: '#e0a060', txt: 'armaduras de forja: os inimigos têm mais 60% de vida, mas andam mais devagar', hp: 1.6, spd: 0.85 },
   { id: 'hemorragia', name: 'HEMORRAGIA', ico: '🔪', css: '#e0283a', txt: 'cada golpe abre-te uma ferida: perdes vida até apanhares um medkit', hemo: true },
 ];
 // o debuff de cada fação (mesma ordem que FAC): robôs blindados, infetados com nuvem de esporos, militares em frenesim, demónios às escuras,
 // anjos com bênção, feiticeiros com maldição, insetos com veneno,
 // vazios que se levantam, samurais que fazem sangrar e o culto do sangue com hemorragia (só pára com um medkit)
-const FAC_MOD = ['blind', 'nuvem', 'frenesim', 'escuro', 'bencao', 'maldicao', 'veneno', 'erguem', 'sangra', 'hemorragia'];
+const FAC_MOD = ['blind', 'nuvem', 'frenesim', 'escuro', 'bencao', 'maldicao', 'veneno', 'erguem', 'sangra', 'hemorragia', 'saque', 'escuro', 'nevoa', 'bencao', 'veneno', 'sangra', 'forja'];
 const VAGA = { w: 0, fac: FAC_MIL, bk: BERTS_K, bk2: -1, bmax2: 60, mod: 0, ph: 0, t: 0, order: [], n: 0, calls: 0, berts: false, bmax: 60, ui: '', bannerT: 0 }; // ph: 0 pausa · 1 minions · 2 boss · 3 raid completo
 const botMat = std(new T.MeshLambertMaterial({ vertexColors: true }));
 const flashMat = new T.MeshBasicMaterial({ color: 0xffffff });
@@ -4582,7 +4838,7 @@ function botFac(b, f, w = 1) {
   b.maxHp = Math.round(B.hp * F.hp * (1 + 0.15 * k) * (M.hp || 1) * 10) / 10; b.dmg = Math.round(B.dmg * F.dmg * (1 + 0.08 * k) * 10) / 10;
   const cd = F.cd * Math.max(0.55, 1 - 0.05 * k) * (M.cd || 1); b.cdA = B.cdMin * cd; b.cdB = B.cdMax * cd;
   b.spr = B.spread * F.spread * Math.max(0.5, 1 - 0.06 * k); b.speed = B.speed * F.speed * (1 + 0.04 * k) * (M.spd || 1);
-  b.rng = F.range; b.sight = F.sight || F.range; b.ss = F.ss; b.sty = F.sty; b.burst = F.burst || 1; b.chase = !!F.chase; b.hov = !!F.hover;
+  b.rng = F.range; b.sight = F.sight || F.range; b.ss = F.ss; b.sty = F.sty; b.burst = F.burst || 1; b.chase = !!F.chase; b.hov = !!F.hover; b.fly = !!F.fly;
   b.hh = 0.105 * BODY * (F.hf || 1);
 }
 const bots = SPAWNS.map((s, i) => {
@@ -4619,7 +4875,7 @@ function bossSet(k, w = 1, hp, i = BOSS_I) { // veste o lugar do boss; hp = vida
   b.bk = k; b.kind = D.berts ? 'berts' : 'boss'; b.label = D.name; b.art = D.art; b.css = D.css; b.ring = D.ring || 0;
   const R = D.rig; b.hh = R.h * sc * 1.03 * (D.hf || 1); b.hr = 0.025 * sc; b.br = 0.02 * sc;
   b.maxHp = hp || Math.round(D.hp * (1 + 0.3 * (w - 1))); b.speed = D.speed || 0.18;
-  b.dmg = Math.round((D.dmg || 10) * (1 + 0.08 * (w - 1)) * 10) / 10; b.sty = D.sty || 0; b.ss = D.ss || 4; b.hov = !!D.hover;
+  b.dmg = Math.round((D.dmg || 10) * (1 + 0.08 * (w - 1)) * 10) / 10; b.sty = D.sty || 0; b.ss = D.ss || 4; b.hov = !!D.hover; b.fly = false;
   b.un = D.art === 'o' ? 'um' : 'uma';
   const two = i === BOSS2_I, be = document.getElementById(two ? 'boss2' : 'boss'); document.getElementById(two ? 'boss2Name' : 'bossName').textContent = D.name; be.style.setProperty('--bc', D.css);
   if (D.ring) document.getElementById('scream').firstChild.textContent = D.ringTxt;
@@ -4637,7 +4893,7 @@ function resetBot(b) {
   const s = b.s;
   b.pos.set(s[0], s[1], s[2]); b.tgt.copy(b.pos);
   b.yaw = Math.random() * Math.PI * 2; b.hp = b.maxHp; b.alive = true; b.npos.copy(b.pos); b.nyaw = b.yaw; b.tp = null; b.sees = false; b.off = false; b.pk = 0;
-  b.cd = 1.5 + Math.random() * 2; b.alert = 0; b.look = Math.random() * 0.2; b.flash = 0; b.dead = 0;
+  b.cd = 1.5 + Math.random() * 2; b.alert = 0; b.look = Math.random() * 0.2; b.flash = 0; b.dead = 0; b.gy = null; b.vy = 0; b.up = 0; b.ftg = null; b.alt = null;
   b.mesh.visible = true; b.mesh.material = botMat; b.mesh.rotation.set(0, b.yaw, 0, 'YXZ'); b.mesh.position.copy(b.pos); rigReset(b.mesh);
 }
 function botBlocked(b, x, z) {
@@ -4665,7 +4921,8 @@ const shotMat = new T.MeshBasicMaterial({ color: 0xff3020, fog: false });
 const SHOT_STY = [[0xff3020, 0.005, 0.06], [0x40c8ff, 0.005, 0.07], [0xd8e050, 0.016, 0.022], [0xff7a20, 0.02, 0.026], [0xfff0a0, 0.0045, 0.09],
   [0xb8ff30, 0.014, 0.02], [0xc070ff, 0.009, 0.05], [0xf4f4f4, 0.022, 0.022], [0xffe040, 0.004, 0.045],
   [0xc8a070, 0.0035, 0.08], [0xeef6ff, 0.016, 0.016], [0xff7a3a, 0.015, 0.02],
-  [0xeef6ff, 0.03, 0.01, 0.07], [0xff2030, 0.03, 0.01, 0.07], [0xffb040, 0.05, 0.012]]
+  [0xeef6ff, 0.03, 0.01, 0.07], [0xff2030, 0.03, 0.01, 0.07], [0xffb040, 0.05, 0.012],
+  [0x60ff80, 0.008, 0.06], [0x9ae0ff, 0.014, 0.03], [0x7a7a72, 0.014, 0.014]] // 15 plasma alien, 16 lamento dos fantasmas, 17 pedras dos ents
   .map(([c, w, l, life]) => ({ mat: c === 0xff3020 ? shotMat : new T.MeshBasicMaterial({ color: c, fog: false }), w, l, c, life }));
 for (let i = 0; i < 90; i++) {
   const m = new T.Mesh(unitBox, shotMat); m.scale.set(0.005, 0.005, 0.06); m.visible = false; scene.add(m);
@@ -5250,6 +5507,7 @@ function killBot(b, by) {
   if (!b.alive) return;
   b.alive = false; b.dead = 0.001; SFX.kill(); skullBot(b);
   if (b.bubble) b.bubble.visible = false;
+  if (b.kind === 'boss' && b.bk !== DEV_K && VAGA.eaten && !VAGA.eaten.includes(b.bk)) VAGA.eaten.push(b.bk); // o DEVORADOR vai imitá-lo
   if (!b.big && !isFFA() && modOf().id === 'nuvem') { const p = [r3(b.pos.x), r3(b.pos.y), r3(b.pos.z)]; kzBoom(p); if (NET.on) netEv({ e: 'kz', p }); }
   if (b.tag) b.tag.visible = false;
   if (b.arrow) b.arrow.visible = false;
@@ -5274,17 +5532,36 @@ function killBot(b, by) {
 // modificador (escuridão, nevoeiro...). Limpa a vaga: vida cheia, cada jogador escolhe 1 de 3 bónus, pausa e vem a seguinte,
 // mais forte (vida, dano, cadência, pontaria e número de bots crescem com a vaga e com o nº de jogadores). Online, quem morreu volta
 // na vaga seguinte. O anfitrião decide tudo e manda o estado no snap (rw); os outros só vestem os bots e mostram os avisos.
-// ordem fixa das vagas, do boss mais fácil ao mais difícil (Miguel, 17/12): infetados, robôs, militares, insetos, demónios,
-// feiticeiros, culto do sangue, anjos, vazios e samurais
-const VAGA_ORDER = [1, 0, 2, 6, 3, 5, 9, 4, 7, 8];
-const VAGA_N = 10, VAGA_PAUSE = 9, BERTS_P = 0.12; // nº de vagas, pausa entre vagas (s), probabilidade da Berts aparecer como boss
+// Fase 2: a ordem das fações é ao calhas em cada raid (os bosses foram nivelados, nenhum é "o fácil"); a dificuldade vem da vaga
+// (vagaLv) e do nº de jogadores. Com mais vagas do que fações, baralha-se outra vez sem repetir a mesma fação seguida.
+let VAGA_N = 10; // nº de vagas: 5, 10 ou 15, escolhido no cartão do RAID (online vem da sala no welcome)
+const VAGA_NS = [5, 10, 15], VAGA_PAUSE = 9, BERTS_P = 0.12; // nº de vagas, pausa entre vagas (s), probabilidade da Berts aparecer como boss
 const BOSS_SPOTS = [[2.2, 1.6], [2.0, 3.6], [3.0, 6.3], [1.4, 4.8], [3.6, 1.2], [2.6, 4.6]];
 const vagaEl = $('vagaTxt');
 function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function vagaReset() { // anfitrião / offline: começa o raid
-  VAGA.w = 0; VAGA.ph = 0; VAGA.t = 4; VAGA.calls = 0; VAGA.fin = false; VAGA.berts = false; VAGA.mod = 0; VAGA.bk2 = -1;
-  VAGA.order = VAGA_ORDER.slice(); VAGA.ui = '';
+  VAGA.w = 0; VAGA.ph = 0; VAGA.left = 0; VAGA.eaten = []; VAGA.devPw = null; VAGA.t = 4; VAGA.calls = 0; VAGA.fin = false; VAGA.berts = false; VAGA.mod = 0; VAGA.bk2 = -1;
+  if (!NET.on) { const v = +(($('modeTiles').querySelector('.coop .vnSel') || {}).value || 10); VAGA_N = VAGA_NS.includes(v) ? v : 10; } // offline: o cartão
+  VAGA.order = vagaOrder(VAGA_N); VAGA.ui = '';
   vagaUI();
+}
+function vagaOrder(n) { // n fações ao calhas, sem a mesma duas vezes seguidas
+  const L = []; while (L.length < n) { let a = shuffled(FAC.length); if (L.length && a[0] === L[L.length - 1]) a.push(a.shift()); L.push(...a); }
+  return L.slice(0, n);
+}
+// nível da vaga, de 1 a 10 (como nas 10 vagas de antes): com 5 vagas sobe 2 de cada vez, com 15 sobe mais devagar; a última é sempre nível 10
+function vagaLv(w) { return VAGA_N <= 1 ? 10 : Math.round((1 + (Math.max(1, w) - 1) * 9 / (VAGA_N - 1)) * 10) / 10; }
+// RAID com muita gente: as vagas têm mais inimigos do que cabem no quarto ao mesmo tempo (15 lugares de minions, SPAWNS);
+// VAGA.n é o total da vaga e VAGA.left os que ainda faltam entrar: cada minion abatido dá lugar a um reforço (vagaReinf)
+const VAGA_MAX = 90, REINF_T = 2.5; // máximo de minions numa vaga; segundos que o corpo fica no chão antes de entrar um reforço
+function vagaReinf(dt) { // anfitrião / offline: lugares vazios recebem reforços, longe dos jogadores
+  if (!(VAGA.left > 0)) return;
+  const pl = playerSpots();
+  for (let i = 0; i < BOSS_I && VAGA.left > 0; i++) {
+    const b = bots[i]; if (b.alive || !b.inW) { b.rfT = 0; continue; } if ((b.rfT = (b.rfT || 0) + dt) < REINF_T) continue; b.rfT = 0;
+    let best = 0, bd = -1; for (let k = 0; k < SPAWNS.length; k++) { const sp = SPAWNS[k], d = Math.min(...pl.map((q) => Math.hypot(q.x - sp[0], (q.y - sp[1]) * 0.5, q.z - sp[2]))) + Math.random() * 0.8; if (d > bd) { bd = d; best = k; } }
+    b.s = b.chase && !FAC[b.fac].ranged ? floorSpot(b, SPAWNS[best]) : SPAWNS[best]; b.rose = false; b.riseT = 0; resetBot(b); VAGA.left--;
+  }
 }
 function playerSpots() { // onde estão (ou vão nascer) os jogadores: os bots nascem longe deles
   const L = [P.pos];
@@ -5293,34 +5570,51 @@ function playerSpots() { // onde estão (ou vão nascer) os jogadores: os bots n
   return L;
 }
 function vagaLook() {
-  for (let i = 0; i < BOSS_I; i++) botFac(bots[i], VAGA.fac, VAGA.w || 1);
-  bossSet(VAGA.bk, VAGA.w || 1, VAGA.bmax); if (VAGA.bk2 >= 0) bossSet(VAGA.bk2, VAGA.w || 1, VAGA.bmax2, BOSS2_I);
+  const lv = vagaLv(VAGA.w || 1); // fação e bosses vestem-se pelo nível (1-10), não pelo nº da vaga
+  for (let i = 0; i < BOSS_I; i++) botFac(bots[i], VAGA.fac, lv);
+  bossSet(VAGA.bk, lv, VAGA.bmax); if (VAGA.bk2 >= 0) bossSet(VAGA.bk2, lv, VAGA.bmax2, BOSS2_I);
 }
 function modOf() { return MODS[VAGA.mod] || MODS[0]; }
 function pickMod(f) { // o debuff da fação f; às escuras só no quarto (tem interruptor e lanternas): nos outros mapas os demónios trazem nevoeiro
   let id = FAC_MOD[f] || ''; if (id === 'escuro' && MAP !== 'quarto') id = 'nevoa';
   return Math.max(0, MODS.findIndex((m) => m.id === id));
 }
+// O DEVORADOR (Fase 2): engole os bosses que a equipa derrotou neste raid (VAGA.eaten, por ordem) e usa os ataques deles.
+// Fase 1: os 3 primeiros; fase 2: os 3 seguintes; fases 3 e 4: os ataques de todos baralhados (a 4.ª, FOME FINAL, aos 10% da vida).
+// Com poucas vagas (5) repete os que há. A arena fecha-se a cada fase (devArena): fora do círculo vermelho perde-se vida.
+const DEV_PW = { salva: 'salva', vomito: 'esporos', reforcos: 'aereo', chamas: 'chamas', luz: 'invoca', raios: 'raios', ninhada: 'teias', sino: 'sino', guarda: 'investida', sangue: 'danca' };
+function devPlan() {
+  const E = (VAGA.eaten || []).filter((k) => BOSS[k] && DEV_PW[BOSS[k].sp]), it = (k) => ({ pw: DEV_PW[BOSS[k].sp], k });
+  if (!E.length) return [[{ pw: 'raios', k: -1 }, { pw: 'chamas', k: -1 }, { pw: 'invoca', k: -1 }]];
+  const pick = (a, n) => { const L = []; for (let i = 0; i < n; i++) L.push(a[i % a.length]); return L; };
+  const all = shuffled(E.length).map((i) => E[i]);
+  return [pick(E.slice(0, 3), 3), pick(E.length > 3 ? E.slice(3, 6) : E, 3), pick(all, Math.min(6, Math.max(3, E.length))), pick(all, Math.min(8, Math.max(4, E.length)))].map((L) => L.map(it));
+}
 function devStart() { // boss final: O DEVORADOR, sozinho, com a vida à medida da equipa
   const np = NET.on ? NET.peers.size + 1 : 1;
-  VAGA.bk = DEV_K; VAGA.bk2 = -1; VAGA.mod = 0; VAGA.n = 0; VAGA.calls = 0;
-  VAGA.bmax = Math.round(BOSS[DEV_K].hp * (1 + 0.5 * (np - 1)));
+  VAGA.bk = DEV_K; VAGA.bk2 = -1; VAGA.mod = 0; VAGA.n = 0; VAGA.left = 0; VAGA.calls = 0;
+  VAGA.bmax = Math.round(BOSS[DEV_K].hp * teamK(np) * (1 + 0.1 * Math.max(0, VAGA_N - 10) / 5)); // 15 vagas: mais 10% de vida
+  VAGA.devPw = devPlan();
+  const E = (VAGA.eaten || []).map((k) => BOSS[k].name); if (E.length) feedAll('👁 o DEVORADOR engoliu: ' + E.join(', '));
   vagaLook(); for (let i = 0; i < BOSS_I; i++) retireBot(bots[i]); retireBot(bots[BOSS2_I]);
   zonesClear(); for (const a of allies) if (!a.off && (a.dead || a.ko > 0)) { a.dead = false; a.ko = 0; a.rv = 0; a.retarget = 0; }
   bossIn();
 }
+// vida dos bosses pelo tamanho da equipa: +50% por jogador até 4, depois +35% por cada um (25 jogadores: ~9x)
+function teamK(np) { return 1 + 0.5 * Math.min(3, np - 1) + 0.35 * Math.max(0, np - 4); }
 function vagaStart(w) {
-  const np = NET.on ? NET.peers.size + 1 : 1, o = VAGA.order[w - 1];
+  const np = NET.on ? NET.peers.size + 1 : 1, o = VAGA.order[w - 1], lv = vagaLv(w);
   const berts = !VAGA.berts && w >= 2 && Math.random() < BERTS_P; if (berts) VAGA.berts = true;
   VAGA.w = w; VAGA.fac = o != null ? o : (Math.random() * FAC.length) | 0; VAGA.bk = berts ? BERTS_K : VAGA.fac; VAGA.ph = 1; VAGA.calls = 0;
   VAGA.mod = pickMod(VAGA.fac);
   if (w === VAGA_N) { const L = FAC.map((f, i) => i).filter((i) => i !== VAGA.fac && i !== VAGA.bk); VAGA.bk2 = L[(Math.random() * L.length) | 0]; } else VAGA.bk2 = -1;
-  VAGA.n = Math.min(BOSS_I, Math.round((4 + w + 2 * (np - 1)) * (FAC[VAGA.fac].many || 1)));
-  const hk = (1 + 0.3 * (w - 1)) * (1 + 0.5 * (np - 1)) * (VAGA.bk2 >= 0 ? 0.8 : 1); // dois bosses: cada um com 80% da vida
+  VAGA.n = Math.min(VAGA_MAX, Math.round((4 + lv + 2 * (np - 1)) * (FAC[VAGA.fac].many || 1))); // total da vaga; no quarto cabem 15 de cada vez
+  VAGA.left = Math.max(0, VAGA.n - BOSS_I);
+  const hk = (1 + 0.3 * (lv - 1)) * teamK(np) * (VAGA.bk2 >= 0 ? 0.8 : 1); // dois bosses: cada um com 80% da vida
   VAGA.bmax = Math.round(BOSS[VAGA.bk].hp * hk); VAGA.bmax2 = VAGA.bk2 >= 0 ? Math.round(BOSS[VAGA.bk2].hp * hk) : 60;
   vagaLook();
   const pl = playerSpots(), far = SPAWNS.map((sp) => Math.min(...pl.map((q) => Math.hypot(q.x - sp[0], (q.y - sp[1]) * 0.5, q.z - sp[2]))) + Math.random() * 0.6);
-  const on = new Set([...Array(BOSS_I).keys()].sort((a, b) => far[b] - far[a]).slice(0, VAGA.n));
+  const on = new Set([...Array(BOSS_I).keys()].sort((a, b) => far[b] - far[a]).slice(0, Math.min(BOSS_I, VAGA.n)));
   for (let i = 0; i < BOSS_I; i++) { const b = bots[i]; b.s = b.chase && !FAC[b.fac].ranged ? floorSpot(b, SPAWNS[i]) : SPAWNS[i]; b.inW = on.has(i); b.rose = false; b.riseT = 0; if (b.inW) resetBot(b); else retireBot(b); } // b.s: os invocados mudam-no
   retireBot(bots[BOSS_I]); retireBot(bots[BOSS2_I]);
   zonesClear();
@@ -5349,7 +5643,7 @@ function bossIn() {
 function vagaTick(dt) { // anfitrião / offline
   if (isFFA() || VAGA.ph === 3) return;
   if (VAGA.ph === 0) { if (activePlayers().length && (VAGA.t -= dt) <= 0) { if (VAGA.fin) devStart(); else vagaStart(VAGA.w + 1); } return; }
-  if (VAGA.ph === 1) { let n = 0; for (let i = 0; i < BOSS_I; i++) if (bots[i].alive) n++; if (n <= Math.floor(VAGA.n * 0.3)) bossIn(); return; }
+  if (VAGA.ph === 1) { vagaReinf(dt); let n = VAGA.left | 0; for (let i = 0; i < BOSS_I; i++) if (bots[i].alive) n++; if (n <= Math.floor(VAGA.n * 0.3)) bossIn(); return; } // boss: restam 30% (vivos + reforços por entrar)
   if (aliveCount() === 0) {
     if (VAGA.w >= VAGA_N && !VAGA.fin) { VAGA.fin = true; VAGA.ph = 0; VAGA.t = VAGA_PAUSE; } // falta O DEVORADOR
     else if (VAGA.w >= VAGA_N) { VAGA.ph = 3; if (!NET.on) setTimeout(() => { if (state === 'play' && VAGA.ph === 3) endGame(true); }, 1500); } // online acaba em checkRound()
@@ -5388,9 +5682,9 @@ function vagaUI() { // avisos no ecrã quando a fase muda (anfitrião e convidad
     if (SFX.ctx) SFX.ready(); vagaRevive();
   } else if (VAGA.ph === 2) {
     const D2 = VAGA.bk2 >= 0 ? BOSS[VAGA.bk2] : null;
-    if (D2) { banner('⚠ DOIS BOSSES!', D.css, D.name + ' e ' + D2.name); addFeed('⚠ chegaram ' + D.art + ' ' + D.name + ' e ' + D2.art + ' ' + D2.name + '!'); for (const X of [D, D2]) if (BOSS_TIP[X.sp]) addFeed(X.name + ': ' + BOSS_TIP[X.sp]); }
+    if (D2) { banner('⚠ DOIS BOSSES!', D.css, D.name + ' e ' + D2.name); addFeed('⚠ chegaram ' + D.art + ' ' + D.name + ' e ' + D2.art + ' ' + D2.name + '!'); for (const X of [D, D2]) if (X.tip || BOSS_TIP[X.sp]) addFeed(X.name + ': ' + (X.tip || BOSS_TIP[X.sp])); }
     else if (fin) { banner('⚠ BOSS FINAL: DEVORADOR', D.css, BOSS_TIP.devora); addFeed('⚠ chegou o DEVORADOR: engoliu os bosses que derrotaste!'); }
-    else { banner('⚠ BOSS: ' + D.name, D.css, D.berts ? 'apareceu a BERTS! salta a onda do berro' : BOSS_TIP[D.sp] || ''); addFeed('⚠ chegou ' + (D.art || 'o') + ' ' + D.name + '!'); }
+    else { banner('⚠ BOSS: ' + D.name, D.css, D.berts ? 'apareceu a BERTS! salta a onda do berro' : D.tip || BOSS_TIP[D.sp] || ''); addFeed('⚠ chegou ' + (D.art || 'o') + ' ' + D.name + '!'); }
     if (SFX.ctx) SFX.scream(0.35);
   } else if (VAGA.ph === 0 && VAGA.w > 0) {
     banner('VAGA ' + VAGA.w + ' LIMPA', '#7dff7a', VAGA.fin ? 'vida recuperada · escolhe um bónus · a seguir vem O BOSS FINAL' : 'vida recuperada · escolhe um bónus');
@@ -5601,6 +5895,22 @@ function revMarks() {
   for (let i = n; i < REV_MK.length; i++) REV_MK[i].visible = false;
 }
 function vagaFx(dt) { if (VAGA.bannerT > 0 && (VAGA.bannerT -= dt) <= 0) vagaEl.hidden = true; }
+// ---- arena do DEVORADOR: parede vermelha em círculo à volta do centro do quarto que encolhe a cada fase; cada jogador vê-a e
+// sofre o dano sozinho (o raio sai da fase do boss, que já vem no snap), por isso não há mensagens novas na rede ----
+const DEV_R = [3.6, 2.7, 2.0, 1.45], DEV_C = [2.55, 3.8], DEV_DPS = 9; // DEV_C: centro do chão do quarto (meio de BOSS_AREA)
+const devWall = new T.Mesh(new T.CylinderGeometry(1, 1, 0.5, 64, 1, true), new T.MeshBasicMaterial({ color: 0xff2030, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false, fog: false }));
+devWall.visible = false; devWall.position.set(DEV_C[0], 0.25, DEV_C[1]); scene.add(devWall);
+const DEVA = { r: DEV_R[0], t: 0 };
+function devArena(dt) {
+  const b = bots[BOSS_I], on = !isFFA() && VAGA.ph === 2 && VAGA.bk === DEV_K && b.alive && b.bk === DEV_K;
+  if (!on) { devWall.visible = false; DEVA.r = DEV_R[0]; return; }
+  const want = DEV_R[Math.min(3, (b.stg || 1) - 1)]; DEVA.r = Math.max(want, DEVA.r - dt * 0.25); // fecha devagar (25 cm/s)
+  devWall.visible = true; devWall.scale.set(DEVA.r, 1, DEVA.r); devWall.material.opacity = 0.16 + 0.08 * Math.sin(elapsed * 4);
+  if (state === 'play' && P.hp > 0 && Math.hypot(P.pos.x - DEV_C[0], P.pos.z - DEV_C[1]) > DEVA.r && (DEVA.t += dt) >= 0.5) {
+    DEVA.t = 0; hurt(DEV_DPS * 0.5, 0.2, { name: 'a ARENA DO DEVORADOR', bi: -1, dot: 1 });
+    if (elapsed - (DEVA.warn || -9) > 4) { DEVA.warn = elapsed; addFeed('⚠ estás fora da arena do DEVORADOR: volta para dentro do círculo!'); }
+  }
+}
 function vagaCleared() { return VAGA.ph === 3 ? VAGA_N : Math.max(0, VAGA.w - (VAGA.ph === 0 ? 0 : 1)); } // vagas limpas até agora
 
 // ================= LÓGICA DOS BOTS =================
@@ -5657,6 +5967,10 @@ function botDeadAnim(b, dt) { // ragdoll: tomba para onde o tiro o empurra (ou p
     m.position.copy(b.pos); m.rotation.set(0, b.yaw, 0, 'YXZ'); m.material = botMat;
     rigFall(m, own ? b.hx : b.pos.x - camera.position.x, own ? b.hz : b.pos.z - camera.position.z, own ? 3 + Math.random() * 2.5 : undefined);
   }
+  if (b.fly) { // voador abatido: cai até ao que tiver por baixo (móvel ou chão)
+    if (b.gy == null) { O[0] = b.pos.x; O[1] = b.pos.y + 0.01; O[2] = b.pos.z; Dv[0] = 0; Dv[1] = -1; Dv[2] = 0; b.gy = b.pos.y + 0.01 - rayWorld(O, Dv, b.pos.y + 0.01); b.vy = 0; }
+    if (b.pos.y > b.gy) { b.vy = (b.vy || 0) - 4 * dt; b.pos.y = Math.max(b.gy, b.pos.y + b.vy * dt); }
+  }
   b.dead += dt; rigAnim(m, dt, b.pos.x, b.pos.y, b.pos.z, b.yaw);
 }
 function updateBots(dt) {
@@ -5688,8 +6002,9 @@ function updateBots(dt) {
       b.yaw += Math.sign(da) * Math.min(Math.abs(da), dt * 5);
       b.cd -= dt;
       const near = Math.hypot(dx, tp.y - b.pos.y, dz) < (b.rng || B.range);
-      if (b.cd <= 0 && Math.abs(da) < 0.3 && near) { botShoot(b, b.tp); b.bq = (b.burst || 1) - 1; b.bqT = 0.11; const a0 = b.cdA || B.cdMin, a1 = b.cdB || B.cdMax; b.cd = a0 + Math.random() * (a1 - a0); }
+      if (b.cd <= 0 && Math.abs(da) < 0.3 && near) { botShoot(b, b.tp); b.bq = (b.burst || 1) - 1; b.bqT = 0.11; const a0 = b.cdA || B.cdMin, a1 = b.cdB || B.cdMax; b.cd = a0 + Math.random() * (a1 - a0); if (b.fly) b.up = 0.9; }
       else if (b.bq > 0 && (b.bqT -= dt) <= 0) { botShoot(b, b.tp); b.bq--; b.bqT = 0.11; } // rajada (robôs)
+      if (b.fly) flyMove(b, dt, b.tp); // voadores: andam no ar (flyMove), não pelo chão
       else if (b.chase) { // infetados: vão direitos a quem veem e só cospem de perto
         if (Math.hypot(dx, dz) > 0.12) slideStep(b, tp.x, tp.z, (b.speed || B.speed) * 1.25, dt);
       } else if ((b.strafe = (b.strafe || 0) - dt) <= 0) { // esquiva lateral enquanto dispara
@@ -5697,12 +6012,37 @@ function updateBots(dt) {
         const side = Math.random() < 0.5 ? -1 : 1, d = 0.12 + Math.random() * 0.2, s = b.s;
         b.tgt.set(clamp(b.pos.x + Math.cos(b.yaw) * side * d, s[3], s[5]), b.pos.y, clamp(b.pos.z - Math.sin(b.yaw) * side * d, s[4], s[6]));
       }
-      if (!b.chase) stepToward(b, dt, (b.speed || B.speed) * 1.2);
-    } else patrolBot(b, dt);
+      if (!b.chase && !b.fly) stepToward(b, dt, (b.speed || B.speed) * 1.2);
+    } else if (b.fly) flyMove(b, dt, null); else patrolBot(b, dt);
     botPose(b, dt);
   }
 }
 function clamp(v, a, b) { return Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b)); }
+// ---- voadores (Fase 2: drones, fantasmas): sobem do sítio onde nascem, patrulham no ar por cima dos móveis; com uma presa à vista,
+// os de longe dão voltas à volta dela a ~0,7 m e a ~30 cm por cima, e os de perto (chase) mergulham, batem e voltam a subir (b.up) ----
+const FLY_Y = [0.06, 1.3]; // altura mínima e máxima do voo (m)
+function flyMove(b, dt, tp) {
+  const A = BOSS_AREA, sp = (b.speed || CFG.bot.speed) * 1.3;
+  if (b.alt == null) b.alt = 0.45 + Math.random() * 0.45;
+  let tx, ty, tz;
+  if (tp) {
+    if (b.up > 0) b.up -= dt;
+    if (b.chase && !(b.up > 0)) { tx = tp.pos.x; ty = tp.pos.y + tp.h * 0.4; tz = tp.pos.z; } // mergulho
+    else {
+      b.orb = (b.orb == null ? Math.random() * 6.283 : b.orb) + dt * 0.7 * (b.idx % 2 ? 1 : -1);
+      const R = b.chase ? 0.4 : 0.7; tx = tp.pos.x + Math.sin(b.orb) * R; tz = tp.pos.z + Math.cos(b.orb) * R; ty = tp.pos.y + 0.3 + 0.08 * Math.sin(elapsed * 1.7 + b.idx);
+    }
+  } else {
+    if (!b.ftg || Math.hypot(b.ftg[0] - b.pos.x, b.ftg[1] - b.pos.y, b.ftg[2] - b.pos.z) < 0.06) b.ftg = [A[0] + Math.random() * (A[2] - A[0]), b.alt + (Math.random() - 0.5) * 0.3, A[1] + Math.random() * (A[3] - A[1])];
+    [tx, ty, tz] = b.ftg;
+    let da = Math.atan2(tx - b.pos.x, tz - b.pos.z) - b.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); b.yaw += Math.sign(da) * Math.min(Math.abs(da), dt * 3);
+  }
+  const dx = tx - b.pos.x, dy = ty - b.pos.y, dz = tz - b.pos.z, d = Math.hypot(dx, dy, dz); if (d < 0.005) return;
+  const st = Math.min(d, sp * dt), nx = clamp(b.pos.x + dx / d * st, A[0], A[2]), ny = clamp(b.pos.y + dy / d * st, FLY_Y[0], FLY_Y[1]), nz = clamp(b.pos.z + dz / d * st, A[1], A[3]);
+  const y0 = b.pos.y; b.pos.y = ny;
+  if (botBlocked(b, nx, nz)) { b.pos.y = Math.min(FLY_Y[1], y0 + sp * dt); if (!tp) b.ftg = null; } // móvel à frente: sobe por cima
+  else { b.pos.x = nx; b.pos.z = nz; }
+}
 function stepToward(b, dt, sp) {
   const tx = b.tgt.x - b.pos.x, tz = b.tgt.z - b.pos.z, td = Math.hypot(tx, tz);
   if (td < 0.01) return;
@@ -5735,12 +6075,12 @@ function botPose(b, dt) {
   const few = aliveCount() <= 3;
   b.arrow.visible = few && b.alive;
   if (few) b.arrow.position.set(b.pos.x, b.pos.y + b.hh + 0.06 + Math.sin(elapsed * 6) * 0.015, b.pos.z);
-  m.position.copy(b.pos); if (b.hov) m.position.y += (0.012 + Math.sin(elapsed * 3 + b.idx) * 0.006) * m.scale.x; // anjos pairam
+  m.position.copy(b.pos); if (b.hov || b.fly) m.position.y += (0.012 + Math.sin(elapsed * 3 + b.idx) * 0.006) * m.scale.x; // anjos pairam (e os voadores abanam no ar)
   m.rotation.set(0, b.yaw, 0, 'YXZ');
   if (b.big) bossAura(b, dt);
   if (b.flash > 0 && !b.fl0) { const own = b.hT && elapsed - b.hT < 0.3; rigHit(m, own ? b.hx : b.pos.x - camera.position.x, own ? b.hz : b.pos.z - camera.position.z); } // recuo com o tiro
   b.fl0 = b.flash > 0;
-  rigAnim(m, dt, b.pos.x, m.position.y, b.pos.z, b.yaw, { pitch: b.sees ? -0.1 : 0, ground: b.hov ? true : undefined });
+  rigAnim(m, dt, b.pos.x, m.position.y, b.pos.z, b.yaw, { pitch: b.sees ? -0.1 : 0, ground: b.hov || b.fly ? true : undefined });
   if (b.flash > 0) { b.flash -= dt; m.material = flashMat; } else m.material = botMat;
 }
 const bubbleGeo = new T.SphereGeometry(1, 20, 14);
@@ -5830,11 +6170,9 @@ const allies = ALLY_DEFS.map((d, i) => {
     pos: new T.Vector3(), npos: new T.Vector3(), vel: new T.Vector3(), r: 0.028 * BODY, h: CFG.ph, ground: false, yaw: Math.PI,
     ko: 0, cd: 0, target: null, spot: null, retarget: 0, stuck: 0, detour: 0, dx: 0, dz: 0, leap: false, bob: 0 };
 });
-// RAID: bots de apoio só para completar a equipa escolhida no cartão do RAID (Equipa 1-4, Miguel 17/12): lugares menos os jogadores que estão na sala
-// (equipa de 3 a solo: 2 bots; com 2 jogadores: 1; equipa de 1: nenhum)
-const TEAM_N = 4;
-function teamN() { const v = NET.on ? TDM.max : +((document.querySelector('#modeTiles .mode.coop select') || {}).value || 0); return v >= 1 && v <= TEAM_N ? v : 3; }
-function allyN() { return Math.max(0, Math.min(allies.length, teamN() - (NET.on ? NET.peers.size + 1 : 1))); }
+// RAID: sem bots aliados (Fase 2): a sala leva até 25 jogadores e são os inimigos que crescem com a equipa (vagaStart).
+// Os aliados ficam no código (BOT 1-3) mas desligados: allyN() é sempre 0.
+function allyN() { return 0; }
 function allyVis(a) { const on = !a.off; a.mesh.visible = a.tag.visible = on; if (!on) a.aura.visible = a.zzz.visible = false; }
 function allySync() { // anfitrião / offline, a cada frame: alguém entrou ou saiu da sala -> sai ou entra um aliado
   const n = allyN();
@@ -5931,7 +6269,7 @@ function damageBotAuth(b, dmg, by) {
   if (!b.alive) return;
   b.hp -= dmg; b.flash = 0.08; b.alert = 6; b.calm = 0;
   if (b.hp <= 0 && b.kind === 'boss' && BOSS[b.bk].rise && !b.rose && (b.stg || 1) >= 3) { // ERRANTE ESCRAVO: levanta-se uma vez
-    b.rose = true; b.hp = b.maxHp * 0.3; fxAll(b.pos, 0xd8a040, 30, 1.6); feedAll('💀 o ERRANTE ESCRAVO levantou-se outra vez!'); SFX.hitBot(); return;
+    b.rose = true; b.hp = b.maxHp * 0.3; fxAll(b.pos, 0xd8a040, 30, 1.6); bfeed(b, '💀 o ERRANTE ESCRAVO levantou-se outra vez!'); SFX.hitBot(); return;
   }
   if (b.hp <= 0) { killBot(b, by); if (!b.big && !isFFA()) rotDeath(b); } else SFX.hitBot();
 }
@@ -6269,21 +6607,21 @@ const STAGE_TXT = { salva: ['SALVAS EM TODAS AS DIREÇÕES', 'FÚRIA: corre e di
   luz: ['cura mais vezes', 'chamou anjos da guarda'],
   raios: ['chamou feiticeiros', 'ESCUDO MÁGICO: mata os feiticeiros que o protegem'], ninhada: ['teias em leque', 'cobriu o chão de teias'],
   sino: ['chamou mais vazios e o sino toca mais vezes', 'se cair, levanta-se mais uma vez'], guarda: ['investidas entre as guardas', 'chamou samurais e guarda menos tempo'],
-  sangue: ['chamou o culto', 'SEDE DE SANGUE: a fúria já não baixa'] };
+  sangue: ['chamou o culto', 'SEDE DE SANGUE: a fúria já não baixa'], devora: ['imita os bosses seguintes · a arena fecha-se', 'mistura os ataques de todos · a arena fecha-se mais', 'FOME FINAL: ataques seguidos e a arena quase fechada'] };
 function stageUI(b) { // anfitrião e convidados: aviso da fase nova
-  const D = BOSS[b.bk], t = (STAGE_TXT[D.sp] || [])[b.stg - 2] || 'ficou mais forte';
+  const D = BOSS[b.bk], t = (D.stTxt || STAGE_TXT[D.sp] || [])[b.stg - 2] || 'ficou mais forte';
   banner(D.name + ' · FASE ' + b.stg, D.css, t); addFeed('⚠ ' + D.name + ' · FASE ' + b.stg + ': ' + t); if (SFX.ctx) SFX.scream(0.25); updateBossBar();
 }
 function bossStage(b, D) { // anfitrião: o truque de cada boss ao entrar na fase b.stg
   const st = b.stg;
-  if (D.sp === 'vomito') { if (st === 2) summon(b, 1, 3); else b.noRegen = true; }
+  if (D.sp === 'vomito') { if (st === 2) summon(b, callF(D, 1), 3); else b.noRegen = true; }
   else if (D.sp === 'reforcos') callAir();
   else if (D.sp === 'chamas') b.ring = Math.round(D.ring * (st === 2 ? 0.8 : 0.6));
-  else if (D.sp === 'luz' && st === 3) summon(b, 4, 3);
-  else if (D.sp === 'raios') { const g = summon(b, FAC_FEI, st === 2 ? 2 : 3); if (st === 3 && g.length) { b.guards = g; b.shd = 14; } }
-  else if (D.sp === 'sino') { summon(b, FAC_OCO, 2); b.ring = Math.round(D.ring * (st === 2 ? 0.75 : 0.55)); }
-  else if (D.sp === 'guarda' && st === 3) summon(b, FAC_SAM, 2);
-  else if (D.sp === 'sangue') { if (st === 2) summon(b, FAC_CUL, 3); else b.furyLock = true; }
+  else if (D.sp === 'luz' && st === 3) summon(b, callF(D, 4), 3);
+  else if (D.sp === 'raios') { const g = summon(b, callF(D, FAC_FEI), st === 2 ? 2 : 3); if (st === 3 && g.length) { b.guards = g; b.shd = 14; } }
+  else if (D.sp === 'sino') { summon(b, callF(D, FAC_OCO), 2); b.ring = Math.round(D.ring * (st === 2 ? 0.75 : 0.55)); }
+  else if (D.sp === 'guarda' && st === 3) summon(b, callF(D, FAC_SAM), 2);
+  else if (D.sp === 'sangue') { if (st === 2) summon(b, callF(D, FAC_CUL), 3); else b.furyLock = true; }
   else if (D.sp === 'ninhada' && st === 3) for (const pl of activePlayers()) for (let k = 0; k < 3; k++) { const a = Math.random() * 6.283, r = 0.25 + Math.random() * 0.5; zoneAdd(3, pl.pos.x + Math.sin(a) * r, pl.pos.z + Math.cos(a) * r, 0.2); }
 }
 function freeSlots(n) { // lugares de minions livres (abatidos há algum tempo ou fora da vaga) para invocações
@@ -6307,14 +6645,14 @@ function bossBlink(b) { // ARQUIMAGO: teletransporta-se para o sítio mais longe
   }
   if (!best) return;
   fxAll(b.pos, 0xc890ff, 24, 1.4); b.pos.set(best[0], 0, best[1]); b.tgt.copy(b.pos); b.npos.copy(b.pos); fxAll(b.pos, 0xc890ff, 24, 1.4);
-  feedAll('✨ o ARQUIMAGO teletransportou-se!');
+  bfeed(b, '✨ o ARQUIMAGO teletransportou-se!');
 }
 function updateBoss(b, dt) {
   const D = BOSS[b.bk];
-  const f = b.hp / b.maxHp, want = f <= 0.25 ? 3 : f <= 0.5 ? 2 : 1; // fases aos 50% e 25%
+  const f = b.hp / b.maxHp, want = D.final && f <= 0.1 ? 4 : f <= 0.25 ? 3 : f <= 0.5 ? 2 : 1; // fases aos 50% e 25% (o DEVORADOR tem a 4.ª, FOME FINAL, aos 10%)
   if (want > (b.stg || 1)) { while ((b.stg || 1) < want) { b.stg = (b.stg || 1) + 1; bossStage(b, D); } stageUI(b); }
-  const st = b.stg || 1, rg = [1, 0.78, 0.6][st - 1] * (1 - 0.08 * (b.fury || 0)), spd = b.speed * [1, 1.2, 1.45][st - 1] * (1 + 0.08 * (b.fury || 0));
-  if (b.shd > 0 && ((b.shd -= dt) <= 0 || (b.guards && !b.guards.some((m) => m.alive && m.fac === FAC_FEI)))) { b.shd = 0; b.guards = null; if (D.sp === 'guarda') bossDash(b, true); else feedAll('✨ o ESCUDO MÁGICO do ARQUIMAGO caiu!'); }
+  const st = b.stg || 1, rg = [1, 0.78, 0.6, 0.45][st - 1] * (1 - 0.08 * (b.fury || 0)), spd = b.speed * [1, 1.2, 1.45, 1.7][st - 1] * (1 + 0.08 * (b.fury || 0));
+  if (b.shd > 0 && ((b.shd -= dt) <= 0 || (b.guards && !b.guards.some((m) => m.alive && m.fac === callF(D, FAC_FEI))))) { b.shd = 0; b.guards = null; if (D.sp === 'guarda') bossDash(b, true); else bfeed(b, '✨ o ESCUDO MÁGICO do ARQUIMAGO caiu!'); }
   if (b.vulT > 0 && (b.vulT -= dt) <= 0) b.vul = false; // RONIN exposto / LÂMINA sem fôlego
   if (D.blink && b.hp < (b.blinkHp == null ? b.maxHp : b.blinkHp) - b.maxHp * 0.15) { b.blinkHp = b.hp; bossBlink(b); }
   if (b.ring) bertsScream(b, dt);
@@ -6329,7 +6667,7 @@ function updateBoss(b, dt) {
   }
   if (b.combo > 0) { // LÂMINA ESCARLATE: DANÇA DE SANGUE, investidas seguidas; no fim fica sem fôlego (vulnerável)
     if ((b.comboT -= dt) <= 0) { bossDash(b, false, true); b.combo--; b.comboT = 0.45;
-      if (!b.combo) { b.vul = true; b.vulT = 2.2; feedAll('🩸 a LÂMINA ESCARLATE ficou SEM FÔLEGO: é agora!'); } }
+      if (!b.combo) { b.vul = true; b.vulT = 2.2; bfeed(b, '🩸 a LÂMINA ESCARLATE ficou SEM FÔLEGO: é agora!'); } }
     if (b.tag) b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
     return;
   }
@@ -6365,7 +6703,7 @@ function updateBoss(b, dt) {
       const F = D.far, s0 = b.sty, s1 = b.ss; b.farT = F.t * rg; b.sty = F.sty; b.ss = F.ss;
       for (let i = 0; i < F.n; i++) botShoot(b, tp, (i / (F.n - 1) - 0.5) * F.arc); b.sty = s0; b.ss = s1;
     }
-    if (b.cd <= 0 && Math.abs(da) < 0.35 && d < D.range) { if (D.fury && d < D.range * 0.95) { b.furyT = 0; if (b.fury < 5 && ++b.fury % 2 === 1 && b.fury > 1) feedAll('🩸 a LÂMINA ESCARLATE está mais forte a cada golpe (fúria ' + b.fury + '/5)'); } bossVolley(b, tp); b.bq = burst - 1; b.bqT = 0.13; b.cd = D.cd * rg * Math.max(0.6, 1 - 0.04 * (VAGA.w - 1)) * (0.85 + Math.random() * 0.3); }
+    if (b.cd <= 0 && Math.abs(da) < 0.35 && d < D.range) { if (D.fury && d < D.range * 0.95) { b.furyT = 0; if (b.fury < 5 && ++b.fury % 2 === 1 && b.fury > 1) bfeed(b, '🩸 a LÂMINA ESCARLATE está mais forte a cada golpe (fúria ' + b.fury + '/5)'); } bossVolley(b, tp); b.bq = burst - 1; b.bqT = 0.13; b.cd = D.cd * rg * Math.max(0.6, 1 - 0.04 * (VAGA.w - 1)) * (0.85 + Math.random() * 0.3); }
     else if (b.bq > 0 && (b.bqT -= dt) <= 0) { bossVolley(b, tp); b.bq--; b.bqT = 0.13; }
   } else {
     const dx = b.tgt.x - b.pos.x, dz = b.tgt.z - b.pos.z;
@@ -6379,55 +6717,72 @@ function updateBoss(b, dt) {
   }
   if (b.tag) b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
 }
+// Fase 2: os bosses novos usam os ataques (sp) dos outros. callF: a fação que o boss chama (a sua, nos novos); bTxt: troca o nome
+// do boss "dono" do ataque pelo nome de quem o está a usar, com o artigo certo (o/a, do/da), nos avisos do feed
+const SP_HOME = { salva: 'EXTERMINADOR', vomito: 'ASCO', reforcos: 'GENERAL', chamas: 'SENHOR DO INFERNO', luz: 'ARCANJO', raios: 'ARQUIMAGO', ninhada: 'ARANHA-RAINHA', sino: 'ERRANTE ESCRAVO', guarda: 'RONIN', sangue: 'LÂMINA ESCARLATE' };
+function callF(D, def) { return D && D.call != null ? D.call : def; }
+function bTxt(D, s) {
+  if (!D) return s;
+  for (const h of D.final ? Object.values(SP_HOME) : [SP_HOME[D.sp]]) { // o DEVORADOR imita todos: troca o nome de qualquer dono
+    if (!h || h === D.name || !s.includes(h)) continue;
+    const H = BOSS.find((x) => x.name === h), a = D.art === 'a', ha = H && H.art === 'a';
+    s = s.replace(new RegExp('(^|[^\\p{L}])(' + (ha ? 'a|da' : 'o|do') + ') ' + h, 'gu'), (m, pre, art) => pre + (art.length === 1 ? (a ? 'a' : 'o') : (a ? 'da' : 'do')) + ' ' + D.name).split(h).join(D.name);
+  }
+  return s;
+}
+function bfeed(b, s) { feedAll(bTxt(BOSS[b.bk], s)); }
 function bossVolley(b, tp) { const D = BOSS[b.bk], n = D.sp === 'ninhada' && b.stg >= 2 ? 5 : D.fan || 1; for (let i = 0; i < n; i++) botShoot(b, tp, n > 1 ? (i / (n - 1) - 0.5) * (n > 3 ? 0.8 : 0.5) : 0); }
 function bossSpecial(b, D, tp) {
   const st = b.stg || 1, pl = activePlayers();
   if (D.sp === 'salva' || D.sp === 'vomito') { // leque largo à volta de quem está a ver
     if (!tp) { b.spT = 1; return; }
-    if (D.sp === 'salva' && st >= 2) { for (let i = 0; i < 16; i++) botShoot(b, tp, i / 16 * Math.PI * 2); feedAll('⚠ SALVA A 360° do EXTERMINADOR!'); return; }
+    if (D.sp === 'salva' && st >= 2) { for (let i = 0; i < 16; i++) botShoot(b, tp, i / 16 * Math.PI * 2); bfeed(b, '⚠ SALVA A 360° do EXTERMINADOR!'); return; }
     const n = D.sp === 'salva' ? 9 : 7, arc = D.sp === 'salva' ? 1.4 : 1.1;
     for (let i = 0; i < n; i++) botShoot(b, tp, (i / (n - 1) - 0.5) * arc);
     if (D.sp === 'vomito') zoneAdd(1, tp.pos.x, tp.pos.z, 0.22); // o vómito deixa uma poça de ácido onde estás
-    feedAll(D.sp === 'salva' ? '⚠ SALVA do EXTERMINADOR!' : '⚠ o ASCO cuspiu esporos!');
+    bfeed(b, D.sp === 'salva' ? '⚠ SALVA do EXTERMINADOR!' : '⚠ o ASCO cuspiu esporos!');
   } else if (D.sp === 'reforcos') { // até 3 soldados chegam ao pé dele; da fase 2 em diante também chama ataques aéreos
     if (st >= 2 && (st === 3 || (b.alt = !b.alt))) callAir();
     if (VAGA.calls >= 2 + Math.floor(VAGA.w / 4)) return;
-    const n = summon(b, FAC_MIL, 3).length;
-    if (n) { VAGA.calls++; feedAll('📻 o GENERAL chamou ' + n + (n === 1 ? ' reforço!' : ' reforços!')); }
+    const n = summon(b, callF(D, FAC_MIL), 3).length;
+    if (n) { VAGA.calls++; bfeed(b, '📻 o GENERAL chamou ' + n + (n === 1 ? ' reforço!' : ' reforços!')); }
   } else if (D.sp === 'luz') { // canaliza a cura 3 s: parado e vulnerável
-    b.chan = 3; b.chT = 0; b.vul = true; feedAll('✨ o ARCANJO está a curar: é agora!');
+    b.chan = 3; b.chT = 0; b.vul = true; bfeed(b, '✨ o ARCANJO está a curar: é agora!');
   } else if (D.sp === 'chamas') { // chamas no chão à volta dos jogadores
     const n = [2, 3, 5][st - 1]; if (!pl.length) return;
     for (let k = 0; k < n; k++) { const q = pl[k % pl.length].pos, a = Math.random() * 6.283, r = 0.15 + Math.random() * 0.45; zoneAdd(0, q.x + Math.sin(a) * r, q.z + Math.cos(a) * r, 0.17 + Math.random() * 0.06); }
-    feedAll('🔥 o SENHOR DO INFERNO pegou fogo ao chão!');
+    bfeed(b, '🔥 o SENHOR DO INFERNO pegou fogo ao chão!');
   } else if (D.sp === 'raios') { // um raio em cima de cada jogador (e mais à volta nas fases seguintes)
     if (!pl.length) return;
     for (const q of pl) for (let k = 0; k < st; k++) { const a = Math.random() * 6.283, r = k ? 0.25 + Math.random() * 0.3 : Math.random() * 0.08; zoneAdd(2, q.pos.x + Math.sin(a) * r, q.pos.z + Math.cos(a) * r, 0.2); }
-    feedAll('⚡ o ARQUIMAGO invocou raios: sai das marcas!');
+    bfeed(b, '⚡ o ARQUIMAGO invocou raios: sai das marcas!');
   } else if (D.sp === 'ninhada') { // crias (aranhas e vespas)
     if (VAGA.calls >= 2 + st) return;
-    const L = summon(b, FAC_INS, 3); if (L.length) { VAGA.calls++; feedAll('🕷 a ARANHA-RAINHA chamou a ninhada!'); }
-  } else if (D.sp === 'devora') { // O DEVORADOR: três poderes de bosses por fase, à vez
-    const P3 = [['esporos', 'salva', 'teias'], ['raios', 'chamas', 'sino'], ['aereo', 'invoca', 'raios']][st - 1], pw = P3[(b.dv = (b.dv || 0) + 1) % 3];
+    const L = summon(b, callF(D, FAC_INS), 3); if (L.length) { VAGA.calls++; bfeed(b, '🕷 a ARANHA-RAINHA chamou a ninhada!'); }
+  } else if (D.sp === 'devora') { // O DEVORADOR: imita os bosses que caíram neste raid (devPlan), três por fase, à vez
+    const P3 = (VAGA.devPw && VAGA.devPw[st - 1]) || [], it = P3.length ? P3[(b.dv = (b.dv || 0) + 1) % P3.length] : { pw: 'invoca', k: -1 }, pw = it.pw;
+    const who = it.k >= 0 ? ' ' + (BOSS[it.k].art === 'a' ? 'da ' : 'do ') + BOSS[it.k].name : '';
     const at = (kind, n, r0, rr, R0) => { for (const q of pl) for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, r = k ? r0 + Math.random() * rr : Math.random() * 0.08; zoneAdd(kind, q.pos.x + Math.sin(a) * r, q.pos.z + Math.cos(a) * r, R0); } };
-    if (pw === 'esporos') { at(1, 2, 0.2, 0.3, 0.18); feedAll('👁 o DEVORADOR cuspiu os ESPOROS do ASCO!'); }
-    else if (pw === 'salva') { if (!tp) { b.spT = 1; return; } for (let i = 0; i < 9; i++) botShoot(b, tp, (i / 8 - 0.5) * 1.4); feedAll('👁 o DEVORADOR disparou a SALVA do EXTERMINADOR!'); }
-    else if (pw === 'teias') { at(3, 2, 0.25, 0.3, 0.2); feedAll('👁 o DEVORADOR lançou as TEIAS da ARANHA-RAINHA!'); }
-    else if (pw === 'raios') { at(2, st, 0.25, 0.3, 0.2); feedAll('👁 o DEVORADOR chamou os RAIOS do ARQUIMAGO!'); }
-    else if (pw === 'chamas') { at(0, 3, 0.15, 0.4, 0.18); feedAll('👁 o DEVORADOR pegou o FOGO do SENHOR DO INFERNO!'); }
-    else if (pw === 'sino') { b.screamT = 1.6; b.ring = 99; $('scream').firstChild.textContent = D.ringTxt; feedAll('👁 o DEVORADOR vai tocar o SINO do ERRANTE ESCRAVO: salta!'); }
-    else if (pw === 'aereo') { const t = elapsed - (RAID.t0 || -99); if (!RAID.on && (t > AIR_GEN || t < 0)) { startRaid(); feedAll('👁 o DEVORADOR chamou o ATAQUE AÉREO do GENERAL!'); } else b.spT = 1; }
-    else if (pw === 'invoca') { const L = summon(b, (Math.random() * FAC.length) | 0, 3); if (L.length) feedAll('👁 o DEVORADOR vomitou minions!'); }
+    if (pw === 'esporos') { at(1, 2, 0.2, 0.3, 0.18); feedAll('👁 o DEVORADOR cuspiu os ESPOROS' + who + '!'); }
+    else if (pw === 'salva') { if (!tp) { b.spT = 1; return; } const n = st >= 3 ? 16 : 9; for (let i = 0; i < n; i++) botShoot(b, tp, st >= 3 ? i / n * Math.PI * 2 : (i / 8 - 0.5) * 1.4); feedAll('👁 o DEVORADOR disparou a SALVA' + who + '!'); }
+    else if (pw === 'teias') { at(3, 2, 0.25, 0.3, 0.2); feedAll('👁 o DEVORADOR lançou as TEIAS' + who + '!'); }
+    else if (pw === 'raios') { at(2, Math.min(3, st), 0.25, 0.3, 0.2); feedAll('👁 o DEVORADOR chamou os RAIOS' + who + '!'); }
+    else if (pw === 'chamas') { at(0, 3, 0.15, 0.4, 0.18); feedAll('👁 o DEVORADOR pegou o FOGO' + who + '!'); }
+    else if (pw === 'sino') { b.screamT = 1.6; b.ring = 99; $('scream').firstChild.textContent = D.ringTxt; feedAll('👁 o DEVORADOR vai tocar o SINO' + who + ': salta!'); }
+    else if (pw === 'aereo') { const t = elapsed - (RAID.t0 || -99); if (!RAID.on && (t > AIR_GEN || t < 0)) { startRaid(); feedAll('👁 o DEVORADOR chamou o ATAQUE AÉREO' + who + '!'); } else b.spT = 1; }
+    else if (pw === 'investida') { bossDash(b, false, true); feedAll('👁 o DEVORADOR investiu como' + (who ? who.replace(/^ d/, ' ') : ' um samurai') + '!'); }
+    else if (pw === 'danca') { if (!tp && !pl.length) { b.spT = 1; return; } b.combo = 3; b.comboT = 0.2; feedAll('👁 o DEVORADOR dança a DANÇA DE SANGUE' + who + ': foge!'); }
+    else { const f = it.k >= 0 && FAC[it.k] ? it.k : (Math.random() * FAC.length) | 0, L = summon(b, f, 3); if (L.length) feedAll('👁 o DEVORADOR vomitou ' + FAC[f].name + '!'); }
   } else if (D.sp === 'sino') { // chama os vazios
     if (VAGA.calls >= 1 + st) return;
-    const L = summon(b, FAC_OCO, 2); if (L.length) { VAGA.calls++; feedAll('🔔 o ERRANTE ESCRAVO chamou os VAZIOS!'); }
+    const L = summon(b, callF(D, FAC_OCO), 2); if (L.length) { VAGA.calls++; bfeed(b, '🔔 o ERRANTE ESCRAVO chamou os ' + FAC[callF(D, FAC_OCO)].name + '!'); }
   } else if (D.sp === 'guarda') { // guarda (não sente tiros) e depois contra-ataca; da fase 2 em diante alterna com investidas
     if (!tp) { b.spT = 1; return; }
     if ((st >= 2 && (b.alt = !b.alt)) || b.pos.distanceTo(tp.pos) > 0.9) { bossDash(b, false); return; } // longe: vai buscá-lo com uma investida
-    b.shd = st === 3 ? 1.6 : 2.2; feedAll('🗡 o RONIN pôs-se em GUARDA: espera pelo contra-ataque!');
+    b.shd = st === 3 ? 1.6 : 2.2; bfeed(b, '🗡 o RONIN pôs-se em GUARDA: espera pelo contra-ataque!');
   } else if (D.sp === 'sangue') { // DANÇA DE SANGUE: 3 investidas seguidas (4 na fase 3), depois fica sem fôlego
     if (!tp && !pl.length) { b.spT = 1; return; }
-    b.combo = st === 3 ? 4 : 3; b.comboT = 0.2; feedAll('🩸 DANÇA DE SANGUE da LÂMINA ESCARLATE: foge!');
+    b.combo = st === 3 ? 4 : 3; b.comboT = 0.2; bfeed(b, '🩸 DANÇA DE SANGUE da LÂMINA ESCARLATE: foge!');
   }
 }
 function bossDash(b, counter, quiet) { // RONIN (e LÂMINA ESCARLATE na dança): investe para ao pé do jogador mais perto e corta em leque; no contra-ataque fica exposto
@@ -6436,7 +6791,7 @@ function bossDash(b, counter, quiet) { // RONIN (e LÂMINA ESCARLATE na dança):
   if (!botBlocked(b, x, z)) { fxAll(b.pos, 0xeef6ff, 14, 1); b.pos.set(x, b.pos.y, z); b.tgt.copy(b.pos); b.npos.copy(b.pos); }
   b.yaw = Math.atan2(pl.pos.x - b.pos.x, pl.pos.z - b.pos.z);
   if ((SHOT_STY[b.sty] || {}).life) botShoot(b, pl); else for (let i = 0; i < 3; i++) botShoot(b, pl, (i - 1) * 0.35); // corpo a corpo: um golpe só
-  if (counter) { b.vul = true; b.vulT = 1.8; feedAll('🗡 CONTRA-ATAQUE do RONIN: agora está EXPOSTO!'); } else if (!quiet) feedAll('🗡 INVESTIDA do RONIN!');
+  if (counter) { b.vul = true; b.vulT = 1.8; bfeed(b, '🗡 CONTRA-ATAQUE do RONIN: agora está EXPOSTO!'); } else if (!quiet) bfeed(b, '🗡 INVESTIDA do RONIN!');
 }
 // pontos fracos: quem dispara calcula o multiplicador com a sua posição (como já faz com o dano). 0 = protegido
 function hitMul(b, from) {
@@ -6462,7 +6817,7 @@ function weakFX(b, k) { // faíscas cinzentas = protegido, amarelas = ponto frac
   _tmp.copy(b.pos); _tmp.y += b.hh * 0.6;
   if (k > 1) { sparks(_tmp, 0xffe040, 8, 0.9); return; }
   sparks(_tmp, 0x9ab0c0, 4, 0.5);
-  if (elapsed - weakT > 8 || elapsed < weakT) { weakT = elapsed; const w = b.shd ? (BOSS[b.bk].sp === 'guarda' ? 'guarda' : 'escudo') : b.kind === 'boss' ? BOSS[b.bk].weak : ''; if (WEAK_TIP[w]) addFeed('🛡 ' + WEAK_TIP[w]); }
+  if (elapsed - weakT > 8 || elapsed < weakT) { weakT = elapsed; const w = b.shd ? (BOSS[b.bk].sp === 'guarda' ? 'guarda' : 'escudo') : b.kind === 'boss' ? BOSS[b.bk].weak : ''; if (WEAK_TIP[w]) addFeed('🛡 ' + bTxt(BOSS[b.bk], WEAK_TIP[w])); }
 }
 
 // ================= ATAQUE AÉREO: mini avião a cada 30 s =================
@@ -9618,7 +9973,25 @@ function setKitSkins(mesh, sk) { // skins nas peças em 3.ª pessoa
   }
 }
 // ---- a faca: tecla 3 (1 volta à arma), clique para atacar; facada nas costas de um jogador mata ----
-const KNIFE = { rate: 0.45, reach: 0.08, botDmg: 3, dmg: 55 };
+// Fase 2: a faca falhava golpes que pareciam certos (um só raio fino a 8 cm). Agora vale o raio mais um cone: alcance 0,11 até à
+// borda do corpo e 32° para cada lado do centro da mira, sem paredes pelo meio; fica o alvo mais perto do centro.
+const KNIFE = { rate: 0.45, reach: 0.11, cone: 0.56, botDmg: 3, dmg: 55 }; // cone: rad (32°) entre o centro da mira e a borda do corpo
+const _kv = new T.Vector3(), KD = [0, 0, 0];
+function knifeCone() { // devolve { p } (jogador/bot do deathmatch) ou { bot } (RAID) ou null; _hit fica no ponto atingido
+  let best = null, bs = -1;
+  const look = (pos, h, r, o) => { // pos: pés; h: altura; r: raio do corpo
+    _kv.set(pos.x, clamp(_o.y, pos.y + h * 0.15, pos.y + h * 0.9), pos.z).sub(_o);
+    const d = _kv.length(); if (d - r > KNIFE.reach || d < 1e-5) return;
+    const c = (_kv.x * _d.x + _kv.y * _d.y + _kv.z * _d.z) / d, off = Math.acos(clamp(c, -1, 1)) - Math.asin(Math.min(1, r / d)); // ângulo até à borda do corpo
+    if (off > KNIFE.cone) return; const cr = -off;
+    KD[0] = _kv.x / d; KD[1] = _kv.y / d; KD[2] = _kv.z / d; if (rayWorld(O, KD, d) < d - r) return; // parede pelo meio
+    if (cr > bs) { bs = cr; best = o; best.y = clamp(_o.y, pos.y + h * 0.15, pos.y + h * 0.9); best.pos = pos; }
+  };
+  if (NET.on && isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !p.fly && !mate(p)) look(p.pos, p.h, CFG.pr, { p });
+  for (const b of bots) if (b.alive) look(b.pos, b.hh, b.hr, { bot: b });
+  if (best) _hit.set(best.pos.x, best.y, best.pos.z);
+  return best;
+}
 function setSlot(knife) {
   if (state !== 'play' || P.inPlane || P.chute) return;
   if (!knife && !P.knife && !P.awp && P.wpn !== 'laser' && !WPN[P.wpn].melee) { armReload(); return; } // 1 com a arma na mão: recarrega
@@ -9635,9 +10008,11 @@ function knifeAttack() {
   P.fireCd = KNIFE.rate; P.kA = 1; P.inv = 0;
   SFX.noise(0.1, 0.22, 1400); SFX.tone('triangle', 900, 300, 0.08, 0.05);
   aimRay();
-  const reach = rayWorld(O, Dv, KNIFE.reach), r = rayBots(reach, false), pr = NET.on ? rayPeers(r.t) : null;
+  const reach = rayWorld(O, Dv, KNIFE.reach), r = rayBots(reach, false), pr0 = NET.on ? rayPeers(r.t) : null;
+  let pr = pr0 && pr0.p ? pr0 : null;
+  if (pr) _hit.copy(_d).multiplyScalar(pr.t).add(_o);
+  else if (!r.bot) { const k = knifeCone(); if (k && k.p) pr = k; else if (k) { r.bot = k.bot; r.t = -1; } } // r.t -1: _hit já está no corpo // o raio falhou: vale o cone
   if (pr && pr.p) {
-    _hit.copy(_d).multiplyScalar(pr.t).add(_o);
     if (!isFFA() || mate(pr.p)) return; // co-op e colegas do payload: sem fogo amigo
     const p = pr.p, back = (-Math.sin(P.yaw)) * (-Math.sin(p.yaw)) + (-Math.cos(P.yaw)) * (-Math.cos(p.yaw)) > 0.45; // pelas costas
     if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); return; }
@@ -9645,7 +10020,7 @@ function knifeAttack() {
     SFX.hitBot(); if (back) SFX.headshot();
     netSend({ t: 'pvp', to: p.id, d: back ? 100 : KNIFE.dmg, head: back ? 1 : 0, kn: 1, y: r3(_hit.y - p.pos.y) });
   } else if (r.bot) {
-    _hit.copy(_d).multiplyScalar(r.t).add(_o); sparks(_hit, 0xff3030, 12, 0.8);
+    if (r.t >= 0) _hit.copy(_d).multiplyScalar(r.t).add(_o); sparks(_hit, 0xff3030, 12, 0.8);
     hitm.className = ''; hitmT = 0.15; hitm.style.opacity = '1';
     damageBot(r.bot, KNIFE.botDmg, 'TU');
   } else if (reach < KNIFE.reach) { _hit.copy(_d).multiplyScalar(reach).add(_o); sparks(_hit, 0xd8d8d8, 5, 0.4); SFX.tone('square', 2200, 1600, 0.04, 0.06); }
@@ -9678,7 +10053,7 @@ const swordGeo = new Geo() // espada longa (montante): lâmina de dois gumes com
   .build();
 const WPN = {
   laser: { name: 'Laser' }, // a arma de sempre (sobreaquece, sem carregador): playerFire
-  ak47: { name: 'AK-47', dmg: 36, hs: 3, bdmg: 0.6, /* 1 tiro na cabeça mata, 3 no peito */ rate: 0.1, auto: true, mag: 30, rl: 2.4, sp: 0.005, bloom: 0.0052, rec: 1.05, fall: [1.4, 4.6, 0.6], c: 6, snd: 'ak', mz: -0.147, my: 0.001,
+  ak47: { name: 'AK-47', dmg: 36, pve: 12, /* RAID: antes 36 contra bots e bosses, 3,6x o que era (Fase 2) */ hs: 3, bdmg: 0.6, /* 1 tiro na cabeça mata, 3 no peito */ rate: 0.1, auto: true, mag: 30, rl: 2.4, sp: 0.005, bloom: 0.0052, rec: 1.05, fall: [1.4, 4.6, 0.6], c: 6, snd: 'ak', mz: -0.147, my: 0.001,
     geo: new Geo() // 7,62×39: madeira, chapa estampada, carregador "banana" de baquelite; só miras de ferro (sem zoom)
       .box(-0.0085, -0.009, -0.06, 0.0085, 0.011, 0.0, 0x2b2c2e)      // caixa da culatra
       .box(-0.0075, 0.011, -0.058, 0.0075, 0.0145, -0.004, 0x232426)  // tampa
@@ -9703,7 +10078,7 @@ const WPN = {
       .box(0.0085, 0.002, -0.05, 0.012, 0.006, -0.044, 0x8a8d92)      // manivela de armar (à direita)
       .box(0.0086, -0.002, -0.03, 0.0095, 0.006, -0.008, 0x1d1e20)    // seletor
       .build() },
-  hk416: { name: 'HK416', dmg: 34, hs: 3, bdmg: 0.6, /* o par da AK-47: um pouco menos dano, mais cadência e mais certeira; 1 na cabeça, 3 no peito */ rate: 0.09, auto: true, mag: 30, rl: 2.0, sp: 0.003, bloom: 0.004, rec: 0.8, fall: [1.3, 4.2, 0.55], c: 18, /* era 17, o mesmo do GAU-8 do A-10: os outros viam/ouviam as balas da HK416 como o canhão */ snd: 'rifle', mz: -0.142, my: 0.001,
+  hk416: { name: 'HK416', dmg: 34, pve: 11, hs: 3, bdmg: 0.6, /* o par da AK-47: um pouco menos dano, mais cadência e mais certeira; 1 na cabeça, 3 no peito */ rate: 0.09, auto: true, mag: 30, rl: 2.0, sp: 0.003, bloom: 0.004, rec: 0.8, fall: [1.3, 4.2, 0.55], c: 18, /* era 17, o mesmo do GAU-8 do A-10: os outros viam/ouviam as balas da HK416 como o canhão */ snd: 'rifle', mz: -0.142, my: 0.001,
     geo: new Geo()
       .box(-0.009, -0.01, -0.062, 0.009, 0.011, 0.0, 0x2c2e31)        // caixa da culatra
       .box(-0.004, 0.011, -0.104, 0.004, 0.015, -0.004, 0x18191b)     // calha Picatinny
@@ -10160,7 +10535,7 @@ function armRay(W, sp, k) { // uma bala (ou um bago da caçadeira): k = 0 é o q
     sparks(_hit, head ? 0xff3030 : 0xffe080, head ? 14 : W.pel ? 4 : 8, 0.8);
     hitm.className = head ? 'head' : ''; hitmT = 0.15; hitm.style.opacity = '1';
     if (head && !k) SFX.headshot();
-    damageBot(b, W.dmg / 10 * fallOf(r.t, W.fall) * (head ? 2 : 1), 'TU'); if (!k) SFX.impact(_hit, 'flesh');
+    damageBot(b, (W.pve || W.dmg) / 10 * fallOf(r.t, W.fall) * (head ? 2 : 1), 'TU'); // pve: dano contra o RAID (a AK/HK de 36/34 é para PvP) if (!k) SFX.impact(_hit, 'flesh');
   } else if (pr && pr.p) { pvpHit(pr.p, r.t, W.dmg / 10, false, W.fall, k > 0, W.hs); if (!k) SFX.impact(_hit, 'flesh'); }
   else if (r.t < 10) { sparks(_hit, 0xffd080, W.pel ? 2 : 5, 0.5); if (!k) SFX.impact(_hit, 'hit'); }
 }
@@ -10504,7 +10879,7 @@ function botFlags(b, fl) { // convidado
     return;
   }
   const f = (fl >> 6) - 1;
-  if (f >= 0 && f < FAC.length && f !== b.fac) botFac(b, f, VAGA.w || 1);
+  if (f >= 0 && f < FAC.length && f !== b.fac) botFac(b, f, vagaLv(VAGA.w || 1));
 }
 function netInterp(dt) { // convidado: anima o mundo a partir do último estado recebido
   const k = 1 - Math.exp(-dt * 12);
@@ -11293,7 +11668,7 @@ function netOn(m) {
     case 'rooms': NET.rooms = Array.isArray(m.list) ? m.list.filter((r) => r && typeof r === 'object').slice(0, 50) : []; renderLobby(); break;
     case 'welcome': { // entraste numa sala
       NET.on = true; NET.hostId = m.host | 0; NET.room = { id: m.room | 0, name: cleanTxt(m.roomName, 16) };
-      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = PVP_MODES.includes(m.mode) ? m.mode : 'coop'; if (PVP_MODES.includes(NET.mode) && VAGA.bannerT > 0 && vagaEl.textContent.startsWith('RAID')) { vagaEl.hidden = true; VAGA.bannerT = 0; } // o aviso do RAID saiu antes de se saber o modo TDM.wait = !!m.wait; TDM.max = Math.min(10, m.max | 0); TDM.n = (Array.isArray(m.players) ? m.players.length : 0) + 1; TDM.ts = Array.isArray(m.ts) ? [m.ts[0] | 0, m.ts[1] | 0] : [0, 0]; NET.tm = m.tm === 1 ? 1 : 0; payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(m.map === 'anf' ? 'anf' : NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
+      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = PVP_MODES.includes(m.mode) ? m.mode : 'coop'; VAGA_N = VAGA_NS.includes(m.vn) ? m.vn : 10; // vagas desta sala (antes do resetGame, que recomeça o raid) if (PVP_MODES.includes(NET.mode) && VAGA.bannerT > 0 && vagaEl.textContent.startsWith('RAID')) { vagaEl.hidden = true; VAGA.bannerT = 0; } // o aviso do RAID saiu antes de se saber o modo TDM.wait = !!m.wait; TDM.max = Math.min(10, m.max | 0); TDM.n = (Array.isArray(m.players) ? m.players.length : 0) + 1; TDM.ts = Array.isArray(m.ts) ? [m.ts[0] | 0, m.ts[1] | 0] : [0, 0]; NET.tm = m.tm === 1 ? 1 : 0; payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(m.map === 'anf' ? 'anf' : NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
       for (const p of NET.peers.values()) dropPeer(p);
       NET.peers.clear();
       if (Array.isArray(m.players)) for (const d of m.players) if (d && typeof d === 'object') addPeer(d);
@@ -11352,7 +11727,7 @@ function netOn(m) {
     case 'cargoTaken': cargoTaken(m.id | 0, m.by | 0); break;
     case 'mkT': mkTaken(m.i | 0, m.g | 0, m.by | 0); break; // alguém apanhou um medkit
     case 'mkS': if (Array.isArray(m.g)) { const was = MK.g.slice(); mkReset(m.s | 0, m.g); MK.g.forEach((g, i) => { if (g !== (was[i] | 0) && MK.list[i]) MK.list[i].at = elapsed + 2; }); } break; // o que tocaste já não existia: acerta o estado
-    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev)); break;
+    case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev), VAGA_NS.includes(m.vn) ? m.vn : 10, typeof m.g === 'string' ? m.g : ''); break;
     case 'feats': renderFeats(m); break;
     case 'prof': renderProf(m); break;
     case 'coopRec': coopRec(m); break;
@@ -11478,7 +11853,7 @@ function renderLobby() {
     const nb = r.b | 0, tv = (r.tv | 0) || max / 2; // deathmatch com bots: max = lugares para pessoas
     const info = n + '/' + max + ' jogadores' + (r.map === 'wc' ? ' · casas de banho' : r.map === 'anf' ? ' · anfiteatro' : '') + ((r.play | 0) ? ' · ' + (r.play | 0) + ' a jogar' : '') +
       (m === 'tdm' ? ' · ' + tv + 'v' + tv + (nb ? ' · ' + nb + (nb === 1 ? ' bot' : ' bots') : '') : '') +
-      (m !== 'coop' ? (r.wait ? ' · à espera de ' + (max - n) + (max - n === 1 ? ' jogador' : ' jogadores') : r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ronda ' + ((r.round | 0) || 1));
+      (m !== 'coop' ? (r.wait ? ' · à espera de ' + (max - n) + (max - n === 1 ? ' jogador' : ' jogadores') : r.over ? ' · acabou (entra para nova ronda)' : (r.left | 0) > 0 ? ' · faltam ' + mmss(r.left | 0) : '') : ' · ' + (VAGA_NS.includes(r.vn) ? r.vn : 10) + ' vagas · ronda ' + ((r.round | 0) || 1));
     t.append(b, el('small', '', info));
     const rks = Array.isArray(r.rk) ? r.rk : [];
     (Array.isArray(r.cols) ? r.cols : []).slice(0, 14).forEach((c, k) => {
@@ -12070,37 +12445,41 @@ function followLink() { // ?join=raid (ou coop) | ffa | air | <nº da sala>, com
   else if (/^\d{1,9}$/.test(j)) { NET.auto = true; netRaw({ t: 'join', room: +j, from }); }
 }
 // ---------------- recordes do raid (tabela vem do servidor, por conta): mais vagas limpas, depois menos tempo ----------------
-function recTxt(r) { const w = Math.min(VAGA_N, r.w | 0); return (w >= VAGA_N ? 'raid completo' : w + '/' + VAGA_N + ' vagas') + ' em ' + fmtT(r.t); }
+function recTxt(r) { const n = VAGA_NS.includes(+r.vn) ? +r.vn : 10, w = Math.min(n, r.w | 0); return (w >= n ? 'raid completo de ' + n + ' vagas' : w + '/' + n + ' vagas') + ' em ' + fmtT(r.t) + (r.n > 1 ? ' · equipa de ' + (r.n | 0) : r.n ? ' · solo' : ''); }
 function fmtT(t) { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m ? m + ':' + (s < 10 ? '0' : '') + s.toFixed(1) : s.toFixed(1) + ' s'; }
 function openLb() {
   $('lbBody').textContent = ''; $('lbMine').textContent = NET.conn ? 'a carregar…' : 'Sem ligação ao servidor: os recordes só existem online.';
-  for (const b of $('lbDev').children) { const on = b.dataset.d === LB_DEV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  netRaw({ t: 'lb', dev: LB_DEV }); $('ovLb').hidden = false;
+  const tog = (id, f) => { for (const b of $(id).children) { const on = f(b); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
+  tog('lbDev', (b) => b.dataset.d === LB_DEV); tog('lbVn', (b) => +b.dataset.v === LB_VN); tog('lbG', (b) => b.dataset.g === LB_G);
+  netRaw({ t: 'lb', dev: LB_DEV, vn: LB_VN, g: LB_G }); $('ovLb').hidden = false;
 }
-let LB_DEV = ''; // filtro: '' todos, 'm' telemóvel, 'p' PC
+// filtros: aparelho ('' todos, 'm' telemóvel, 'p' PC), tabela de vagas (5/10/15) e tamanho da equipa ('' qualquer, '1', '2-4', '5-10', '11-25')
+let LB_DEV = '', LB_VN = 10, LB_G = '';
 for (const b of $('lbDev').children) b.addEventListener('click', () => { LB_DEV = b.dataset.d; openLb(); });
-function fillLb(list, dev) {
-  if ((dev || '') !== LB_DEV) return; // resposta a um filtro já trocado
+for (const b of $('lbVn').children) b.addEventListener('click', () => { LB_VN = +b.dataset.v; openLb(); });
+for (const b of $('lbG').children) b.addEventListener('click', () => { LB_G = b.dataset.g; openLb(); });
+function fillLb(list, dev, vn, g) {
+  if ((dev || '') !== LB_DEV || vn !== LB_VN || (g || '') !== LB_G) return; // resposta a um filtro já trocado
   const tb = $('lbBody'), me = ACC.me ? ACC.me.name.toLowerCase() : ''; tb.textContent = ''; let mine = 0;
   list.slice(0, 25).forEach((r, i) => {
     if (!Array.isArray(r)) return;
     const tr = document.createElement('tr'), name = cleanName(r[0]); if (me && name.toLowerCase() === me) { tr.className = 'me'; mine = i + 1; }
-    for (const v of [i + 1, name, Math.min(VAGA_N, r[7] | 0) + '/' + VAGA_N, fmtT(r[1]), (r[2] | 0) + '%', (r[3] | 0) === 1 ? 'solo' : (r[3] | 0), r[4] | 0, cleanTxt(r[5], 10)]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+    for (const v of [i + 1, name, Math.min(vn, r[7] | 0) + '/' + vn, fmtT(r[1]), (r[2] | 0) + '%', (r[3] | 0) === 1 ? 'solo' : (r[3] | 0), r[4] | 0, cleanTxt(r[5], 10)]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
     const tdv = el('td', '', cleanDev(r[6]) ? null : '—'); tdv.appendChild(devIcon(r[6])); if (!cleanDev(r[6])) tdv.title = 'recorde anterior a este registo'; tr.insertBefore(tdv, tr.children[2]);
     tb.appendChild(tr);
   });
   $('lbMine').textContent = !list.length && dev ? 'Ainda não há recordes feitos no ' + DEV[dev][1] + '.' : !list.length ? 'Ainda não há recordes: joga um RAID (com conta) para seres o primeiro.'
     : !ACC.me ? 'Entra numa conta (Nome + PIN) para os teus tempos contarem.'
-    : mine ? 'Estás em #' + mine + '.' : dev ? 'O teu recorde não está neste filtro.' : ACC.me.coop ? 'O teu recorde: ' + recTxt(ACC.me.coop) + ' · ' + (ACC.me.coop.acc | 0) + '% (fora do top 25).' : 'Ainda não tens recorde: limpa pelo menos uma vaga num RAID.';
+    : mine ? 'Estás em #' + mine + '.' : dev || g ? 'O teu recorde não está neste filtro.' : ACC.me.coop ? 'O teu recorde: ' + recTxt(ACC.me.coop) + ' · ' + (ACC.me.coop.acc | 0) + '% (fora do top 25).' : 'Ainda não tens recorde: limpa pelo menos uma vaga num RAID.';
 }
 function coopRec(m) { // o servidor contou o raid (ganho ou com pelo menos uma vaga limpa)
-  const t = recTxt({ w: m.w, t: m.time }), acc = (m.acc | 0) + '%';
+  const t = recTxt({ w: m.w, vn: m.vn, t: m.time, n: m.n }), acc = (m.acc | 0) + '%';
   let txt = m.guest ? `⏱ ${t} · ${acc} · entra numa conta para ficar nos recordes`
     : m.best ? `🏆 NOVO RECORDE PESSOAL: ${t} · ${acc} · #${m.rank | 0} na tabela`
-    : `⏱ ${t} · ${acc}` + (Array.isArray(m.prev) ? ` · o teu recorde: ${recTxt({ w: m.prev[2], t: m.prev[0] })} (${m.prev[1] | 0}%) · #${m.rank | 0}` : '');
+    : `⏱ ${t} · ${acc}` + (Array.isArray(m.prev) ? ` · o teu recorde: ${recTxt({ w: m.prev[2], vn: m.vn, t: m.prev[0] })} (${m.prev[1] | 0}%) · #${m.rank | 0}` : '');
   addFeed(txt); if (m.best) SFX.ready();
   if (state === 'win' || state === 'lose') { const p = document.createElement('span'); p.className = 'rec'; p.textContent = txt; $(state === 'win' ? 'winStats' : 'loseStats').appendChild(p); }
-  if (ACC.me && m.best) { ACC.me.coop = { w: m.w | 0, t: +m.time, acc: m.acc | 0, n: m.n | 0 }; renderAcct(); }
+  if (ACC.me && m.best) { ACC.me.coop = { w: m.w | 0, vn: m.vn | 0, t: +m.time, acc: m.acc | 0, n: m.n | 0 }; renderAcct(); }
 }
 function thumb(id, cv) { // fotografa o boneco 3D com o uniforme para um canvas 2D
   const w = cv.width, h = cv.height, t = new T.WebGLRenderTarget(w, h), sc = new T.Scene(), m = new T.Mesh(), cam = new T.PerspectiveCamera(24, w / h, 0.01, 2), o = RUFA.LIST.find((x) => x.id === id.split(':')[0]);
@@ -12168,7 +12547,7 @@ function netInit() {
   acctInit();
   try { $('nameIn').value = ACC.saved ? ACC.saved.name : localStorage.getItem('dr_name') || ''; } catch (e) { /* sem armazenamento */ }
   for (const c of document.querySelectorAll('#modeTiles .mode')) { // JOGAR = entra numa sala desse modo (ou cria-a) e começa; Criar sala = sala nova, à espera dos outros
-    const ask = (t) => { const d = c.querySelector('.durSel') || c.querySelector('select'), mp = c.querySelector('.mapSel'), sz = c.querySelector('.sizeSel'), bs = c.querySelector('.botSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { max: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), ...(sz ? { size: +sz.value } : {}), ...(bs ? { bots: +bs.value } : {}), name: $('roomIn').value.trim() || NET.name }); };
+    const ask = (t) => { const d = c.querySelector('.durSel') || c.querySelector('select'), mp = c.querySelector('.mapSel'), sz = c.querySelector('.sizeSel'), bs = c.querySelector('.botSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { vn: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), ...(sz ? { size: +sz.value } : {}), ...(bs ? { bots: +bs.value } : {}), name: $('roomIn').value.trim() || NET.name }); };
     const sz = c.querySelector('.sizeSel'), bs = c.querySelector('.botSel');
     if (sz && bs) { // deathmatch: até todos os lugares menos o teu podem ser bots (1v1 com 1 bot = tu contra um bot)
       const fill = () => { const max = 2 * +sz.value - 1, was = Math.min(max, +bs.value || 0); bs.textContent = '';
@@ -13050,7 +13429,7 @@ const keysEl = $('keysHud'), btnExit = $('btnExit');
 function worldRunning() { return NET.on || state === 'play' || state === 'dead'; }
 function worldUpdate(dt) {
   elapsed += dt; SKTIME.value = elapsed % 1000;
-  if (isFFA()) dmbTick(dt); /* deathmatch: os bots (se houver) */ else if (isAuth()) { allySync(); updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt);
+  if (isFFA()) dmbTick(dt); /* deathmatch: os bots (se houver) */ else if (isAuth()) { allySync(); updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt); devArena(dt); // arena do DEVORADOR (todos)
   vagaFx(dt); if (!isFFA()) { zoneTick(dt); bonusTick(dt); } raidFog();
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);
