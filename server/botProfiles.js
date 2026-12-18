@@ -6,7 +6,7 @@
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000;
 
 // ---------------- medir (um jogador a pé, em jogo) ----------------
-const STEP = 200, GAP = 1000, IDLE = 3, SPRINT = 0.9, LATERAL = 0.25, MIN_S = 20; // ms entre amostras · ms sem notícias · s parado · m/s a correr (a andar são 0,72) · m/s de lado · s mínimos para a ronda contar
+const STEP = 200, GAP = 1000, IDLE = 3, SPRINT = 0.8, LATERAL = 0.25, MIN_S = 20; // ms entre amostras · ms sem notícias · s parado · m/s a correr (a andar são 0,72; com arma pesada corre-se a 0,89) · m/s de lado · s mínimos para a ronda contar
 const HOT_N = 8, HOT_W = 32, HOT_KILL = 4; // zonas favoritas por mapa · célula de 1 m = z * 32 + x · um abate vale 4 s no sítio
 const fresh = () => ({ at: 0, x: 0, z: 0, yaw: 0, side: 0, idle: 0, t: 0, cr: 0, pr: 0, sp: 0, sd: 0, st: 0, hd: 0, hn: 0, hh: 0, kr: 0, kn: 0, hot: new Map(), d: null, dAt: 0 });
 const heat = (S, x, z, w) => { if (x >= 0 && x < HOT_W && z >= 0 && z < 64) { const k = Math.floor(z) * HOT_W + Math.floor(x); S.hot.set(k, (S.hot.get(k) || 0) + w); } };
