@@ -23,6 +23,7 @@ function load() {
   try {
     for (const [k, p] of Object.entries(JSON.parse(txt).profiles)) if (p && p.name && (p.pinHash || p.googleSub)) {
       if (p.coop !== undefined || p.coopRuns !== undefined) { delete p.coop; delete p.coopRuns; old++; } // recordes do antigo co-op: limpos (só contam os do RAID)
+      if (p.raid && !p.raidBy) p.raidBy = { ['10:' + raidG(p.raid.n)]: p.raid }; // recordes de antes das vagas à escolha: eram todos de 10 vagas
       if (!p.createdAt) { p.createdAt = p.created || new Date().toISOString(); delete p.created; } // contas antigas
       if (!p.lastSeen) p.lastSeen = p.createdAt;
       p.unlockedOutfits = [...new Set([...(p.unlockedOutfits || []), ...IDS])]; // uniformes novos ficam logo disponíveis
@@ -288,21 +289,41 @@ function setPrefs(key, o) {
 }
 
 // ---------------- recordes do RAID (melhor raid de cada conta: mais vagas limpas, depois menos tempo, depois mais precisão) ----------------
-// Ficam em p.raid / p.raidRuns. Os recordes do antigo co-op (p.coop / p.coopRuns) são apagados ao arrancar (load).
+// Há uma tabela por nº de vagas (5, 10 ou 15, escolhido ao criar a sala) e por tamanho da equipa (RAID_G): mais gente = raid mais difícil,
+// mas não se comparam raids a solo com raids de 20. Cada conta tem o melhor de cada tabela em p.raidBy['<vagas>:<grupo>'];
+// p.raid é o melhor de todos (para o perfil) e p.raidRuns conta os raids. Os recordes do antigo co-op (p.coop) são apagados ao arrancar.
 // Para o cliente continuam a chamar-se "coop" (coop, coopRuns, mensagem coopRec), que é o id interno do modo.
+const RAID_VN = [5, 10, 15], RAID_G = ['1', '2-4', '5-10', '11-25'];
+function raidG(n) { n = Math.max(1, n | 0); return n === 1 ? '1' : n <= 4 ? '2-4' : n <= 10 ? '5-10' : '11-25'; }
+const frac = (r) => (r.w | 0) / (r.vn || 10); // para comparar raids de tamanhos diferentes (só no p.raid do perfil)
 const better = (a, b) => !b || a.w > b.w || (a.w === b.w && (a.t < b.t || (a.t === b.t && a.acc > b.acc)));
-function coopTop(n = 25, dev) { // dev: só recordes feitos nesse aparelho
-  return [...profiles.entries()].filter(([, p]) => p.raid && p.raid.w > 0 && (!dev || p.raid.dev === dev))
-    .sort(([, a], [, b]) => b.raid.w - a.raid.w || a.raid.t - b.raid.t || b.raid.acc - a.raid.acc || String(a.raid.at).localeCompare(String(b.raid.at)))
-    .slice(0, n).map(([k, p]) => ({ key: k, name: p.name, w: p.raid.w, t: p.raid.t, acc: p.raid.acc, n: p.raid.n, runs: p.raidRuns || 1, at: p.raid.at, dev: p.raid.dev || '' }));
+const betterAll = (a, b) => !b || frac(a) > frac(b) || (frac(a) === frac(b) && (a.vn || 10) > (b.vn || 10)) || (frac(a) === frac(b) && (a.vn || 10) === (b.vn || 10) && better(a, b));
+function bestOf(p, vn, g) { // o melhor recorde da conta nessa tabela (g vazio = qualquer equipa)
+  let best = null; if (!p.raidBy) return null;
+  for (const gg of g ? [g] : RAID_G) { const r = p.raidBy[vn + ':' + gg]; if (r && r.w > 0 && better(r, best)) best = r; }
+  return best;
 }
-function coopRun(key, run) { // run = { w (vagas limpas), t (s), acc (%), n (jogadores), dev }
+function coopTop(n = 25, dev, vn = 10, g = '') { // dev: só recordes feitos nesse aparelho; vn: tabela de vagas; g: tamanho da equipa
+  vn = RAID_VN.includes(vn) ? vn : 10; g = RAID_G.includes(g) ? g : '';
+  const L = [];
+  for (const [k, p] of profiles.entries()) {
+    let best = null; // com filtro de aparelho, o melhor recorde dessa conta feito nesse aparelho
+    for (const gg of g ? [g] : RAID_G) { const r = p.raidBy && p.raidBy[vn + ':' + gg]; if (r && r.w > 0 && (!dev || r.dev === dev) && better(r, best)) best = r; }
+    if (best) L.push([k, p, best]);
+  }
+  return L.sort(([, , a], [, , b]) => b.w - a.w || a.t - b.t || b.acc - a.acc || String(a.at).localeCompare(String(b.at)))
+    .slice(0, n).map(([k, p, r]) => ({ key: k, name: p.name, w: r.w, vn, t: r.t, acc: r.acc, n: r.n, runs: p.raidRuns || 1, at: r.at, dev: r.dev || '' }));
+}
+function coopRun(key, run) { // run = { w (vagas limpas), vn (vagas do raid), t (s), acc (%), n (jogadores), dev }
   const p = profiles.get(key); if (!p) return null;
-  const r = { w: Math.max(1, Math.min(10, run.w | 0)), t: Math.round(run.t * 10) / 10, acc: Math.max(0, Math.min(100, run.acc | 0)), n: Math.max(1, run.n | 0), at: new Date().toISOString() }; if (run.dev) r.dev = run.dev;
-  const best = better(r, p.raid); if (best) p.raid = r;
+  const vn = RAID_VN.includes(run.vn) ? run.vn : 10, g = raidG(run.n), slot = vn + ':' + g;
+  const r = { w: Math.max(1, Math.min(vn, run.w | 0)), vn, t: Math.round(run.t * 10) / 10, acc: Math.max(0, Math.min(100, run.acc | 0)), n: Math.max(1, run.n | 0), at: new Date().toISOString() }; if (run.dev) r.dev = run.dev;
+  if (!p.raidBy) p.raidBy = {};
+  const prev = p.raidBy[slot], best = better(r, prev); if (best) p.raidBy[slot] = r;
+  if (betterAll(r, p.raid)) p.raid = r;
   p.raidRuns = (p.raidRuns || 0) + 1; save();
-  const rank = coopTop(MAX_PROFILES).findIndex((e) => e.key === key) + 1;
-  return { best, rank, prev: best ? null : p.raid };
+  const rank = coopTop(MAX_PROFILES, '', vn, g).findIndex((e) => e.key === key) + 1;
+  return { best, rank, g, prev: best ? null : prev };
 }
 
 // ---------------- postos (pontos de posto do deathmatch, ver client/ranks.js) ----------------
@@ -325,4 +346,4 @@ function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load(); upgrade();
-module.exports = { recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
+module.exports = { raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, validOutfit: norm };
