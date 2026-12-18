@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-2+vmmtiK7fxjNfp8ufiwmIoB1SNRDEXQG4FM7++MfrY=' 'sha256-K5E6RDExnJUVewPmkgiQjzcj/RhAZOzYkByHyPi0e3Y=' 'sha256-O6cGzeH4Z4rq6B2lGcMZyjeowjeG6xyAQ3gHY45Ocxk=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-2+vmmtiK7fxjNfp8ufiwmIoB1SNRDEXQG4FM7++MfrY=' 'sha256-K5E6RDExnJUVewPmkgiQjzcj/RhAZOzYkByHyPi0e3Y=' 'sha256-glabOhKCHks2Bq3qkESjcMrqzXNk5qtGACdcksbnx/M=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="22257af042ec">
+<meta name="dr-build" content="a432d14d10cc">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -12480,7 +12480,7 @@ function secInit() {
   });
   $('btnCodeFile').addEventListener('click', () => {
     const a = el('a'), u = URL.createObjectURL(new Blob(['Dispensa Royale\nConta: ' + ACC.me.name + '\nCódigo de recuperação: ' + $('codeTxt').textContent + '\n'], { type: 'text/plain' }));
-    a.href = u; a.download = 'dispensa-royale-codigo.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+    a.href = u; a.download = 'AFA_Dispensa_Royale-codigo.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   });
   $('btnCodeOk').addEventListener('click', () => { $('ovCode').hidden = true; $('codeTxt').textContent = ''; const f = ACC.then; ACC.then = null; if (f) f(); });
 }
