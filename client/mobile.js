@@ -69,7 +69,7 @@ window.MOBILE = (() => {
       btnFire: [() => { if (lock) { fireOff(); return; } fireT = performance.now(); input.fire = true; }, // preso: o toque seguinte desliga
         () => { if (!fireT) return; if (performance.now() - fireT < TAP_MS && G.canLock) lock = true; else input.fire = false; fireT = 0; }],
       btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
-      btnJump: [() => { input.jump = true; }, () => {}],
+      btnJump: [() => { input.jump = input.wing = true; }, () => {}],
       btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
       btnDown: [() => { input.climb = -1; }, () => { input.climb = 0; }]
     };

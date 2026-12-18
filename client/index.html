@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-IIGTwGFGBFTlWhtsPciH+5oGKMQ2Q7E67aWMVFKGhFk=' 'sha256-qzdh0ehOgOli5Mh9t/hHcLqVEK2RWaIUIXfu1sMcutU=' 'sha256-lUjgrhe4ppz4SBlk5WxU/95cBqsPxUExTBcqaXLApHo=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-xtMkUirvtcGesKAFGyD/3gAtkzmTI55Tg8DTxQMhBtU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-YQP4RJXqhEggc6PEazjw/6I6T3asvIhLdxsLs2VaRAg=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="2d46ba656f03">
+<meta name="dr-build" content="96acf3f43fee">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -187,6 +187,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #pickT{font-size:12px;color:#98a2b5}
 @media (max-height:520px){#pickGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}#ovPick button.pk{padding:5px 7px}#ovPick .pb{display:none}}
 #prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:clamp(14px,2.6vw,20px);font-weight:bold;color:#7fd8ff;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #7fd8ff;white-space:nowrap}
+#wingTxt{position:absolute;left:50%;top:92px;margin-top:var(--st,0px);transform:translateX(-50%);text-align:center;font-size:13px;font-weight:bold;color:#8fe8ff;text-shadow:1px 1px 0 #000;white-space:nowrap}#wingTxt i{display:block;width:120px;height:5px;margin:4px auto 0;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5)}#wingTxt b{display:block;height:100%;background:#8fe8ff}#wingTxt.low{color:#ffb03a}#wingTxt.low b{background:#ffb03a}#hud.nobody #wingTxt{display:none}
 #chuteTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(14px,2.8vw,22px);font-weight:bold;color:#ffb03a;text-shadow:2px 2px 0 #000;white-space:nowrap}
 #btnShield{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:30px;width:62px;height:62px;background:rgba(60,200,140,.5);font-size:11px}
 #btnPlane{right:calc(max(22px,env(safe-area-inset-right)) + 182px);bottom:102px;width:62px;height:62px;background:rgba(40,160,220,.6);display:none}
@@ -404,7 +405,7 @@ html,body{overscroll-behavior:none}
 #feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#tdmHud,#boss,#boss2,#chipHud,#tabB,#killcam{margin-top:var(--st)}
 #fps,#keysHud,#micTxt,#lockHint,#hpBox,#wpnTxt,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
-.touch #con{top:calc(6px + var(--st));bottom:auto;width:clamp(230px,calc(100vw - 400px),480px)}.touch #conGo{display:block}.touch #conChips button{padding:8px 10px}.touch #conIn{font-size:16px}
+.touch #ffaTimer#ffaTimer{top:46px}.touch #con{top:calc(6px + var(--st));bottom:auto;width:clamp(230px,calc(100vw - 439px),480px)}.touch #conGo{display:block}.touch #conChips button{padding:8px 10px}.touch #conIn{font-size:16px}
 .touch #conLog{top:calc(8px + var(--st));bottom:auto;width:min(340px,42vw);font-size:11px}.touch #conLog.up{top:calc(92px + var(--st))}.touch #conLog div:nth-last-child(n+6){display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
@@ -554,6 +555,7 @@ html,body{overscroll-behavior:none}
   <div id="gVig"></div>
   <div id="fhud" hidden><div id="fhWarn"></div><div id="fhSpd" class="fh"></div><div id="fhAlt" class="fh"></div><div id="fhG"></div><div id="fhThr"><i></i></div></div>
   <div id="prompt" hidden>F · PILOTAR O CHIPMUNK</div>
+  <div id="wingTxt" hidden><span></span><i><b></b></i></div>
   <div id="chuteTxt" hidden>PARAQUEDAS · sem armas até aterrares</div>
   <div id="players"></div>
   <div id="dmg"></div>
@@ -585,7 +587,7 @@ html,body{overscroll-behavior:none}
   <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
   <div id="btnUp" class="tbtn">SOBE</div>
   <div id="btnDown" class="tbtn">DESCE</div>
-  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Escolher arma" hidden>🔫</button><button id="btnMChat" aria-label="Terminal ou chat" hidden>💬</button></div>
+  <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Escolher arma" hidden>🔫</button><button id="btnMCam" aria-label="Vista em 1.ª ou 3.ª pessoa">👤</button><button id="btnMChat" aria-label="Terminal ou chat" hidden>💬</button></div>
   <div id="rotMsg">↻ Roda o telemóvel para horizontal</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
 </div>
@@ -712,6 +714,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>3.ª pessoa e asas · 18/12</h3><ul><li><b>Vista em 3.ª pessoa</b>: tecla <b>V</b> (👤 no telemóvel). A mira mostra sempre onde o tiro vai bater. No competitivo continua só a 1.ª pessoa.</li><li><b>Asas</b> (Lendárias): <b>Asas da Força Aérea</b> na Caixa Esquadra (0,24%) e <b>Asas de Dragão</b> na Caixa Delírio (0,17%). Salta e carrega outra vez em saltar no ar: voas até 6 s <b>sem levar dano</b>, mas também sem disparar. Recuperam em 24 s. Não entram no competitivo nem no dogfight.</li><li><b>Colete e capacete</b> do competitivo passam a ver-se no corpo de quem os comprou.</li></ul></article>
   <article><h3>Arena de Treino e chat · 18/12</h3><ul><li><b>ARENA DE TREINO</b> (cartão novo em Jogar): só tu, sem relógio e sem contar para XP, pontos, recordes, caixas ou para o teu _Bot. Vês o dano que causas.</li><li><b>Terminal</b>: abre com <b>Enter</b> ou <b>/</b> (💬 no telemóvel), <b>Tab</b> completa. <b>/spawn mob</b>, <b>/spawn bot</b>, <b>/give</b>, <b>/clear</b>, <b>/god</b>, <b>/heal</b>, <b>/ammo</b>.</li><li><b>Chat</b>: nos outros modos online a mesma barra fala com a sala.</li></ul></article>
   <article><h3>Alunos contra Comando e peso das armas · 18/12</h3><ul><li>As equipas chamam-se agora <b>ALUNOS</b> (azul) e <b>COMANDO</b> (vermelho) em todos os modos por equipas.</li><li><b>Competitivo</b>: sem medkits nem aeronaves.</li><li><b>O peso conta</b>: com a faca ou a espada andas à velocidade normal, com arma leve a 92% e com arma pesada a 82%.</li><li>A <b>CZ Scorpion</b> passou a arma <b>leve</b> (podes levá-la com uma espingarda), com mais recuo e menos alcance; no competitivo custa $1300.</li><li><b>CZ 75</b>: mais dano (24) e já aparece na roda do Alt no competitivo.</li></ul></article>
   <article><h3>Bots mais parecidos contigo · 18/12</h3><ul><li>O teu <b>_Bot</b> passa a copiar também os <b>saltos</b>, como <b>viras a mira</b>, a <b>faca</b>, se <b>trocas de arma</b>, se <b>fechas o abate ou ficas na assistência</b> a <b>que distância matas</b>, se lutas <b>parado ou de lado</b>, se te <b>baixas</b> e se te <b>desvias</b> quando te apontam.</li><li>Precisa de algumas rondas tuas para apanhar os hábitos novos.</li></ul></article>
@@ -1527,7 +1530,7 @@ window.MOBILE = (() => {
       btnFire: [() => { if (lock) { fireOff(); return; } fireT = performance.now(); input.fire = true; }, // preso: o toque seguinte desliga
         () => { if (!fireT) return; if (performance.now() - fireT < TAP_MS && G.canLock) lock = true; else input.fire = false; fireT = 0; }],
       btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
-      btnJump: [() => { input.jump = true; }, () => {}],
+      btnJump: [() => { input.jump = input.wing = true; }, () => {}],
       btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
       btnDown: [() => { input.climb = -1; }, () => { input.climb = 0; }]
     };
@@ -1670,8 +1673,8 @@ const RARITY = [ // p = probabilidade (%) de cada raridade ao abrir uma caixa
   { name: '★ Faca', color: '#e4ae39', p: 0.3, sell: 1500 },
 ];
 // "gun" é a USP (a pistola com que todos começam): as skins da antiga arma laser passaram para ela; cada arma tem o seu espaço
-const SLOTS = ['gun', 'glock', 'c96', 'evo', 'nova', 'ak47', 'hk416', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife'];
-const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', c96: 'Mauser C96', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', hk416: 'HK416', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Espingarda de precisão (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca' };
+const SLOTS = ['gun', 'glock', 'c96', 'evo', 'nova', 'ak47', 'hk416', 'g36', 'hkg3', 'laser', 'awp', 'sword', 'shield', 'knife', 'wings'];
+const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', c96: 'Mauser C96', evo: 'Scorpion Evo 3', nova: 'Benelli Supernova', ak47: 'AK-47', hk416: 'HK416', g36: 'HK G36', hkg3: 'HK G3', laser: 'Laser', awp: 'Espingarda de precisão (AWP)', sword: 'Espada longa', shield: 'Escudo', knife: 'Faca', wings: 'Asas' };
 const CRATES = {
   mil: { name: 'Caixa Esquadra', desc: 'Skins militares a sério: camuflados, carbono, insígnias e ouro de oficial.', color: '#5a7a3a', price: 120 },
   fan: { name: 'Caixa Delírio', desc: 'Skins troll, fantásticas e fascinantes: néon, galáxias, pizza… e a lenda do dragão.', color: '#c03ad0', price: 120 },
@@ -1755,6 +1758,12 @@ const LIST = [
   { id: 'sw_baguete', w: 'sword', crate: 'fan', r: 0, name: 'Baguete', p: { t: 'cardboard', c: ['#d89a4a', '#a8682a', '#f0c88a'] }, m: 0, r2: 0.85 },
   { id: 'sw_arcoiris', w: 'sword', crate: 'fan', r: 3, name: 'Lâmina Arco-Íris', p: { t: 'fade', c: ['#ff3a3a', '#ffd23a', '#3aff6a', '#3a8aff', '#b03aff'] }, m: 0.8, r2: 0.15 },
 ];
+// ---------- asas (Lendárias): as únicas peças que mudam o jogo; as regras do voo estão em WING (aqui em baixo) ----------
+LIST.push(
+  { id: 'x_fap', w: 'wings', crate: 'mil', r: 4, name: 'Asas da Força Aérea', note: 'salta e carrega outra vez no ar: voas sem levar dano', p: { t: 'stripes', c: ['#eef1f5', '#1d4fa3', '#eef1f5', '#c8202a'] }, m: 0.2, r2: 0.45 },
+  { id: 'x_dragao', w: 'wings', crate: 'fan', r: 4, name: 'Asas de Dragão', note: 'salta e carrega outra vez no ar: voas sem levar dano', p: { t: 'lava', c: ['#1a0a14', '#a02ae8', '#ff6ad0'] }, g: 0.5, m: 0.3, r2: 0.4 },
+);
+const WING = { max: 6, min: 1, refill: 0.25 }; // segundos de voo com o depósito cheio, mínimo para abrir, e segundos que recupera por segundo sem voar
 // ---------- facas: 4 modelos x acabamentos (a raridade mais alta de todas) ----------
 const KNIVES = { karambit: 'Karambit', butterfly: 'Borboleta', baioneta: 'Baioneta', messe: 'Faca da Messe' };
 const FINISH = {
@@ -1792,7 +1801,7 @@ function roll(crate, rnd) {
 }
 const pOf = (crate, r) => RARITY[r].p + (r === 4 && crate && CRATES[crate] && CRATES[crate].uni ? RARITY[5].p : 0); // nas caixas sem facas, os 0,3% passam para a Lendária
 const chance = (crate, s) => pOf(crate, s.r) / LIST.filter((o) => o.crate === crate && o.r === s.r && drops(o)).length; // % de sair esta skin
-const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance, drops, pOf };
+const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance, drops, pOf, WING };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // no servidor pára aqui
 
 // ---------------- padrões (canvas 256x256, sem costuras: tudo o que sai da borda volta do outro lado) ----------------
@@ -5387,6 +5396,7 @@ const KB_ACT = [ // c = tecla de origem (a que o jogo ouve) · n = nome · d = t
   { c: 'KeyE', n: 'Arma secundária do avião', d: ['KeyE'], g: 'Combate' },
   { c: 'KeyF', n: 'Lanterna / entrar no avião', d: ['KeyF'], g: 'Outros', a: 'sair' },
   { c: 'KeyN', n: 'Visão noturna', d: ['KeyN'], g: 'Outros' },
+  { c: 'KeyV', n: 'Vista em 1.ª / 3.ª pessoa', d: ['KeyV'], g: 'Outros' },
   { c: 'Tab', n: 'Quadro de pontos', d: ['Tab'], g: 'Outros' },
   { c: 'KeyM', n: 'Micro ligado / mudo', d: ['KeyM'], g: 'Outros' },
   { c: 'KeyH', n: 'Mostrar / esconder a ajuda', d: ['KeyH'], g: 'Outros' },
@@ -5471,7 +5481,7 @@ const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: f
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
-  if (e.code === 'Space') { input.jump = true; e.preventDefault(); }
+  if (e.code === 'Space') { input.jump = true; if (!e.repeat) input.wing = true; e.preventDefault(); } // wing: um toque novo (manter premido não abre as asas)
   if ((e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') && !e.repeat) cycleStance(); // um só botão: de pé > agachado > deitado > de pé
   if ((e.code === 'KeyZ' || e.code === 'KeyX') && !e.repeat) toggleProne(); // atalho: deitar / levantar
   if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -5621,7 +5631,7 @@ function resetWorld() {
 }
 const SPAWN_INV = 2; // segundos de imunidade depois de (re)nascer
 function resetPlayer() {
-  P.knife = false; P.kA = 0;
+  P.knife = false; P.kA = 0; P.wing = false; P.wf = SKINS.WING.max;
   // online: cada jogador nasce num sítio ligeiramente diferente
   // online: nasces no lugar do bot que saiu para te dar lugar
   const sp = isFFA() ? ffaSpawnPoint() : NET.on ? SPAWNS[14 - (roomSlot(NET.id) % 15)] : SPAWN;
@@ -5809,7 +5819,7 @@ const LZ = { full: 1.0, dur: 2, tick: 0.1, dmg: [30, 110], r: [0.02, 0.042], veh
 const lzMat = (c, o) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, fog: false });
 const lzCore = new T.Mesh(unitBox, lzMat(0xeaffff, 1)), lzGlow = new T.Mesh(unitBox, lzMat(0x30e8ff, 0.4));
 lzCore.visible = lzGlow.visible = false; lzCore.frustumCulled = lzGlow.frustumCulled = false; scene.add(lzCore, lzGlow);
-const lzHeld = () => P.wpn === 'laser' && !P.awp && !P.knife && !P.inPlane && !P.chute && !P.afk && state === 'play';
+const lzHeld = () => P.wpn === 'laser' && !P.awp && !P.knife && !P.inPlane && !P.chute && !P.wing && !P.afk && state === 'play';
 const lerp2 = (a, k) => a[0] + (a[1] - a[0]) * k;
 function lzTick(dt) {
   if (LZ.on) lzBeam(dt);
@@ -5862,7 +5872,7 @@ function lzDamage(tw, R) { // um "tique" do feixe: todos os que a faixa apanha a
     else { const h = (0.03 + (p.stance === 'prone' ? 0.022 : 0)) * BODY + R; BA[0] = p.pos.x - h; BA[1] = p.pos.y; BA[2] = p.pos.z - h; BB[0] = p.pos.x + h; BB[1] = p.pos.y + p.h * 1.05 + R; BB[2] = p.pos.z + h; }
     const t = rayBox(O, Dv, BA, BB, tw); if (!(t < tw)) continue;
     _tmp.copy(_d).multiplyScalar(t).add(_o);
-    if (p.inv) { sparks(_tmp, 0x8fe8ff, 3, 0.5); continue; }
+    if (p.inv || p.wg) { sparks(_tmp, 0x8fe8ff, 3, 0.5); continue; }
     n++; sparks(_tmp, p.fly ? 0xffd060 : 0xff6040, p.fly ? 6 : 3, 0.7);
     foeSee(p); const d = Math.min(35, per * (p.fly ? LZ.veh : 1)); // aviões e helicópteros levam o triplo
     netSend({ t: 'pvp', to: p.id, d: Math.round(d * 10) / 10, head: 0, aw: 0, y: r3(p.fly ? 0 : p.h * 0.5) });
@@ -8278,7 +8288,7 @@ function gunSplash(at, R, dmg, bot0, peer0, who) {
   for (const q of NET.peers.values()) {
     if (q === peer0 || q.st !== 'play' || q.hp <= 0 || mate(q) || !projTarget(q.id, _pt)) continue;
     const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05 * BODY; if (_pt.distanceTo(at) - hb > R || !blastPeer(at, q)) continue;
-    if (q.inv) continue; foeSee(q); netSend({ t: 'pvp', to: q.id, d: Math.round(Math.min(35, dmg * 10) * 10) / 10, k: 1, o: [r3(at.x), r3(at.y), r3(at.z)] }); hitm.className = ''; hitmT = 0.1; hitm.style.opacity = '1';
+    if (q.inv || q.wg) continue; foeSee(q); netSend({ t: 'pvp', to: q.id, d: Math.round(Math.min(35, dmg * 10) * 10) / 10, k: 1, o: [r3(at.x), r3(at.y), r3(at.z)] }); hitm.className = ''; hitmT = 0.1; hitm.style.opacity = '1';
   }
 }
 // avião muito danificado perde potência e manobrabilidade (até -15% abaixo de 40% de vida)
@@ -8732,7 +8742,7 @@ function projKill(p, at, hitWorld) {
     if (q.st !== 'play' || q.hp <= 0 || mate(q) || !projTarget(q.id, _pt)) continue;
     const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb : 0.05 * BODY, dd = Math.max(0, _pt.distanceTo(at) - hb * 0.6);
     if (dd > R || !blastPeer(at, q)) continue;
-    if (q.inv) { sparks(_pt, 0x8fe8ff, 6, 0.5); continue; }
+    if (q.inv || q.wg) { sparks(_pt, 0x8fe8ff, 6, 0.5); continue; }
     const d = Math.round(10 * p.dmg * (1 - 0.6 * dd / R)) / 10; any = true; foeSee(q);
     netSend({ t: 'pvp', to: q.id, d, k: 1, o: [r3(at.x), r3(at.y), r3(at.z)] }); // o: centro da explosão (o servidor confirma a cobertura a partir daqui)
   }
@@ -9086,7 +9096,7 @@ function dmgDirTick(dt) {
   }
 }
 function hurt(dmg, shake, src) {
-  if (state !== 'play' || P.inv > 0 || TRAIN.god) return; // proteção de spawn (e /god na arena de treino)
+  if (state !== 'play' || P.inv > 0 || P.wing || TRAIN.god) return; // proteção de spawn (e /god na arena de treino)
   if (isTrain() && src && src.pid === undefined) dmg = compArmor(dmg, false); // colete também contra os mobs
   if (CHIP.state === 'flying') { chipDamage(dmg, src); return; }
   if (src) P.lastHit = src;
@@ -10384,10 +10394,42 @@ function eqFromInv(v) { // inv.eq = { slot: nº do item } -> ids das skins
   const o = { k: SKINS.DEFAULT_KNIFE.id }; for (const slot of SKINS.SLOTS) o[SK_SHORT[slot] || slot] = id(slot);
   o.k = o.k || SKINS.DEFAULT_KNIFE.id; return o;
 }
+// asas, colete e capacete nas costas e no corpo dos bonecos (3.ª pessoa e os outros jogadores)
+const wingGeos = {}; for (const s of [1, -1]) { // asa em placa como a élitra do Minecraft, com a dobradiça no ombro (0, 0, 0)
+  const g = new Geo(), b = (x0, y0, x1, y1, z, c) => g.box(Math.min(s * x0, s * x1), y0, -z, Math.max(s * x0, s * x1), y1, z, c);
+  b(0, -0.014, 0.021, 0.001, 0.0012, 0xffffff); b(0, -0.034, 0.027, -0.014, 0.001, 0xf0f0f0); b(0.002, -0.05, 0.027, -0.034, 0.0009, 0xe4e4e4); b(0.006, -0.063, 0.023, -0.05, 0.0008, 0xd8d8d8); b(0.011, -0.073, 0.018, -0.063, 0.0007, 0xcccccc);
+  for (const x of [0.006, 0.0135, 0.021]) b(x - 0.0006, -0.052, x + 0.0006, 0, 0.0017, 0x9a9a9a); // nervuras
+  wingGeos[s] = g.build();
+}
+const vestGeo = (() => { const g = new Geo(), O1 = 0x3c4630, O2 = 0x2c3424;
+  g.box(-0.0166, 0.0605, 0.0100, 0.0166, 0.0945, 0.0136, O1).box(-0.0166, 0.0605, -0.0136, 0.0166, 0.0945, -0.0100, O1); // placas
+  for (const k of [-1, 1]) g.box(Math.min(k * 0.0138, k * 0.0166), 0.0605, -0.0136, Math.max(k * 0.0138, k * 0.0166), 0.082, 0.0136, O1).box(Math.min(k * 0.006, k * 0.011), 0.094, -0.0120, Math.max(k * 0.006, k * 0.011), 0.0985, 0.0120, O2); // lados e alças
+  for (const x of [-0.0135, -0.004, 0.0055]) g.box(x, 0.0625, 0.0136, x + 0.008, 0.0745, 0.0162, O2); // bolsas
+  return g.box(-0.0085, 0.083, 0.0136, 0.0085, 0.0885, 0.0142, 0x8a8f78).build(); })();
+const helmGeo = (() => { const C = 0x4a5638, D2 = 0x36402a; // capacete com aba e francalete
+  return new Geo().box(-0.0122, 0.1125, -0.0122, 0.0122, 0.1235, 0.0122, C).box(-0.0102, 0.1235, -0.0102, 0.0102, 0.1268, 0.0102, C).box(-0.0136, 0.1112, -0.0134, 0.0136, 0.1132, 0.0142, D2)
+    .box(-0.0124, 0.1, -0.0104, -0.0110, 0.1125, 0.002, D2).box(0.0110, 0.1, -0.0104, 0.0124, 0.1125, 0.002, D2).build(); })();
+function wingSkin(mesh, id) { // sk.wings: '' = sem asas
+  const k = mesh.kit; if (!k || !mesh.rig) return;
+  if (id && !k.wing) { k.wing = [1, -1].map((s) => { const w = new T.Mesh(wingGeos[s]); w.position.set(s * 0.002, 0.095, -0.0165); w.castShadow = true; rigKit(mesh).add(w); return w; }); k.wo = 0; }
+  if (k.wing) for (const w of k.wing) { w.material = skinMat(id, 40, true) || allyMat; w.visible = !!id; }
+  k.wid = id || '';
+}
+function gearKit(m, arm, open, dt, pitch) { // arm: 1 colete, 2 colete e capacete
+  const k = m.kit; if (!k || !m.rig) return;
+  if (arm && !k.vest) { k.vest = new T.Mesh(vestGeo, allyMat); rigKit(m).add(k.vest); k.helm = new T.Mesh(helmGeo, allyMat); k.helm.position.y = -m.rig.R.neck; m.rig.head.add(k.helm); k.vest.castShadow = k.helm.castShadow = true; }
+  if (k.vest) { k.vest.visible = arm > 0; k.helm.visible = arm > 1; }
+  k.wo = (k.wo || 0) + ((open ? 1 : 0) - (k.wo || 0)) * (1 - Math.exp(-dt * 10)); k.wp = pitch || 0;
+  if (k.wing) k.wing.forEach((w, i) => { const s = i ? -1 : 1, f = k.wo; w.visible = !!k.wid && !isComp(); w.rotation.set(0.12 - 0.02 * f, 0, s * (0.16 + f * (1.15 + Math.sin(elapsed * 5) * 0.05))); });
+}
+function wingPose(m, yaw) { // a voar: deitado no ar, na direção em que vai
+  const f = m.kit ? m.kit.wo || 0 : 0; if (f < 0.01) return; const a = f * (1.35 - m.kit.wp * 0.8), L = 0.06 * BODY * Math.sin(Math.min(1.57, a));
+  m.rotation.x += a; m.position.x += Math.sin(yaw) * L; m.position.z += Math.cos(yaw) * L; m.position.y += 0.05 * BODY * f;
+}
 function setKitSkins(mesh, sk) { // skins nas peças em 3.ª pessoa
   const k = mesh.kit; if (!k) return; sk = sk && typeof sk === 'object' ? sk : {};
   const kid = SKINS.get(sk.k) ? sk.k : SKINS.DEFAULT_KNIFE.id;
-  mesh.sk = sk; k.armW = ''; // a arma nova na mão volta a vestir a skin no próximo setKit
+  wingSkin(mesh, sk.wings); mesh.sk = sk; k.armW = ''; // a arma nova na mão volta a vestir a skin no próximo setKit
   k.gun.material = skinMat(SKINS.get(sk.laser) ? sk.laser : '', 40, false) || allyMat; // o boneco "de série" segura o laser
   k.awp.material = skinMat(SKINS.get(sk.a) ? sk.a : '', 40, false) || allyMat;
   k.sh.material = skinMat(SKINS.get(sk.s) ? sk.s : '', 30, false) || kitMats.shield;
@@ -10439,7 +10481,7 @@ function knifeAttack() {
   if (pr && pr.p) {
     if (!isFFA() || mate(pr.p)) return; // co-op e colegas do payload: sem fogo amigo
     const p = pr.p, back = (-Math.sin(P.yaw)) * (-Math.sin(p.yaw)) + (-Math.cos(P.yaw)) * (-Math.cos(p.yaw)) > 0.45; // pelas costas
-    if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); return; }
+    if (p.inv || p.wg) { sparks(_hit, 0x8fe8ff, 6, 0.5); return; }
     sparks(_hit, 0xff3030, back ? 18 : 10, 0.8); hitm.className = back ? 'head' : ''; hitmT = 0.15; hitm.style.opacity = '1';
     SFX.hitBot(); if (back) SFX.headshot();
     netSend({ t: 'pvp', to: p.id, d: back ? 100 : KNIFE.dmg, head: back ? 1 : 0, kn: 1, y: r3(_hit.y - p.pos.y) });
@@ -11073,7 +11115,7 @@ function swordAttack() {
   if (NET.on && isFFA()) for (const p of NET.peers.values()) {
     if (p.st !== 'play' || p.hp <= 0 || p.fly || mate(p) || !swordReach(p.pos.x, p.pos.y, p.h, p.pos.z, CFG.pr)) continue;
     _hit.set(p.pos.x, p.pos.y + p.h * 0.6, p.pos.z);
-    if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); continue; }
+    if (p.inv || p.wg) { sparks(_hit, 0x8fe8ff, 6, 0.5); continue; }
     const back = Math.sin(P.yaw) * Math.sin(p.yaw) + Math.cos(P.yaw) * Math.cos(p.yaw) > 0.45; // pelas costas: mata
     n++; sparks(_hit, 0xff3030, back ? 18 : 12, 0.9); if (back) SFX.headshot();
     netSend({ t: 'pvp', to: p.id, d: back ? 100 : W.dmg, head: back ? 1 : 0, sw: 1, y: r3(p.h * 0.6) });
@@ -11289,7 +11331,7 @@ function peerState(m) {
   if (st !== p.st) { if (st === 'dead') p.fall = 0; p.st = st; renderLobby(); }
   p.chute = !!m.ch; p.fly = nums(m.f, 6); p.ft = p.fly && m.f.length > 6 && FLEET[m.f[6] | 0] ? m.f[6] | 0 : -1; p.liv = p.fly && m.f.length > 9 ? Math.min(1, Math.max(0, m.f[9] | 0)) : 0; // pintura (Chipmunk azul raro)
   p.ahp = p.fly && m.f.length > 10 ? Math.max(0, Math.min(100, m.f[10] | 0)) : null; // vida da aeronave (dano visível)
-  const e7 = p.fly && m.f.length > 7 ? Math.max(0, +m.f[7] | 0) : 60; p.ab = e7 >= 1000; p.thr = Math.min(1, (e7 % 1000) / 100); p.gp = p.fly && m.f.length > 8 ? Math.max(0, Math.min(1, (+m.f[8] || 0) / 10)) : 1; p.inv = !!m.iv; p.fl = m.fl === 1; p.fp = Math.max(-1.55, Math.min(1.55, +m.fp || 0)); p.mu = !!m.mu; p.stance = p.fly ? 'stand' : STANCES[m.cr | 0] || 'stand'; p.h = CFG.ph * STANCE[p.stance].h; p.sd = !!m.sd; p.aw = !!m.aw; p.kn = !!m.kn;
+  const e7 = p.fly && m.f.length > 7 ? Math.max(0, +m.f[7] | 0) : 60; p.ab = e7 >= 1000; p.thr = Math.min(1, (e7 % 1000) / 100); p.gp = p.fly && m.f.length > 8 ? Math.max(0, Math.min(1, (+m.f[8] || 0) / 10)) : 1; p.inv = !!m.iv; p.wg = m.wg === 1; p.ar = m.ar | 0; p.fl = m.fl === 1; p.fp = Math.max(-1.55, Math.min(1.55, +m.fp || 0)); p.mu = !!m.mu; p.stance = p.fly ? 'stand' : STANCES[m.cr | 0] || 'stand'; p.h = CFG.ph * STANCE[p.stance].h; p.sd = !!m.sd; p.aw = !!m.aw; p.kn = !!m.kn;
 }
 function peerAudio() { // motores dos outros: os 3 mais perto, posicionados e com Doppler; passagem rasante = sopro
   if (!SFX.ctx || state === 'menu') return;
@@ -11334,7 +11376,8 @@ function updatePeers(dt) {
       m.rl = p.rl && p.st === 'play';
       setKit(m, CHAMP.ids.has(p.id), p.sd && p.st === 'play', p.aw && p.st === 'play', p.kn && p.st === 'play', p.wp);
       p.lie += ((p.stance === 'prone' && p.st === 'play' ? 1 : 0) - p.lie) * (1 - Math.exp(-dt * 12)); // deitado de barriga para baixo
-      m.rotation.set(p.lie * Math.PI / 2, p.yaw + Math.PI, 0, 'YXZ');
+      gearKit(m, p.ar, p.wg && p.st === 'play', dt, p.pit);
+      m.rotation.set(p.lie * Math.PI / 2, p.yaw + Math.PI, 0, 'YXZ'); wingPose(m, p.yaw);
       if (p.lie > 0.001) { m.position.x += Math.sin(p.yaw) * 0.05 * BODY * p.lie; m.position.z += Math.cos(p.yaw) * 0.05 * BODY * p.lie; m.position.y += 0.016 * BODY * p.lie; }
       if (p.st === 'dead') { if (!m.rig.rag) rigFall(m, Math.sin(p.yaw) + (Math.random() - 0.5) * 0.8, Math.cos(p.yaw) + (Math.random() - 0.5) * 0.8); } // cai de costas
       else if (m.rig.rag) rigReset(m);
@@ -11433,6 +11476,7 @@ function netTick(dt) {
     if (down) { s.x = r3(DC.body.x); s.y = r3(DC.body.y); s.z = r3(DC.body.z); s.yaw = r3(DC.yaw0); s.s = 2; }
     if (CHIP.state === 'flying' && state === 'play') { s.f = [chip.position.x, chip.position.y, chip.position.z, CHIP.yaw, CHIP.pitch, CHIP.roll].map(r3); s.f.push(CHIP.spec.i, Math.round(CHIP.thr * 20) * 5 + (CHIP.ab ? 1000 : 0), Math.round(CHIP.gp * 10), CHIP.liv | 0, Math.max(0, Math.round(100 * CHIP.hp / CHIP.maxHp))); } // tipo + motor (som e chama dos outros) + trem (0–10) + pintura + vida da aeronave (%)
     if (P.inv > 0 && state === 'play') s.iv = 1;
+    if (P.wing && state === 'play') s.wg = 1; // asas abertas (o servidor confirma que são tuas)
     if (P.rl > 0 && state === 'play') s.rl = 1; // os outros veem-te a recarregar
     if (lampOn()) { s.fl = 1; s.fp = r3(P.pitch); } // lanterna acesa e inclinação do facho: os outros veem-no
     if (P.stance !== 'stand' && state === 'play') s.cr = STANCES.indexOf(P.stance); // postura: 1 agachado, 2 deitado
@@ -11581,7 +11625,7 @@ function rayPeers(maxT) {
 function pvpHit(p, dist, mult, aw, fs, quiet, hs) { // hs: multiplicador na cabeça (2 por defeito; AK-47 e HK416: 3)
  // o dano é aplicado no PC do jogador atingido (fs: queda de dano da arma; quiet: bagos da caçadeira depois do 1.º)
   if (!isFFA() || mate(p)) return; // co-op e colegas do payload: zero fogo amigo
-  if (p.inv) { sparks(_hit, 0x8fe8ff, 6, 0.5); return; } // proteção de spawn
+  if (p.inv || p.wg) { sparks(_hit, 0x8fe8ff, 6, 0.5); return; } // proteção de spawn ou asas abertas
   foeSee(p); const fall = fallOf(dist, fs);
   const head = !p.fly && (p.stance === 'prone' ? (p.pos.x - _hit.x) * Math.sin(p.yaw) + (p.pos.z - _hit.z) * Math.cos(p.yaw) > 0.027 * BODY : _hit.y - p.pos.y > (p.stance === 'crouch' ? 0.041 : 0.078) * BODY);
   const d = aw ? 100 : Math.min(100, Math.round(100 * mult * fall * (head ? hs || 2 : 1)) / 10); // AWP: um tiro mata
@@ -12037,7 +12081,7 @@ function nukeCut(dt) { // corre em ksTick, depois do jogo: manda na câmara
 function nukeEnd() { // fim da cutscene: morrem os adversários de quem a lançou e o mapa fica destruído
   const by = NKC.by, was = NKC.on; NKC.on = false; NKG.visible = false;
   if (state === 'play' || state === 'dead' || state === 'spec') $('hud').classList.toggle('nobody', state !== 'play');
-  if (state === 'play' && ksFoe(by)) { FFA.dmgBy.set(by, elapsed); P.lastKn = 0; P.hp = 0; startDeathCam({ name: 'a BOMBA NUCLEAR de ' + ksName(by), pid: by, bi: -1 }); }
+  if (state === 'play' && ksFoe(by) && !P.wing) { FFA.dmgBy.set(by, elapsed); P.lastKn = 0; P.hp = 0; startDeathCam({ name: 'a BOMBA NUCLEAR de ' + ksName(by), pid: by, bi: -1 }); }
   if (isAuth() && botsOn()) ksBots(new T.Vector3(W / 2, 0, D / 2), 1e9, 999, by);
   nukedSet(true, was);
 }
@@ -12247,11 +12291,11 @@ const DMB_F = [];
 function dmbFoes(p) { // quem este bot pode atacar: tu (anfitrião), os outros jogadores a pé e os outros bots (menos os da equipa dele)
   const tm = isTeam() ? p.tm : -9;
   DMB_F.length = 0;
-  if (state === 'play' && P.hp > 0 && (NET.tm | 0) !== tm && CHIP.state !== 'flying') DMB_F.push({ id: NET.id, pos: P.pos, h: P.h, inv: P.inv > 0, me: true });
+  if (state === 'play' && P.hp > 0 && (NET.tm | 0) !== tm && CHIP.state !== 'flying') DMB_F.push({ id: NET.id, pos: P.pos, h: P.h, inv: P.inv > 0 || P.wing, me: true });
   for (const q of NET.peers.values()) {
     if (q === p || q.tm === tm) continue;
     if (q.bot) { if (q.ai && !q.ai.dead) DMB_F.push({ id: q.id, pos: q.ai.pos, h: q.ai.h, inv: q.ai.inv > 0, q }); }
-    else if (q.st === 'play' && q.hp > 0 && !q.fly) DMB_F.push({ id: q.id, pos: q.pos, h: q.h, inv: !!q.inv, q });
+    else if (q.st === 'play' && q.hp > 0 && !q.fly) DMB_F.push({ id: q.id, pos: q.pos, h: q.h, inv: !!q.inv || q.wg, q });
   }
   return DMB_F;
 }
@@ -12906,7 +12950,7 @@ function netOn(m) {
 }
 function pvpIn(m) { // levaste um tiro de outro jogador (ou de um bot do deathmatch)
   const p = NET.peers.get(m.from | 0); let d = Math.min(m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 37, +m.d || 0); // balas: até 37 no corpo (AK-47: 36), na cabeça até 100 // AWP, facada nas costas e espada: até 100; k: míssil/rocket (explosão)
-  if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || !isFFA() || mate(p)) return;
+  if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || P.wing || !isFFA() || mate(p)) return;
   if (shieldBlocks(p.pos.x - P.pos.x, p.pos.z - P.pos.z)) { blockFX(_tmp.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z), m.aw ? 1.5 : m.kn ? 0.3 : m.sw ? 0.6 : 0.1 + d * 0.012); return; } // AWP no escudo = guard break
   d = compArmor(d, m.head, m.kn || m.aw); // competitivo: colete e capacete
   P.lastKn = m.kn ? p.id : 0; // gun race: morrer à facada custa um nível
@@ -13233,7 +13277,7 @@ function rankBox(rp) {
 }
 // ---------------- ARSENAL: inventário, abrir caixas e propostas de troca ----------------
 const ARSU = { tab: 'inv', filt: 'all', other: null, give: new Set(), get: new Set(), reel: null, seenTrades: new Set() };
-const SLOT_PT = { uniform: 'Uniforme', gun: 'USP', glock: 'Glock', c96: 'C96', evo: 'Evo 3', ak47: 'AK-47', hk416: 'HK416', nova: 'Supernova', g36: 'G36', hkg3: 'G3', laser: 'Laser', awp: 'AWP', sword: 'Espada', shield: 'Escudo', knife: 'Faca' };
+const SLOT_PT = { uniform: 'Uniforme', gun: 'USP', glock: 'Glock', c96: 'C96', evo: 'Evo 3', ak47: 'AK-47', hk416: 'HK416', nova: 'Supernova', g36: 'G36', hkg3: 'G3', laser: 'Laser', awp: 'AWP', sword: 'Espada', shield: 'Escudo', knife: 'Faca', wings: 'Asas' };
 const slotGeo = (w) => (w === 'gun' ? WPN.usp.geo : w === 'laser' ? gunGeo : w === 'awp' ? awpGeo : w === 'sword' ? swordGeo : w === 'shield' ? shieldVM.children[0].geometry : WPN[w] && WPN[w].geo);
 const cleanSk = (o) => { // skins que outro jogador diz ter: só ids que existem e do espaço certo
   o = o && typeof o === 'object' ? o : {}; const r = {};
@@ -13247,7 +13291,8 @@ function itemThumb(id, cv, slot) { // fotografia 3D da peça com a skin (img-src
   if (THUMBS.has(key)) { cv.getContext('2d').putImageData(THUMBS.get(key), 0, 0); return; }
   const s = SKINS.get(id) || (slot && { id: '', w: slot }); if (!s) return;
   let obj;
-  if (s.w === 'knife') { obj = makeKnife(s.id); obj.rotation.set(0, Math.PI / 2, 0); }
+  if (s.w === 'wings') { obj = new T.Group(); for (const k of [1, -1]) { const w = new T.Mesh(wingGeos[k], skinMat(s.id, 40, true) || allyMat); w.position.x = k * 0.003; w.rotation.z = k * 0.95; obj.add(w); } }
+  else if (s.w === 'knife') { obj = makeKnife(s.id); obj.rotation.set(0, Math.PI / 2, 0); }
   else {
     const geo = slotGeo(s.w) || gunGeo;
     obj = new T.Mesh(geo, skinMat(s.id, s.w === 'shield' ? 12 : 16, false) || (s.w === 'shield' ? shieldMat0 : s.w === 'sword' ? swordMat : gunMat));
@@ -13325,7 +13370,7 @@ function renderInv(B, I) {
   for (const slot of SKINS.SLOTS) {
     const u = I.eq[slot], it = I.items.find((i) => i[0] === u), id = it ? it[1] : slot === 'knife' ? SKINS.DEFAULT_KNIFE.id : null;
     let d;
-    if (id) d = itemCard(id); else { d = el('div', 'icard'); const cv = el('canvas'); cv.width = 210; cv.height = 140; d.append(cv, el('b', '', SLOT_PT[slot] + ' de série'), el('span', 'rr', 'sem skin')); itemThumb('', cv, slot); }
+    if (id) d = itemCard(id); else { d = el('div', 'icard'); const cv = el('canvas'); cv.width = 210; cv.height = 140; d.append(cv, el('b', '', slot === 'wings' ? 'Sem asas' : SLOT_PT[slot] + ' de série'), el('span', 'rr', slot === 'wings' ? 'saem nas caixas (Lendárias)' : 'sem skin')); if (slot !== 'wings') itemThumb('', cv, slot); }
     if (slot === 'knife' && !it) d.appendChild(el('small', '', 'tecla 3 para a faca; clique para atacar'));
     row.appendChild(d);
   }
@@ -14165,7 +14210,7 @@ function trainBoss(k) {
 }
 function trainSkin(id) { // experimentar uma skin: só neste ecrã, a conta fica como está
   const s = SKINS.get(id); if (!s) return;
-  if (s.w === 'uniform') wear(meBody, s.uni); else { ARS.eq = { ...ARS.eq, [SK_SHORT[s.w] || s.w]: s.id }; applyMySkins(); if (s.w !== 'shield') trainGun(s.w === 'gun' ? 'usp' : s.w); }
+  if (s.w === 'uniform') wear(meBody, s.uni); else { ARS.eq = { ...ARS.eq, [SK_SHORT[s.w] || s.w]: s.id }; applyMySkins(); if (s.w === 'wings') { P.wf = SKINS.WING.max; conLog(IS_TOUCH_ACTIVE ? 'Asas: toca em SALTO outra vez no ar.' : 'Asas: salta e carrega outra vez em Espaço no ar.', '#9fd2ff'); } else if (s.w !== 'shield') trainGun(s.w === 'gun' ? 'usp' : s.w); }
   conLog('A experimentar: ' + s.name, '#8fe08a');
 }
 function trainGun(w) {
@@ -14856,7 +14901,7 @@ canvas.addEventListener('touchend', muTouchEnd); canvas.addEventListener('touchc
 const clock = new T.Clock();
 function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   updateChip(dt);
-  if (P.inPlane && CHIP.state === 'flying') { input.jump = false; chipFly(dt); } else { P.inPlane = false; walk(dt); }
+  if (P.inPlane && CHIP.state === 'flying') { P.wing = false; input.jump = input.wing = false; chipFly(dt); } else { P.inPlane = false; walk(dt); }
   updateHeat(dt); foeTick(dt); dnaTick(dt);
   // mira vermelha quando aponta a um bot
   aimRay(); const ab = rayBots(rayWorld(O, Dv, 10), false).bot;
@@ -14865,16 +14910,82 @@ function localUpdate(dt) { // o teu boneco (ou o teu Chipmunk)
   crossEl.style.setProperty('--g', (3 + Math.tan(P.spread) / Math.tan(camera.fov * Math.PI / 360) * innerHeight / 2).toFixed(1) + 'px');
   if (P.inv > 0) P.inv -= dt;
   invEl.hidden = !(P.inv > 0);
-  staBar.style.width = (P.sta * 100).toFixed(0) + '%'; staEl.className = P.staLock ? 'lock' : P.sta >= 1 ? 'full' : '';
+  wingHud(); staBar.style.width = (P.sta * 100).toFixed(0) + '%'; staEl.className = P.staLock ? 'lock' : P.sta >= 1 ? 'full' : '';
   lockHint.hidden = locked || IS_TOUCH_ACTIVE || PAD.on || elapsed - P.t0 > 8;
   const kt = KH.off || IS_TOUCH_ACTIVE ? '' : PAD.on ? padHelp() : P.inPlane
     ? (CHIP.spec.heli ? K('KeyW') + '/' + K('KeyS') + ' frente/trás · ' + K('KeyA') + '/' + K('KeyD') + ' lados\n' + K('Space') + '/' + K('KeyC') + ' ou rato: subir/descer\nRato vira · paras = pairas\n' : K('KeyW') + '/' + K('KeyS') + ' motor · ' + K('KeyA') + '/' + K('KeyD') + ' leme' + (CHIP.spec.fm.ab ? '\n' + K('ShiftLeft') + ' pós-combustão' : '') + '\n' + K('KeyS') + ' no mínimo: travões/aerofreio\nRato ou ' + K('Space') + '/' + K('KeyC') + ': subir/descer\n')
       + (CHIP.spec.retract ? K('KeyR') + ' trem (recolhido = mais rápido)\n' : '') + 'Clique ' + CHIP.spec.gun.txt + ' (aquece)' + (CHIP.spec.sec ? '\nBtn dir./' + K('KeyE') + ' ' + (CHIP.spec.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : '') + (CHIP.spec.abil ? '\n' + K('KeyQ') + ' ' + ABIL[CHIP.spec.abil].txt.toLowerCase() : '') + (CHIP.spec.bomb ? '\n' + K('KeyB') + ' bomba (círculo = onde cai)' : '') + '\n' + (isAir() ? 'Sem ejeção no dogfight' : K('KeyF') + ' sair (no ar: paraquedas)') + '\n' + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda'
-    : kbMove() + ' mover · ' + K('Space') + ' saltar\n' + K('ShiftLeft') + ' correr\n' + K('KeyC') + ' agachar › deitar › de pé\n' + (P.knife ? 'Clique: facada (nas costas mata) · ' + K('Digit1') + ' arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · ' + K('KeyR') + ' recarregar\n' + K('Digit3') + ' corpo a corpo\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + K('Digit3') + ' corpo a corpo\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? K('KeyQ') + ' ou clique na roda: escudo\n' : '') + (isGun() ? 'Roda do rato: trocar de arma' : K('Digit1') + '/' + K('Digit2') + '/' + K('Digit3') + ' ou roda: pesada, leve, corpo a corpo\n' + K('AltLeft') + ' (segurar): roda de armas') + (pickOn() ? ' · ' + K('KeyB') + (compOn() ? ' comprar\n' + K('KeyG') + ' granada · ' + K('Digit4') + ' escolhe' : ' armas') : '') + (ksOn() ? '\n' + K('Digit5') + '-' + K('Digit8') + ' killstreaks' : '') + '\n' + K('KeyF') + ' lanterna | ' + K('KeyN') + ' visão noturna\n' + (isComp() ? '' : K('KeyF') + ' avião (perto dele)\n') + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda';
+    : kbMove() + ' mover · ' + K('Space') + ' saltar\n' + K('ShiftLeft') + ' correr\n' + K('KeyC') + ' agachar › deitar › de pé\n' + (P.knife ? 'Clique: facada (nas costas mata) · ' + K('Digit1') + ' arma\n' : (WPN[P.wpn].mag && !P.awp ? 'Clique disparar · ' + K('KeyR') + ' recarregar\n' + K('Digit3') + ' corpo a corpo\n' : (P.wpn === 'laser' && !P.awp ? 'Segura o clique: carrega · larga: feixe\n' : 'Clique disparar\n') + K('Digit3') + ' corpo a corpo\n')) + ((P.awp || zoomW()) && !P.knife ? 'Botão direito: mira\n' : '') + (raidOn() ? K('KeyQ') + ' ou clique na roda: escudo\n' : '') + (isGun() ? 'Roda do rato: trocar de arma' : K('Digit1') + '/' + K('Digit2') + '/' + K('Digit3') + ' ou roda: pesada, leve, corpo a corpo\n' + K('AltLeft') + ' (segurar): roda de armas') + (pickOn() ? ' · ' + K('KeyB') + (compOn() ? ' comprar\n' + K('KeyG') + ' granada · ' + K('Digit4') + ' escolhe' : ' armas') : '') + (ksOn() ? '\n' + K('Digit5') + '-' + K('Digit8') + ' killstreaks' : '') + '\n' + K('KeyF') + ' lanterna | ' + K('KeyN') + ' visão noturna\n' + (isComp() ? '' : K('KeyV') + ' 1.ª/3.ª pessoa' + (ARS.eq.wings && !isAir() ? ' · ' + K('Space') + ' no ar: asas' : '') + '\n') + (isComp() ? '' : K('KeyF') + ' avião (perto dele)\n') + K('Tab') + ' quadro · ' + K('KeyM') + ' micro · ESC pausa\n' + K('KeyH') + ' esconder ajuda';
   if (kt !== KH.txt) { KH.txt = kt; keysEl.textContent = kt; keysEl.hidden = !kt; }
 }
 const keysEl = $('keysHud'), btnExit = $('btnExit');
 // sozinho: o mundo só corre enquanto jogas (ou na câmara da morte); online corre sempre
+// ================= VISTA EM 3.ª PESSOA =================
+// O jogo continua a correr nos olhos (tiros, som, alvos): só no momento de desenhar é que a câmara recua para trás do ombro. A mira anda
+// no ecrã até ao ponto onde o tiro vai bater. No competitivo não há (ver por cima das esquinas era vantagem); a voar de asas é sempre assim.
+const TPS = { on: false, k: 0, shown: false, p: new T.Vector3(), q: new T.Quaternion(), back: 0.3, up: 0.045, side: 0.055, w: 0, d: 0, mx: 0, my: 0 }, _tpR = new T.Vector3(), _tpH = new T.Vector3();
+try { TPS.on = localStorage.getItem('dr_vista3') === '1'; } catch (e) { /* ignora */ }
+function tpsToggle() {
+  if (isComp()) { addFeed('👤 no competitivo só há 1.ª pessoa'); return; }
+  TPS.on = !TPS.on; try { localStorage.setItem('dr_vista3', TPS.on ? '1' : '0'); } catch (e) { /* ignora */ }
+  addFeed(TPS.on ? '👤 vista em 3.ª pessoa' : '👤 vista em 1.ª pessoa');
+}
+addEventListener('keydown', (e) => { if (e.code === 'KeyV' && !e.repeat && state === 'play' && !P.inPlane && !MENU.open && !kbTyping(e.target)) tpsToggle(); });
+$('btnMCam').addEventListener('click', () => { if (state === 'play' && !P.inPlane) tpsToggle(); });
+function tpsCam(dt) { // true: a câmara foi posta atrás do boneco (tpsEnd repõe-na)
+  const live = state === 'play' && !P.inPlane && !KSM.on && !NKC.on && !KC.on, want = live && !P.scope && (P.wing || (TPS.on && !isComp()));
+  TPS.k = live ? clamp(TPS.k + (want ? dt : -dt) / 0.18, 0, 1) : 0;
+  const on = TPS.k > 0.02;
+  if (!on) {
+    if (TPS.shown) { TPS.shown = false; crossEl.style.translate = hitm.style.translate = ''; if (state !== 'dead' && state !== 'spec') meBody.visible = false; }
+    return false;
+  }
+  TPS.shown = true;
+  const c = camera, e = TPS.k * TPS.k * (3 - 2 * TPS.k); TPS.p.copy(c.position); TPS.q.copy(c.quaternion);
+  aimRay(); const hit = Math.max(0.15, rayBots(rayWorld(O, Dv, 10), false).t || 10); _tpH.copy(_o).addScaledVector(_d, Math.min(hit, 10)); // onde o tiro bate
+  // recua até à parede mais próxima, com folga para o plano de corte
+  TPS.w += ((P.wing ? 1 : 0) - TPS.w) * Math.min(1, dt * 6); _tpR.set(TPS.side * (1 - TPS.w), TPS.up + 0.075 * TPS.w, TPS.back + 0.08 * TPS.w).applyQuaternion(c.quaternion); const L = _tpR.length();
+  O[0] = TPS.p.x; O[1] = TPS.p.y; O[2] = TPS.p.z; Dv[0] = _tpR.x / L; Dv[1] = _tpR.y / L; Dv[2] = _tpR.z / L;
+  const free = Math.max(0, Math.min(L, rayWorld(O, Dv, L + 0.03) - 0.025)); TPS.d = free < TPS.d ? free : TPS.d + (free - TPS.d) * Math.min(1, dt * 8); // encolhe logo, afasta-se devagar
+  c.position.addScaledVector(_tpR, TPS.d * e / L); c.position.y = clamp(c.position.y, 0.012, H - 0.012); c.updateMatrixWorld();
+  _tpH.project(c); const k = Math.min(1, dt * 25), mx = clamp(_tpH.x, -0.6, 0.6) * innerWidth / 2, my = clamp(-_tpH.y, -0.6, 0.6) * innerHeight / 2; TPS.mx += (mx - TPS.mx) * k; TPS.my += (my - TPS.my) * k;
+  crossEl.style.translate = hitm.style.translate = TPS.mx.toFixed(1) + 'px ' + TPS.my.toFixed(1) + 'px';
+  // o teu boneco, com as mesmas poses que os outros veem
+  const m = meBody; m.visible = TPS.d * e > 0.09 /* encostado à parede: volta a arma na mão */ && !(P.inv > 0 && Math.sin(elapsed * 30) < 0);
+  P.lie = (P.lie || 0) + ((P.stance === 'prone' ? 1 : 0) - (P.lie || 0)) * (1 - Math.exp(-dt * 12));
+  if (m.rig.rag) rigReset(m); m.rl = P.rl > 0; m.position.copy(P.pos); m.rotation.set(P.lie * Math.PI / 2, P.yaw + Math.PI, 0, 'YXZ');
+  if (P.lie > 0.001) { m.position.x += Math.sin(P.yaw) * 0.05 * BODY * P.lie; m.position.z += Math.cos(P.yaw) * 0.05 * BODY * P.lie; m.position.y += 0.016 * BODY * P.lie; }
+  gearKit(m, isComp() || isTrain() ? COMP.arm : 0, P.wing, dt, P.pitch); wingPose(m, P.yaw);
+  rigAnim(m, dt, P.pos.x, P.pos.y, P.pos.z, P.yaw + Math.PI, { crouch: P.stance === 'crouch' ? 1 : 0, armed: true, ground: P.ground, pitch: P.pitch });
+  return true;
+}
+function tpsEnd() { camera.position.copy(TPS.p); camera.quaternion.copy(TPS.q); camera.updateMatrixWorld(); }
+// ================= ASAS (Lendárias) =================
+// Salta e carrega outra vez no ar para abrir. Voas para onde olhas: a descer ganhas velocidade, a subir perdes. A voar não levas dano, mas
+// também não disparas: o clique, o chão ou o depósito vazio fecham-nas. O servidor confirma que são tuas e conta o mesmo depósito.
+const wingTxt = $('wingTxt'), wingBar = wingTxt.querySelector('b'), wingLbl = wingTxt.querySelector('span'); P.wing = false; P.wf = SKINS.WING.max; P.wsp = 0; let airT = 0;
+const wingOk = () => !!ARS.eq.wings && !isComp() && !isAir() && state === 'play' && !P.inPlane && !P.chute && !P.afk && !KSM.on && !NKC.on && !(P.web > 0);
+function wingOpen() {
+  if (P.wf < SKINS.WING.min) { addFeed('asas a recuperar: ' + Math.ceil((SKINS.WING.min - P.wf) / SKINS.WING.refill) + ' s'); return; }
+  P.wing = true; P.wsp = Math.max(1.15, Math.hypot(P.vel.x, P.vel.z) * 1.3); P.vel.y = Math.max(P.vel.y, 0.9); P.shield = false; P.bq = 0; P.rl = 0; input.crouch = P.prone = false; NET.stT = 0;
+  if (P.scope) setScope(0); SFX.noise(0.25, 0.25, 900); SFX.tone('triangle', 320, 620, 0.18, 0.05);
+}
+function wingClose() { if (!P.wing) return; P.wing = false; NET.stT = 0; SFX.noise(0.12, 0.15, 600); }
+function wingTick(dt) {
+  airT = P.ground ? 0 : airT + dt;
+  if (P.wing && (!wingOk() || P.shield)) wingClose();
+  if (input.wing) { if (P.wing) wingClose(); else if (!P.ground && airT > 0.06 && wingOk()) wingOpen(); }
+  if (P.wing) {
+    P.wf -= dt; if (P.wf <= 0) { P.wf = 0; wingClose(); addFeed('asas sem força: recuperam em ' + Math.round(SKINS.WING.max / SKINS.WING.refill) + ' s'); }
+    const cp = Math.cos(P.pitch), dx = -Math.sin(P.yaw) * cp, dy = Math.sin(P.pitch), dz = -Math.cos(P.yaw) * cp, k = 1 - Math.exp(-dt * 7);
+    P.wsp = clamp(P.wsp + (-dy * 1.7 - (P.wsp - 1.25) * 0.5) * dt, 0.55, 2.4);
+    P.vel.x += (dx * P.wsp - P.vel.x) * k; P.vel.z += (dz * P.wsp - P.vel.z) * k; P.vel.y += (dy * P.wsp - 0.08 - Math.max(0, 0.8 - P.wsp) * 1.6 - P.vel.y) * k; // devagar de mais: afunda
+  } else P.wf = Math.min(SKINS.WING.max, P.wf + dt * SKINS.WING.refill);
+}
+function wingHud() {
+  const on = !!ARS.eq.wings && state === 'play' && !P.inPlane && !isComp() && !isAir() && (P.wing || P.wf < SKINS.WING.max - 0.05); uiHide(wingTxt, !on); if (!on) return;
+  uiTxt(wingLbl, P.wing ? 'ASAS · SEM DANO' : 'ASAS A RECUPERAR'); uiCss(wingBar, 'width', (100 * P.wf / SKINS.WING.max).toFixed(0) + '%'); uiCls(wingTxt, P.wf < SKINS.WING.min ? 'low' : '');
+}
 function worldRunning() { return NET.on || state === 'play' || state === 'dead'; }
 function worldUpdate(dt) {
   elapsed += dt; SKTIME.value = elapsed % 1000;
@@ -14943,12 +15054,14 @@ function walk(dt) {
   // peso: a velocidade chega à pretendida com aceleração (arranque e travagem curtos no chão, pouco controlo no ar)
   const kA = 1 - Math.exp(-dt * (P.chute ? 4 : !P.ground ? 3.5 : il > 0.1 ? 11 : 14));
   P.vel.x += (wx - P.vel.x) * kA; P.vel.z += (wz - P.vel.z) * kA;
+  wingTick(dt);
   if (input.jump && P.ground) { P.vel.y = CFG.jumpV; P.ground = false; SFX.jump(); DNA.jumps++; }
-  input.jump = false;
-  P.vel.y = Math.max(-6, P.vel.y - CFG.gravity * dt);
+  input.jump = input.wing = false;
+  if (!P.wing) P.vel.y = Math.max(-6, P.vel.y - CFG.gravity * dt);
   if (P.chute && P.chuteT > 0.25) P.vel.y = Math.max(P.vel.y, -0.33);
   const air0 = !P.ground, vy0 = P.vel.y;
-  moveBody(P, dt);
+  const wv0 = P.wing ? P.vel.length() : 0;
+  moveBody(P, dt); if (P.wing) { if (P.ground) wingClose(); else if (P.vel.length() < wv0 * 0.8) P.wsp = Math.max(0.6, P.wsp * 0.6); } // bateu numa parede: perde velocidade
   if (air0 && P.ground && vy0 < -1) { P.ldv += vy0 * 0.06; SFX.step(Math.min(2, -vy0 / 3)); } // aterragem: as pernas amortecem
   edgeLook(dt);
   P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch));
@@ -14976,7 +15089,7 @@ function walk(dt) {
   P.spk += ((P.sprint && P.fireCd < -0.15 ? 1 : 0) - P.spk) * Math.min(1, dt * 9);
   camera.updateMatrixWorld();
   // disparo
-  P.fireCd -= dt;
+  P.fireCd -= dt; if (P.wing && input.fire) { wingClose(); P.fireCd = Math.max(P.fireCd, 0.25); } // disparar fecha as asas (e acaba a proteção)
   if (P.bq > 0) { if (P.fireCd <= 0) armBurst(); } // rajada a meio (G36)
   else if (input.fire && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on && !NKC.on) playerFire();
 }
@@ -15038,7 +15151,7 @@ function updateFX(dt) {
   shieldVM.visible = P.swap > 0.03 && !CHAMP.me; medVM.visible = P.swap > 0.03 && CHAMP.me;
   shieldVM.position.set(shieldBase.x + bx, shieldBase.y + by - (1 - P.swap) * 0.16, shieldBase.z);
   medVM.position.copy(shieldVM.position);
-  if (!KC.pov) setKit(meBody, CHAMP.me, false, P.awp, P.knife, P.wpn); // na killcam o P é do assassino: o teu boneco fica como caiu
+  if (!KC.pov) setKit(meBody, CHAMP.me, P.shield && state === 'play', P.awp, P.knife, P.wpn); // na killcam o P é do assassino: o teu boneco fica como caiu
   updateSkulls(dt);
   shieldTxt.hidden = !((P.shield || P.gb > 0) && state === 'play');
   shieldTxt.textContent = P.gb > 0 && !P.shield ? 'DEFESA QUEBRADA!' : P.swap < 1 ? 'A ERGUER…' : 'ESCUDO ERGUIDO';
@@ -15151,10 +15264,12 @@ function frame() {
   const nearT = CHIP.state === 'flying' ? 0.012 : 0.004; // em voo a câmara nunca está a menos de 4 cm de nada: near maior = 3x mais precisão de profundidade ao longe
   if (camera.near !== nearT) { camera.near = nearT; camera.updateProjectionMatrix(); }
   kcRec(); // killcam: grava o que este ecrã mostra (só a jogar, em modos de jogadores)
+  const tp = tpsCam(dt);
   renderer.setRenderTarget(rt);
   renderer.clear();
   renderer.render(state === 'museum' ? MU.scene : scene, camera);
-  if ((state === 'play' || KC.pov) && CHIP.state !== 'flying' && !KSM.on && !NKC.on) { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
+  if (tp) tpsEnd();
+  if ((!tp || TPS.d < 0.09) && (state === 'play' || KC.pov) && CHIP.state !== 'flying' && !KSM.on && !NKC.on) { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);
 }

@@ -778,6 +778,7 @@ function onMsg(c, txt) {
       c.fly = s === 1 && !!m.f; const cr = s === 1 && !c.fly && (m.cr === 1 || m.cr === 2) ? m.cr : 0;
       if (cr !== c.cr) { c.cr0 = c.cr; c.cr = cr; c.crAt = Date.now(); }
       if (s === 1) SOL.seen(c, m, STANCE_H[cr], c.fly && Array.isArray(m.f) ? m.f : null); else c.trail = null; // morto ou no menu: o rasto recomeça onde renascer
+      wingSt(r, c, m, s); if (r.mode === 'comp' && s === 1 && c.arm) m.ar = c.arm; else delete m.ar; // asas abertas e colete comprado: o servidor confirma
       if (m.aw && !c.awp && r.mode !== 'gun') delete m.aw; // AWP na mão: só quem a apanhou
       if (s === 1 && !c.fly && !r.over && !r.wait && !r.wonRound && !isTrain(r)) BP.sample(c, m); else BP.pause(c);
       if (m.sf != null) { if (!pvp(r) || !r.over) { c.sf = Math.max(0, m.sf | 0); c.sh = Math.min(c.sf, Math.max(0, m.sh | 0)); } delete m.sf; delete m.sh; }
@@ -874,6 +875,7 @@ function onMsg(c, txt) {
       if (t && !m.k && !t.fly && !hitOk(t, m.y, m.kn ? 0.02 : 0.002)) break; // tiro/facada por cima de quem está agachado ou deitado
       if (t && t !== c && pvp(r) && !covOk(r, c, t, m.k ? m.o || 0 : null)) break; // o alvo está tapado por uma parede ou um móvel
       if (m.aw && !c.awp && r.mode !== 'gun') break; // AWP: só quem a apanhou na caixa (no gun race vem com o nível)
+      if (flying(c) || flying(t)) break; // de asas abertas não se leva dano, e também não se dá
       if (t && teams(r) && t.tm === c.tm) break; // payload e deathmatch: sem fogo amigo
       if (t && t !== c && pvp(r) && !r.over && !r.wait && d > 0 && !m.k && !m.kn && !m.sw && !c.fly && !isTrain(r)) BP.hit(c, t, m.head === 1 || m.head === true);
       if (r.mode === 'comp' && !r.wait && (!r.cp || r.cp.ph !== 'live' || !c.cAlive)) break; // (no aquecimento luta-se à vontade) // competitivo: só se luta com a ronda a decorrer
@@ -883,8 +885,17 @@ function onMsg(c, txt) {
     }
   }
 }
+// ASAS (Lendárias, só das caixas): a voar não se leva dano. Só conta para quem as tem equipadas e enquanto houver depósito, medido aqui
+const WG_MAX = SK.WING.max + 0.6; // folga para a rede
+const flying = (c) => !!c && c.wg && Date.now() - c.wgAt < 800; // sem notícias há mais de 0,8 s: já não conta
+function wingSt(r, c, m, s) {
+  const now = Date.now(), dt = Math.min(2, Math.max(0, now - (c.wgT || now)) / 1000); c.wgT = now; if (c.wf == null) c.wf = WG_MAX;
+  c.wf = Math.max(0, Math.min(WG_MAX, c.wf + (c.wg ? -dt : dt * SK.WING.refill * 1.05)));
+  const ok = m.wg === 1 && s === 1 && !c.fly && r.mode !== 'comp' && r.mode !== 'air' && (isTrain(r) || (c.sk && c.sk.wings)) && c.wf > (c.wg ? 0 : SK.WING.min * 0.8);
+  if (ok) { c.wg = true; c.wgAt = now; } else { c.wg = false; delete m.wg; }
+}
 function died(r, c, m) { // c (jogador ou bot do deathmatch) foi abatido por m.kp (jogador ou bot)
-  const tr = isTrain(r); c.awp = false; if (!tr) c.deaths++;
+  const tr = isTrain(r); c.awp = false; c.wg = false; c.wf = WG_MAX; if (!tr) c.deaths++;
   const k = who(r, m.kp); if (k && k !== c && !tr) k.kills++;
   c.kcBy = k && k !== c && !k.bot ? k.id : 0; c.kcAt = Date.now(); // killcam: só quem te matou te pode mandar o clip, e só agora
   if (r.mode === 'comp') compDied(r, c, k, m);

@@ -8,7 +8,7 @@ const MOBS = ['robo', 'infetado', 'soldado', 'demonio', 'anjo', 'feiticeiro', 'i
 const BOSSES = ['exterminador', 'asco', 'general', 'senhor_do_inferno', 'arcanjo', 'arquimago', 'aranha_rainha', 'errante_escravo', 'ronin', 'lamina_escarlate', 'capita_mare_negra', 'soberano_estelar', 'dama_do_veu', 'anciao_da_floresta', 'senhora_das_folhas', 'chefe_rompe_ossos', 'rei_da_forja', '', 'berts'];
 const GUNS = ['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'laser', 'evo', 'usp', 'glock', 'c96', 'cz', 'awp', 'espada', 'faca'];
 const GEAR = { colete: 'kev', capacete: 'kevh', he: 'he', flash: 'fl', fumo: 'sm' };
-const PLANES = ['f16', 'chipmunk', 'tb30', 'koala', 'merlin', 'c295', 'p3', 'kc390', 'c130', 'a10']; // pela ordem de FLEET; "asas" = o F-16
+const PLANES = ['f16', 'chipmunk', 'tb30', 'koala', 'merlin', 'c295', 'p3', 'kc390', 'c130', 'a10']; // pela ordem de FLEET
 const TEAMS = { alunos: 0, aliado: 0, comando: 1, inimigo: 1 };
 const MAX_BOTS = 9, MAX_MOBS = 15;
 const HELP = ['/spawn mob <tipo> [1-15] · /spawn bot <nome> [inimigo|aliado]', '/give <arma, colete, capacete, he, flash, fumo, asas, avião ou skin>', '/clear limpa tudo · /god · /heal · /ammo'];
@@ -35,8 +35,8 @@ function parse(line, bots) {
   if (cmd === 'give') {
     if (GUNS.includes(x)) return { do: 'gun', it: x === 'espada' ? 'sword' : x === 'faca' ? 'knife' : x };
     if (Object.hasOwn(GEAR, x)) return { do: 'gear', it: GEAR[x] };
-    if (x === 'asas' || PLANES.includes(x)) return { do: 'plane', ct: x === 'asas' ? 0 : PLANES.indexOf(x) };
-    const s = x && SK.get(x); return s ? { do: 'skin', s: s.id } : { err: 'Item desconhecido. Carrega em Tab para ver a lista.' };
+    if (PLANES.includes(x)) return { do: 'plane', ct: PLANES.indexOf(x) };
+    const s = x && SK.get(x === 'asas' ? 'x_fap' : x); return s ? { do: 'skin', s: s.id } : { err: 'Item desconhecido. Carrega em Tab para ver a lista.' };
   }
   return { err: 'Comando desconhecido. Escreve /help.' };
 }
