@@ -411,7 +411,7 @@ function createRoom(c, mode, mins, name, max, map, size, nb, vn) {
 }
 const roomOf = (from) => { const o = from && [...clients.values()].find((x) => x.ready && x.room && x.acct === PF.keyOf(from)); return o && o.room; };
 function startFfa(r) {
-  r.endAt = Date.now() + r.dur; r.over = false; r.wait = false; r.round++; r.nuke = null; if (r.mode === 'tdm' || r.mode === 'comp') r.ts = [0, 0];
+  r.endAt = Date.now() + r.dur; r.over = false; r.wait = false; r.round++; r.nuke = null; r.nuked = false; if (r.mode === 'tdm' || r.mode === 'comp') r.ts = [0, 0];
   for (const c of r.clients.values()) zeroStats(c);
   if (r.bots) for (const b of r.bots.values()) zeroStats(b);
   toRoom(r, { t: 'ffaStart', left: r.dur }); roomsDirty = true; if (r.mode === 'gun') sendGr(r, {}); if (r.mode === 'pay') { payReset(r); payTick(r, 0, true); }
@@ -529,7 +529,12 @@ function compBuy(r, c, m) {
 // ---- KILLSTREAKS (Fase 3, só free for all, deathmatch e gun race): abates seguidos sem morrer. 3 = drone explosivo, 5 = míssil guiado pelo
 // portátil, 7 = ataque do A-10, 10 = bomba nuclear (mata toda a gente da outra equipa e acaba a partida). O servidor conta os abates e
 // só deixa usar o que foi ganho; o dano das explosões é calculado por cada vítima no seu PC (como o ataque aéreo do RAID).
-const KS = [[3, 'uav'], [5, 'msl'], [7, 'air'], [10, 'nuke']], KS_NUKE_MS = 10000;
+const KS = [[3, 'uav'], [5, 'msl'], [7, 'air'], [10, 'nuke']], KS_NUKE_MS = 10000, NUKE_CS_MS = 5200, NUKE_END = 0.8;
+// quanto da partida já passou (0..1): pelo relógio; no gun race (sem tempo fixo) pelo nível do líder
+function matchProg(r) {
+  if (r.mode === 'gun') return Math.max(0, ...[...r.clients.values()].map((c) => c.gl | 0)) / (GUN_N - 1);
+  return r.dur ? Math.max(0, Math.min(1, 1 - (r.endAt - Date.now()) / r.dur)) : 1;
+}
 const ksMode = (r) => r.mode === 'ffa' || r.mode === 'tdm' || r.mode === 'gun';
 function ksKill(r, c, k) {
   c.ks = 0;
@@ -541,12 +546,15 @@ function ksKill(r, c, k) {
 function ksUse(r, c, m) {
   const k = String(m.k || ''); if (r.over || r.wait || !c.ksAv || !(c.ksAv[k] > 0) || r.nuke) return;
   c.ksAv[k]--;
-  if (k === 'nuke') { // contagem de 10 s para todos; depois rebenta e a partida acaba
-    r.nuke = { by: c.id }; toRoom(r, { t: 'ksGo', from: c.id, k, ms: KS_NUKE_MS }); L.info(rc(r), `☢ [${r.name}] ${c.name} lançou a BOMBA NUCLEAR`);
+  if (k === 'nuke') { // contagem de 10 s para todos; depois rebenta: cutscene igual para todos e, no fim dela, mata os adversários
+    // só acaba a partida se já tiver passado 80% dela (decidido quando rebenta); antes disso o jogo continua no mapa destruído
+    r.nuke = { by: c.id }; toRoom(r, { t: 'ksGo', from: c.id, k, ms: KS_NUKE_MS, end: matchProg(r) >= NUKE_END ? 1 : 0 }); L.info(rc(r), `☢ [${r.name}] ${c.name} lançou a BOMBA NUCLEAR`);
     setTimeout(() => {
       if (rooms.get(r.id) !== r || r.over || !r.nuke || r.nuke.by !== c.id || !r.clients.has(c.id)) { r.nuke = null; return; }
-      toRoom(r, { t: 'nukeBoom', from: c.id }); // cada um que não é da equipa de quem a lançou morre no seu PC (o anfitrião trata dos bots)
-      setTimeout(() => { if (rooms.get(r.id) !== r || r.over) return; if (r.mode === 'tdm') endPay(r, c.tm); else endPvp(r, c); }, 2500);
+      const end = matchProg(r) >= NUKE_END; r.nuke = null; r.nuked = true; // a sala fica pós-nuke até à ronda seguinte (quem entra a meio também a vê)
+      toRoom(r, { t: 'nukeBoom', from: c.id, end: end ? 1 : 0, cs: NUKE_CS_MS }); // cada um que não é da equipa de quem a lançou morre no seu PC no fim da cutscene (o anfitrião trata dos bots)
+      L.info(rc(r), `☢ [${r.name}] a bomba rebentou (${Math.round(matchProg(r) * 100)}% da partida): ${end ? 'acaba a partida' : 'o jogo continua no mapa destruído'}`);
+      if (end) setTimeout(() => { if (rooms.get(r.id) !== r || r.over) return; if (r.mode === 'tdm') endPay(r, c.tm); else endPvp(r, c); }, NUKE_CS_MS + 400);
     }, KS_NUKE_MS);
     return;
   }
@@ -622,7 +630,7 @@ function joinRoom(c, r) {
   pushRooms();
 }
 function welcomeOf(r, c, spec) { // estado da sala para quem entra (spec: espectador)
-  return { t: 'welcome', id: c.id, spec: spec ? 1 : undefined, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: spec ? undefined : c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, vn: r.vn, ts: r.ts, cp: r.mode === 'comp' && r.cp ? compMsg(r) : undefined, money: r.mode === 'comp' ? c.money | 0 : undefined, dk: r.dark ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, mk: mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info).concat(r.bots ? [...r.bots.values()].map((b) => ({ ...info(b), bot: 1 })) : []) };
+  return { t: 'welcome', id: c.id, spec: spec ? 1 : undefined, room: r.id, roomName: r.name, host: r.hostId, mode: r.mode, map: r.map || undefined, tm: spec ? undefined : c.tm, pl: r.mode === 'pay' && r.pl ? plMsg(r.pl) : undefined, left: pvp(r) && !r.wait ? Math.max(0, r.endAt - Date.now()) : 0, over: r.over, wait: r.wait ? 1 : undefined, max: r.max, vn: r.vn, ts: r.ts, cp: r.mode === 'comp' && r.cp ? compMsg(r) : undefined, money: r.mode === 'comp' ? c.money | 0 : undefined, dk: r.dark ? 1 : undefined, nk: r.nuked ? 1 : undefined, chip: r.chipBy || 0, chipP: r.chipBy ? undefined : r.chipP || undefined, ct: dmLike(r) ? r.ct : undefined, mk: mkOf(r), cargo: r.cargo && !r.cargo.taken ? { id: r.cargo.id, s: r.cargo.s } : null, players: [...r.clients.values()].filter((o) => o !== c).map(info).concat(r.bots ? [...r.bots.values()].map((b) => ({ ...info(b), bot: 1 })) : []) };
 }
 function leaveRoom(c, quiet) {
   const r = c.room; if (!r) return;
