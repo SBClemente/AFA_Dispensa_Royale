@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-2+vmmtiK7fxjNfp8ufiwmIoB1SNRDEXQG4FM7++MfrY=' 'sha256-qzdh0ehOgOli5Mh9t/hHcLqVEK2RWaIUIXfu1sMcutU=' 'sha256-zrUa8tSfRyoIaAP7nJl2KjU9GT0AvdhUHIrBLudWtUE=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-IIGTwGFGBFTlWhtsPciH+5oGKMQ2Q7E67aWMVFKGhFk=' 'sha256-qzdh0ehOgOli5Mh9t/hHcLqVEK2RWaIUIXfu1sMcutU=' 'sha256-xENhvv9ha2Lh7U1cvixeJIJM7Jzp9IxmGgCOXNvFMoI=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="15a24ff7326c">
+<meta name="dr-build" content="b5e8450c6f6f">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -119,6 +119,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #cross i:nth-child(3){top:-1px;height:2px;width:6px;right:var(--g)}
 #cross i:nth-child(4){top:-1px;height:2px;width:6px;left:var(--g)}
 #cross.on i{background:#f33}
+/* telemóvel: fogo preso (um toque no FOGO) = mira âmbar com um anel fino; também se vê com a mira telescópica */
+#hud.armed #cross:not(.on) i{background:#ffb020}
+#hud.armed #cross::after{content:"";visibility:visible;position:absolute;left:-17px;top:-17px;width:32px;height:32px;border:1px solid rgba(255,150,40,.85);border-radius:50%;animation:armP .22s ease-out}
+@keyframes armP{0%{transform:scale(1.7);opacity:0}100%{transform:scale(1);opacity:1}}
 #dmg{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,0,0,.75));opacity:0}
 #dmgDir{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
 #dmgDir i{position:absolute;left:-120px;top:-120px;width:240px;height:240px;border-radius:50%;opacity:0;background:conic-gradient(from -22deg,rgba(255,40,30,.95) 0 44deg,transparent 0);-webkit-mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);filter:drop-shadow(0 0 4px rgba(255,0,0,.8))}
@@ -391,7 +395,7 @@ html,body{overscroll-behavior:none}
 #blind{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at center,#fff 35%,#fff6dc 100%)} /* lanterna de outro jogador apontada à cara */
 #nvg.glare{background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,rgba(225,255,225,.5),rgba(120,255,140,.28) 70%,rgba(0,40,10,.6) 100%)}
 .tset{display:none;gap:6px 16px;font:14px system-ui,"Segoe UI",Roboto,sans-serif;text-align:left}.touch .tset{display:grid;grid-template-columns:auto auto;justify-content:center}
-.tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}
+.tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}.tset select{font:14px system-ui,sans-serif;padding:4px 6px}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch,#touch.fly #btnProne{display:none}
 #touch:not(.fly):not(.raid) #btnShield{display:none} /* o escudo só existe no RAID: nos outros modos o botão só aparece no avião (mísseis/rockets) */
@@ -644,6 +648,8 @@ html,body{overscroll-behavior:none}
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
   <article><h3>Bomba nuclear: cutscene, mapa destruído e regra dos 80% · 18/12</h3><ul><li>Quando a <b>BOMBA NUCLEAR</b> rebenta há uma <b>cutscene</b> igual para todos: a câmara sobe, vês o clarão, o cogumelo e a onda de choque. Durante ela ninguém se mexe.</li><li>Só <b>acaba a partida</b> se já tiver passado <b>80% do tempo</b> (no Gun Race: quando o líder vai em 80% dos níveis).</li><li>Antes disso mata os adversários, os abates contam, e o jogo <b>continua no mapa destruído</b>: céu laranja, móveis carbonizados, fogos e cinza a cair, até ao fim da partida.</li></ul></article>
   <article><h3>Caixas de uniformes: Fardas e Palhaçada · 18/12</h3><ul><li><b>Duas caixas novas</b> no Arsenal › Caixas, com <b>16 uniformes novos</b> (120 🪙 cada; também podem sair na caixa grátis a cada 3 rondas).</li><li><b>Caixa Fardas</b>: Paraquedista, Ártico, Deserto, Farda Branca de Verão, Piloto de Caça, Busca e Salvamento, Atirador Ghillie e, lendária, <b>Operações Especiais</b> com visão noturna.</li><li><b>Caixa Palhaçada</b>: Pijama, Turista Havaiano, Fato de Banana, Palhaço, Astronauta, Dinossauro Insuflável, Rei do Disco e, lendário, o <b>Capitão Bacalhau</b>.</li><li>Os 11 uniformes de sempre continuam de todos. Os novos aparecem no vestiário com 🔒 até te saírem; depois vestes no vestiário ou com <b>Vestir</b> no Arsenal. Vendem-se e trocam-se como as skins.</li></ul></article>
+  <article><h3>Mira mais justa entre telemóvel, comando e PC · 18/12</h3><ul><li><b>Acabou o disparo automático</b> no telemóvel. Voltou o botão <b>FOGO</b>: segura para disparar ou dá um toque para ligar/desligar (armas automáticas e avião; nas outras é um tiro por toque).</li><li><b>Ajuda à mira contra jogadores</b> no telemóvel e no comando: a mira só abranda um pouco, já não é puxada para ninguém. No RAID, contra os bots, continua a ajudar mais.</li></ul></article>
+  <article><h3>Telemóvel sem botão FOGO e cobertura a sério · 18/12</h3><ul><li><b>Telemóvel</b>: um <b>toque rápido</b> na zona da mira arma ou desarma o fogo (mira âmbar com um anel). Armado, dispara quando a mira está em cima de um inimigo à vista, a pé e no avião.</li><li><b>Aim Assist Mobile</b> nas Definições: OFF, Fraco ou Médio. Já não vira a câmara sozinho.</li><li><b>Aviões estacionados</b> e a <b>aeronave do Payload</b> param as balas. As <b>tábuas das rampas</b> já não se atravessam de lado.</li></ul></article>
   <article><h3>Modo COMPETITIVO, granadas e killstreaks · 18/12</h3><ul><li><b>COMPETITIVO</b> (novo cartão no menu): rondas como no CS, de 1v1 a 5v5. Na <b>COMPRA</b> (12 s) ficas parado na base e compras com <b>B</b>; depois a ronda dura 1:45 e ganha a equipa que abater a outra toda. Ganha a partida a 1.ª equipa a <b>7 rondas</b>.</li><li><b>Dinheiro</b>: começas com $800 e só a USP e a faca. Abate +$300 (faca +$1500), ronda ganha +$3250, perdida +$1400 a +$3400. Quem sobrevive guarda as armas; quem morre fica a ver os colegas até à ronda seguinte e perde o que comprou.</li><li><b>Colete</b> e <b>capacete</b> (−35% de dano) e <b>granadas</b>: <b>HE</b>, <b>flash</b> (cega quem estiver a olhar) e <b>fumo</b>. <b>G</b> atira, <b>4</b> escolhe; ressaltam nos móveis e rebentam no mesmo sítio para todos.</li><li><b>Killstreaks</b> no Free for all, Deathmatch e Gun Race: <b>3 abates seguidos</b> = drone kamikaze (5), <b>5</b> = míssil guiado pelo portátil (6), <b>7</b> = ataque do A-10 (7), <b>10</b> = <b>BOMBA NUCLEAR</b> (8): 10 s de sirene e acaba a partida.</li><li>Correção: ao entrar numa sala, a equipa, o mapa e o relógio às vezes não eram lidos.</li></ul></article>
   <article><h3>RAID até 25 jogadores, 7 fações novas, inimigos que voam e um DEVORADOR novo · 18/12</h3><ul><li><b>RAID até 25 jogadores</b> e sem bots aliados: quanto mais gente, mais inimigos (entram reforços à medida que caem) e mais vida nos bosses.</li><li>Ao criar a sala escolhes <b>5, 10 ou 15 vagas</b>. A ordem das fações é ao calhas e os bosses foram nivelados: a dificuldade sobe com a vaga e com a equipa.</li><li><b>7 fações novas</b>, cada uma com 2 tipos e o seu boss: <b>piratas</b> (CAPITÃ MARÉ-NEGRA), <b>aliens</b> (SOBERANO ESTELAR), <b>fantasmas</b> (DAMA DO VÉU), <b>ents</b> (ANCIÃO DA FLORESTA), <b>elfos</b> (SENHORA DAS FOLHAS), <b>orcs</b> (CHEFE ROMPE-OSSOS) e <b>anões</b> (REI DA FORJA).</li><li><b>Inimigos voadores</b>: drones e fantasmas sobem, dão voltas à tua volta e mergulham.</li><li><b>O DEVORADOR</b> engole os bosses que derrotaste e usa os ataques deles, tem uma 4.ª fase (FOME FINAL) e a <b>arena fecha-se</b> a cada fase: fora do círculo vermelho perdes vida.</li><li><b>Recordes</b> por n.º de vagas e por tamanho da equipa (Solo, 2–4, 5–10, 11–25).</li><li>AK-47 e HK416 voltaram a um dano normal contra o RAID (continuam iguais no PvP).</li><li><b>Faca</b>: o golpe conta num cone à frente da mira, já não falha golpes que pareciam certos.</li></ul></article>
   <article><h3>Killcam com o POV real, 3 lugares de armas, roda do Alt, CZ 75 e dano direcional · 18/12</h3><ul><li><b>Killcam a sério</b>: ao morrer vês o ecrã de quem te matou tal como ele o viu: a arma e a skin dele, a mira, o recuo, os tiros, a mira telescópica, a recarga, a vida e as balas.</li><li><b>3 lugares de armas</b>: <b>pesada</b>, <b>leve</b> (USP, Glock, Mauser e a nova <b>CZ 75</b>) e <b>corpo a corpo</b> (faca ou espada). 1/2/3 ou a roda do rato mudam de lugar; o menu (B) troca a arma de um lugar.</li><li><b>Roda de armas</b>: segura <b>Alt</b>, aponta com o rato e larga. Mostra o desenho de cada arma; a escolhida substitui a do seu lugar. Escolhe o que fica em cada direção em Teclas e comando.</li><li><b>Dano direcional</b>: um arco vermelho à volta da mira aponta para quem te acertou e acompanha quando te viras.</li><li>Correção: as balas da HK416 apareciam aos outros como as do canhão do A-10.</li></ul></article>
@@ -1410,17 +1416,17 @@ window.MOBILE = (() => {
     try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignora */ }
   }
 
-  // ---- opções (guardadas neste aparelho). Simples: dois polegares, o jogo dispara, salta e ajuda a apontar; Manual: tudo à mão ----
-  const OPT = { simple: true, fire: true, aim: true, jump: true };
-  try { const o = JSON.parse(localStorage.getItem('dr_touch') || '{}'); for (const k in OPT) if (typeof o[k] === 'boolean') OPT[k] = o[k]; } catch (e) { /* sem armazenamento */ }
+  // ---- opções (guardadas neste aparelho). Simples: o jogo salta sozinho e o escudo é um toque; Manual: tudo à mão ----
+  const OPT = { simple: true, aim: 1, jump: true }, AIMS = ['OFF', 'Fraco', 'Médio']; // aim: nível da ajuda à mira
+  try { const o = JSON.parse(localStorage.getItem('dr_touch') || '{}'); for (const k in OPT) { if (k === 'aim') { if (o.aim === false) OPT.aim = 0; else if ([0, 1, 2].includes(o.aim)) OPT.aim = o.aim; } else if (typeof o[k] === 'boolean') OPT[k] = o[k]; } } catch (e) { /* sem armazenamento */ }
   function options(hosts, changed) { // o mesmo bloco em Definições e na Pausa
     const all = [];
-    const sync = () => { for (const [k, c] of all) { c.checked = OPT[k]; c.disabled = k !== 'simple' && !OPT.simple; } };
+    const sync = () => { for (const [k, c] of all) { if (k === 'aim') c.value = String(OPT.aim); else { c.checked = OPT[k]; c.disabled = k === 'jump' && !OPT.simple; } } };
     for (const [host, before] of hosts) {
       const box = document.createElement('div'); box.className = 'tset';
-      for (const [k, txt] of [['simple', 'Controlos simples'], ['fire', 'Disparo automático'], ['aim', 'Ajuda à mira'], ['jump', 'Salto automático']]) {
-        const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; l.append(c, txt); box.appendChild(l); all.push([k, c]);
-        c.addEventListener('change', () => { OPT[k] = c.checked; sync(); changed(); try { localStorage.setItem('dr_touch', JSON.stringify(OPT)); } catch (e) { /* ignora */ } });
+      for (const [k, txt] of [['simple', 'Controlos simples'], ['jump', 'Salto automático'], ['aim', 'Aim Assist Mobile']]) {
+        const l = document.createElement('label'), c = document.createElement(k === 'aim' ? 'select' : 'input'); if (k === 'aim') { AIMS.forEach((t, i) => c.add(new Option(t, i))); l.append(txt, c); } else { c.type = 'checkbox'; l.append(c, txt); } box.appendChild(l); all.push([k, c]);
+        c.addEventListener('change', () => { OPT[k] = k === 'aim' ? +c.value : c.checked; sync(); changed(); try { localStorage.setItem('dr_touch', JSON.stringify(OPT)); } catch (e) { /* ignora */ } });
       }
       host.insertBefore(box, before);
     }
@@ -1432,7 +1438,10 @@ window.MOBILE = (() => {
     const $ = (id) => document.getElementById(id), { P, input, canvas } = G;
     const layer = $('touch'), base = $('stickBase'), knob = $('stickKnob'), R = 50;
     const stick = { id: null, x: 0, y: 0 }, looks = new Map(), held = new Map(); // dedo -> posição / dedo -> botão
+    const TAP_MS = 200; // FOGO: mais curto do que isto é um toque (liga/desliga), mais longo é segurar
     let run = false, lookT = 0, lookDx = 0, slow = 1; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo
+    let lock = false, lockShown = false, fireT = 0; // lock: fogo preso por um toque no FOGO (só armas automáticas e avião) · fireT: quando o dedo carregou
+    function fireOff() { lock = false; fireT = 0; input.fire = false; if (G.on) G.cut(); } // corta logo, também rajadas e o laser
     const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
     if (isTouch) set(true);
     addEventListener('touchstart', () => { if (!G.on) set(true); }, { passive: true });
@@ -1440,7 +1449,8 @@ window.MOBILE = (() => {
 
     // manter premido: [ao carregar, ao largar]; arrastar a partir do botão também aponta
     const HOLD = {
-      btnFire: [() => { input.fire = true; }, () => { input.fire = false; }],
+      btnFire: [() => { if (lock) { fireOff(); return; } fireT = performance.now(); input.fire = true; }, // preso: o toque seguinte desliga
+        () => { if (!fireT) return; if (performance.now() - fireT < TAP_MS && G.canLock) lock = true; else input.fire = false; fireT = 0; }],
       btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
       btnJump: [() => { input.jump = true; }, () => {}],
       btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
@@ -1455,9 +1465,11 @@ window.MOBILE = (() => {
       for (const o of held.values()) if (o === b) return; // outro dedo ainda o segura
       HOLD[b.id][1](); b.classList.remove('down');
     }
+    const fireOffT = () => { if (G.on) fireOff(); }; // no PC não mexe no rato
     function reset() {
+      fireOff();
       stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
-      input.fire = input.auto = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); hitT = 0; slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
+      input.fire = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
     }
     function start(e) {
       const wait = G.state === 'dead'; // a renascer: o dedo que já está no ecrã fica a valer quando voltas ao jogo
@@ -1487,7 +1499,7 @@ window.MOBILE = (() => {
           let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
           if (m > R) { dx *= R / m; dy *= R / m; }
           const live = m > R * 0.12; input.mx = live ? dx / R : 0; input.mz = live ? dy / R : 0;
-          run = m >= R && dy < -R * 0.5; input.sprint = run && !input.auto; // até à borda, para a frente; stamina e escudo são regras do jogo
+          run = m >= R && dy < -R * 0.5; input.sprint = run; // até à borda, para a frente; stamina e escudo são regras do jogo
           base.classList.toggle('run', run); knob.style.transform = `translate(${dx}px,${dy}px)`;
           continue;
         }
@@ -1501,6 +1513,7 @@ window.MOBILE = (() => {
     function end(e) {
       for (const t of e.changedTouches) {
         if (t.identifier === stick.id) stickOff();
+        if (e.type === 'touchcancel') fireOff(); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
         looks.delete(t.identifier); release(t.identifier);
       }
     }
@@ -1508,42 +1521,38 @@ window.MOBILE = (() => {
       el.addEventListener('touchstart', start, { passive: false }); el.addEventListener('touchmove', move, { passive: false });
       el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
     }
+    document.addEventListener('visibilitychange', fireOffT); addEventListener('blur', fireOffT);
+    addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') fireOffT(); });
     // botões de toque simples: usam click (o fullscreen só é aceite num gesto completo)
     const tap = (id, fn) => { const b = $(id); b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); b.addEventListener('click', fn); };
     tap('btnMPause', G.pause); tap('btnMBoard', () => G.tabBoard(!G.board)); tap('btnMMic', G.toggleMic); tap('btnMFs', toggleFs);
     $('btnMFs').hidden = !fsReq || standalone;
 
     $('btnKnife').addEventListener('touchstart', () => layer.classList.remove('more'), { passive: true });
-    const hint = () => { $('hint').textContent = OPT.simple ? 'esquerda: mover · direita: apontar' + (OPT.fire ? ' · mira no inimigo: dispara' : '') : 'esquerda: mover · direita: olhar'; };
-    options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { input.auto = false; slow = 1; last = ''; hint(); }); hint();
+    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · FOGO: segura ou toca'; };
+    options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { slow = 1; last = ''; hint(); }); hint();
 
-    // controlos simples: só decide por ti quando a pé; o dano, a imprecisão e o calor são os mesmos de toda a gente
-    let hitT = 0, cool = false, jumpT = 0, t0 = 0;
+    // ajuda à mira: nunca dispara, nunca vira a câmara sozinha e não mexe na altura. Contra jogadores só abranda, e pouco (quem está no PC não tem nada)
+    const SLOW = [0, 0.3, 0.4], SLOW_P = [0, 0.1, 0.18], NUDGE = [[0, 0], [1.2, 0.22], [2.2, 0.4]]; // travão contra bots do RAID · contra jogadores · puxão lateral, só no RAID (força, máximo em rad/s)
+    let jumpT = 0, t0 = 0, fly0 = false, msl = false;
     function assist() {
       const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-      input.auto = false; slow = 1;
-      if (!OPT.simple || P.inPlane || P.chute || P.hp <= 0) { hitT = 0; return; }
+      slow = 1;
+      if (!!P.inPlane !== fly0 || G.missile !== msl) { fly0 = !!P.inPlane; msl = G.missile; fireOff(); } // entrar ou sair do avião larga o fogo
+      if (lock && (!input.fire || !G.canLock)) fireOff(); // trocou de arma, levantou o escudo…
+      if (msl || fly0 || P.chute || P.hp <= 0) return;
       const mag = Math.hypot(input.mx, input.mz);
-      if (OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
-      const A = G.aim || { cone: 0.11, slow: 0.42, k: 3.8, cap: 0.95, peer: 0.5 }; // os mesmos valores do comando (AIM em game.html)
-      const a = (OPT.fire || OPT.aim) && !P.knife ? G.target(A.cone) : null;
-      if (OPT.aim && a && a.near) {
-        const w = a.peer ? A.peer : 1; // contra jogadores: metade da ajuda
-        slow = 1 - A.slow * w;
-        const looking = now - lookT < 300, away = now - lookT < 90 && lookDx * a.dy > 0.2 * Math.abs(a.dy); // arrastar para longe do alvo manda sempre
-        if ((looking || mag > 0.1) && !away && !P.scope) {
-          const k = Math.min(1, dt * A.k * w), m = dt * A.cap * w, c = (v) => Math.max(-m, Math.min(m, v * k));
-          P.yaw += c(a.dy); P.pitch += c(a.dp);
-        }
+      if (OPT.simple && OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
+      if (!OPT.aim || P.knife) return;
+      const a = G.target(); if (!a.near) return; // só com a mira já em cima (3°) de um inimigo à vista
+      slow = 1 - (a.peer ? SLOW_P : SLOW)[OPT.aim];
+      if (!a.peer && now - lookT < 50 && !P.scope && lookDx * a.dy <= 0) { // só enquanto o dedo arrasta, e nunca contra ele
+        const [k, cap] = NUDGE[OPT.aim], m = dt * cap; P.yaw += Math.max(-m, Math.min(m, a.dy * dt * k));
       }
-      if (P.heat > 0.9 || P.overheat) cool = true; else if (P.heat < 0.45) cool = false; // pára antes de sobreaquecer
-      hitT = a && a.hit ? hitT + dt : 0;
-      input.auto = OPT.fire && hitT > 0.12 && !cool && !P.shield && !P.awp && !P.knife && !(P.inv > 0);
-      input.sprint = run && !input.auto; // a disparar não se corre: a correr não se acerta
     }
 
     let last = '', shown = false, menu = true;
-    return { // uma vez por frame
+    return { get aimLevel() { return OPT.aim; }, // uma vez por frame:
       tick() {
         const st = G.state;
         if (st === 'menu') menu = true; else if (st === 'play' && menu) { menu = false; if (G.on && isTouch) enterFs(); }
@@ -1557,8 +1566,9 @@ window.MOBILE = (() => {
           }
           if (back) { base.style.left = stick.x + 'px'; base.style.top = stick.y + 'px'; move({ changedTouches: [{ identifier: stick.id, clientX: stick.lx, clientY: stick.ly }] }); }
         }
+        if (show) assist();
+        if (lock !== lockShown) { lockShown = lock; $('hud').classList.toggle('armed', lock); $('btnFire').classList.toggle('on', lock); }
         if (!show) return;
-        assist();
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
         const mic = G.mic, key = [fly, input.crouch, P.prone, G.board, mic, P.shield, OPT.simple, P.fl, P.nv].join();
         if (key === last) return; last = key;
@@ -1834,7 +1844,8 @@ renderer.setPixelRatio(1);
 renderer.autoClear = false;
 renderer.setClearColor(0x1a1c22);
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.8;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = IS_TOUCH ? T.PCFShadowMap : T.PCFSoftShadowMap; // telemóvel: filtro mais barato renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = IS_TOUCH ? T.PCFShadowMap : T.PCFSoftShadowMap; // telemóvel: filtro mais barato
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // só se redesenham quando é preciso (ver SHADOWS e setMap)
 
 const scene = new T.Scene();
 scene.fog = new T.Fog(0xf0e9de, 3.5, 12);
@@ -2375,8 +2386,8 @@ add('wall', 0, 0, -0.2, W, H, 0, C.wall, { ts: 1 });                           /
 const SK = 0xd6d0c4, NS = { solid: false };                                   // rodapés
 add('plain', 0, 0, 0, 0.012, 0.07, D, SK, NS); add('plain', W - 0.012, 0, DZ1, W, 0.07, D, SK, NS);
 add('plain', 0, 0, D - 0.012, W, 0.07, D, SK, NS);
-add('plain', 0, H - 0.06, 0, W, H, 0.03, SK, NS); add('plain', 0, H - 0.06, D - 0.03, W, H, D, SK, NS);        // sanca
-add('plain', 0, H - 0.06, 0, 0.03, H, D, SK, NS); add('plain', W - 0.03, H - 0.06, 0, W, H, D, SK, NS);
+add('plain', 0, H - 0.06, 0, W, H, 0.03, SK); add('plain', 0, H - 0.06, D - 0.03, W, H, D, SK);        // sanca
+add('plain', 0, H - 0.06, 0, 0.03, H, D, SK); add('plain', W - 0.03, H - 0.06, 0, W, H, D, SK);
 // corredor visto pela porta (só se vê; o vão é sólido): chão de mosaico, teto, rodapés e, do outro lado, o vidro fosco (sem caixilhos)
 {
   const X0 = W + 0.2, X1 = W + 1.8, Z0 = -2.6, Z1 = 4.2, CY = 2.6;            // corredor de 1,6 m que corre ao longo da parede
@@ -2590,7 +2601,7 @@ add('plain', 2.55, 0, 3.36, 2.67, 0.07, 3.64, 0xf2f2f2);
 
 // --- Candeeiros ---
 add('glow', 2.6, H - 0.02, 2.8, 3.0, H - 0.01, 3.2, 0xfffbe6, { solid: false });
-add('plain', 2.55, H - 0.025, 2.75, 3.05, H - 0.02, 3.25, 0xe0e0e0, { solid: false });
+add('plain', 2.55, H - 0.025, 2.75, 3.05, H - 0.02, 3.25, 0xe0e0e0, { solid: false }); solid(2.55, H - 0.025, 2.75, 3.05, H, 3.25);
 add('plain', 0.49, 2.20, 2.39, 0.51, 2.45, 2.41, 0x333333);
 add('plain', 0.40, 2.08, 2.30, 0.60, 2.20, 2.50, 0xc3c7cb);
 add('glow', 0.44, 2.07, 2.34, 0.56, 2.08, 2.46, 0xfff4c0, { solid: false });
@@ -2666,7 +2677,7 @@ for (const k in G) {
 }
 
 // Luz: céu (hemisférica) + sol a entrar pela janela, com sombras reais dos móveis e dos bonecos.
-// No PC as sombras seguem os bonecos a cada frame; no telemóvel (ou com o FPS em baixo) ficam as dos móveis, calculadas uma vez.
+// No PC as sombras seguem os bonecos a cada frame; no telemóvel só 1 em cada 4 frames (é redesenhar o mapa inteiro outra vez).
 const hemi = new T.HemisphereLight(0xfff2dc, 0x8c7a60, 0.5); scene.add(hemi);
 const sun = new T.DirectionalLight(0xffdcae, 0.75); sun.target.position.set(W / 2, 0, D / 2);
 sun.position.set(W / 2 - 3 * 2.4, 1.7 * 2.4, D / 2 + 1.4 * 2.4); // menos vertical: sombras mais longas
@@ -2674,7 +2685,7 @@ scene.add(sun, sun.target); // vem da janela
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.003;
 Object.assign(sun.shadow.camera, { left: -4.4, right: 4.4, top: 4.4, bottom: -4.4, near: 0.5, far: 20 }); sun.shadow.camera.updateProjectionMatrix();
 for (const o of ROOMG.children) if (o.isMesh && o.material && MAT_SH[o.material.uuid] != null) { o.castShadow = MAT_SH[o.material.uuid]; o.receiveShadow = o.material !== MAT.cor; } // corredor: as sombras do quarto não lhe chegam
-const SHADOWS = { live: !IS_TOUCH, n: 0 };
+const SHADOWS = { n: 0 };
 
 // ================= MODO NOITE: interruptor da parede, lanterna (F) e visão noturna (N) =================
 // O número de luzes da cena nunca muda (lanterna apagada = intensidade 0): assim os shaders não voltam a compilar a meio do jogo.
@@ -2783,7 +2794,34 @@ function rayWorld(o, d, maxT) {
   let best = maxT;
   for (const s of SOLIDS) { const t = rayBox(o, d, s.a, s.b, best); if (t < best) best = t; }
   for (const rp of RAMPS) { const t = rayRamp(o, d, rp, best); if (t < best) best = t; }
+  if (COVER.length && Math.abs(d[1]) < 0.999) for (const c of COVER) { // (a prumo mede-se a altura do chão: aí não contam)
+    if (c.off || inBox(o, c) || rayBox(o, d, c.a, c.b, best) >= best) continue;
+    for (const s of c.L) { const t = rayBox(o, d, s.a, s.b, best); if (t < best) best = t; }
+  }
   return best;
+}
+// cobertura só para balas e linha de vista (não para andar): aviões estacionados do dogfight e o vão da aeronave do Payload.
+// { a, b: caixa de fora; L: caixas; off: desligada enquanto houver lá alguém dentro }
+const COVER = [], inBox = (o, c) => o[0] > c.a[0] && o[0] < c.b[0] && o[1] > c.a[1] && o[1] < c.b[1] && o[2] > c.a[2] && o[2] < c.b[2];
+function coverOf(L) { const c = { a: [9e9, 9e9, 9e9], b: [-9e9, -9e9, -9e9], L, off: false }; for (const s of L) for (let i = 0; i < 3; i++) { c.a[i] = Math.min(c.a[i], s.a[i]); c.b[i] = Math.max(c.b[i], s.b[i]); } return c; }
+// caixas de um avião parado, tiradas da própria malha: quadrícula de n × n vista de cima (a altura é a da malha em cada quadrado), juntando vizinhos iguais
+function planeBoxes(geo, x, y, z, yaw, n, o) {
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  const p = geo.attributes.position, ix = geo.index, N = ix ? ix.count : p.count, B = geo.boundingBox, cx = (B.max.x - B.min.x) / n, cz = (B.max.z - B.min.z) / n, lo = new Float32Array(n * n).fill(9e9), hi = new Float32Array(n * n).fill(-9e9);
+  const cl = (v) => Math.max(0, Math.min(n - 1, Math.floor(v)));
+  for (let i = 0; i < N; i += 3) { // cada triângulo parte-se em pontos a menos de meio quadrado uns dos outros
+    const v = [0, 1, 2].map((k) => { const q = ix ? ix.getX(i + k) : i + k; return [p.getX(q), p.getY(q), p.getZ(q)]; });
+    const S = Math.max(1, Math.ceil(Math.max(...[[0, 1], [1, 2], [0, 2]].map(([a, b]) => Math.max(Math.abs(v[a][0] - v[b][0]) / cx, Math.abs(v[a][2] - v[b][2]) / cz))) * 2));
+    for (let a = 0; a <= S; a++) for (let b = 0; b <= S - a; b++) { const w = [a / S, b / S, 1 - (a + b) / S], q = [0, 1, 2].map((k) => v[0][k] * w[0] + v[1][k] * w[1] + v[2][k] * w[2]), c = cl((q[2] - B.min.z) / cz) * n + cl((q[0] - B.min.x) / cx); if (q[1] < lo[c]) lo[c] = q[1]; if (q[1] > hi[c]) hi[c] = q[1]; }
+  }
+  const L = [], co = Math.cos(yaw), si = Math.sin(yaw), tol = (B.max.y - B.min.y) * 0.12;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let c = j * n + i; if (hi[c] < lo[c]) continue;
+    let l = lo[c], h = hi[c], e = i + 1; while (Math.abs(si) < 0.01 || Math.abs(co) < 0.01 ? e < n && hi[j * n + e] >= lo[j * n + e] && Math.abs(lo[j * n + e] - l) < tol && Math.abs(hi[j * n + e] - h) < tol : false) { l = Math.min(l, lo[j * n + e]); h = Math.max(h, hi[j * n + e]); e++; }
+    const X = [B.min.x + i * cx, B.min.x + e * cx], Z = [B.min.z + j * cz, B.min.z + (j + 1) * cz], wx = [], wz = []; for (const u of X) for (const w of Z) { wx.push(x + u * co + w * si); wz.push(z - u * si + w * co); }
+    L.push({ a: [Math.min(...wx), y + l - 0.002, Math.min(...wz)], b: [Math.max(...wx), y + h + 0.002, Math.max(...wz)], ...o }); i = e - 1;
+  }
+  return L;
 }
 // tábua inclinada: desconta-se a inclinação ao raio e fica uma caixa direita
 const RAMP_TH = 0.015, _ro = [0, 0, 0], _rd = [0, 0, 0], _ra = [0, 0, 0], _rb = [0, 0, 0];
@@ -5109,8 +5147,10 @@ function botBlocked(b, x, z) {
   const r = b.br, y = b.pos.y;
   const a0 = [x - r, y + 0.006, z - r], a1 = [x + r, y + b.hh, z + r];
   for (const s of SOLIDS) if (boxHit(a0, a1, s)) return true;
+  _rbd.pos.set(x, y, z); _rbd.r = r; _rbd.h = b.hh; if (RAMPS.length && rampIn(_rbd)) { _rbd.pos.copy(b.pos); if (!rampIn(_rbd)) return true; } // tábuas das rampas
   return false;
 }
+const _rbd = { pos: new T.Vector3(), r: 0, h: 0 };
 function pickTarget(b) {
   const s = b.s;
   for (let k = 0; k < 6; k++) {
@@ -5153,11 +5193,17 @@ const A0 = [0, 0, 0], A1 = [0, 0, 0];
 // colisão AABB por eixo, partilhada por jogador e aliados
 function moveAxis(b, ax, d) {
   if (d === 0) return;
-  const p = b.pos, i = ax === 'x' ? 0 : ax === 'y' ? 1 : 2;
+  const p = b.pos, i = ax === 'x' ? 0 : ax === 'y' ? 1 : 2, from = p[ax], y0 = p.y, deep = Math.abs(d) + 0.02; let hit = false;
   p[ax] += d;
   bodyBox(b, A0, A1);
   for (const s of SOLIDS) {
     if (!boxHit(A0, A1, s)) continue;
+    hit = true;
+    if ((d > 0 ? A1[i] - s.a[i] : s.b[i] - A0[i]) > deep && !(i !== 1 && b.ground && s.b[1] - p.y <= CFG.step)) { // já estava dentro (a aeronave do payload encostou-se, uma tábua levantou-o): sai pela face mais perto, nunca pelo outro lado do móvel
+      const lo = A1[i] - s.a[i], hi = s.b[i] - A0[i];
+      if (Math.min(lo, hi) <= 0.05) { p[ax] += lo < hi ? -lo - 1e-4 : hi + 1e-4; if (i === 1) { b.vel.y = 0; if (hi <= lo) b.ground = true; } bodyBox(b, A0, A1); }
+      continue;
+    }
     if (i === 1) {
       if (d < 0) { p.y = s.b[1]; b.vel.y = 0; b.ground = true; }
       else { p.y = s.a[1] - b.h - 1e-4; b.vel.y = 0; }
@@ -5168,10 +5214,17 @@ function moveAxis(b, ax, d) {
         if (!SOLIDS.some((o) => boxHit(A0, A1, o))) continue;
         p.y = oy;
       }
-      p[ax] = d > 0 ? s.a[i] - b.r - 1e-4 : s.b[i] + b.r + 1e-4;
+      if ((d > 0 ? A1[i] - s.a[i] : s.b[i] - A0[i]) <= deep) p[ax] = d > 0 ? s.a[i] - b.r - 1e-4 : s.b[i] + b.r + 1e-4;
     }
     bodyBox(b, A0, A1);
   }
+  if (!hit || !SOLIDS.some((o) => boxHit(A0, A1, o))) return; // sair de uma caixa não pode meter o boneco noutra: fica onde estava
+  const x1 = p[ax], y1 = p.y; p[ax] = from; if (i !== 1) p.y = y0; bodyBox(b, A0, A1);
+  if (SOLIDS.some((o) => boxHit(A0, A1, o))) { p[ax] = x1; if (i !== 1) p.y = y1; } else if (i === 1) { b.vel.y = 0; if (d < 0) b.ground = true; }
+}
+function rampIn(b) { // o corpo está enfiado numa tábua que não dá para subir (a mais de 4,5 cm dos pés)?
+  for (const rp of RAMPS) { const c = rampUnder(rp, b.pos, b.r); if (c !== null && c < b.pos.y + b.h - 0.002 && c + RAMP_TH > b.pos.y + 0.045) return true; }
+  return false;
 }
 function moveBody(b, dt) {
   const dx = b.vel.x * dt, dy = b.vel.y * dt, dz = b.vel.z * dt;
@@ -5180,7 +5233,11 @@ function moveBody(b, dt) {
   b.ground = false;
   for (let k = 0; k < n; k++) {
     b.ground = b.ground || wasGround;
-    moveAxis(b, 'x', dx / n); moveAxis(b, 'z', dz / n);
+    if (RAMPS.length && (dx || dz)) { // a tábua também é sólida de lado e por baixo: não se atravessa
+      const q = b.pos, free = !rampIn(b), x0 = q.x, z0 = q.z, y0 = q.y;
+      moveAxis(b, 'x', dx / n); if (free && rampIn(b)) { q.x = x0; q.y = y0; }
+      const y1 = q.y; moveAxis(b, 'z', dz / n); if (free && rampIn(b)) { q.z = z0; q.y = y1; }
+    } else { moveAxis(b, 'x', dx / n); moveAxis(b, 'z', dz / n); }
     b.ground = false; moveAxis(b, 'y', dy / n);
   }
   const p = b.pos; // segurança: nunca sair do quarto
@@ -5193,7 +5250,7 @@ function moveBody(b, dt) {
   if (b.vel.y <= 0.01) for (const rp of RAMPS) {
     if (p.x < rp.x0 - b.r * 0.5 || p.x > rp.x1 + b.r * 0.5 || p.z < rp.z0 - b.r * 0.5 || p.z > rp.z1 + b.r * 0.5) continue;
     const hy = rampHeight(rp, Math.min(rp.x1, Math.max(rp.x0, p.x)), Math.min(rp.z1, Math.max(rp.z0, p.z)));
-    if (p.y <= hy + 0.002 && p.y >= hy - Math.min(0.09, 0.013 + b.h)) { p.y = hy; b.vel.y = 0; b.ground = true; }
+    if (p.y <= hy + 0.002 && p.y >= hy - Math.min(0.09, 0.013 + b.h)) { const y = p.y; p.y = hy; bodyBox(b, A0, A1); if (hy > y && SOLIDS.some((o) => boxHit(A0, A1, o))) p.y = y; b.vel.y = 0; b.ground = true; }
   }
 }
 
@@ -5314,7 +5371,7 @@ function kbMouseEv(e) { // botões laterais do rato (4 e 5) também se podem esc
 for (const ev of ['mousedown', 'mouseup', 'auxclick']) addEventListener(ev, kbMouseEv, true);
 addEventListener('blur', () => { for (const k in KB.sent) { const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false); } });
 
-const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -5583,7 +5640,7 @@ setInterval(() => {
   if (s < IDLE_S || IDLE.n < IDLE_WARN) return; // o aviso aparece sempre antes
   active(); quitToMenu(); toast('Voltaste ao menu: ' + IDLE_S + ' s sem jogar.', 'bad', 12);
 }, 1000);
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · controlos simples: dispara e salta sozinho, no RAID ESCUDO liga/desliga, ⋯ agachar, deitar e faca (muda em Definições) · FOGO: manter premido, arrastar também aponta · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · FOGO: segurar dispara, um toque liga/desliga (mira âmbar), arrastar também aponta · no RAID ESCUDO liga/desliga · ⋯ agachar, deitar e faca · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'LIGADA' : 'DESLIGADA');
@@ -5649,7 +5706,7 @@ const lzHeld = () => P.wpn === 'laser' && !P.awp && !P.knife && !P.inPlane && !P
 const lerp2 = (a, k) => a[0] + (a[1] - a[0]) * k;
 function lzTick(dt) {
   if (LZ.on) lzBeam(dt);
-  const can = lzHeld() && !LZ.on && !P.overheat && !P.shield && P.swap <= 0.05, hold = input.fire || input.auto;
+  const can = lzHeld() && !LZ.on && !P.overheat && !P.shield && P.swap <= 0.05, hold = input.fire;
   if (can && hold && !(LZ.ch >= 1 && !input.fire)) { // a carregar (o tiro automático do telemóvel larga sozinho na carga máxima)
     const was = LZ.ch; LZ.ch = Math.min(1, LZ.ch + dt / LZ.full);
     if ((LZ.snd -= dt) <= 0 && LZ.ch < 1) { LZ.snd = 0.09; SFX.lzCharge(LZ.ch); }
@@ -8114,7 +8171,7 @@ function gunSplash(at, R, dmg, bot0, peer0, who) {
   for (const q of NET.peers.values()) {
     if (q === peer0 || q.st !== 'play' || q.hp <= 0 || mate(q) || !projTarget(q.id, _pt)) continue;
     const hb = q.fly ? acV(FLEET[q.ft] || FLEET[1]).hb * 0.6 : 0.05 * BODY; if (_pt.distanceTo(at) - hb > R || !blastPeer(at, q)) continue;
-    if (q.inv) continue; foeSee(q); netSend({ t: 'pvp', to: q.id, d: Math.round(Math.min(35, dmg * 10) * 10) / 10, k: 1 }); hitm.className = ''; hitmT = 0.1; hitm.style.opacity = '1';
+    if (q.inv) continue; foeSee(q); netSend({ t: 'pvp', to: q.id, d: Math.round(Math.min(35, dmg * 10) * 10) / 10, k: 1, o: [r3(at.x), r3(at.y), r3(at.z)] }); hitm.className = ''; hitmT = 0.1; hitm.style.opacity = '1';
   }
 }
 // avião muito danificado perde potência e manobrabilidade (até -15% abaixo de 40% de vida)
@@ -8150,10 +8207,10 @@ function gearTick(dt) {
 }
 // arma do avião aquece com fogo contínuo: a 100% bloqueia até arrefecer; quente = mais dispersão
 function gunHeatTick(dt) {
-  const C = CHIP, G = C.spec.gun;
-  C.gspin = G.spin ? (input.fire && !C.hot ? Math.min(1, (C.gspin || 0) + dt / G.spin) : Math.max(0, (C.gspin || 0) - dt * 1.2)) : 1; // canhão rotativo a ganhar/perder rotação
-  if (!input.fire || C.fireCd < -0.1) C.fireCd = Math.max(C.fireCd, 0); // cadência certa mesmo com poucos FPS (até 3 tiros por frame), sem rajada acumulada ao voltar a disparar
-  for (let n = 0; n < 3 && input.fire && C.fireCd <= 0 && !C.hot; n++) { chipFire(); C.heat = Math.min(1, C.heat + G.rate / G.heat); C.shotT = 0; if (C.heat >= 1) { C.hot = true; addFeed('🔥 arma sobreaquecida: espera que arrefeça'); SFX.tone('sawtooth', 300, 120, 0.3, 0.04); } }
+  const C = CHIP, G = C.spec.gun, on = input.fire;
+  C.gspin = G.spin ? (on && !C.hot ? Math.min(1, (C.gspin || 0) + dt / G.spin) : Math.max(0, (C.gspin || 0) - dt * 1.2)) : 1; // canhão rotativo a ganhar/perder rotação
+  if (!on || C.fireCd < -0.1) C.fireCd = Math.max(C.fireCd, 0); // cadência certa mesmo com poucos FPS (até 3 tiros por frame), sem rajada acumulada ao voltar a disparar
+  for (let n = 0; n < 3 && on && C.fireCd <= 0 && !C.hot; n++) { chipFire(); C.heat = Math.min(1, C.heat + G.rate / G.heat); C.shotT = 0; if (C.heat >= 1) { C.hot = true; addFeed('🔥 arma sobreaquecida: espera que arrefeça'); SFX.tone('sawtooth', 300, 120, 0.3, 0.04); } }
   C.shotT += dt;
   if (C.shotT > 0.3 || C.hot) C.heat = Math.max(0, C.heat - dt * (C.hot ? 0.55 : 0.45));
   if (C.hot && C.heat < 0.25) C.hot = false;
@@ -8570,7 +8627,7 @@ function projKill(p, at, hitWorld) {
     if (dd > R || !blastPeer(at, q)) continue;
     if (q.inv) { sparks(_pt, 0x8fe8ff, 6, 0.5); continue; }
     const d = Math.round(10 * p.dmg * (1 - 0.6 * dd / R)) / 10; any = true; foeSee(q);
-    netSend({ t: 'pvp', to: q.id, d, k: 1 });
+    netSend({ t: 'pvp', to: q.id, d, k: 1, o: [r3(at.x), r3(at.y), r3(at.z)] }); // o: centro da explosão (o servidor confirma a cobertura a partir daqui)
   }
   if (any) { shotsHit++; hitm.className = 'kill'; hitmT = 0.25; hitm.style.opacity = '1'; SFX.hitBot(); }
 }
@@ -8834,6 +8891,27 @@ function updateChip(dt) {
   btnPlane.textContent = C.state === 'flying' ? 'SAIR' : 'AVIÃO';
 }
 const chipTaken = () => NET.on && CHIP.by && CHIP.by !== NET.id && NET.peers.has(CHIP.by); // outro jogador está a pilotar
+// o avião estacionado (secretária, ou onde o piloto o deixou) é sólido para todos: entra em SOLIDS enquanto lá está
+const CHS = { L: [], key: '' };
+function chipSolid() {
+  const C = CHIP, on = C.state === 'parked' && chip.visible && !isAir(), key = on ? [MAP, C.spec.name, r3(chip.position.x), r3(chip.position.y), r3(chip.position.z), r3(C.yaw)].join() : '';
+  if (key === CHS.key && (!on || SOLIDS.includes(CHS.L[0]))) return;
+  const i = SOLIDS.indexOf(CHS.L[0]); if (i >= 0) SOLIDS.splice(i, CHS.L.length);
+  CHS.key = key; CHS.L = on ? planeBoxes(C.spec.parked || C.spec.geo, chip.position.x, chip.position.y, chip.position.z, C.yaw, 9, { pay: 1 }) : []; SOLIDS.push(...CHS.L);
+}
+function coverTick() { // quem está dentro de uma destas caixas (a descolar da mesa, ao lado da bomba) não fica protegido por ela
+  const pay = isPay() && !PAY.boom && SOLIDS.includes(PAY.sol[0]);
+  if (isAir() && !PADS[0].cov) for (const p of PADS) { const V = p.type.V.sala; p.cov = coverOf(planeBoxes(V.parked || V.geo, p.x, p.y + V.gear, p.z, p.yaw, 8)); }
+  COVER.length = 0;
+  if (pay) { const z = PAY.z, c = PAY.cov; c.forEach((g, k) => { const q = PAY.fill[k]; for (const s of [g, g.L[0]]) { s.a[0] = PAY.x + q[0]; s.a[1] = q[1]; s.a[2] = z + q[2]; s.b[0] = PAY.x + q[3]; s.b[1] = q[4]; s.b[2] = z + q[5]; } COVER.push(g); }); }
+  if (isAir()) for (const p of PADS) if (p.mesh.visible) COVER.push(p.cov);
+  if (!COVER.length) return;
+  const on = (c, q, m, h) => q.x > c.a[0] - m && q.x < c.b[0] + m && q.z > c.a[2] - m && q.z < c.b[2] + m && q.y < c.b[1] + m && q.y + h > c.a[1] - m;
+  for (const c of COVER) {
+    c.off = state === 'play' && (P.inPlane ? on(c, chip.position, 0.12, 0) : on(c, P.pos, P.r * 0.6, P.h)); if (c.off) continue;
+    for (const q of NET.peers.values()) if (q.st === 'play' && (q.fly ? on(c, _tgt.set(q.fly[0], q.fly[1], q.fly[2]), 0.12, 0) : on(c, q.pos, CFG.pr * 0.6, q.h))) { c.off = true; break; }
+  }
+}
 function chipPark(p) { // a aeronave fica parada onde o piloto a deixou
   if (CHIP.spec !== dmSpec()) chipUse(dmSpec());
   CHIP.state = 'parked'; CHIP.hp = CHIP.maxHp; CHIP.yaw = p[3]; CHIP.pitch = CHIP.roll = CHIP.spd = CHIP.thr = 0;
@@ -9278,7 +9356,8 @@ let PADS = PADS_S; // os do mapa em jogo (setMap troca-os)
 {
   const GS = {}; for (const k in MAT_S) GS[k] = new Geo(k === 'plain' || k === 'wood' || k === 'cloth');
   const SW = MAPS.W, SD = MAPS.D, SH = MAPS.H, S = MAPS.solids, NS = { solid: false };
-  const sa = (m, x0, y0, z0, x1, y1, z1, c, o = {}) => { GS[m].box(x0, y0, z0, x1, y1, z1, c, o.ts || 0.5, 0, o.tsv || 0); if (o.solid !== false) S.push({ a: [x0, y0, z0], b: [x1, y1, z1] }); };
+  const sa = (m, x0, y0, z0, x1, y1, z1, c, o = {}) => { GS[m].box(x0, y0, z0, x1, y1, z1, c, o.ts || 0.5, 0, o.tsv || 0); if (o.solid !== false) S.push({ a: [x0, y0, z0], b: [x1, y1, z1], ...(o.ch ? { ch: 1 } : {}) }); };
+  const TRIM = { ch: 1 }; // saliências finas: param balas e bonecos, mas (como as cadeiras) não contam para o voo permissivo
   const YEL = 0xd8b440, ORA = 0xe8781e, BLU = 0x2050a8, WH = 0xf2f0ea, BEI = 0xeee2c4, BLK = 0x1c1c1e, LEG = 0xe8e8e6, BEECH = 0xf4d6a0;
   // envolvente
   sa('vinyl', -0.1, -0.1, -0.1, SW + 0.1, 0, SD + 0.1, 0xd6d9dc, { ts: 0.9 });
@@ -9298,27 +9377,27 @@ let PADS = PADS_S; // os do mapa em jogo (setMap troca-os)
   for (let z = 0.3; z < SD - 0.5; z += 1.7) {
     sa('view', SW - 0.01, 0.85, z, SW, 2.55, z + 1.6, 0xffffff, { solid: false, ts: 1.6, tsv: 1.7 });
     sa('blind', SW - 0.08, 1.25 + ((z * 7) % 0.5), z + 0.03, SW - 0.07, 2.5, z + 1.57, 0xffffff, { ts: 0.3, tsv: 0.25 });
-    sa('plain', SW - 0.06, 0.85, z - 0.05, SW, 2.55, z + 0.01, 0x202224, NS);
+    sa('plain', SW - 0.06, 0.85, z - 0.05, SW, 2.55, z + 0.01, 0x202224, TRIM);
   }
-  sa('plain', SW - 0.06, 0.82, 0, SW, 0.86, SD, 0x202224, NS); sa('plain', SW - 0.06, 2.52, 0, SW, 2.56, SD, 0x202224, NS);
+  sa('plain', SW - 0.06, 0.82, 0, SW, 0.86, SD, 0x202224, TRIM); sa('plain', SW - 0.06, 2.52, 0, SW, 2.56, SD, 0x202224, TRIM);
   // frente: colunas azuis, quadros brancos, ecrã do projetor, secretária do professor
-  for (const x of [1.55, 7.6]) { sa('plain', x, 0, 0, x + 0.16, SH, 0.14, BLU); sa('plain', x - 0.08, 0.9, 0, x - 0.02, SH, 0.03, ORA, NS); }
-  sa('board1', 2.2, 0.95, 0.002, 4.5, 2.05, 0.03, 0xffffff, { solid: false, ts: 2.3, tsv: 1.1 }); sa('plain', 2.15, 0.92, 0.002, 4.55, 0.95, 0.06, 0x9a9a9a, NS);   // quadro 1
-  sa('board2', 4.7, 0.95, 0.002, 7.3, 2.05, 0.03, 0xffffff, { solid: false, ts: 2.6, tsv: 1.1 }); sa('plain', 4.65, 0.92, 0.002, 7.35, 0.95, 0.06, 0x9a9a9a, NS);   // quadro 2
+  for (const x of [1.55, 7.6]) { sa('plain', x, 0, 0, x + 0.16, SH, 0.14, BLU); sa('plain', x - 0.08, 0.9, 0, x - 0.02, SH, 0.03, ORA, TRIM); }
+  sa('board1', 2.2, 0.95, 0.002, 4.5, 2.05, 0.03, 0xffffff, { ch: 1, ts: 2.3, tsv: 1.1 }); sa('plain', 2.15, 0.92, 0.002, 4.55, 0.95, 0.06, 0x9a9a9a, TRIM);   // quadro 1
+  sa('board2', 4.7, 0.95, 0.002, 7.3, 2.05, 0.03, 0xffffff, { ch: 1, ts: 2.6, tsv: 1.1 }); sa('plain', 4.65, 0.92, 0.002, 7.35, 0.95, 0.06, 0x9a9a9a, TRIM);   // quadro 2
   for (const [x0, cs] of [[2.6, [0x2050a8, 0xc02a2a, 0x1c1c1e]], [5.3, [0x1c1c1e, 0x2a8a3a]]]) { // marcadores deitados no tabuleiro + apagador
     cs.forEach((c, i) => sa('plain', x0 + i * 0.16, 0.95, 0.025, x0 + i * 0.16 + 0.12, 0.965, 0.04, c, NS));
     sa('plain', x0 + 0.62, 0.95, 0.018, x0 + 0.78, 0.975, 0.05, 0x3a3c40, NS); sa('plain', x0 + 0.62, 0.975, 0.018, x0 + 0.78, 0.99, 0.05, 0x1c1c1e, NS);
   }
-  sa('plain', 4.9, 2.1, 0.01, 7.1, 2.7, 0.04, 0xfcfcfc, NS); sa('plain', 4.85, 2.7, 0.0, 7.15, 2.76, 0.08, 0x2a2a2a, NS);        // ecrã
+  sa('plain', 4.9, 2.1, 0.01, 7.1, 2.7, 0.04, 0xfcfcfc, TRIM); sa('plain', 4.85, 2.7, 0.0, 7.15, 2.76, 0.08, 0x2a2a2a, TRIM);        // ecrã
   sa('plain', 5.9, 2.55, 3.6, 6.3, 2.68, 3.95, 0xe6e6e6); sa('plain', 6.07, 2.68, 3.75, 6.13, SH, 3.8, 0x9a9ea2);           // projetor
   sa('beech', 1.0, 0.72, 0.9, 2.7, 0.76, 1.6, BEECH, { ts: 1.2, tsv: 0.6 }); sa('plain', 1.02, 0.15, 0.92, 2.68, 0.72, 0.96, 0xe9eaea);     // secretária + painel furado
   sa('beech', 2.75, 0.72, 0.9, 3.95, 0.76, 1.5, BEECH, { ts: 1.2, tsv: 0.6 });
   sa('plain', 1.5, 0.76, 1.0, 1.95, 1.08, 1.03, BLK); sa('plain', 1.68, 0.76, 1.03, 1.78, 0.79, 1.15, BLK);                 // monitor
   sa('plain', 0.05, 0, 0.5, 0.7, 1.4, 1.0, 0xf0f0ee);                                                                          // estante
   // fundo: cortiça com moldura laranja, porta branca
-  sa('cork', 1.4, 0.95, SD - 0.03, 7.6, 2.15, SD - 0.002, 0xffffff, { solid: false, ts: 0.6 });
-  for (const [x0, y0, x1, y1] of [[1.35, 0.9, 7.65, 0.96], [1.35, 2.14, 7.65, 2.2], [1.35, 0.9, 1.41, 2.2], [7.59, 0.9, 7.65, 2.2]]) sa('plain', x0, y0, SD - 0.04, x1, y1, SD - 0.002, ORA, NS);
-  sa('plain', 8.3, 0, SD - 0.03, 9.3, 2.1, SD - 0.002, 0xf7f7f5, NS); sa('plain', 8.42, 1.0, SD - 0.06, 8.5, 1.06, SD - 0.03, 0xc0c0c0, NS);
+  sa('cork', 1.4, 0.95, SD - 0.03, 7.6, 2.15, SD - 0.002, 0xffffff, { ch: 1, ts: 0.6 });
+  for (const [x0, y0, x1, y1] of [[1.35, 0.9, 7.65, 0.96], [1.35, 2.14, 7.65, 2.2], [1.35, 0.9, 1.41, 2.2], [7.59, 0.9, 7.65, 2.2]]) sa('plain', x0, y0, SD - 0.04, x1, y1, SD - 0.002, ORA, TRIM);
+  sa('plain', 8.3, 0, SD - 0.03, 9.3, 2.1, SD - 0.002, 0xf7f7f5, TRIM); sa('plain', 8.42, 1.0, SD - 0.06, 8.5, 1.06, SD - 0.03, 0xc0c0c0, TRIM);
   sa('plain', 0.3, 0.97, SD - 0.012, 0.9, 1.6, SD - 0.004, 0xa8d070, NS);                                                        // cartaz
   // luminárias LED (brilham)
   for (const x of [1.7, 5.1, 8.5]) for (let z = 1.6; z < SD; z += 2.4) { sa('led', x - 0.3, SH - 0.012, z - 0.6, x + 0.3, SH - 0.002, z + 0.6, 0xffffff, { solid: false, ts: 0.6, tsv: 1.2 }); LEDS.push([x, z]); }
@@ -9328,7 +9407,7 @@ let PADS = PADS_S; // os do mapa em jogo (setMap troca-os)
     sa('plain', x0 - 0.003, 0.734, z0 - 0.003, x0 + 1.2 * n + 0.003, 0.757, z0 + 0.603, 0xc89a62, NS); // orla do tampo (mais escura)
     for (let k = 0; k < n; k++) {
       const x = x0 + k * 1.2;
-      for (const z of [z0 + 0.05, z0 + 0.53]) sa('plain', x + 0.07, 0.69, z, x + 1.13, 0.73, z + 0.02, LEG, NS); // travessas brancas por baixo do tampo
+      for (const z of [z0 + 0.05, z0 + 0.53]) sa('plain', x + 0.07, 0.69, z, x + 1.13, 0.73, z + 0.02, LEG, TRIM); // travessas brancas por baixo do tampo
       for (const [lx, lz] of [[0.03, 0.03], [1.13, 0.03], [0.03, 0.53], [1.13, 0.53]]) sa('plain', x + lx, 0, z0 + lz, x + lx + 0.04, 0.73, z0 + lz + 0.04, LEG);
       for (const cx of [x + 0.3, x + 0.9]) { // cadeira
         const cz = z0 + 0.72;
@@ -9440,8 +9519,8 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   for (const [a, b] of [[5.35, 6.2], [10.9, 11.75]]) {
     wa('wood', 2.585, 0, a, 2.6, DH, b, OAK, { solid: false, ts: 0.6 });                     // folha fechada
     for (const [p, q] of [[a - 0.05, a], [b, b + 0.05]]) wa('wood', 2.57, 0, p, 2.6, DH + 0.07, q, OAK, { ts: 0.6 }); // aros
-    wa('wood', 2.57, DH, a - 0.05, 2.6, DH + 0.07, b + 0.05, OAK, NS);
-    wa('plain', 2.56, 0.98, a + 0.06, 2.585, 1.0, a + 0.17, METAL, NS); wa('plain', 2.575, 0.94, a + 0.08, 2.585, 1.04, a + 0.12, METAL, NS); // puxador e espelho
+    wa('wood', 2.57, DH, a - 0.05, 2.6, DH + 0.07, b + 0.05, OAK);
+    wa('plain', 2.56, 0.98, a + 0.06, 2.585, 1.0, a + 0.17, METAL); wa('plain', 2.575, 0.94, a + 0.08, 2.585, 1.04, a + 0.12, METAL); // puxador e espelho
     wa('plain', 2.582, 1.55, (a + b) / 2 - 0.05, 2.585, 1.65, (a + b) / 2 + 0.05, 0x8a6a3a, NS); // número do quarto
     wa('plain', 2.5, 0, a + 0.1, 2.57, 0.012, b - 0.1, 0x3a5a8a);                            // tapete à porta
   }
@@ -9453,8 +9532,8 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   for (const [a, b] of [[8.65, 9.5]]) {
     wa('plain', 1.0, 0, a, 1.02, 2.1, b, 0xd8d6d0, { solid: false });
     for (const [p, q] of [[a - 0.06, a], [b, b + 0.06]]) wa('plain', 1.0, 0, p, 1.05, 2.18, q, BLK);
-    wa('plain', 1.0, 2.1, a - 0.06, 1.05, 2.18, b + 0.06, BLK, NS);
-    wa('plain', 1.02, 1.0, b - 0.16, 1.05, 1.02, b - 0.06, 0x202020, NS);  // puxador
+    wa('plain', 1.0, 2.1, a - 0.06, 1.05, 2.18, b + 0.06, BLK);
+    wa('plain', 1.02, 1.0, b - 0.16, 1.05, 1.02, b - 0.06, 0x202020);  // puxador
   }
   for (const [a, b] of [[5.15, 8.59], [9.56, 13.0]]) wa('gls', 1.0, 0.1, a, 1.01, 2.3, b, 0xb4c2b6, NS); // vidro fosco esverdeado
   // sapatos encostados à parede, balde e esfregona, vassoura
@@ -9508,8 +9587,8 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   }
   so(0, 0, 13.0, DX0, YH, 13.15); so(DX1, 0, 13.0, XW, YH, 13.15); so(DX0, DH, 13.0, DX1, YH, 13.15);
   for (const zz of [4.98, 13.0]) { // aros de madeira das duas portas, dos dois lados
-    for (const [p, q] of [[DX0 - 0.05, DX0], [DX1, DX1 + 0.05]]) wa('wood', p, 0, zz - 0.01, q, DH + 0.06, zz + 0.18, OAK, { solid: false, ts: 0.6 });
-    wa('wood', DX0 - 0.05, DH, zz - 0.01, DX1 + 0.05, DH + 0.06, zz + 0.18, OAK, { solid: false, ts: 0.6 });
+    for (const [p, q] of [[DX0 - 0.05, DX0], [DX1, DX1 + 0.05]]) wa('wood', p, 0, zz - 0.01, q, DH + 0.06, zz + 0.18, OAK, { ts: 0.6 });
+    wa('wood', DX0 - 0.05, DH, zz - 0.01, DX1 + 0.05, DH + 0.06, zz + 0.18, OAK, { ts: 0.6 });
   }
   // sanitas: x 0,3–2,9 · z 13,15–18,05
   for (const [m, a, b] of [['tR', 13.15, 15.4], ['tW', 15.4, 15.55], ['tR', 15.55, 15.67], ['tW', 15.67, ZD - 0.15]]) wa(m, 0, 0, a, 0.3, YH, b, WHT); // oeste: vermelho até ao fim do espelho, depois branco com uma risca vermelha (foto)
@@ -9518,13 +9597,14 @@ const WC_SPOTS = { // pontos de nascimento, avião e caixa da AWP deste mapa (se
   wa('tY', 2.896, 0, 15.95, 2.9, YH, 16.3, WHT, NS);                        // risca amarela
   wa('tW', 2.896, 0, 16.5, 2.9, YH, ZD - 0.15, WHT, NS);                     // dentro da cabine: branco
   // ---- portas de entrada (abertas contra a parede, como nas fotos) ----
-  wa('wood', DX1 - 0.04, 0, 4.17, DX1, 2.03, 5.0, OAK, { ts: 0.6 }); wa('plain', DX1 - 0.07, 0.98, 4.3, DX1 - 0.04, 1.0, 4.42, METAL, NS);
-  wa('wood', DX1 - 0.04, 0, 13.15, DX1, 2.03, 13.98, OAK, { ts: 0.6 }); wa('plain', DX1 - 0.07, 0.98, 13.73, DX1 - 0.04, 1.0, 13.85, METAL, NS);
+  wa('wood', DX1 - 0.04, 0, 4.17, DX1, 2.03, 5.0, OAK, { ts: 0.6 }); wa('plain', DX1 - 0.07, 0.98, 4.3, DX1 - 0.04, 1.0, 4.42, METAL);
+  wa('wood', DX1 - 0.04, 0, 13.15, DX1, 2.03, 13.98, OAK, { ts: 0.6 }); wa('plain', DX1 - 0.07, 0.98, 13.73, DX1 - 0.04, 1.0, 13.85, METAL);
   // ---- cabines: divisórias de fenólico em pés (12 cm do chão), portas que abrem para fora ----
   const leaf = (hx, hz, dx, ang, c) => { // folha de porta a partir da dobradiça (hx,hz); dx = sentido de fechada (±1 em x); ang = abertura para +z ou -z
     const L = 0.65, dX = dx * Math.cos(Math.abs(ang)), dZ = Math.sin(ang), cx = hx + dX * L / 2, cz = hz + dZ * L / 2;
     GW.plain.box(cx - L / 2, 0.14, cz - 0.0125, cx + L / 2, 1.96, cz + 0.0125, c, 0.5, -Math.atan2(dZ, dX));
-    for (let i = 0; i < 3; i++) { const px = hx + dX * L * (i + 0.5) / 3, pz = hz + dZ * L * (i + 0.5) / 3, ex = Math.abs(dX) * L / 6 + 0.014, ez = Math.abs(dZ) * L / 6 + 0.014; so(px - ex, 0.14, pz - ez, px + ex, 1.96, pz + ez); }
+    const n = 8; // fatias: 8 caixas seguem a porta inclinada (com 3 havia 12 cm de parede invisível de cada lado)
+    for (let i = 0; i < n; i++) { const px = hx + dX * L * (i + 0.5) / n, pz = hz + dZ * L * (i + 0.5) / n, ex = Math.abs(dX) * L / 2 / n + 0.012, ez = Math.abs(dZ) * L / 2 / n + 0.012; so(px - ex, 0.14, pz - ez, px + ex, 1.96, pz + ez); }
     const kx = hx + dX * (L - 0.06), kz = hz + dZ * (L - 0.06); GW.plain.box(kx - 0.02, 0.98, kz - 0.03, kx + 0.02, 1.02, kz + 0.03, METAL);
   };
   const part = (x0, z0, x1, z1) => wa('plain', x0, 0.12, z0, x1, 2.0, z1, PHEN, { ts: 0.8 });
@@ -9678,7 +9758,7 @@ const ANF_SPOTS = { // nascimentos (free for all / deathmatch / gun race), aviã
 const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corridas, na mesa dos professores e nas mesas do patamar
 {
   const GA = {}; for (const k in MAT_A) GA[k] = new Geo(k === 'plain' || k === 'wood' || k === 'cloth');
-  const { W: XW, D: ZD, H: YH } = MAPA, S = MAPA.solids, NS = { solid: false }, { Z0, R: TR, N: TN, L: TL } = ANF, YP = anfY(TN);
+  const { W: XW, D: ZD, H: YH } = MAPA, S = MAPA.solids, NS = { solid: false }, TRIM = { ch: 1 }, { Z0, R: TR, N: TN, L: TL } = ANF, YP = anfY(TN);
   const aa = (m, x0, y0, z0, x1, y1, z1, c, o = {}) => {
     GA[m].box(x0, y0, z0, x1, y1, z1, c, o.ts || 0.5, o.ry || 0, o.tsv || 0);
     if (o.solid !== false) { const s = { a: [x0, y0, z0], b: [x1, y1, z1] }; if (o.fl) s.fl = 1; if (o.ch) s.ch = 1; S.push(s); }
@@ -9714,13 +9794,13 @@ const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corri
     const zk = anfZ(k), y = anfY(k);
     for (const [bx0, bx1] of BLOCKS) {
       aa('beech', bx0, y + 0.7, zk + 0.04, bx1, y + 0.74, zk + 0.44, BEECH, { ts: 1.2, tsv: 0.6 });
-      aa('plain', bx0, y + 0.66, zk + 0.04, bx1, y + 0.7, zk + 0.075, 0xd2a062, NS);   // orla grossa virada para o ecrã
+      aa('plain', bx0, y + 0.66, zk + 0.04, bx1, y + 0.7, zk + 0.075, 0xd2a062, TRIM);   // orla grossa virada para o ecrã
       const nl = Math.max(2, Math.round((bx1 - bx0) / 1.3));
       for (let i = 0; i <= nl; i++) {
         const lx = bx0 + 0.08 + (bx1 - bx0 - 0.16) * i / nl;
         aa('plain', lx - 0.022, y, zk + 0.2, lx + 0.022, y + 0.66, zk + 0.25, LEG);
-        aa('plain', lx - 0.018, y, zk + 0.06, lx + 0.018, y + 0.025, zk + 0.42, LEG, NS);            // pé
-        aa('plain', lx - 0.018, y + 0.64, zk + 0.07, lx + 0.018, y + 0.7, zk + 0.42, LEG, NS);        // braço do tampo
+        aa('plain', lx - 0.018, y, zk + 0.06, lx + 0.018, y + 0.025, zk + 0.42, LEG, TRIM);            // pé
+        aa('plain', lx - 0.018, y + 0.64, zk + 0.07, lx + 0.018, y + 0.7, zk + 0.42, LEG, TRIM);        // braço do tampo
       }
       const n = Math.round((bx1 - bx0) / 0.56), pw = (bx1 - bx0) / n;
       for (let i = 0; i < n; i++) {
@@ -9729,7 +9809,7 @@ const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corri
         aa('plain', cx - 0.09, y, zk + 0.58, cx + 0.09, y + 0.012, zk + 0.75, LEG, NS);               // base aparafusada ao degrau
         aa('beech', cx - 0.22, y + 0.4, zk + 0.48, cx + 0.22, y + 0.44, zk + 0.85, SEAT, { ts: 0.45, ch: 1 }); // assento
         aa('beech', cx - 0.21, y + 0.5, zk + 0.84, cx + 0.21, y + 0.86, zk + 0.88, SEAT, { ts: 0.45, ch: 1 }); // costas
-        aa('plain', cx - 0.02, y + 0.44, zk + 0.845, cx + 0.02, y + 0.5, zk + 0.875, LEG, NS);
+        aa('plain', cx - 0.02, y + 0.44, zk + 0.845, cx + 0.02, y + 0.5, zk + 0.875, LEG, TRIM);
       }
     }
     PADS_A.push(k % 2 ? { x: 9.55, y: y + 0.74, z: zk + 0.24, yaw: -Math.PI / 2 } : { x: 1.55, y: y + 0.74, z: zk + 0.24, yaw: Math.PI / 2 });
@@ -9739,19 +9819,19 @@ const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corri
     const zb = face > 0 ? cz - 0.21 : cz + 0.17;
     aa('cloth', cx - 0.21, y0 + 0.42, cz - 0.21, cx + 0.21, y0 + 0.47, cz + 0.21, c, { ch: 1 });
     aa('cloth', cx - 0.2, y0 + 0.5, zb, cx + 0.2, y0 + 0.84, zb + 0.04, c, { ch: 1 });
-    aa('plain', cx - 0.2, y0 + 0.47, zb, cx + 0.2, y0 + 0.5, zb + 0.04, BLK, NS);
+    aa('plain', cx - 0.2, y0 + 0.47, zb, cx + 0.2, y0 + 0.5, zb + 0.04, BLK, TRIM);
     for (const [lx, lz] of [[-0.19, -0.19], [0.17, -0.19], [-0.19, 0.17], [0.17, 0.17]]) aa('plain', cx + lx, y0, cz + lz, cx + lx + 0.02, y0 + 0.42, cz + lz + 0.02, LEG);
   };
   // ---- frente: ecrã, quadro branco, porta com óculo, quadro na parede ----
-  aa('glow', 3.8, 1.05, 0, 7.8, 3.35, 0.02, 0xe4e6ea, NS); aa('plain', 3.8, 1.0, 0, 7.8, 1.05, 0.03, 0x2a2a2a, NS);   // ecrã (iluminado pelo projetor)
-  aa('plain', 3.7, 3.35, 0, 7.9, 3.47, 0.12, 0xe4e4e2, NS);                                                         // caixa do rolo
-  aa('board', 7.95, 0.95, 0.002, 10.5, 2.05, 0.03, 0xffffff, { solid: false, ts: 2.55, tsv: 1.1 });                  // quadro branco
-  aa('plain', 7.9, 0.92, 0.002, 10.55, 0.95, 0.07, 0x9a9a9a, NS);
-  aa('wood', 1.3, 0, 0.0, 2.25, 2.08, 0.04, 0xa4562c, { solid: false, ts: 0.7 });                                   // porta
-  for (const [x0, x1] of [[1.24, 1.3], [2.25, 2.31]]) aa('plain', x0, 0, 0, x1, 2.14, 0.05, 0xdcdcd8, NS);
-  aa('plain', 1.24, 2.08, 0, 2.31, 2.14, 0.05, 0xdcdcd8, NS);
+  aa('glow', 3.8, 1.05, 0, 7.8, 3.35, 0.02, 0xe4e6ea, NS); aa('plain', 3.8, 1.0, 0, 7.8, 1.05, 0.03, 0x2a2a2a, TRIM);   // ecrã (iluminado pelo projetor)
+  aa('plain', 3.7, 3.35, 0, 7.9, 3.47, 0.12, 0xe4e4e2, TRIM);                                                         // caixa do rolo
+  aa('board', 7.95, 0.95, 0.002, 10.5, 2.05, 0.03, 0xffffff, { ch: 1, ts: 2.55, tsv: 1.1 });                  // quadro branco
+  aa('plain', 7.9, 0.92, 0.002, 10.55, 0.95, 0.07, 0x9a9a9a, TRIM);
+  aa('wood', 1.3, 0, 0.0, 2.25, 2.08, 0.04, 0xa4562c, { ch: 1, ts: 0.7 });                                   // porta
+  for (const [x0, x1] of [[1.24, 1.3], [2.25, 2.31]]) aa('plain', x0, 0, 0, x1, 2.14, 0.05, 0xdcdcd8, TRIM);
+  aa('plain', 1.24, 2.08, 0, 2.31, 2.14, 0.05, 0xdcdcd8, TRIM);
   GA.plain.cyl('z', 1.78, 1.45, 0.045, 0.16, 0.012, 0xd8d8d4, 18); GA.glow.cyl('z', 1.78, 1.45, 0.05, 0.13, 0.008, 0xb8d0dc, 18); // óculo
-  aa('plain', 2.12, 0.98, 0.04, 2.15, 1.02, 0.12, 0xc0c0c0, NS); aa('plain', 1.38, 0.08, 0.04, 2.17, 0.32, 0.045, 0x8a8a86, NS); // puxador e grelha
+  aa('plain', 2.12, 0.98, 0.04, 2.15, 1.02, 0.12, 0xc0c0c0, TRIM); aa('plain', 1.38, 0.08, 0.04, 2.17, 0.32, 0.045, 0x8a8a86, NS); // puxador e grelha
   aa('plain', 2.6, 1.42, 0.002, 3.02, 1.95, 0.02, 0x6a4a2a, NS); aa('plain', 2.65, 1.47, 0.002, 2.97, 1.9, 0.025, 0xf2ecdc, NS); // quadro
   aa('plain', 2.66, 1.12, 0.002, 2.96, 1.32, 0.012, 0xdde4f0, NS);                                                   // aviso
   // ---- mesa comprida dos professores (tampo de faia, base branca) e púlpito ----
@@ -9759,7 +9839,7 @@ const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corri
   aa('beech', TX0, 0.72, TZ0, TX1, 0.76, TZ1, BEECH, { ts: 1.2, tsv: 0.6 });
   for (const x of [TX0 + 0.05, (TX0 + TX1) / 2 - 0.3, TX1 - 0.65]) aa('plain', x, 0, TZ0 + 0.06, x + 0.6, 0.72, TZ1 - 0.04, 0xf2f2ee);
   aa('plain', TX0 + 0.05, 0.12, TZ1 - 0.04, TX1 - 0.05, 0.72, TZ1 - 0.02, 0xf2f2ee);                                // painel virado para as bancadas
-  aa('plain', TX0 + 0.05, 0, TZ1 - 0.045, TX1 - 0.05, 0.06, TZ1 - 0.02, 0xdcdcd8, NS);
+  aa('plain', TX0 + 0.05, 0, TZ1 - 0.045, TX1 - 0.05, 0.06, TZ1 - 0.02, 0xdcdcd8, TRIM);
   aa('plain', 6.9, 0.76, 2.86, 7.38, 1.08, 2.89, BLK); aa('plain', 7.1, 0.76, 2.89, 7.18, 0.86, 2.98, BLK);         // monitor
   aa('plain', 6.85, 0.76, 2.98, 7.32, 0.775, 3.12, 0x2a2a2c, NS); aa('plain', 7.42, 0.76, 3.0, 7.5, 0.78, 3.08, 0x2a2a2c, NS); // teclado e rato
   aa('plain', 5.9, 0.76, 2.8, 6.22, 0.88, 3.08, BLK); aa('plain', 6.15, 0.8, 2.78, 6.2, 0.85, 2.8, 0x5a6a7a, NS);    // projetor portátil
@@ -9769,9 +9849,9 @@ const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corri
   aa('wood', 8.95, 0, 2.75, 9.5, 1.12, 3.25, 0x7a4426, { ts: 0.6 }); aa('wood', 8.92, 1.12, 2.72, 9.53, 1.15, 3.28, 0x5e321a, { ts: 0.6 }); // púlpito
   PADS_A.push({ x: 2.9, y: 0.76, z: 2.92, yaw: Math.PI / 2 }, { x: 8.0, y: 0.76, z: 3.0, yaw: -Math.PI / 2 });
   // ---- teto: 2 calhas de luz corridas, focos redondos, projetor pendurado ----
-  for (const x of [3.4, 7.6]) { aa('plain', x - 0.07, YH - 0.03, 0.4, x + 0.07, YH, ZD - 0.4, 0xd4d6d8, NS); aa('glow', x - 0.04, YH - 0.035, 0.5, x + 0.04, YH - 0.03, ZD - 0.5, 0xf6f9ff, NS); }
+  for (const x of [3.4, 7.6]) { aa('plain', x - 0.07, YH - 0.03, 0.4, x + 0.07, YH, ZD - 0.4, 0xd4d6d8, TRIM); aa('glow', x - 0.04, YH - 0.035, 0.5, x + 0.04, YH - 0.03, ZD - 0.5, 0xf6f9ff, NS); }
   for (const x of [1.5, 5.5, 9.5]) for (let z = 1.2; z < ZD; z += 2.2) { GA.plain.cyl('y', x, YH - 0.004, z, 0.12, 0.008, 0xd8d8d6, 14); GA.glow.cyl('y', x, YH - 0.007, z, 0.085, 0.006, 0xfff8ea, 14); }
-  aa('plain', 5.28, YH - 0.56, 7.2, 5.78, YH - 0.43, 7.62, 0xdedede); aa('plain', 5.5, YH - 0.43, 7.38, 5.56, YH, 7.44, 0x9a9ea2, NS);
+  aa('plain', 5.28, YH - 0.56, 7.2, 5.78, YH - 0.43, 7.62, 0xdedede); aa('plain', 5.5, YH - 0.43, 7.38, 5.56, YH, 7.44, 0x9a9ea2, TRIM);
   GA.plain.cyl('z', 5.42, YH - 0.495, 7.19, 0.035, 0.02, BLK, 12);
   // ---- paredes laterais: colunas de som, ar condicionado ----
   for (const z of [5.8, 10.2]) { aa('plain', 0, 2.62, z, 0.13, 2.82, z + 0.14, BLK); aa('plain', XW - 0.13, 2.62, z, XW, 2.82, z + 0.14, BLK); }
@@ -9779,10 +9859,10 @@ const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corri
   // ---- janelas do fundo (direita): vista para a placa, montantes pretos, estores verticais e parapeito de madeira ----
   for (let z = 11.0; z < 15.2; z += 1.05) {
     aa('apron', XW - 0.012, 1.62, z, XW - 0.002, 3.9, z + 1.05, 0xffffff, { solid: false, ts: 1.05, tsv: 2.3 });
-    aa('plain', XW - 0.06, 1.62, z - 0.03, XW, 3.9, z + 0.03, 0x202224, NS);
-    if (z < 12 || z > 13) aa('vblind', XW - 0.09, 1.75, z + 0.05, XW - 0.08, 3.86, z + (z > 14 ? 1.0 : 0.65), 0xffffff, { solid: false, ts: 0.4, tsv: 2 });
+    aa('plain', XW - 0.06, 1.62, z - 0.03, XW, 3.9, z + 0.03, 0x202224, TRIM);
+    if (z < 12 || z > 13) aa('vblind', XW - 0.09, 1.75, z + 0.05, XW - 0.08, 3.86, z + (z > 14 ? 1.0 : 0.65), 0xffffff, { ch: 1, ts: 0.4, tsv: 2 });
   }
-  for (const y of [1.62, 2.4, 3.9]) aa('plain', XW - 0.06, y - 0.03, 11.0, XW, y + 0.03, 15.2, 0x202224, NS);
+  for (const y of [1.62, 2.4, 3.9]) aa('plain', XW - 0.06, y - 0.03, 11.0, XW, y + 0.03, 15.2, 0x202224, TRIM);
   aa('beech', XW - 0.38, YP, anfZ(TN), XW, YP + 0.12, ZD, BEECH, { ts: 1.2, tsv: 0.6 });                             // parapeito largo (dá para subir)
   aa('wall', XW - 0.3, YP, 12.92, XW, YH, 13.28, WHT, { ts: 1 });                                                       // pilar entre janelas
   // ---- canto da cortina (esquerda, ao fundo): reta ao longo da parede e depois em curva até ao pilar branco ----
@@ -9791,7 +9871,7 @@ const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corri
     const z0 = Math.max(anfZ(k), anfZ(6)), z1 = Math.min(k === TN ? ZD : anfZ(k + 1), CZ);
     if (z1 > z0) aa('curtain', 0, anfY(k), z0, 0.1, YH - 0.02, z1, 0xffffff, { ts: 0.6, tsv: 4 });
   }
-  aa('plain', 0.1, YH - 0.08, anfZ(6), 0.16, YH - 0.02, CZ, 0xb0b0b0, NS);                                            // calha
+  aa('plain', 0.1, YH - 0.08, anfZ(6), 0.16, YH - 0.02, CZ, 0xb0b0b0, TRIM);                                            // calha
   aa('eagle', 0.1, 2.3, CZ - 1.25, 0.112, 3.3, CZ - 0.25, 0xffffff, { solid: false, ts: 1, tsv: 1 });
   const nA = 8;
   for (let i = 0; i < nA; i++) {
@@ -9806,7 +9886,7 @@ const PADS_A = []; // dogfight no anfiteatro: aviões nas pontas das mesas corri
   for (const [x, c] of [[3.0, BLUE], [4.45, BLK], [6.55, BLUE], [8.0, BLK]]) {
     aa('plain', x - 0.6, YP + 0.72, 13.55, x + 0.6, YP + 0.75, 14.15, CREAM, { ts: 1.2 });
     for (const [lx, lz] of [[-0.57, 0.03], [0.53, 0.03], [-0.57, 0.53], [0.53, 0.53]]) aa('plain', x + lx, YP, 13.55 + lz, x + lx + 0.04, YP + 0.72, 13.55 + lz + 0.04, LEG);
-    aa('plain', x - 0.55, YP + 0.42, 13.6, x + 0.55, YP + 0.44, 14.1, LEG, NS);                                         // prateleira de rede
+    aa('plain', x - 0.55, YP + 0.42, 13.6, x + 0.55, YP + 0.44, 14.1, LEG, TRIM);                                         // prateleira de rede
     for (const dx of [-0.3, 0.3]) chair(x + dx, YP, 14.55, dx < 0 ? c : (c === BLK ? BLUE : BLK), -1);
   }
   PADS_A.push({ x: 3.0, y: YP + 0.75, z: 13.85, yaw: Math.PI / 2 }, { x: 8.0, y: YP + 0.75, z: 13.85, yaw: -Math.PI / 2 });
@@ -9936,6 +10016,18 @@ const RAD_PX = 88; let RAD_M = 2.8; // raio em px (lógico) e em metros
 const furnOf = () => SOLIDS.filter((s) => !s.fl && !s.pay && s.a[1] >= -0.01 && s.b[1] < 2.5 && s.b[1] > 0.03 &&
   s.a[0] >= -0.01 && s.b[0] <= W + 0.01 && s.a[2] >= -0.01 && s.b[2] <= D + 0.01 && (s.b[0] - s.a[0]) * (s.b[2] - s.a[2]) > 0.004);
 let radarFurn = furnOf();
+// ?debugColliders=1: desenha as caixas sólidas (verde) e as tábuas inclinadas (amarelo) por cima da imagem; sem isto na morada não existe
+const DBGC = /[?&]debugColliders=1\b/.test(location.search) ? { next: 0, m: null } : null;
+function dbgColliders() {
+  if (!DBGC || performance.now() < DBGC.next) return; DBGC.next = performance.now() + 250; // a aeronave do payload anda: refaz-se 4x por segundo
+  const p = [], c = [], E = [0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7];
+  const add = (f, r, g, b) => { for (const i of E) { p.push(...f(i)); c.push(r, g, b); } };
+  for (const s of SOLIDS.concat(...COVER.filter((c) => !c.off).map((c) => c.L))) add((i) => [i & 1 ? s.b[0] : s.a[0], i & 2 ? s.b[1] : s.a[1], i & 4 ? s.b[2] : s.a[2]], 0.1, 1, 0.3);
+  for (const q of RAMPS) add((i) => { const x = i & 1 ? q.x1 : q.x0, z = i & 4 ? q.z1 : q.z0; return [x, rampHeight(q, x, z) - (i & 2 ? 0 : RAMP_TH), z]; }, 1, 0.85, 0.1);
+  if (!DBGC.m) { DBGC.m = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.4, depthTest: false, fog: false })); DBGC.m.frustumCulled = false; DBGC.m.renderOrder = 9; scene.add(DBGC.m); }
+  DBGC.m.geometry.dispose(); const g = DBGC.m.geometry = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+}
 function radarDraw() {
   const dpr = Math.min(2, devicePixelRatio || 1), S = RAD_PX * 2;
   if (radarCv.width !== S * dpr) { radarCv.width = radarCv.height = S * dpr; }
@@ -10745,7 +10837,7 @@ function armFire() {
   const W = WPN[P.wpn];
   if (W.melee) { swordAttack(); return; }
   if (P.rl > 0) return;
-  if (!W.auto && P.semi && !input.auto) return; // semiautomática: um tiro (ou uma rajada) por clique
+  if (!W.auto && P.semi) return; // semiautomática: um tiro (ou uma rajada) por clique
   P.semi = true;
   if ((P.ammo[P.wpn] | 0) <= 0) { armReload(); return; }
   if (W.burst) { P.bq = Math.min(W.burst, P.ammo[P.wpn] | 0) - 1; P.bqW = P.wpn; } // G36: rajada de 3
@@ -10785,7 +10877,8 @@ function armRay(W, sp, k) { // uma bala (ou um bago da caçadeira): k = 0 é o q
     sparks(_hit, head ? 0xff3030 : 0xffe080, head ? 14 : W.pel ? 4 : 8, 0.8);
     hitm.className = head ? 'head' : ''; hitmT = 0.15; hitm.style.opacity = '1';
     if (head && !k) SFX.headshot();
-    damageBot(b, (W.pve || W.dmg) / 10 * fallOf(r.t, W.fall) * (head ? 2 : 1), 'TU'); // pve: dano contra o RAID (a AK/HK de 36/34 é para PvP) if (!k) SFX.impact(_hit, 'flesh');
+    damageBot(b, (W.pve || W.dmg) / 10 * fallOf(r.t, W.fall) * (head ? 2 : 1), 'TU'); // pve: dano contra o RAID (a AK/HK de 36/34 é para PvP)
+    if (!k) SFX.impact(_hit, 'flesh');
   } else if (pr && pr.p) { pvpHit(pr.p, r.t, W.dmg / 10, false, W.fall, k > 0, W.hs); if (!k) SFX.impact(_hit, 'flesh'); }
   else if (r.t < 10) { sparks(_hit, 0xffd080, W.pel ? 2 : 5, 0.5); if (!k) SFX.impact(_hit, 'hit'); }
 }
@@ -11270,7 +11363,24 @@ function netEvent(m) {
     case 'reset': if (!isAuth()) { resetWorld(); roundRestart(); } break;
   }
 }
-function netRaw(o) { if (NET.ws && NET.ws.readyState === 1) NET.ws.send(JSON.stringify(o)); }
+function netRaw(o) { const up = NET.ws && NET.ws.readyState === 1; if (up) NET.ws.send(JSON.stringify(o)); if (o.t === 'quick' || o.t === 'join' || o.t === 'create' || o.t === 'watch') roomAsk(up); }
+// entrar numa sala nunca falha em silêncio: sem resposta, com o servidor desligado ou com um erro a montar o mapa, aparece a causa no ecrã
+const ENTER = { t: 0, at: -1e9 };
+function roomAsk(up) {
+  clearTimeout(ENTER.t); ENTER.t = 0;
+  if (!up) { NET.auto = false; toast('Sem ligação ao servidor: a sala não abriu. Espera uns segundos e tenta outra vez.', 'bad', 8); return; }
+  ENTER.t = setTimeout(() => { // telemóvel que esteve em segundo plano: a ligação parece aberta mas já morreu
+    ENTER.t = 0; if (NET.on) return; NET.auto = false;
+    toast('O servidor não respondeu em 6 s: a sala não abriu. A ligar outra vez…', 'bad', 8);
+    const ws = NET.ws; if (ws) { const f = ws.onclose; ws.onmessage = ws.onclose = null; try { ws.close(); } catch (e) { /* já fechada */ } if (f) f(); }
+  }, 6000);
+}
+function roomFail(e) {
+  console.error('[sala]', e); const n = { wc: 'Casas de banho', anf: 'Anfiteatro', sala: 'Sala 1' }[MAP] || 'Quarto';
+  toast('Erro a abrir a sala (' + n + '): ' + cleanTxt(e && e.message || String(e), 90), 'bad', 15);
+}
+addEventListener('error', (e) => { if (e.error && performance.now() - ENTER.at < 8000) { ENTER.at = -1e9; roomFail(e.error); } }); // erro a desenhar logo a seguir a entrar
+canvas.addEventListener('webglcontextlost', () => toast('O aparelho ficou sem memória gráfica. Se a imagem não voltar, recarrega a página.', 'bad', 15));
 // lugar de cada jogador na sala (por id): define onde nasce e que bot sai para lhe dar o lugar
 function roomSlot(id) { const ids = [NET.id, ...NET.peers.keys()].sort((a, b) => a - b); return Math.max(0, ids.indexOf(id)); }
 function retireBot(b) { b.riseT = 0; b.alive = false; b.off = true; b.dead = 0; b.mesh.visible = false; if (b.tag) b.tag.visible = false; if (b.arrow) b.arrow.visible = false; }
@@ -11660,7 +11770,7 @@ function ksDrones(dt) {
 function ksMslStart() {
   KSM.on = true; KSM.t = 0; KSM.sendT = 0; KSM.yaw0 = P.yaw; KSM.pit0 = P.pitch;
   KSM.pos.set(P.pos.x, H - 0.06, P.pos.z); P.pitch = -1.2; mslEl.hidden = false; input.fire = false; menuClose(); setScope(0);
-  addFeed('🚀 MÍSSIL: o rato aponta · ' + (IS_TOUCH_ACTIVE ? 'toca em DISPARO' : 'clique') + ' = acelerar · rebenta ao bater');
+  addFeed('🚀 MÍSSIL: o rato aponta · ' + (IS_TOUCH_ACTIVE ? 'FOGO' : 'clique') + ' = acelerar · rebenta ao bater');
 }
 function ksMslEnd(boom) {
   if (!KSM.on) return; KSM.on = false; mslEl.hidden = true;
@@ -11845,6 +11955,7 @@ function navBuild() { // grelha de 5 cm do chão: onde cabe um boneco de pé (os
     if (x < r || x > W - r || z < r || z > D - r) continue;
     A0[0] = x - r; A0[1] = CFG.step + 0.002; A0[2] = z - r; A1[0] = x + r; A1[1] = CFG.ph; A1[2] = z + r;
     let ok = 1; for (const s of SOLIDS) if (boxHit(A0, A1, s)) { ok = 0; break; }
+    _rbd.pos.set(x, 0, z); _rbd.r = r; _rbd.h = CFG.ph; if (ok && rampIn(_rbd)) ok = 0; // por baixo de uma tábua onde não cabe de pé
     NAV.ok[j * nx + i] = ok;
   }
 }
@@ -12071,6 +12182,9 @@ const PAYG = new T.Group(); PAYG.visible = false; scene.add(PAYG);
 // o carrinho só começa a 0,04 do chão, por isso deitado (0,036) ainda dá para ficar debaixo dela
 PAY.box = [[-0.17, 0.04, -0.31, 0.17, 0.08, 0.31], [-0.07, 0.08, -0.24, 0.07, 0.205, 0.34], [-0.045, 0.205, -0.46, 0.045, 0.37, 0.47], // carrinho (com as rodas), bomba, fuselagem
   [-0.29, 0.26, -0.22, 0.29, 0.31, 0.12], [-0.012, 0.37, -0.42, 0.012, 0.515, -0.28]]; // asas, deriva
+// vãos por baixo do carrinho (rodas) e ao lado da bomba, até à asa: param as balas, para quem se abriga atrás; deixam de parar se alguém lá estiver metido
+PAY.fill = [[-0.17, 0, -0.31, 0.17, 0.04, 0.31], [-0.17, 0.08, -0.31, 0.17, 0.26, 0.34]];
+PAY.cov = PAY.fill.map(() => coverOf([{ a: [0, 0, 0], b: [0, 0, 0] }]));
 PAY.sol = PAY.box.map(() => ({ a: [0, 0, 0], b: [0, 0, 0], pay: 1 }));
 const PAY_HEAL = 3; // vida por segundo aos DUCHES dentro do anel da aeronave
 function paySolid(on) { // mete/tira as caixas da aeronave em SOLIDS (setMap reconstrói SOLIDS, por isso verifica-se sempre)
@@ -12516,7 +12630,11 @@ function netConnect() {
   try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch (e) { return; }
   NET.ws = ws; renderLobby();
   ws.onopen = () => { authCfg(); ws.send(JSON.stringify({ t: 'hello', dev: myDev(), vis: !document.hidden, o: ACC.outfit, ...(ACC.saved ? { acct: ACC.saved.name, token: ACC.saved.token } : {}) })); };
-  ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && typeof m === 'object') netOn(m); };
+  ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m || typeof m !== 'object') return;
+    if (m.t === 'welcome' || (m.t === 'toast' && m.bad)) { clearTimeout(ENTER.t); ENTER.t = 0; }
+    if (m.t !== 'welcome') return netOn(m);
+    ENTER.at = performance.now(); try { netOn(m); } catch (e) { roomFail(e); quitToMenu(); }
+  };
   ws.onclose = () => {
     const was = NET.on; NET.conn = false; NET.ws = null; NET.rooms = []; ACC.me = null; ACC.ready = false;
     if (was) leaveRoomLocal(); else renderLobby();
@@ -13833,12 +13951,10 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
       if (PAD.aim && !P.inPlane && !P.chute && !P.knife) {
         const a = touchTarget(AIM.cone); // mesmos valores do telemóvel (AIM)
         if (a.near) {
-          const w = a.peer ? AIM.peer : 1; // contra jogadores: metade da ajuda
-          slow = 1 - AIM.slow * w;
+          slow = 1 - (a.peer ? AIM.slowP : AIM.slow); // contra jogadores: quase nada, para ser justo com quem está no PC
           const away = Math.abs(rx) > 0.25 && -rx * a.dy < 0; // analógico a afastar do alvo
-          if ((lx || ly || rx || ry || b(7)) && !away && !P.scope) {
-            const k = Math.min(1, dt * AIM.k * w), m = dt * AIM.cap * w, c = (v) => Math.max(-m, Math.min(m, v * k));
-            P.yaw += c(a.dy); P.pitch += c(a.dp);
+          if (!a.peer && rx && !away && !P.scope) { // puxão lateral só contra bots do RAID e só enquanto apontas
+            const m = dt * AIM.cap; P.yaw += Math.max(-m, Math.min(m, a.dy * Math.min(1, dt * AIM.k)));
           }
         }
       }
@@ -14291,7 +14407,7 @@ function walk(dt) {
   // disparo
   P.fireCd -= dt;
   if (P.bq > 0) { if (P.fireCd <= 0) armBurst(); } // rajada a meio (G36)
-  else if ((input.fire || input.auto) && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on && !NKC.on) playerFire();
+  else if (input.fire && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on && !NKC.on) playerFire();
 }
 // ---- animação de recarga (pose da arma na mão), por fases acertadas com os sons de reloadSeq ----
 // carregador: inclina e baixa → puxa o carregador (sacão para baixo) → mete o novo (pancada para cima) → puxa a culatra
@@ -14376,10 +14492,10 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
 }
 // ---- ajudas do telemóvel (controlos simples): o que está na mira e degraus que pedem salto ----
 const _tgt = new T.Vector3(), wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-// ajuda à mira IGUAL no telemóvel e no comando (Fase 2, 17/12): cone, travagem da mira perto do alvo, puxão (k, limite rad/s), metade contra
+// ajuda à mira do comando (a do telemóvel está em touchAim e client/mobile.js): cone, travagem da mira perto do alvo, puxão (k, limite rad/s), metade contra
 // jogadores e a mesma "almofada" das balas contra bots (mag × distância). O rato não tem ajuda (é preciso por natureza) nem almofada.
-const AIM = { cone: 0.11, slow: 0.42, k: 3.8, cap: 0.95, peer: 0.5, mag: 0.022 };
-const stickAim = () => IS_TOUCH_ACTIVE || (PAD.on && PAD.aim); // quem aponta com o polegar (ecrã tátil ou analógico)
+const AIM = { cone: 0.07, slow: 0.3, slowP: 0.1, k: 1.2, cap: 0.22, mag: 0.022 }; // slowP: contra jogadores só abranda, sem puxão
+const stickAim = () => (IS_TOUCH_ACTIVE && touchUI.aimLevel > 0) || (PAD.on && PAD.aim); // quem aponta com o polegar (ecrã tátil ou analógico)
 function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio até ao inimigo visível mais próximo do centro
   const R = { hit: false, near: false, peer: false, dy: 0, dp: 0 };
   aimRay(); const r = rayBots(rayWorld(O, Dv, 5), true), pr = NET.on ? rayPeers(r.t) : null;
@@ -14396,6 +14512,30 @@ function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio at�
   if (isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !p.inv && !unseen(p)) { if (p.fly) test(p.fly[0], p.fly[1], p.fly[2], true); else test(p.pos.x, p.pos.y + p.h * 0.6, p.pos.z, true); }
   return R;
 }
+// telemóvel: inimigo à vista a menos de 3° da mira (medidos até à borda da hitbox da postura). dy: desvio lateral até ao centro dele
+const TA = { near: false, peer: false, dy: 0 }, TA_CONE = 0.052;
+function touchAim() {
+  TA.near = TA.peer = false; TA.dy = 0; aimRay();
+  const ox = _o.x, oy = _o.y, oz = _o.z, yw = Math.atan2(-_d.x, -_d.z), pt = Math.asin(Math.max(-1, Math.min(1, _d.y)));
+  let best = TA_CONE;
+  const test = (x, y, z, hw, h, peer) => { // y: base da hitbox
+    const dx = x - ox, dz = z - oz, L = Math.hypot(dx, dz); if (L < 0.03 || L > 10) return;
+    const dy = wrapA(Math.atan2(-dx, -dz) - yw), p0 = Math.atan2(y - oy, L), p1 = Math.atan2(y + h - oy, L);
+    const a = Math.hypot(Math.max(0, Math.abs(dy) - Math.atan2(hw, L)) * Math.cos(pt), Math.max(0, p0 - pt, pt - p1)); if (a >= best) return;
+    for (const k of [0.6, 0.92, 0.15]) { // linha de vista até ao tronco, à cabeça ou aos pés
+      const ey = y + h * k - oy, E = Math.hypot(dx, ey, dz) || 1; O[0] = ox; O[1] = oy; O[2] = oz; Dv[0] = dx / E; Dv[1] = ey / E; Dv[2] = dz / E;
+      if (rayWorld(O, Dv, E) >= E - 1e-3) { best = a; TA.near = true; TA.peer = peer; TA.dy = dy; return; }
+    }
+  };
+  for (const b of bots) if (b.alive) test(b.pos.x, b.pos.y, b.pos.z, b.hr, b.hh, false);
+  if (NET.on && isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !mate(p) && !p.inv && !unseen(p)) {
+    if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]); test(p.fly[0], p.fly[1] - f.hv, p.fly[2], f.hb, f.hv * 2, true); } else test(p.pos.x, p.pos.y, p.pos.z, CFG.pr, p.h, true);
+  }
+  return TA;
+}
+// o toque no FOGO só fica preso nas armas automáticas e no avião (nas outras é um tiro por toque; o laser segura-se para carregar)
+const touchLock = () => P.inPlane || KSM.on || (!P.knife && !P.awp && !P.shield && !!WPN[P.wpn] && !!WPN[P.wpn].auto);
+function touchCut() { P.bq = 0; LZ.ch = 0; if (LZ.on) lzStop(); } // largar o fogo corta logo: rajada a meio, carga e feixe do laser
 function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo, mas ao alcance de um salto e com espaço em cima
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy, d = P.r + 0.02, x = P.pos.x + dx * d, z = P.pos.z + dz * d, UP = 0.33;
   if (x < P.r || x > W - P.r || z < P.r || z > D - P.r) return false;
@@ -14404,7 +14544,7 @@ function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo,
   const free = (px, py, pz, h) => { A0[0] = px - P.r; A0[1] = py; A0[2] = pz - P.r; A1[0] = px + P.r; A1[1] = py + h; A1[2] = pz + P.r; return !SOLIDS.some((s) => boxHit(A0, A1, s)); };
   return free(P.pos.x, P.pos.y + 0.002, P.pos.z, top - P.pos.y + P.h) && free(P.pos.x + dx * 0.03, top + 0.002, P.pos.z + dz * 0.03, P.h);
 }
-const touchUI = MOBILE.init({ target: touchTarget, aim: AIM, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
+const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get canLock() { return touchLock(); }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
   get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
   get on() { return IS_TOUCH_ACTIVE; }, set on(v) { if (v !== IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = v; netRaw({ t: 'dev', dev: myDev() }); } },
   get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });
@@ -14412,7 +14552,7 @@ function frame() {
   requestAnimationFrame(frame); touchUI.tick();
   const raw = clock.getDelta(), dt = Math.min(0.05, raw);
   padPoll(dt); // comando Xbox/PS
-  trackFPS(raw);
+  trackFPS(raw); chipSolid(); coverTick();
   if (state === 'play') localUpdate(dt);
   else if (state === 'dead') updateDeathCam(dt);
   else if (state === 'spec') updateSpec(dt);
@@ -14433,9 +14573,9 @@ function frame() {
   const ex = state !== 'dead' && state !== 'spec'; if (btnExit.hidden !== ex) btnExit.hidden = ex;
   if (state !== 'play') { lockHint.hidden = true; if (KH.txt) { KH.txt = ''; keysEl.hidden = true; } }
   updateShadows();
-  if (SHADOWS.live && (resScale > 0.65 || SHADOWS.n++ % 3 === 0)) renderer.shadowMap.needsUpdate = true; // sombras dos bonecos (com o FPS em baixo, 1 em cada 3 frames)
+  if (IS_TOUCH ? SHADOWS.n++ % 4 === 0 : resScale > 0.65 || SHADOWS.n++ % 3 === 0) renderer.shadowMap.needsUpdate = true; // sombras dos bonecos: telemóvel 1 em cada 4 frames; PC todas (com o FPS em baixo, 1 em cada 3)
   if (SALAG.visible) salaRefl();
-  nightTick();
+  nightTick(); if (DBGC) dbgColliders();
   postMat.uniforms.time.value = elapsed % 60;
   const nearT = CHIP.state === 'flying' ? 0.012 : 0.004; // em voo a câmara nunca está a menos de 4 cm de nada: near maior = 3x mais precisão de profundidade ao longe
   if (camera.near !== nearT) { camera.near = nearT; camera.updateProjectionMatrix(); }

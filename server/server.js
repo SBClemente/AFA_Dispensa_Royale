@@ -10,7 +10,7 @@ const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
 const BUILD = (() => { try { return (/<meta name="dr-build" content="([0-9a-f]{12})">/.exec(fs.readFileSync(GAME, 'utf8')) || [])[1] || ''; } catch (e) { return ''; } })(); // versão da página no arranque
 const AUTH = require('./auth'); // Google e email (lê o .env)
-const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SK = require('../client/skins.js'), DY = require('./daily');
+const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), SK = require('../client/skins.js'), DY = require('./daily');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 25, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
@@ -61,6 +61,13 @@ const RAID_VN = [5, 10, 15], vnOf = (m) => (RAID_VN.includes(m.vn) ? m.vn : 10);
 const RAID_G = ['1', '2-4', '5-10', '11-25']; // tabelas de recordes por tamanho da equipa (profiles.raidG)
 // altura do boneco por postura (0 de pé, 1 agachado, 2 deitado), igual a STANCE em src/game.html; folga para o arredondamento
 const BODY = 1.2, STANCE_H = [0.105, 0.0651, 0.0315].map((h) => h * BODY), STANCE_MS = 300;
+const solidMap = (r) => r.map || (r.mode === 'air' ? 'sala' : 'quarto'); // o mesmo que setMap() recebe no 'welcome' (src/game.html)
+function covOk(r, from, to, at = null) { // linha livre do atirador (ou do centro da explosão) até ao alvo, com as caixas do mapa
+  const o = Array.isArray(at) && at.length === 3 && at.every((v) => Number.isFinite(+v)) ? at.map(Number) : null;
+  if ((at !== null && !o) || SOL.hit(solidMap(r), from, to, o, r.mode === 'pay' && r.pl && !r.pl.boom ? r.pl.z : undefined)) return true; // explosão sem centro (página antiga): passa
+  r.cov = (r.cov | 0) + 1; if (r.cov === 1 || r.cov % 50 === 0) L.info(rc(r), `🛡 [${r.name}] ${r.cov} tiro(s) recusado(s): alvo atrás de um móvel (último: ${from.name} → ${to.name})`);
+  return false;
+}
 function hitOk(t, y, tol = 0.002) { // tol: folga por cima (a faca tem mais: o golpe vale num cone, ver knifeCone) // o tiro acertou a uma altura onde o alvo tem corpo? (a postura anterior ainda vale 300 ms, pelo atraso da rede)
   const top = Math.max(STANCE_H[t.cr], Date.now() - t.crAt < STANCE_MS ? STANCE_H[t.cr0] : 0);
   return typeof y === 'number' && y >= -0.01 - (tol > 0.002 ? tol : 0) && y <= top + tol;
@@ -720,6 +727,7 @@ function onMsg(c, txt) {
       if (m.f && r.mode !== 'air' && r.chipBy !== c.id) delete m.f; // dogfight: todos voam // só o piloto (pilotId) manda a posição do Chipmunk
       c.fly = s === 1 && !!m.f; const cr = s === 1 && !c.fly && (m.cr === 1 || m.cr === 2) ? m.cr : 0;
       if (cr !== c.cr) { c.cr0 = c.cr; c.cr = cr; c.crAt = Date.now(); }
+      if (s === 1) SOL.seen(c, m, STANCE_H[cr], c.fly && Array.isArray(m.f) ? m.f : null); else c.trail = null; // morto ou no menu: o rasto recomeça onde renascer
       if (m.sf != null) { if (!pvp(r) || !r.over) { c.sf = Math.max(0, m.sf | 0); c.sh = Math.min(c.sf, Math.max(0, m.sh | 0)); } delete m.sf; delete m.sh; }
       toRoom(r, m, c); break;
     }
@@ -809,6 +817,7 @@ function onMsg(c, txt) {
     case 'pvp': { // tiro num jogador: só para esse jogador
       const t = who(r, m.to), d = +m.d;
       if (t && !m.k && !t.fly && !hitOk(t, m.y, m.kn ? 0.02 : 0.002)) break; // tiro/facada por cima de quem está agachado ou deitado
+      if (t && t !== c && pvp(r) && !covOk(r, c, t, m.k ? m.o || 0 : null)) break; // o alvo está tapado por uma parede ou um móvel
       if (t && teams(r) && t.tm === c.tm) break; // payload e deathmatch: sem fogo amigo
       if (r.mode === 'comp' && !r.wait && (!r.cp || r.cp.ph !== 'live' || !c.cAlive)) break; // (no aquecimento luta-se à vontade) // competitivo: só se luta com a ronda a decorrer
       if (t && t.bot) { const h = r.clients.get(r.hostId), d2 = Math.min(+m.d || 0, m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40); if (h && pvp(r) && d2 > 0) send(h, { t: 'pvp', from: c.id, to: t.id, d: d2, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); break; } // tiro num bot: vai para quem o simula
@@ -837,13 +846,14 @@ function botMsg(c, r, m) { // o anfitrião da sala fala pelos bots do deathmatch
   switch (m.t) {
     case 'st': {
       const s = m.s === 1 || m.s === 2 ? m.s : 0; b.s = s; b.hp = Math.max(0, Math.min(100, m.hp | 0)); b.px = +m.x; b.pz = +m.z;
+      if (s === 1) SOL.seen(b, m, STANCE_H[0]); else b.trail = null;
       if (s === 1 && !r.over) b.played = true;
       delete m.sf; delete m.sh; delete m.cr; toRoom(r, m, c); break; // os bots andam sempre de pé
     }
     case 'ev': if (m.e === 'died') { died(r, b, m); toRoom(r, m, c); } break;
     case 'pvp': { // tiro do bot num jogador (nos outros bots o anfitrião aplica-o sozinho)
       const t = r.clients.get(m.to | 0), d = +m.d;
-      if (t && pvp(r) && !r.over && !(teams(r) && t.tm === b.tm) && d > 0 && d <= (m.head ? 100 : 40) && (t.fly || hitOk(t, m.y))) send(t, { t: 'pvp', from: b.id, d, head: m.head ? 1 : 0 });
+      if (t && pvp(r) && !r.over && !(teams(r) && t.tm === b.tm) && d > 0 && d <= (m.head ? 100 : 40) && (t.fly || hitOk(t, m.y)) && covOk(r, b, t)) send(t, { t: 'pvp', from: b.id, d, head: m.head ? 1 : 0 });
       break;
     }
     case 'took': { const a = who(r, m.by), d = +m.d; if (pvp(r) && !r.over && !r.wait && a && a !== b && d > 0 && d <= 100) { a.fdmg += d; career(a, { totalDamage: d }); } break; }

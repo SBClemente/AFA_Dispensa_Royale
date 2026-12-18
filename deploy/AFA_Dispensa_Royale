@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Atalho: AFA_Dispensa_Royale monitor | logs | restart | start | stop | estado | recuperar <nome>
-DIR="$HOME/AFA_Dispensa_Royale"
+DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 case "${1:-monitor}" in
   monitor)  exec "$DIR/deploy/monitor" "${@:2}" ;;
   logs)     exec tail -f "$DIR/logs/server.log" ;;
