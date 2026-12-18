@@ -3499,7 +3499,8 @@ const KB_ACT = [ // c = tecla de origem (a que o jogo ouve) · n = nome · d = t
   { c: 'KeyE', n: 'Arma secundária do avião', d: ['KeyE'], g: 'Combate' },
   { c: 'KeyF', n: 'Lanterna / entrar no avião', d: ['KeyF'], g: 'Outros', a: 'sair' },
   { c: 'KeyN', n: 'Visão noturna', d: ['KeyN'], g: 'Outros' },
-  { c: 'KeyV', n: 'Vista em 1.ª / 3.ª pessoa', d: ['KeyV'], g: 'Outros' },
+  { c: 'KeyV', n: 'Vista: 1.ª pessoa › costas › cara', d: ['KeyV'], g: 'Outros' },
+  { c: 'KeyT', n: 'Repetir o último comando (Arena de Treino)', d: ['KeyT'], g: 'Outros' },
   { c: 'Tab', n: 'Quadro de pontos', d: ['Tab'], g: 'Outros' },
   { c: 'KeyM', n: 'Micro ligado / mudo', d: ['KeyM'], g: 'Outros' },
   { c: 'KeyH', n: 'Mostrar / esconder a ajuda', d: ['KeyH'], g: 'Outros' },
@@ -3623,7 +3624,7 @@ let sens = 1, lastMX = -1, lastMY = -1, mouseIn = false;
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('mousemove', (e) => {
   mouseIn = true;
-  if ((state !== 'play' && state !== 'museum') || IS_TOUCH_ACTIVE || P.afk) { lastMX = e.clientX; lastMY = e.clientY; return; } // museu: o rato livre também olha
+  if ((state !== 'play' && state !== 'museum') || IS_TOUCH_ACTIVE || P.afk || CON.free) { lastMX = e.clientX; lastMY = e.clientY; return; } // museu: o rato livre também olha
   let dx = 0, dy = 0;
   if (WHL.open) { // roda de armas aberta: o rato escolhe a fatia e a câmara fica parada (sem pointer lock conta a posição do cursor)
     if (locked) whlMove(e.movementX || 0, e.movementY || 0); else if (lastMX >= 0) whlMove(e.clientX - lastMX, e.clientY - lastMY);
@@ -3637,14 +3638,14 @@ addEventListener('mousemove', (e) => {
 });
 document.documentElement.addEventListener('mouseleave', () => { mouseIn = false; });
 function edgeLook(dt) {
-  if (locked || IS_TOUCH_ACTIVE || !mouseIn || lastMX < 0 || P.afk || PAD.on) return; // com o comando o rato parado na borda não roda
+  if (locked || CON.free || IS_TOUCH_ACTIVE || !mouseIn || lastMX < 0 || P.afk || PAD.on) return; // com o comando o rato parado na borda não roda
   const ex = lastMX / innerWidth, ey = lastMY / innerHeight, E = 0.1;
   if (ex < E) P.yaw += dt * 2.0 * sens * (1 - ex / E); else if (ex > 1 - E) P.yaw -= dt * 2.0 * sens * (1 - (1 - ex) / E);
   if (ey < E) P.pitch += dt * 1.3 * sens * (1 - ey / E); else if (ey > 1 - E) P.pitch -= dt * 1.3 * sens * (1 - (1 - ey) / E);
 }
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === canvas;
-  if (!locked && state === 'play' && !IS_TOUCH_ACTIVE) { if (CON.open) conClose(); else pause(); } // Esc com o terminal aberto só fecha o terminal
+  if (!locked && state === 'play' && !IS_TOUCH_ACTIVE && !CON.free) { if (CON.open) conClose(); else pause(); } // CON.free: o terminal de treino solta o rato para se poder clicar; Esc com o chat aberto só o fecha
 });
 
 // Touch: joystick, mira e botões vivem em client/mobile.js
@@ -9421,6 +9422,7 @@ function dropPeer(p) {
   voiceDrop(p.id); peerLampOff(p);
   scene.remove(p.mesh); dropTag(p.tag);
   if (p.plane) scene.remove(p.plane);
+  if (p.dum) dropTag(p.dum.s);
 }
 function peerState(m) {
   const p = NET.peers.get(m.from | 0); if (!p) return;
@@ -10397,6 +10399,7 @@ function dmbFoes(p) { // quem este bot pode atacar: tu (anfitrião), os outros j
   if (state === 'play' && P.hp > 0 && (NET.tm | 0) !== tm && CHIP.state !== 'flying') DMB_F.push({ id: NET.id, pos: P.pos, h: P.h, inv: P.inv > 0 || P.wing, me: true });
   for (const q of NET.peers.values()) {
     if (q === p || q.tm === tm) continue;
+    if (q.dum) continue; // os bots não ligam aos bonecos de treino
     if (q.bot) { if (q.ai && !q.ai.dead) DMB_F.push({ id: q.id, pos: q.ai.pos, h: q.ai.h, inv: q.ai.inv > 0, q }); }
     else if (q.st === 'play' && q.hp > 0 && !q.fly) DMB_F.push({ id: q.id, pos: q.pos, h: q.h, inv: !!q.inv || q.wg, q });
   }
@@ -10414,7 +10417,7 @@ function dmbSpawn(p, a) { // nasce na metade do mapa da equipa, no sítio mais l
 function dmbReset() { let i = 0; for (const p of NET.peers.values()) if (p.bot) { const a = dmbAi(p); a.dead = true; a.hp = 0; a.respawn = 0.2 + 0.15 * i++; } } // ronda nova: todos voltam a nascer
 function dmbName(id) { if (id === NET.id) return NET.name; const q = NET.peers.get(id); return q ? q.name : 'fogo inimigo'; }
 function dmbDamage(p, d, from) { // anfitrião: dano num bot (de um jogador, de outro bot ou teu)
-  const a = dmbAi(p); if (a.dead || a.inv > 0 || !(d > 0) || FFA.over) return;
+  const a = dmbAi(p); if (p.dum) { dumHit(p, d, from); return; } if (a.dead || a.inv > 0 || !(d > 0) || FFA.over) return;
   if (isTrain() && from === NET.id) dmgNum(a.pos, a.h, d);
   a.hp -= d; a.hitT = elapsed; a.dmgBy.set(from, elapsed); a.lookT = 0;
   netRaw({ t: 'took', bot: p.id, by: from, d: Math.round(Math.min(d, Math.max(0, a.hp + d)) * 10) / 10 });
@@ -10429,6 +10432,7 @@ function dmbDamage(p, d, from) { // anfitrião: dano num bot (de um jogador, de 
 function dmbHitIn(m) { // tiro de alguém num bot, encaminhado pelo servidor para quem os simula
   if (!isAuth() || !botsOn()) return;
   const p = NET.peers.get(m.to | 0), d = Math.min(m.aw || m.kn || m.sw ? 100 : m.k ? 50 : 40, +m.d || 0);
+  if (p && p.dum) p.dum.k = (m.head ? 1 : 0) + (m.aw || (d >= 100 && m.kn) ? 2 : 0);
   if (p && p.bot) dmbDamage(p, d, m.from | 0);
 }
 // hábitos copiados do jogador: trocar de arma, facada ao perto
@@ -10576,7 +10580,7 @@ function dmbBot(p, a, dt, live) {
 function dmbTick(dt) { // anfitrião, a cada frame do deathmatch
   if (!botsOn() || !isAuth()) return;
   navBuild();
-  for (const p of NET.peers.values()) if (p.bot) dmbBot(p, dmbAi(p), dt, !FFA.over && !NKC.on); // na cutscene da nuclear os bots também param
+  for (const p of NET.peers.values()) if (p.dum) dumTick(p, dt); else if (p.bot) dmbBot(p, dmbAi(p), dt, !FFA.over && !NKC.on); // na cutscene da nuclear os bots também param
 }
 // ================= PAYLOAD (escolta) nas casas de banho =================
 // 2 equipas: ALUNOS (0, atacam) empurram a aeronave-bomba do balneário pelo corredor até às sanitas; COMANDO (1) defende.
@@ -10976,10 +10980,11 @@ function netOn(m) {
     case 'left': leaveRoomLocal(); break;
     case 'join': {
       const p = addPeer(m);
+      if (p && m.dum === 1 && isTrain()) { dumInit(p, m.ar | 0); break; }
       if (p) { addFeed('▶ ' + p.name + ' entrou na sala'); SFX.ready(); renderLobby(); }
       break;
     }
-    case 'leave': { const p = NET.peers.get(m.id | 0); if (p) { addFeed('◀ ' + p.name + ' saiu da sala'); dropPeer(p); NET.peers.delete(p.id); renderLobby(); } break; }
+    case 'leave': { const p = NET.peers.get(m.id | 0); if (p) { if (!m.q) addFeed('◀ ' + p.name + ' saiu da sala'); dropPeer(p); NET.peers.delete(p.id); renderLobby(); } break; }
     case 'outfit': { const p = NET.peers.get(m.id | 0); if (p) wear(p.mesh, m.o); break; }
     case 'myOutfit': setOutfit(m.o); toast('Já não tens o uniforme que tinhas vestido: voltaste ao de origem.'); break; // vendido ou trocado
     case 'acct': acctIn(m); break;
@@ -12230,21 +12235,81 @@ function chatIn(m) {
 }
 function conOpen(txt) {
   if (CON.open || !conCan()) return;
-  const t = isTrain(); CON.open = true; CON.hi = CON.hist.length; conIn.value = txt || ''; conIn.placeholder = t ? (IS_TOUCH_ACTIVE ? 'comando' : '/help · Tab completa') : 'mensagem para a sala';
+  const t = isTrain(); CON.open = true; CON.free = t && !IS_TOUCH_ACTIVE; if (CON.free && locked) document.exitPointerLock(); CON.hi = CON.hist.length; conIn.value = txt || ''; conIn.placeholder = t ? (IS_TOUCH_ACTIVE ? 'procurar' : 'escreve parte do nome · Enter executa · 1 a 9 · /help') : 'mensagem para a sala';
   input.fire = input.jump = false; input.mx = input.mz = 0; for (const k in keys) keys[k] = false; tabBoard(false);
-  conEl.hidden = false; conLogEl.classList.add('up'); conEl.classList.toggle('cmd', t); conIn.focus(); conSuggest();
+  conEl.hidden = false; conLogEl.classList.add('up'); conEl.classList.toggle('cmd', t); if (!t || !IS_TOUCH_ACTIVE) conIn.focus(); conSuggest(); // treino no telemóvel: o teclado só abre ao tocar na caixa
 }
-function conClose() { if (!CON.open) return; CON.open = false; conEl.hidden = true; conLogEl.classList.remove('up'); conIn.blur(); canvas.focus(); }
+function conClose() { if (!CON.open) return; CON.open = false; conEl.hidden = true; conLogEl.classList.remove('up'); conIn.blur(); canvas.focus(); if (CON.free) { CON.free = false; if (state === 'play' && !P.afk) lockPointer(); } }
 function conSend() {
+  if (CON.pal) { const v = conIn.value.trim(), i = CON.i >= 0 ? CON.i : v ? 0 : -1; if (CON.opts[i]) { palGo(i); return; } conClose(); if (v) conRun(v); return; }
   const v = conIn.value.trim(); conClose(); if (!v) return;
+  if (isTrain()) { conRun(v); return; }
   CON.hist.push(v); if (CON.hist.length > 20) CON.hist.shift();
-  if (isTrain() || v[0] === '/') { if (isTrain()) conLog('> ' + v, '#8aa0b4'); netRaw({ t: 'cmd', x: v }); } else netRaw({ t: 'chat', x: v });
+  if (v[0] === '/') netRaw({ t: 'cmd', x: v }); else netRaw({ t: 'chat', x: v });
 }
+// ---- paleta da Arena de Treino: separadores, um toque executa, e procura por parte do nome ----
+const PAL = { cat: 'Rápido', n: 1, ally: false, rec: [] }, PAL_CAT = ['Rápido', 'Equipar', 'Armas', 'Mobs', 'Bosses', 'Bots', 'Aviões', 'Skins', 'Tirar'];
+try { const r = JSON.parse(localStorage.getItem('dr_treino') || '[]'); if (Array.isArray(r)) PAL.rec = r.filter((x) => typeof x === 'string' && x.length < 80).slice(0, 5); } catch (e) { /* ignora */ }
+function conRun(v) { // manda um comando e guarda-o nos recentes (T repete o último)
+  if (/^\/?boneco/i.test(v)) { TRAIN.at = dumSpot(); if (!TRAIN.at) { conLog('Aqui não cabe: aponta para outro sítio.', '#ff8a7a'); return; } }
+  if (CON.hist[CON.hist.length - 1] !== v) CON.hist.push(v); if (CON.hist.length > 20) CON.hist.shift();
+  if (!/help|ajuda|remove|tirar|clear/i.test(v)) { PAL.rec = [v, ...PAL.rec.filter((x) => x !== v)].slice(0, 5); try { localStorage.setItem('dr_treino', JSON.stringify(PAL.rec)); } catch (e) { /* ignora */ } }
+  if (!CON.open) conLog('> ' + v, '#8aa0b4'); netRaw({ t: 'cmd', x: v });
+}
+const palName = (s) => s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+function palAll() { // tudo o que se pode pedir: { c: separador, x: comando, n: nome, on: já o tens (tocar tira) }
+  const L = TRAIN.lists, o = [], a = (c, x, n, on) => o.push({ c, x, n, on }), k = PAL.n > 1 ? ' ' + PAL.n : '', gear = (w, n, on) => a('Equipar', (on ? '/remove ' : '/give ') + w, n, on); if (!L) return o;
+  a('Rápido', '/boneco', '🎯 Boneco'); a('Rápido', '/boneco colete', '🎯 com colete'); a('Rápido', '/boneco capacete', '🎯 com capacete'); a('Rápido', '/heal', 'Vida'); a('Rápido', '/ammo', 'Balas'); a('Rápido', '/god', 'God', TRAIN.god); a('Rápido', '/clear', 'Limpar sala');
+  gear('colete', 'Colete', COMP.arm >= 1); gear('capacete', 'Capacete', COMP.arm >= 2); gear('asas', 'Asas', !!ARS.eq.wings); gear('he', 'Granada HE', COMP.cn.he > 0); gear('flash', 'Flash', COMP.cn.fl > 0); gear('fumo', 'Fumo', COMP.cn.sm > 0);
+  for (const g of L.guns) { const w = g === 'espada' ? 'sword' : g === 'faca' ? 'knife' : g; a('Armas', '/give ' + g, (WPN[w] && WPN[w].name) || palName(g)); }
+  for (const m of L.mobs) if (!L.bosses.includes(m)) a('Mobs', '/spawn mob ' + m + k, palName(m));
+  for (const m of L.bosses) a('Bosses', '/spawn mob ' + m, palName(m));
+  for (const b of BOTS.list) { const n = b.real ? b.displayName : b.id; a('Bots', '/spawn bot ' + n + (PAL.ally ? ' aliado' : ''), palName(n)); }
+  for (const p of L.planes) a('Aviões', '/give ' + p, p.toUpperCase());
+  for (const s of SKINS.LIST) a('Skins', '/give ' + s.id, s.name);
+  for (const r of L.remove) a('Tirar', '/remove ' + r, palName(r));
+  return o;
+}
+function palList(v) {
+  const all = palAll(); let q = conNorm(v.trim());
+  if (!q) {
+    const L = all.filter((x) => x.c === PAL.cat);
+    if (PAL.cat === 'Rápido') { const seen = new Set(L.map((x) => x.x)); return L.concat(PAL.rec.filter((x) => !seen.has(x)).map((x) => ({ x, n: '↻ ' + x.replace(/^\/(give |spawn (mob|bot) )?/, '').replace(/_/g, ' ') }))); }
+    if (PAL.cat === 'Mobs') L.unshift({ n: 'Quantos: ×' + PAL.n, opt: 1, fn() { PAL.n = { 1: 3, 3: 5, 5: 10, 10: 15 }[PAL.n] || 1; conSuggest(); } });
+    if (PAL.cat === 'Bots') L.unshift({ n: PAL.ally ? 'Aliado' : 'Inimigo', opt: 1, fn() { PAL.ally = !PAL.ally; conSuggest(); } });
+    return L;
+  }
+  const m = / (\d+)$/.exec(q), num = m && all.some((x) => x.c === 'Mobs' && conNorm(x.n).startsWith(q.slice(0, m.index))) ? m[1] : ''; if (num) q = q.slice(0, m.index); // “robo 5”
+  const w = q.split(/\s+/), R = [];
+  for (const x of all) {
+    const n = conNorm(x.n), c = conNorm(x.x); if ((num && x.c !== 'Mobs') || !w.every((t) => n.includes(t) || c.includes(t))) continue;
+    R.push([n.startsWith(q) ? 0 : n.includes(q) ? 1 : 2, num ? { ...x, x: x.x.replace(/ \d+$/, '') + ' ' + num, n: x.n + ' ×' + num } : x]);
+  }
+  return R.sort((a, b) => a[0] - b[0]).map((r) => r[1]).slice(0, 24);
+}
+function palGo(i, stay) { // executa a opção i; stay (clique ou toque): a paleta fica aberta, para pedir várias coisas seguidas
+  const o = CON.opts[i]; if (!o) return; if (o.fn) { o.fn(); return; }
+  if (!stay) conClose(); conRun(o.x); if (stay && conIn.value) { conIn.value = ''; conSuggest(); }
+}
+function palDraw() {
+  const tabs = $('conTabs'), q = !!conIn.value.trim(), cur = q ? Math.max(0, CON.i) : CON.i, top = conChips.scrollTop; let tab = null; tabs.textContent = conChips.textContent = '';
+  for (const c of PAL_CAT) { const b = el('button', c === PAL.cat && !q ? 'on' : '', c); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => { PAL.cat = c; conIn.value = ''; conSuggest(); conChips.scrollTop = 0; }); tabs.append(b); if (c === PAL.cat) tab = b; }
+  CON.opts.forEach((o, i) => {
+    const b = el('button', [i === cur && 'on', o.on && 'eq', o.opt && 'opt'].filter(Boolean).join(' ')); b.type = 'button'; b.tabIndex = -1;
+    if (i < 9 && !q && !IS_TOUCH_ACTIVE) b.append(el('i', '', i + 1)); b.append((o.on ? '✓ ' : '') + o.n); b.addEventListener('click', () => palGo(i, true)); conChips.append(b);
+  });
+  if (!CON.opts.length) conChips.append(el('small', '', 'nada com esse nome'));
+  conChips.scrollTop = top; const on = conChips.children[cur]; if (on && cur > 0) on.scrollIntoView({ block: 'nearest' });
+  tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - tabs.clientWidth / 2 + tab.offsetWidth / 2; conLogEl.style.setProperty('--ch', conEl.offsetHeight + 'px');
+}
+function conRefresh() { if (CON.open && CON.pal && !conIn.value) conSuggest(); } // o ✓ do que já tens
+addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !CON.open && isTrain() && state === 'play' && !P.inPlane && !MENU.open && !kbTyping(e.target) && PAL.rec[0]) conRun(PAL.rec[0]); });
 const conNorm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function conWords(a) { // o que pode vir na última palavra de a: lista de [valor, descrição]
   const L = TRAIN.lists || { mobs: [], give: [] }, n = a.length, c = conNorm(a[0]), w = (x) => x.map((v) => [v, '']);
-  if (n === 1) return [['/spawn', 'mobs e bots'], ['/give', 'armas e equipamento'], ['/clear', 'limpar'], ['/god', 'sem dano'], ['/heal', 'vida'], ['/ammo', 'balas'], ['/help', 'ajuda']];
+  if (n === 1) return [['/spawn', 'mobs e bots'], ['/give', 'armas e equipamento'], ['/remove', 'tirar'], ['/boneco', 'medidor de dano'], ['/clear', 'limpar'], ['/god', 'sem dano'], ['/heal', 'vida'], ['/ammo', 'balas'], ['/help', 'ajuda']];
   if (c === '/give' && n === 2) return w(L.give).concat(SKINS.LIST.map((s) => [s.id, s.name]));
+  if (c === '/remove') return n === 2 ? w(L.remove || []) : []; if (c === '/boneco') return n === 2 ? w(['colete', 'capacete']) : [];
   if (c !== '/spawn') return [];
   if (n === 2) return w(['mob', 'bot']);
   const bot = conNorm(a[1]) === 'bot';
@@ -12252,7 +12317,8 @@ function conWords(a) { // o que pode vir na última palavra de a: lista de [valo
   return n === 4 ? w(bot ? ['inimigo', 'aliado'] : ['1', '3', '5', '10', '15']) : [];
 }
 function conSuggest() { // o texto mudou: recomeça as sugestões
-  let v = conIn.value; CON.i = -1; CON.opts = [];
+  let v = conIn.value; CON.i = -1; CON.opts = []; CON.pal = isTrain() && v[0] !== '/'; conEl.classList.toggle('pal', CON.pal); conLogEl.classList.toggle('hi', CON.pal);
+  if (CON.pal) { CON.opts = palList(v); palDraw(); return; }
   if (isTrain()) { if (v && v[0] !== '/') v = '/' + v; const a = v.split(/\s+/), q = conNorm(a[a.length - 1]), W = conWords(a); CON.base = a.slice(0, -1).join(' ') + (a.length > 1 ? ' ' : '');
     CON.opts = W.filter((x) => conNorm(x[0]).startsWith(q)).concat(q ? W.filter((x) => !conNorm(x[0]).startsWith(q) && conNorm(x.join(' ')).includes(q)) : []).slice(0, 60); }
   conDraw();
@@ -12263,34 +12329,38 @@ function conPick(i, done) { // põe a sugestão i no texto; done: passa logo à 
 function conDraw() {
   conChips.textContent = '';
   CON.opts.forEach(([v, d], i) => { const b = el('button', i === CON.i ? 'on' : '', v); b.type = 'button'; b.tabIndex = -1; if (d) b.append(el('small', '', d)); b.addEventListener('click', () => { conPick(i, true); conIn.focus(); }); conChips.append(b); });
-  const on = conChips.children[CON.i]; conChips.scrollLeft = on ? on.offsetLeft - conChips.clientWidth / 2 + on.offsetWidth / 2 : 0;
+  const on = conChips.children[CON.i]; conChips.scrollLeft = on ? on.offsetLeft - conChips.clientWidth / 2 + on.offsetWidth / 2 : 0; conLogEl.style.setProperty('--ch', conEl.offsetHeight + 'px');
 }
 conChips.addEventListener('mousedown', (e) => e.preventDefault()); // o input não perde o foco
 conIn.addEventListener('input', conSuggest);
 conIn.addEventListener('keydown', (e) => {
   e.stopPropagation();
   if (e.key === 'Enter') { e.preventDefault(); conSend(); } else if (e.key === 'Escape') { e.preventDefault(); conClose(); }
+  else if (CON.pal && !conIn.value && /^[1-9]$/.test(e.key)) { e.preventDefault(); palGo(e.key - 1); }
+  else if (CON.pal && !conIn.value && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); PAL.cat = PAL_CAT[(PAL_CAT.indexOf(PAL.cat) + (e.key === 'ArrowLeft' ? PAL_CAT.length - 1 : 1)) % PAL_CAT.length]; conSuggest(); }
+  else if (CON.pal && e.key === 'Tab') { e.preventDefault(); const n = CON.opts.length; if (n) { CON.i = e.shiftKey ? (CON.i <= 0 ? n : CON.i) - 1 : (CON.i + 1) % n; palDraw(); } }
   else if (e.key === 'Tab') { e.preventDefault(); const n = CON.opts.length; if (n === 1 && CON.i < 0) conPick(0, true); else if (n) conPick(e.shiftKey ? (CON.i <= 0 ? n : CON.i) - 1 : (CON.i + 1) % n); }
   else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); CON.hi = clamp(CON.hi + (e.key === 'ArrowUp' ? -1 : 1), 0, CON.hist.length); conIn.value = CON.hist[CON.hi] || ''; conSuggest(); }
 });
 conIn.addEventListener('keyup', (e) => e.stopPropagation());
-conIn.addEventListener('blur', () => setTimeout(() => { if (CON.open && document.activeElement !== conIn) conClose(); }, 150));
+conIn.addEventListener('blur', () => setTimeout(() => { if (CON.open && document.activeElement !== conIn && !(isTrain() && IS_TOUCH_ACTIVE)) conClose(); }, 150));
+$('conTabs').addEventListener('mousedown', (e) => e.preventDefault());
 $('conGo').addEventListener('click', conSend);
 $('btnMChat').addEventListener('click', () => { if (CON.open) conClose(); else conOpen(); });
 addEventListener('keydown', (e) => { // em fase de captura: no teclado PT a / é Shift+7, que não pode lançar o A-10
   if (CON.open || e.repeat || e.ctrlKey || e.altKey || e.metaKey || kbTyping(e.target) || !(e.key === 'Enter' || e.key === '/' || e.code === 'Backquote') || !conCan()) return;
   if (e.key === 'Enter' && e.target && e.target.tagName === 'BUTTON') return;
-  e.preventDefault(); e.stopImmediatePropagation(); conOpen(isTrain() ? '/' : '');
+  e.preventDefault(); e.stopImmediatePropagation(); conOpen(isTrain() && e.key === '/' ? '/' : '');
 }, true);
 // ---- Arena de Treino: o que o servidor manda fazer ----
 function trainJoin(m) {
   TRAIN.god = false; TRAIN.lists = null; conClose(); conLogEl.textContent = ''; $('btnMChat').hidden = false; if (!isTrain()) return;
-  const t = m.tr || {}; TRAIN.lists = { mobs: Array.isArray(t.mobs) ? t.mobs.map(String) : [], give: Array.isArray(t.give) ? t.give.map(String) : [] }; botsLoad();
+  const t = m.tr || {}; TRAIN.lists = { mobs: Array.isArray(t.mobs) ? t.mobs.map(String) : [], give: Array.isArray(t.give) ? t.give.map(String) : [] }; for (const k of ['guns', 'planes', 'bosses', 'remove']) TRAIN.lists[k] = Array.isArray(t[k]) ? t[k].map(String) : []; botsLoad();
   if (MAP === 'wc') { // os mobs nasciam só no quarto: aqui usam os pontos de spawn dos jogadores
     const F = FFA_SPAWNS.filter((s) => s[1] < 0.05), near = (s) => [s[0], 0, s[2], Math.max(0.1, s[0] - 0.8), Math.max(0.1, s[2] - 0.8), Math.min(W - 0.1, s[0] + 0.8), Math.min(D - 0.1, s[2] + 0.8)];
     raidSpots({ sp: SPAWNS.map((s, i) => near(F[i % F.length])), boss: F.map((s) => [s[0], s[2]]), area: [0.3, 0.3, W - 0.3, D - 0.3], ally: RAID_Q.ally });
   }
-  conLog('ARENA DE TREINO: nada conta para XP, pontos ou recordes. ' + (IS_TOUCH_ACTIVE ? '💬 abre o terminal.' : 'Enter ou / abre o terminal, Tab completa.'), '#9fd2ff');
+  conLog('ARENA DE TREINO: nada conta para XP, pontos ou recordes. ' + (IS_TOUCH_ACTIVE ? '💬 abre o terminal.' : 'Enter abre o terminal, T repete o último comando.'), '#9fd2ff');
 }
 function trainEnd() { // sair da sala: volta tudo ao que a conta tem
   conClose(); conLogEl.textContent = ''; $('btnMChat').hidden = true; if (!isTrain()) return;
@@ -12314,7 +12384,7 @@ function trainBoss(k) {
 function trainSkin(id) { // experimentar uma skin: só neste ecrã, a conta fica como está
   const s = SKINS.get(id); if (!s) return;
   if (s.w === 'uniform') wear(meBody, s.uni); else { ARS.eq = { ...ARS.eq, [SK_SHORT[s.w] || s.w]: s.id }; applyMySkins(); if (s.w === 'wings') { P.wf = SKINS.WING.max; conLog(IS_TOUCH_ACTIVE ? 'Asas: toca em SALTO outra vez no ar.' : 'Asas: salta e carrega outra vez em Espaço no ar.', '#9fd2ff'); } else if (s.w !== 'shield') trainGun(s.w === 'gun' ? 'usp' : s.w); }
-  conLog('A experimentar: ' + s.name, '#8fe08a');
+  conLog('A experimentar: ' + s.name, '#8fe08a'); conRefresh();
 }
 function trainGun(w) {
   if (P.inPlane || state !== 'play') return;
@@ -12329,14 +12399,67 @@ function trainDo(m) {
   else if (m.do === 'skin') trainSkin(String(m.s));
   else if (m.do === 'gear') {
     if (m.it === 'kev') COMP.arm = Math.max(1, COMP.arm); else if (m.it === 'kevh') COMP.arm = 2; else if (COMP_NADE[m.it]) { COMP.cn[m.it] = COMP_NADE[m.it]; COMP.nade = m.it; }
-    conLog('+ ' + compName(m.it), '#8fe08a');
+    conLog('+ ' + compName(m.it), '#8fe08a'); conRefresh();
   } else if (m.do === 'plane') { if (CHIP.state === 'hidden' || CHIP.state === 'gone') CHIP.next = 0; chipType(m.ct | 0); conLog('✈ ' + FLEET[DMA.ct].name + ' pronto ' + CHIP_SPOT[3], '#8fe08a'); }
+  else if (m.do === 'rem') trainRem(String(m.it));
   else if (m.do === 'clear') {
     bots.forEach(retireBot); zonesClear(); nadeClear(); WAVE.on = false; shockRing.visible = shockWall.visible = false; screamEl.hidden = true; for (const s of shots) { s.m.visible = false; s.life = 0; }
     for (const p of [...NET.peers.values()]) if (p.bot) { dropPeer(p); NET.peers.delete(p.id); } updateAllyHUD(); conLog('Arena limpa.', '#8fe08a');
-  } else if (m.do === 'god') { TRAIN.god = !TRAIN.god; ffaClock(); conLog(TRAIN.god ? 'God ligado: não levas dano.' : 'God desligado.', '#8fe08a'); }
+  } else if (m.do === 'god') { TRAIN.god = !TRAIN.god; ffaClock(); conLog(TRAIN.god ? 'God ligado: não levas dano.' : 'God desligado.', '#8fe08a'); conRefresh(); }
   else if (m.do === 'heal') { if (state === 'play') P.hp = maxHp(); conLog('Vida cheia.', '#8fe08a'); updateHUD(); }
   else if (m.do === 'ammo') { for (const w of WLIST) if (WPN[w].mag) P.ammo[w] = WPN[w].mag; if (P.awpN > 0) P.awpN = AWP.mag; P.heat = 0; P.overheat = false; P.rl = 0; for (const g in COMP_NADE) if (COMP.cn[g] > 0) COMP.cn[g] = COMP_NADE[g]; conLog('Balas cheias.', '#8fe08a'); updateHUD(); }
+}
+function trainRem(it) { // /remove: tira do corpo ou da sala (bots e bonecos já saíram no servidor)
+  const all = it === 'all';
+  if (it === 'kev' || all) COMP.arm = 0; else if (it === 'kevh') COMP.arm = Math.min(1, COMP.arm);
+  if (COMP_NADE[it]) COMP.cn[it] = 0; else if (it === 'nades' || all) for (const k in COMP_NADE) COMP.cn[k] = 0;
+  if (it === 'skins' || all) { const w = ARS.eq.wings; ARS.eq = ARS.inv ? eqFromInv(ARS.inv) : {}; if (w) ARS.eq.wings = w; wear(meBody, ACC.outfit); } // volta às tuas
+  if (it === 'wings' || all) { wingClose(); ARS.eq = { ...ARS.eq }; delete ARS.eq.wings; }
+  if (it === 'skins' || it === 'wings' || all) applyMySkins();
+  if (it === 'mobs') bots.forEach(retireBot);
+  conLog('− ' + ({ kev: 'colete e capacete', kevh: 'capacete', wings: 'asas', nades: 'granadas', skins: 'skins de experiência', mobs: 'mobs', bots: 'bots', dummies: 'bonecos', all: 'todo o equipamento' }[it] || compName(it)), '#8fe08a'); updateHUD(); conRefresh();
+}
+// ---- boneco de treino: parado, não morre, e mostra por cima o dano que leva (a conta recomeça ao fim de 4 s sem tiros) ----
+const DUM_GAP = 4;
+function dumSpot() { // onde a mira bate, recuado até caber e pousado na superfície de baixo
+  aimRay(); const ox = _o.x, oy = _o.y, oz = _o.z, dx = _d.x, dy = _d.y, dz = _d.z, r = CFG.pr; let t = Math.min(10, rayWorld(O, Dv, 10));
+  for (t -= 0.004; t > 0.12; t -= 0.03) {
+    const x = clamp(ox + dx * t, r + 0.01, W - r - 0.01), z = clamp(oz + dz * t, r + 0.01, D - r - 0.01), y = groundBelow(x, Math.max(0.02, oy + dy * t + 0.01), z);
+    A0[0] = x - r; A0[1] = y + 0.003; A0[2] = z - r; A1[0] = x + r; A1[1] = y + CFG.ph; A1[2] = z + r;
+    if (A1[1] < H && !SOLIDS.some((s) => boxHit(A0, A1, s)) && Math.hypot(x - P.pos.x, z - P.pos.z) > 2 * r + 0.02) return [x, y, z];
+  }
+  return null;
+}
+function dumInit(p, ar) {
+  const s = TRAIN.at || dumSpot() || [P.pos.x, P.pos.y, P.pos.z], a = dmbAi(p);
+  a.pos.set(s[0], s[1], s[2]); a.dead = false; a.hp = 100; a.inv = 0; a.yaw = Math.atan2(P.pos.x - s[0], P.pos.z - s[2]); p.yaw = p.nyaw = wrapAng(a.yaw + Math.PI); TRAIN.at = null;
+  for (const o of Object.values(p.mesh.kit || {})) if (o && o.isObject3D) o.visible = false; p.mesh.kit = null; // sem arma na mão
+  p.tag.material.visible = false; p.ar = ar === 1 || ar === 2 ? ar : 0;
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 100; const tx = new T.CanvasTexture(cv); tx.magFilter = tx.minFilter = T.LinearFilter; tx.generateMipmaps = false;
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, fog: false, depthTest: false })); sp.renderOrder = 6; scene.add(sp);
+  p.dum = { s: sp, g: cv.getContext('2d'), k: 0, tot: 0, n: 0, t0: 0, t1: -99, last: 0, ttk: -1, kn: 0 }; dumDraw(p);
+  conLog('+ boneco' + (p.ar > 1 ? ' com colete e capacete' : p.ar ? ' com colete' : ''), '#8fe08a');
+}
+function dumDraw(p) {
+  const q = p.dum, g = q.g, n1 = (v) => (Math.round(v * 10) / 10).toLocaleString('pt-PT'), w = q.t1 - q.t0;
+  g.clearRect(0, 0, 256, 100); g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, 256, 100); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const L = q.n ? [['#ffd23a', 32, n1(q.tot) + ' de dano'], ['#ffffff', 19, (w > 0.05 ? Math.round(q.tot / w) + ' por segundo' : 'último ' + n1(q.last)) + ' · ' + q.n + (q.n > 1 ? ' acertos' : ' acerto')],
+    q.ttk >= 0 ? ['#ff8a7a', 19, 'abatido em ' + q.ttk.toFixed(2).replace('.', ',') + ' s (' + q.kn + (q.kn > 1 ? ' acertos)' : ' acerto)')] : ['#9fd2ff', 19, 'faltam ' + n1(100 - q.tot) + ' para abater']]
+    : [['#ffd23a', 30, '🎯 BONECO'], ['#ffffff', 19, p.ar > 1 ? 'colete e capacete' : p.ar ? 'com colete' : 'sem colete'], ['#9fd2ff', 19, 'dispara para medir']];
+  L.forEach(([c, f, x], i) => { g.fillStyle = c; g.font = 'bold ' + f + 'px system-ui,sans-serif'; g.fillText(x, 128, [21, 53, 81][i], 246); }); q.s.material.map.needsUpdate = true;
+}
+function dumHit(p, d, from) {
+  const q = p.dum, k = q.k; q.k = 0; if (from !== NET.id || !(d > 0)) return; // k: 1 cabeça · 2 passa o colete (AWP, facada nas costas)
+  if (p.ar && !(k & 2) && (!(k & 1) || p.ar > 1)) d *= 0.65; // como compArmor
+  if (elapsed - q.t1 > DUM_GAP) { q.tot = q.n = q.kn = 0; q.t0 = elapsed; q.ttk = -1; }
+  q.t1 = elapsed; q.last = d; q.tot += d; q.n++; if (q.ttk < 0 && q.tot >= 99.95) { q.ttk = elapsed - q.t0; q.kn = q.n; }
+  dmgNum(p.ai.pos, p.ai.h, d); dumDraw(p);
+}
+function dumTick(p, dt) {
+  const a = p.ai, q = p.dum; a.vel.x = a.vel.z = 0; a.vel.y = Math.max(-6, a.vel.y - CFG.gravity * dt); moveBody(a, dt);
+  p.npos.copy(a.pos); p.pos.copy(a.pos); p.nyaw = p.yaw = wrapAng(a.yaw + Math.PI); p.hp = 100; p.inv = false; p.stance = 'stand'; p.h = a.h; p.seen = true; p.fly = null; p.st = 'play';
+  const k = clamp(camera.position.distanceTo(p.pos) * 0.12, 0.03, 0.4); q.s.scale.set(k * 2.56, k, 1); q.s.position.set(a.pos.x, a.pos.y + a.h + 0.015 + k / 2, a.pos.z);
+  if ((a.stT -= dt) <= 0) { a.stT = 0.1; netSend({ t: 'st', bot: p.id, x: r3(a.pos.x), y: r3(a.pos.y), z: r3(a.pos.z), yaw: r3(p.yaw), hp: 100, s: 1, wp: 0 }); }
 }
 function trainBlast(p, r, dmg) { // granada HE: nos modos online cada vítima conta o seu dano; aqui mobs e bots são todos deste PC
   for (const b of bots) if (b.alive) { const d = Math.hypot(p.x - b.pos.x, p.y - (b.pos.y + b.hh * 0.5), p.z - b.pos.z); if (d < r) damageBot(b, dmg / 10 * (1 - d / r) ** 1.3, 'TU'); }
@@ -13026,12 +13149,12 @@ const keysEl = $('keysHud'), btnExit = $('btnExit');
 // ================= VISTA EM 3.ª PESSOA =================
 // O jogo continua a correr nos olhos (tiros, som, alvos): só no momento de desenhar é que a câmara recua para trás do ombro. A mira anda
 // no ecrã até ao ponto onde o tiro vai bater. No competitivo não há (ver por cima das esquinas era vantagem); a voar de asas é sempre assim.
-const TPS = { on: false, k: 0, shown: false, p: new T.Vector3(), q: new T.Quaternion(), back: 0.3, up: 0.045, side: 0.055, w: 0, d: 0, mx: 0, my: 0 }, _tpR = new T.Vector3(), _tpH = new T.Vector3();
-try { TPS.on = localStorage.getItem('dr_vista3') === '1'; } catch (e) { /* ignora */ }
+const TPS = { on: 0 /* 0 1.ª pessoa · 1 costas · 2 cara */, k: 0, shown: false, p: new T.Vector3(), q: new T.Quaternion(), back: 0.3, up: 0.045, side: 0.055, w: 0, d: 0, mx: 0, my: 0 }, _tpR = new T.Vector3(), _tpH = new T.Vector3();
+try { TPS.on = [0, 1, 2][localStorage.getItem('dr_vista3')] || 0; } catch (e) { /* ignora */ }
 function tpsToggle() {
   if (isComp()) { addFeed('👤 no competitivo só há 1.ª pessoa'); return; }
-  TPS.on = !TPS.on; try { localStorage.setItem('dr_vista3', TPS.on ? '1' : '0'); } catch (e) { /* ignora */ }
-  addFeed(TPS.on ? '👤 vista em 3.ª pessoa' : '👤 vista em 1.ª pessoa');
+  TPS.on = (TPS.on + 1) % 3; try { localStorage.setItem('dr_vista3', TPS.on); } catch (e) { /* ignora */ }
+  addFeed(['👤 1.ª pessoa', '👤 3.ª pessoa: costas', '👤 3.ª pessoa: cara'][TPS.on]);
 }
 addEventListener('keydown', (e) => { if (e.code === 'KeyV' && !e.repeat && state === 'play' && !P.inPlane && !MENU.open && !kbTyping(e.target)) tpsToggle(); });
 $('btnMCam').addEventListener('click', () => { if (state === 'play' && !P.inPlane) tpsToggle(); });
@@ -13043,16 +13166,19 @@ function tpsCam(dt) { // true: a câmara foi posta atrás do boneco (tpsEnd rep�
     if (TPS.shown) { TPS.shown = false; crossEl.style.translate = hitm.style.translate = ''; if (state !== 'dead' && state !== 'spec') meBody.visible = false; }
     return false;
   }
-  TPS.shown = true;
+  TPS.shown = true; const front = TPS.on === 2 && !isComp(); if (front !== TPS.front) { TPS.front = front; TPS.d = 0.1; }
   const c = camera, e = TPS.k * TPS.k * (3 - 2 * TPS.k); TPS.p.copy(c.position); TPS.q.copy(c.quaternion);
   aimRay(); const hit = Math.max(0.15, rayBots(rayWorld(O, Dv, 10), false).t || 10); _tpH.copy(_o).addScaledVector(_d, Math.min(hit, 10)); // onde o tiro bate
   // recua até à parede mais próxima, com folga para o plano de corte
-  TPS.w += ((P.wing ? 1 : 0) - TPS.w) * Math.min(1, dt * 6); _tpR.set(TPS.side * (1 - TPS.w), TPS.up + 0.075 * TPS.w, TPS.back + 0.08 * TPS.w).applyQuaternion(c.quaternion); const L = _tpR.length();
+  TPS.w += ((P.wing ? 1 : 0) - TPS.w) * Math.min(1, dt * 6); _tpR.set(TPS.side * (1 - TPS.w), TPS.up + 0.075 * TPS.w, TPS.back + 0.08 * TPS.w); if (front) _tpR.set(0, 0.01, -0.24 - 0.12 * TPS.w); _tpR.applyQuaternion(c.quaternion); const L = _tpR.length();
   O[0] = TPS.p.x; O[1] = TPS.p.y; O[2] = TPS.p.z; Dv[0] = _tpR.x / L; Dv[1] = _tpR.y / L; Dv[2] = _tpR.z / L;
   const free = Math.max(0, Math.min(L, rayWorld(O, Dv, L + 0.03) - 0.025)); TPS.d = free < TPS.d ? free : TPS.d + (free - TPS.d) * Math.min(1, dt * 8); // encolhe logo, afasta-se devagar
-  c.position.addScaledVector(_tpR, TPS.d * e / L); c.position.y = clamp(c.position.y, 0.012, H - 0.012); c.updateMatrixWorld();
-  _tpH.project(c); const k = Math.min(1, dt * 25), mx = clamp(_tpH.x, -0.6, 0.6) * innerWidth / 2, my = clamp(-_tpH.y, -0.6, 0.6) * innerHeight / 2; TPS.mx += (mx - TPS.mx) * k; TPS.my += (my - TPS.my) * k;
-  crossEl.style.translate = hitm.style.translate = TPS.mx.toFixed(1) + 'px ' + TPS.my.toFixed(1) + 'px';
+  if (front && TPS.d < 0.09) { meBody.visible = false; crossEl.style.translate = hitm.style.translate = ''; return false; } // parede à frente da cara: 1.ª pessoa
+  c.position.addScaledVector(_tpR, TPS.d * e / L); c.position.y = clamp(c.position.y, 0.012, H - 0.012);
+  if (front) { _tpR.copy(TPS.p); _tpR.y -= 0.02; c.lookAt(_tpR); } c.updateMatrixWorld();
+  if (front) { crossEl.style.translate = '-200vw'; hitm.style.translate = ''; TPS.mx = TPS.my = 0; } // de frente não há mira: o tiro vai para o teu lado do ecrã
+  else { _tpH.project(c); const k = Math.min(1, dt * 25), mx = clamp(_tpH.x, -0.6, 0.6) * innerWidth / 2, my = clamp(-_tpH.y, -0.6, 0.6) * innerHeight / 2; TPS.mx += (mx - TPS.mx) * k; TPS.my += (my - TPS.my) * k;
+    crossEl.style.translate = hitm.style.translate = TPS.mx.toFixed(1) + 'px ' + TPS.my.toFixed(1) + 'px'; }
   // o teu boneco, com as mesmas poses que os outros veem
   const m = meBody; m.visible = TPS.d * e > 0.09 /* encostado à parede: volta a arma na mão */ && !(P.inv > 0 && Math.sin(elapsed * 30) < 0);
   P.lie = (P.lie || 0) + ((P.stance === 'prone' ? 1 : 0) - (P.lie || 0)) * (1 - Math.exp(-dt * 12));
@@ -13362,6 +13488,7 @@ function frame() {
   updateShadows();
   if (IS_TOUCH ? SHADOWS.n++ % 4 === 0 : resScale > 0.65 || SHADOWS.n++ % 3 === 0) renderer.shadowMap.needsUpdate = true; // sombras dos bonecos: telemóvel 1 em cada 4 frames; PC todas (com o FPS em baixo, 1 em cada 3)
   if (SALAG.visible) salaRefl();
+  if (CON.open && !conCan()) conClose();
   nightTick(); if (DBGC) dbgColliders();
   postMat.uniforms.time.value = elapsed % 60;
   const nearT = CHIP.state === 'flying' ? 0.012 : 0.004; // em voo a câmara nunca está a menos de 4 cm de nada: near maior = 3x mais precisão de profundidade ao longe

@@ -49,6 +49,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #con .ci{display:flex;gap:6px}#conIn{flex:1;min-width:0;font:14px/1.2 monospace;color:#fff;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:7px 9px;outline:none;user-select:text;-webkit-user-select:text}#conIn:focus{border-color:#ffd23a}#con.cmd #conIn:focus{border-color:#9fd2ff}
 #conGo{display:none;width:44px;border:1px solid rgba(255,255,255,.4);border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-size:16px}
 #conChips{display:flex;gap:5px;overflow-x:auto;margin-bottom:5px;scrollbar-width:none;touch-action:pan-x;position:relative}#conChips:empty{display:none}#conChips button{flex:none;font:12px/1.2 monospace;color:#fff;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:5px 8px}#conChips button.on{border-color:#ffd23a;color:#ffd23a}#conChips small{margin-left:5px;opacity:.65}
+#conTabs{display:none;gap:4px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin-bottom:5px}#con.pal #conTabs{display:flex}#conTabs button{flex:none;font:bold 12px/1.2 system-ui,sans-serif;color:#cfe3f2;background:rgba(0,0,0,.8);border:1px solid transparent;border-radius:5px;padding:6px 9px;cursor:pointer}#conTabs button.on{color:#111;background:#9fd2ff}
+#con.pal{bottom:92px}#con.pal #conChips{flex-wrap:wrap;overflow:hidden auto;touch-action:pan-y;max-height:min(190px,calc(var(--vh,100vh) - 150px));background:rgba(0,0,0,.45);border-radius:6px;padding:5px}#con.pal #conChips button{font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}#conChips button.eq{border-color:#8fe08a;color:#8fe08a}#conChips button.opt{background:#2c4a60}#conChips i{font:11px monospace;opacity:.55;margin-right:5px}
+#conLog.up{bottom:calc(44px + var(--ch,40px))}#conLog.up.hi{bottom:calc(100px + var(--ch,40px))}
 .dn{position:absolute;transform:translate(-50%,-50%);font-weight:bold;font-size:16px;color:#ffd23a;text-shadow:1px 1px 0 #000;pointer-events:none;animation:dn .75s ease-out forwards}@keyframes dn{to{transform:translate(-50%,-210%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.dn{animation:none}}
 #micTxt.talk{color:#7dff7d;text-shadow:0 0 8px #7dff7d,1px 1px 0 #000}
@@ -237,7 +240,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #topNav{flex:1;min-width:0;display:flex;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}#topNav::-webkit-scrollbar{display:none}#topNav[hidden],#topNav button[hidden],#topMe[hidden],#topMe button[hidden],#menuFoot[hidden],.pg[hidden]{display:none!important}
 #ovStart #topNav button{flex:none;position:relative;background:none;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;color:var(--mut);padding:10px 12px}#ovStart #topNav button:hover{color:var(--tx)}#ovStart #topNav button.on{color:var(--tx);border-bottom-color:var(--y)}
 .dot{position:absolute;right:4px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--y)}.dot[hidden]{display:none}#usersDot{background:#5fd068}
-#topMe{flex:none;display:flex;align-items:center;gap:6px;margin-left:auto}#ovStart #topMe>button{height:38px;padding:0 11px;font-size:17px}
+#topMe{flex:none;display:flex;align-items:center;gap:6px;margin-left:auto}#ovStart #topMe>button{height:38px;padding:0 11px;font-size:17px}#ovStart #topMe>#btnSet,#ovStart #topMe>#btnLogout{flex:none;width:40px;padding:0;display:flex;align-items:center;justify-content:center}
 #ovStart #meChip{display:flex;align-items:center;gap:8px;max-width:190px;padding:0 10px;text-align:left}#meChip .t{display:flex;flex-direction:column;min-width:0;font-size:13px;line-height:1.2}#meChip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#meChip small{font-weight:400;font-size:11px;color:var(--mut);white-space:nowrap}#chipRank{display:flex}
 #menuFoot{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 /* Museu dos Créditos (easter egg): só uma faixa por cima da cena 3D */
@@ -405,8 +408,8 @@ html,body{overscroll-behavior:none}
 #feed,#allies,#radar,#count,#players,#ffaTimer,#grHud,#payHud,#tdmHud,#boss,#boss2,#chipHud,#tabB,#killcam{margin-top:var(--st)}
 #fps,#keysHud,#micTxt,#lockHint,#hpBox,#wpnTxt,#invTxt,#shieldTxt,#healTxt,#specTxt,#kcHint{margin-bottom:var(--sb)}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
-.touch #ffaTimer#ffaTimer{top:46px}.touch #con{top:calc(6px + var(--st));bottom:auto;width:clamp(230px,calc(100vw - 439px),480px)}.touch #conGo{display:block}.touch #conChips button{padding:8px 10px}.touch #conIn{font-size:16px}
-.touch #conLog{top:calc(8px + var(--st));bottom:auto;width:min(340px,42vw);font-size:11px}.touch #conLog.up{top:calc(92px + var(--st))}.touch #conLog div:nth-last-child(n+6){display:none}
+.touch #ffaTimer#ffaTimer{top:46px}.touch #con#con #conChips{max-height:112px}.touch #con#con{top:calc(6px + var(--st));bottom:auto;width:clamp(230px,calc(100vw - 439px),480px)}.touch #conGo{display:block}.touch #conChips button,.touch #conTabs button{padding:9px 10px}.touch #conIn{font-size:16px}
+.touch #conLog{top:calc(8px + var(--st));bottom:auto;width:min(340px,42vw);font-size:11px}.touch #conLog#conLog.up{top:calc(12px + var(--st) + var(--ch,80px));bottom:auto}.touch #conLog.up div:nth-last-child(n+3){display:none}.touch #conLog div:nth-last-child(n+6){display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
 #btnFire{right:20px;bottom:44px;width:90px;height:90px}
@@ -565,7 +568,7 @@ html,body{overscroll-behavior:none}
 <div id="specTxt" hidden></div><button id="btnExit" class="quit" hidden>SAIR PARA O MENU</button>
 
 <div id="conLog" aria-live="polite"></div>
-<div id="con" hidden><div id="conChips"></div><div class="ci"><input id="conIn" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal ou chat"><button type="button" id="conGo" aria-label="Enviar">➤</button></div></div>
+<div id="con" hidden><div id="conTabs"></div><div id="conChips"></div><div class="ci"><input id="conIn" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal ou chat"><button type="button" id="conGo" aria-label="Enviar">➤</button></div></div>
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
   <div id="btnJump" class="tbtn">SALTO</div>
@@ -607,8 +610,8 @@ html,body{overscroll-behavior:none}
     </nav>
     <div id="topMe" hidden>
       <button id="meChip" title="O teu perfil"><span id="chipRank"></span><span class="t"><b id="chipName"></b><small id="chipKd"></small></span></button>
-      <button id="btnSet" aria-label="Definições e conta" title="Definições e conta">⚙</button>
-      <button id="btnLogout" aria-label="Sair da conta" title="Sair da conta">⏻</button>
+      <button id="btnSet" aria-label="Definições e conta" title="Definições e conta">⚙&#xFE0E;</button>
+      <button id="btnLogout" aria-label="Sair da conta" title="Sair da conta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>
     </div>
   </header>
   <section id="gate" class="panel" hidden><img id="gateLogo" src="/logo.webp" width="367" height="480" loading="lazy" alt="Atlas: Manda a vontade que nos une">
@@ -714,6 +717,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Terminal rápido e boneco de dano · 18/12</h3><ul><li><b>Terminal da Arena de Treino</b>: agora tem separadores (Rápido, Equipar, Armas, Mobs, Bosses, Bots, Aviões, Skins, Tirar) e <b>um toque executa</b>. No PC também dá com as teclas <b>1 a 9</b>, ou escreve só parte do nome (“cap”, “robo 5”) e <b>Enter</b>. <b>T</b> repete o último comando.</li><li><b>Boneco com medidor de dano</b>: aponta para onde o queres e escolhe <b>Boneco</b> (ou <b>/boneco</b>). Mostra o dano total, o dano por segundo e em quanto tempo abatias um jogador. Há também com colete e com capacete.</li><li><b>/remove</b>: tira colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo.</li><li><b>Telemóvel</b>: um toque no analógico esquerdo <b>agacha</b> (outro levanta), dois toques <b>deitam</b>. A ajuda à mira segura um pouco mais em cima do alvo.</li><li><b>3.ª pessoa</b>: <b>V</b> (👤) passa por costas, <b>cara</b> e 1.ª pessoa.</li><li>O botão de sair da conta volta a ver-se bem no telemóvel.</li></ul></article>
   <article><h3>3.ª pessoa e asas · 18/12</h3><ul><li><b>Vista em 3.ª pessoa</b>: tecla <b>V</b> (👤 no telemóvel). A mira mostra sempre onde o tiro vai bater. No competitivo continua só a 1.ª pessoa.</li><li><b>Asas</b> (Lendárias): <b>Asas da Força Aérea</b> na Caixa Esquadra (0,24%) e <b>Asas de Dragão</b> na Caixa Delírio (0,17%). Salta e carrega outra vez em saltar no ar: voas até 6 s <b>sem levar dano</b>, mas também sem disparar. Recuperam em 24 s. Não entram no competitivo nem no dogfight.</li><li><b>Colete e capacete</b> do competitivo passam a ver-se no corpo de quem os comprou.</li></ul></article>
   <article><h3>Arena de Treino e chat · 18/12</h3><ul><li><b>ARENA DE TREINO</b> (cartão novo em Jogar): só tu, sem relógio e sem contar para XP, pontos, recordes, caixas ou para o teu _Bot. Vês o dano que causas.</li><li><b>Terminal</b>: abre com <b>Enter</b> ou <b>/</b> (💬 no telemóvel), <b>Tab</b> completa. <b>/spawn mob</b>, <b>/spawn bot</b>, <b>/give</b>, <b>/clear</b>, <b>/god</b>, <b>/heal</b>, <b>/ammo</b>.</li><li><b>Chat</b>: nos outros modos online a mesma barra fala com a sala.</li></ul></article>
   <article><h3>Alunos contra Comando e peso das armas · 18/12</h3><ul><li>As equipas chamam-se agora <b>ALUNOS</b> (azul) e <b>COMANDO</b> (vermelho) em todos os modos por equipas.</li><li><b>Competitivo</b>: sem medkits nem aeronaves.</li><li><b>O peso conta</b>: com a faca ou a espada andas à velocidade normal, com arma leve a 92% e com arma pesada a 82%.</li><li>A <b>CZ Scorpion</b> passou a arma <b>leve</b> (podes levá-la com uma espingarda), com mais recuo e menos alcance; no competitivo custa $1300.</li><li><b>CZ 75</b>: mais dano (24) e já aparece na roda do Alt no competitivo.</li></ul></article>

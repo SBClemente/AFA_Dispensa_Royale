@@ -910,17 +910,24 @@ function died(r, c, m) { // c (jogador ou bot do deathmatch) foi abatido por m.k
 }
 // ---- terminal (Arena de Treino) e chat (todos os outros modos online) ----
 function command(c, r, x) { // fora do treino não executa nada: só avisa quem escreveu
-  const now = Date.now(); if (now - (c.cmdAt || 0) < 150) return; c.cmdAt = now;
+  const now = Date.now(); if (now - (c.cmdAt || 0) < 80) return; c.cmdAt = now;
   if (!isTrain(r)) return toast(c, 'Comandos só na Arena de Treino.', 1);
   const q = TR.parse(x, botList()), say = (msg, bad) => send(c, { t: 'cmdR', msg, bad: bad ? 1 : 0 });
   if (q.err) return say(q.err, 1);
   if (q.help) { for (const l of q.help) say(l); return; }
   if (q.do === 'bot') {
     if (!r.bots) r.bots = new Map();
-    if (r.bots.size >= TR.MAX_BOTS) return say(`Já tens ${TR.MAX_BOTS} bots: usa /clear.`, 1);
+    if ([...r.bots.values()].filter((b) => !b.dum).length >= TR.MAX_BOTS) return say(`Já tens ${TR.MAX_BOTS} bots: usa /clear.`, 1);
     const i = [...r.bots.values()].filter((b) => b.qid === q.q.id).length + 1, b = newBot(r, q.q, i, q.tm, r.bots.size);
     b.qid = q.q.id; zeroStats(b); r.bots.set(b.id, b); return send(c, { t: 'join', ...info(b), bot: 1, ai: b.ai });
   }
+  if (q.do === 'dummy') { // boneco parado com medidor de dano: para a sala é um bot; o jogo põe-no onde está a mira. A mais do limite sai o mais antigo
+    if (!r.bots) r.bots = new Map();
+    const L = [...r.bots.values()].filter((b) => b.dum); if (L.length >= TR.MAX_DUMMIES) { r.bots.delete(L[0].id); send(c, { t: 'leave', id: L[0].id, q: 1 }); }
+    const b = newBot(r, botList()[0], 1, 1, r.bots.size); b.name = 'BONECO'; b.dum = true; zeroStats(b); r.bots.set(b.id, b);
+    return send(c, { t: 'join', ...info(b), bot: 1, dum: 1, ar: q.ar });
+  }
+  if (q.do === 'rem' && (q.it === 'bots' || q.it === 'dummies') && r.bots) for (const b of [...r.bots.values()]) if (!!b.dum === (q.it === 'dummies')) { r.bots.delete(b.id); send(c, { t: 'leave', id: b.id, q: 1 }); }
   if (q.do === 'clear') r.bots = null;
   if (q.do === 'plane') { if (r.chipBy) return say('Sai primeiro do avião.', 1); r.ct = q.ct; }
   if (q.do === 'gun' && q.it === 'awp') c.awp = true;
