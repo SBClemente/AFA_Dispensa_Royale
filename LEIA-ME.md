@@ -299,5 +299,13 @@ git reset --hard origin/main
 ```
 
 ## Jogar fora de casa
-O servidor está pensado para a rede local. Para amigos noutras casas, a forma mais simples e segura
-é instalarem todos o Tailscale (rede privada) e usarem o IP Tailscale do Lenovo, em vez de abrir portas no router.
+Link público fixo (funciona em qualquer lado, sem instalar nada):
+
+**https://lenovo.tail9a3253.ts.net:8443/**
+
+Vem do **Tailscale Funnel** no Lenovo, que passa o tráfego para o jogo (porta 8080). O endereço não muda,
+nem depois de reiniciar o Lenovo. Ver ou refazer a configuração:
+```bash
+tailscale funnel status
+sudo tailscale funnel --bg --https=8443 http://127.0.0.1:8080
+```
