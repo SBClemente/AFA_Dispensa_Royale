@@ -55,10 +55,10 @@ window.MOBILE = (() => {
     const $ = (id) => document.getElementById(id), { P, input, canvas } = G;
     const layer = $('touch'), base = $('stickBase'), knob = $('stickKnob'), R = 50;
     const stick = { id: null, x: 0, y: 0 }, looks = new Map(), held = new Map(); // dedo -> posição / dedo -> botão
-    const TAP_MS = 200, TAP_PX = 10; // um toque: curto e quase sem mexer
+    const TAP_MS = 200; // FOGO: mais curto do que isto é um toque (liga/desliga), mais longo é segurar
     let run = false, lookT = 0, lookDx = 0, slow = 1; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo
-    let armed = false, armShown = false; // shootingArmed: só um toque na zona da mira o liga; desligado, a arma nunca dispara
-    function arm(on) { armed = on; hitT = 0; if (!on) { input.auto = false; if (G.on) G.cut(); } }
+    let lock = false, lockShown = false, fireT = 0; // lock: fogo preso por um toque no FOGO (só armas automáticas e avião) · fireT: quando o dedo carregou
+    function fireOff() { lock = false; fireT = 0; input.fire = false; if (G.on) G.cut(); } // corta logo, também rajadas e o laser
     const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
     if (isTouch) set(true);
     addEventListener('touchstart', () => { if (!G.on) set(true); }, { passive: true });
@@ -66,6 +66,8 @@ window.MOBILE = (() => {
 
     // manter premido: [ao carregar, ao largar]; arrastar a partir do botão também aponta
     const HOLD = {
+      btnFire: [() => { if (lock) { fireOff(); return; } fireT = performance.now(); input.fire = true; }, // preso: o toque seguinte desliga
+        () => { if (!fireT) return; if (performance.now() - fireT < TAP_MS && G.canLock) lock = true; else input.fire = false; fireT = 0; }],
       btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
       btnJump: [() => { input.jump = true; }, () => {}],
       btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
@@ -80,10 +82,11 @@ window.MOBILE = (() => {
       for (const o of held.values()) if (o === b) return; // outro dedo ainda o segura
       HOLD[b.id][1](); b.classList.remove('down');
     }
+    const fireOffT = () => { if (G.on) fireOff(); }; // no PC não mexe no rato
     function reset() {
-      arm(false);
+      fireOff();
       stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
-      input.fire = input.auto = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); hitT = 0; slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
+      input.fire = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
     }
     function start(e) {
       const wait = G.state === 'dead'; // a renascer: o dedo que já está no ecrã fica a valer quando voltas ao jogo
@@ -102,7 +105,7 @@ window.MOBILE = (() => {
           if (stick.id !== null) continue;
           stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY;
           base.style.left = t.clientX + 'px'; base.style.top = t.clientY + 'px';
-        } else looks.set(t.identifier, [t.clientX, t.clientY, b === canvas || b === layer ? performance.now() : 0, t.clientX, t.clientY]); // 3.º: hora, só se começou na zona livre (pode ser um toque)
+        } else looks.set(t.identifier, [t.clientX, t.clientY]);
       }
     }
     function move(e) {
@@ -113,13 +116,12 @@ window.MOBILE = (() => {
           let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
           if (m > R) { dx *= R / m; dy *= R / m; }
           const live = m > R * 0.12; input.mx = live ? dx / R : 0; input.mz = live ? dy / R : 0;
-          run = m >= R && dy < -R * 0.5; input.sprint = run && !input.auto; // até à borda, para a frente; stamina e escudo são regras do jogo
+          run = m >= R && dy < -R * 0.5; input.sprint = run; // até à borda, para a frente; stamina e escudo são regras do jogo
           base.classList.toggle('run', run); knob.style.transform = `translate(${dx}px,${dy}px)`;
           continue;
         }
         const l = looks.get(t.identifier); if (!l) continue;
         const k = 0.009 * G.sens * (P.scope ? G.zoom : 1) * slow;
-        if (l[2] && Math.hypot(t.clientX - l[3], t.clientY - l[4]) >= TAP_PX) l[2] = 0; // é um arrasto
         lookT = performance.now(); lookDx = t.clientX - l[0];
         P.yaw -= (t.clientX - l[0]) * k; P.pitch -= (t.clientY - l[1]) * k;
         l[0] = t.clientX; l[1] = t.clientY;
@@ -128,9 +130,7 @@ window.MOBILE = (() => {
     function end(e) {
       for (const t of e.changedTouches) {
         if (t.identifier === stick.id) stickOff();
-        const l = looks.get(t.identifier);
-        if (e.type === 'touchcancel') arm(false); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
-        else if (l && l[2] && shown && performance.now() - l[2] < TAP_MS) arm(!armed);
+        if (e.type === 'touchcancel') fireOff(); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
         looks.delete(t.identifier); release(t.identifier);
       }
     }
@@ -138,44 +138,34 @@ window.MOBILE = (() => {
       el.addEventListener('touchstart', start, { passive: false }); el.addEventListener('touchmove', move, { passive: false });
       el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
     }
-    document.addEventListener('visibilitychange', () => arm(false)); addEventListener('blur', () => arm(false));
-    addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') arm(false); });
+    document.addEventListener('visibilitychange', fireOffT); addEventListener('blur', fireOffT);
+    addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') fireOffT(); });
     // botões de toque simples: usam click (o fullscreen só é aceite num gesto completo)
     const tap = (id, fn) => { const b = $(id); b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); b.addEventListener('click', fn); };
     tap('btnMPause', G.pause); tap('btnMBoard', () => G.tabBoard(!G.board)); tap('btnMMic', G.toggleMic); tap('btnMFs', toggleFs);
     $('btnMFs').hidden = !fsReq || standalone;
 
     $('btnKnife').addEventListener('touchstart', () => layer.classList.remove('more'), { passive: true });
-    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · toque rápido: armar/desarmar o fogo'; };
-    options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { input.auto = false; slow = 1; last = ''; hint(); }); hint();
+    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · FOGO: segura ou toca'; };
+    options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { slow = 1; last = ''; hint(); }); hint();
 
-    // armado, dispara quando a mira está mesmo em cima de um alvo à vista; o dano, a imprecisão e o calor são os mesmos de toda a gente
-    const DELAY = 0.07, GRACE = 100, SLOW = [0, 0.3, 0.4], NUDGE = [[0, 0], [1.2, 0.22], [2.2, 0.4]]; // s com o alvo na mira · ms de folga · travão da mira · puxão lateral (força, máximo em rad/s)
-    let hitT = 0, seenT = -1e9, sw = false, cool = false, jumpT = 0, t0 = 0, fly0 = false, msl = false;
+    // ajuda à mira: nunca dispara, nunca vira a câmara sozinha e não mexe na altura. Contra jogadores só abranda, e pouco (quem está no PC não tem nada)
+    const SLOW = [0, 0.3, 0.4], SLOW_P = [0, 0.1, 0.18], NUDGE = [[0, 0], [1.2, 0.22], [2.2, 0.4]]; // travão contra bots do RAID · contra jogadores · puxão lateral, só no RAID (força, máximo em rad/s)
+    let jumpT = 0, t0 = 0, fly0 = false, msl = false;
     function assist() {
       const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-      input.auto = false; slow = 1;
-      if (!!P.inPlane !== fly0) { fly0 = !!P.inPlane; arm(false); } // entrar ou sair do avião desarma
-      if (G.missile !== msl) { msl = G.missile; arm(false); input.fire = false; }
-      if (msl) { input.fire = armed; return; } // a guiar o míssil: o toque acelera
-      if (P.chute || P.hp <= 0) { hitT = 0; return; }
+      slow = 1;
+      if (!!P.inPlane !== fly0 || G.missile !== msl) { fly0 = !!P.inPlane; msl = G.missile; fireOff(); } // entrar ou sair do avião larga o fogo
+      if (lock && (!input.fire || !G.canLock)) fireOff(); // trocou de arma, levantou o escudo…
+      if (msl || fly0 || P.chute || P.hp <= 0) return;
       const mag = Math.hypot(input.mx, input.mz);
-      if (OPT.simple && OPT.jump && !fly0 && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
-      if (!armed && (!OPT.aim || fly0)) return;
-      const a = G.target(fly0);
-      if (OPT.aim && a.near && !fly0 && !P.knife) { // só com a mira já em cima (3°) de um inimigo à vista: nunca vira a câmara sozinha nem mexe na altura
-        slow = 1 - SLOW[OPT.aim];
-        if (now - lookT < 50 && !P.scope && lookDx * a.dy <= 0) { // só enquanto o dedo arrasta, e nunca contra ele
-          const [k, cap] = NUDGE[OPT.aim], w = a.peer ? 0.5 : 1, m = dt * cap * w; // contra jogadores: metade
-          P.yaw += Math.max(-m, Math.min(m, a.dy * dt * k * w));
-        }
+      if (OPT.simple && OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
+      if (!OPT.aim || P.knife) return;
+      const a = G.target(); if (!a.near) return; // só com a mira já em cima (3°) de um inimigo à vista
+      slow = 1 - (a.peer ? SLOW_P : SLOW)[OPT.aim];
+      if (!a.peer && now - lookT < 50 && !P.scope && lookDx * a.dy <= 0) { // só enquanto o dedo arrasta, e nunca contra ele
+        const [k, cap] = NUDGE[OPT.aim], m = dt * cap; P.yaw += Math.max(-m, Math.min(m, a.dy * dt * k));
       }
-      const heat = G.heat; if (heat > 0.9) cool = true; else if (heat < 0.45) cool = false; // pára antes de sobreaquecer
-      if (a.hit) { hitT += dt; seenT = now; } else if (!a.near || now - seenT > GRACE) hitT = 0; // folga curta, só com o alvo ainda à vista e ao pé da mira
-      if (!a.sw) sw = false; // interruptor: um tiro de cada vez que a mira lá chega
-      input.auto = armed && (fly0 || !P.shield) && !cool && hitT > DELAY && (!a.sw || !sw);
-      if (input.auto && a.sw && (P.fireCd <= 0 || P.wpn === 'laser')) sw = P.wpn !== 'laser' || hitT > 0.3;
-      input.sprint = run && !input.auto; // a disparar não se corre: a correr não se acerta
     }
 
     let last = '', shown = false, menu = true;
@@ -194,7 +184,7 @@ window.MOBILE = (() => {
           if (back) { base.style.left = stick.x + 'px'; base.style.top = stick.y + 'px'; move({ changedTouches: [{ identifier: stick.id, clientX: stick.lx, clientY: stick.ly }] }); }
         }
         if (show) assist();
-        if (armed !== armShown) { armShown = armed; $('hud').classList.toggle('armed', armed); }
+        if (lock !== lockShown) { lockShown = lock; $('hud').classList.toggle('armed', lock); $('btnFire').classList.toggle('on', lock); }
         if (!show) return;
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
         const mic = G.mic, key = [fly, input.crouch, P.prone, G.board, mic, P.shield, OPT.simple, P.fl, P.nv].join();

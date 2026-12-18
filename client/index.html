@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-nKXlNoGAckyhUC1wP2vD7bt9vT/dUrLm4mGdGKWmuFw=' 'sha256-K5E6RDExnJUVewPmkgiQjzcj/RhAZOzYkByHyPi0e3Y=' 'sha256-QbNAWJ+0Ksw6CrayGRNdQsaPS2A11DOWbCzribpQAQY=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-4sYzy4PhfLlEH2MY020/7gZxysiafozw8CX4JDlZgEg=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-IIGTwGFGBFTlWhtsPciH+5oGKMQ2Q7E67aWMVFKGhFk=' 'sha256-K5E6RDExnJUVewPmkgiQjzcj/RhAZOzYkByHyPi0e3Y=' 'sha256-BauDvc+vroQg+7umRnYMbigRJc+Tc71WPUpwdfEMEGw=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="cf00facf58d3">
+<meta name="dr-build" content="f192fccac3be">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -119,7 +119,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #cross i:nth-child(3){top:-1px;height:2px;width:6px;right:var(--g)}
 #cross i:nth-child(4){top:-1px;height:2px;width:6px;left:var(--g)}
 #cross.on i{background:#f33}
-/* telemóvel: fogo armado (toque rápido na zona da mira) = mira âmbar com um anel fino; também se vê com a mira telescópica */
+/* telemóvel: fogo preso (um toque no FOGO) = mira âmbar com um anel fino; também se vê com a mira telescópica */
 #hud.armed #cross:not(.on) i{background:#ffb020}
 #hud.armed #cross::after{content:"";visibility:visible;position:absolute;left:-17px;top:-17px;width:32px;height:32px;border:1px solid rgba(255,150,40,.85);border-radius:50%;animation:armP .22s ease-out}
 @keyframes armP{0%{transform:scale(1.7);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -150,6 +150,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #stickKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.45)}
 .tbtn{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid rgba(255,255,255,.7);color:#fff;
   font:bold 13px "Courier New",monospace;display:flex;align-items:center;justify-content:center}
+#btnFire{right:max(22px,env(safe-area-inset-right));bottom:40px;width:92px;height:92px;background:rgba(220,40,30,.55)}
 #btnJump{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:26px;width:64px;height:64px;background:rgba(40,120,220,.5)}
 .tbtn.down{filter:brightness(1.6)}
 #chipHud{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(46vw,340px);text-align:center;font-size:13px;font-weight:bold;text-shadow:1px 1px 0 #000;color:#bfe8ff}
@@ -370,6 +371,7 @@ html,body{overscroll-behavior:none}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
+#btnFire{right:20px;bottom:44px;width:90px;height:90px}
 #btnJump,#btnDown{right:122px;bottom:20px;width:64px;height:64px}
 #btnShield,#btnUp{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
 #btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
@@ -525,6 +527,7 @@ html,body{overscroll-behavior:none}
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
   <div id="btnJump" class="tbtn">SALTO</div>
+  <div id="btnFire" class="tbtn">FOGO</div>
   <div id="btnShield" class="tbtn">ESCUDO</div>
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnKnife" class="tbtn">FACA</div>
@@ -640,6 +643,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Mira mais justa entre telemóvel, comando e PC · 18/12</h3><ul><li><b>Acabou o disparo automático</b> no telemóvel. Voltou o botão <b>FOGO</b>: segura para disparar ou dá um toque para ligar/desligar (armas automáticas e avião; nas outras é um tiro por toque).</li><li><b>Ajuda à mira contra jogadores</b> no telemóvel e no comando: a mira só abranda um pouco, já não é puxada para ninguém. No RAID, contra os bots, continua a ajudar mais.</li></ul></article>
   <article><h3>Telemóvel sem botão FOGO e cobertura a sério · 18/12</h3><ul><li><b>Telemóvel</b>: um <b>toque rápido</b> na zona da mira arma ou desarma o fogo (mira âmbar com um anel). Armado, dispara quando a mira está em cima de um inimigo à vista, a pé e no avião.</li><li><b>Aim Assist Mobile</b> nas Definições: OFF, Fraco ou Médio. Já não vira a câmara sozinho.</li><li><b>Aviões estacionados</b> e a <b>aeronave do Payload</b> param as balas. As <b>tábuas das rampas</b> já não se atravessam de lado.</li></ul></article>
   <article><h3>Modo COMPETITIVO, granadas e killstreaks · 18/12</h3><ul><li><b>COMPETITIVO</b> (novo cartão no menu): rondas como no CS, de 1v1 a 5v5. Na <b>COMPRA</b> (12 s) ficas parado na base e compras com <b>B</b>; depois a ronda dura 1:45 e ganha a equipa que abater a outra toda. Ganha a partida a 1.ª equipa a <b>7 rondas</b>.</li><li><b>Dinheiro</b>: começas com $800 e só a USP e a faca. Abate +$300 (faca +$1500), ronda ganha +$3250, perdida +$1400 a +$3400. Quem sobrevive guarda as armas; quem morre fica a ver os colegas até à ronda seguinte e perde o que comprou.</li><li><b>Colete</b> e <b>capacete</b> (−35% de dano) e <b>granadas</b>: <b>HE</b>, <b>flash</b> (cega quem estiver a olhar) e <b>fumo</b>. <b>G</b> atira, <b>4</b> escolhe; ressaltam nos móveis e rebentam no mesmo sítio para todos.</li><li><b>Killstreaks</b> no Free for all, Deathmatch e Gun Race: <b>3 abates seguidos</b> = drone kamikaze (5), <b>5</b> = míssil guiado pelo portátil (6), <b>7</b> = ataque do A-10 (7), <b>10</b> = <b>BOMBA NUCLEAR</b> (8): 10 s de sirene e acaba a partida.</li><li>Correção: ao entrar numa sala, a equipa, o mapa e o relógio às vezes não eram lidos.</li></ul></article>
   <article><h3>RAID até 25 jogadores, 7 fações novas, inimigos que voam e um DEVORADOR novo · 18/12</h3><ul><li><b>RAID até 25 jogadores</b> e sem bots aliados: quanto mais gente, mais inimigos (entram reforços à medida que caem) e mais vida nos bosses.</li><li>Ao criar a sala escolhes <b>5, 10 ou 15 vagas</b>. A ordem das fações é ao calhas e os bosses foram nivelados: a dificuldade sobe com a vaga e com a equipa.</li><li><b>7 fações novas</b>, cada uma com 2 tipos e o seu boss: <b>piratas</b> (CAPITÃ MARÉ-NEGRA), <b>aliens</b> (SOBERANO ESTELAR), <b>fantasmas</b> (DAMA DO VÉU), <b>ents</b> (ANCIÃO DA FLORESTA), <b>elfos</b> (SENHORA DAS FOLHAS), <b>orcs</b> (CHEFE ROMPE-OSSOS) e <b>anões</b> (REI DA FORJA).</li><li><b>Inimigos voadores</b>: drones e fantasmas sobem, dão voltas à tua volta e mergulham.</li><li><b>O DEVORADOR</b> engole os bosses que derrotaste e usa os ataques deles, tem uma 4.ª fase (FOME FINAL) e a <b>arena fecha-se</b> a cada fase: fora do círculo vermelho perdes vida.</li><li><b>Recordes</b> por n.º de vagas e por tamanho da equipa (Solo, 2–4, 5–10, 11–25).</li><li>AK-47 e HK416 voltaram a um dano normal contra o RAID (continuam iguais no PvP).</li><li><b>Faca</b>: o golpe conta num cone à frente da mira, já não falha golpes que pareciam certos.</li></ul></article>
@@ -1244,10 +1248,10 @@ window.MOBILE = (() => {
     const $ = (id) => document.getElementById(id), { P, input, canvas } = G;
     const layer = $('touch'), base = $('stickBase'), knob = $('stickKnob'), R = 50;
     const stick = { id: null, x: 0, y: 0 }, looks = new Map(), held = new Map(); // dedo -> posição / dedo -> botão
-    const TAP_MS = 200, TAP_PX = 10; // um toque: curto e quase sem mexer
+    const TAP_MS = 200; // FOGO: mais curto do que isto é um toque (liga/desliga), mais longo é segurar
     let run = false, lookT = 0, lookDx = 0, slow = 1; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo
-    let armed = false, armShown = false; // shootingArmed: só um toque na zona da mira o liga; desligado, a arma nunca dispara
-    function arm(on) { armed = on; hitT = 0; if (!on) { input.auto = false; if (G.on) G.cut(); } }
+    let lock = false, lockShown = false, fireT = 0; // lock: fogo preso por um toque no FOGO (só armas automáticas e avião) · fireT: quando o dedo carregou
+    function fireOff() { lock = false; fireT = 0; input.fire = false; if (G.on) G.cut(); } // corta logo, também rajadas e o laser
     const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
     if (isTouch) set(true);
     addEventListener('touchstart', () => { if (!G.on) set(true); }, { passive: true });
@@ -1255,6 +1259,8 @@ window.MOBILE = (() => {
 
     // manter premido: [ao carregar, ao largar]; arrastar a partir do botão também aponta
     const HOLD = {
+      btnFire: [() => { if (lock) { fireOff(); return; } fireT = performance.now(); input.fire = true; }, // preso: o toque seguinte desliga
+        () => { if (!fireT) return; if (performance.now() - fireT < TAP_MS && G.canLock) lock = true; else input.fire = false; fireT = 0; }],
       btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
       btnJump: [() => { input.jump = true; }, () => {}],
       btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
@@ -1269,10 +1275,11 @@ window.MOBILE = (() => {
       for (const o of held.values()) if (o === b) return; // outro dedo ainda o segura
       HOLD[b.id][1](); b.classList.remove('down');
     }
+    const fireOffT = () => { if (G.on) fireOff(); }; // no PC não mexe no rato
     function reset() {
-      arm(false);
+      fireOff();
       stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
-      input.fire = input.auto = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); hitT = 0; slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
+      input.fire = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
     }
     function start(e) {
       const wait = G.state === 'dead'; // a renascer: o dedo que já está no ecrã fica a valer quando voltas ao jogo
@@ -1291,7 +1298,7 @@ window.MOBILE = (() => {
           if (stick.id !== null) continue;
           stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY;
           base.style.left = t.clientX + 'px'; base.style.top = t.clientY + 'px';
-        } else looks.set(t.identifier, [t.clientX, t.clientY, b === canvas || b === layer ? performance.now() : 0, t.clientX, t.clientY]); // 3.º: hora, só se começou na zona livre (pode ser um toque)
+        } else looks.set(t.identifier, [t.clientX, t.clientY]);
       }
     }
     function move(e) {
@@ -1302,13 +1309,12 @@ window.MOBILE = (() => {
           let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
           if (m > R) { dx *= R / m; dy *= R / m; }
           const live = m > R * 0.12; input.mx = live ? dx / R : 0; input.mz = live ? dy / R : 0;
-          run = m >= R && dy < -R * 0.5; input.sprint = run && !input.auto; // até à borda, para a frente; stamina e escudo são regras do jogo
+          run = m >= R && dy < -R * 0.5; input.sprint = run; // até à borda, para a frente; stamina e escudo são regras do jogo
           base.classList.toggle('run', run); knob.style.transform = `translate(${dx}px,${dy}px)`;
           continue;
         }
         const l = looks.get(t.identifier); if (!l) continue;
         const k = 0.009 * G.sens * (P.scope ? G.zoom : 1) * slow;
-        if (l[2] && Math.hypot(t.clientX - l[3], t.clientY - l[4]) >= TAP_PX) l[2] = 0; // é um arrasto
         lookT = performance.now(); lookDx = t.clientX - l[0];
         P.yaw -= (t.clientX - l[0]) * k; P.pitch -= (t.clientY - l[1]) * k;
         l[0] = t.clientX; l[1] = t.clientY;
@@ -1317,9 +1323,7 @@ window.MOBILE = (() => {
     function end(e) {
       for (const t of e.changedTouches) {
         if (t.identifier === stick.id) stickOff();
-        const l = looks.get(t.identifier);
-        if (e.type === 'touchcancel') arm(false); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
-        else if (l && l[2] && shown && performance.now() - l[2] < TAP_MS) arm(!armed);
+        if (e.type === 'touchcancel') fireOff(); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
         looks.delete(t.identifier); release(t.identifier);
       }
     }
@@ -1327,44 +1331,34 @@ window.MOBILE = (() => {
       el.addEventListener('touchstart', start, { passive: false }); el.addEventListener('touchmove', move, { passive: false });
       el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
     }
-    document.addEventListener('visibilitychange', () => arm(false)); addEventListener('blur', () => arm(false));
-    addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') arm(false); });
+    document.addEventListener('visibilitychange', fireOffT); addEventListener('blur', fireOffT);
+    addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') fireOffT(); });
     // botões de toque simples: usam click (o fullscreen só é aceite num gesto completo)
     const tap = (id, fn) => { const b = $(id); b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); b.addEventListener('click', fn); };
     tap('btnMPause', G.pause); tap('btnMBoard', () => G.tabBoard(!G.board)); tap('btnMMic', G.toggleMic); tap('btnMFs', toggleFs);
     $('btnMFs').hidden = !fsReq || standalone;
 
     $('btnKnife').addEventListener('touchstart', () => layer.classList.remove('more'), { passive: true });
-    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · toque rápido: armar/desarmar o fogo'; };
-    options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { input.auto = false; slow = 1; last = ''; hint(); }); hint();
+    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · FOGO: segura ou toca'; };
+    options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { slow = 1; last = ''; hint(); }); hint();
 
-    // armado, dispara quando a mira está mesmo em cima de um alvo à vista; o dano, a imprecisão e o calor são os mesmos de toda a gente
-    const DELAY = 0.07, GRACE = 100, SLOW = [0, 0.3, 0.4], NUDGE = [[0, 0], [1.2, 0.22], [2.2, 0.4]]; // s com o alvo na mira · ms de folga · travão da mira · puxão lateral (força, máximo em rad/s)
-    let hitT = 0, seenT = -1e9, sw = false, cool = false, jumpT = 0, t0 = 0, fly0 = false, msl = false;
+    // ajuda à mira: nunca dispara, nunca vira a câmara sozinha e não mexe na altura. Contra jogadores só abranda, e pouco (quem está no PC não tem nada)
+    const SLOW = [0, 0.3, 0.4], SLOW_P = [0, 0.1, 0.18], NUDGE = [[0, 0], [1.2, 0.22], [2.2, 0.4]]; // travão contra bots do RAID · contra jogadores · puxão lateral, só no RAID (força, máximo em rad/s)
+    let jumpT = 0, t0 = 0, fly0 = false, msl = false;
     function assist() {
       const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-      input.auto = false; slow = 1;
-      if (!!P.inPlane !== fly0) { fly0 = !!P.inPlane; arm(false); } // entrar ou sair do avião desarma
-      if (G.missile !== msl) { msl = G.missile; arm(false); input.fire = false; }
-      if (msl) { input.fire = armed; return; } // a guiar o míssil: o toque acelera
-      if (P.chute || P.hp <= 0) { hitT = 0; return; }
+      slow = 1;
+      if (!!P.inPlane !== fly0 || G.missile !== msl) { fly0 = !!P.inPlane; msl = G.missile; fireOff(); } // entrar ou sair do avião larga o fogo
+      if (lock && (!input.fire || !G.canLock)) fireOff(); // trocou de arma, levantou o escudo…
+      if (msl || fly0 || P.chute || P.hp <= 0) return;
       const mag = Math.hypot(input.mx, input.mz);
-      if (OPT.simple && OPT.jump && !fly0 && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
-      if (!armed && (!OPT.aim || fly0)) return;
-      const a = G.target(fly0);
-      if (OPT.aim && a.near && !fly0 && !P.knife) { // só com a mira já em cima (3°) de um inimigo à vista: nunca vira a câmara sozinha nem mexe na altura
-        slow = 1 - SLOW[OPT.aim];
-        if (now - lookT < 50 && !P.scope && lookDx * a.dy <= 0) { // só enquanto o dedo arrasta, e nunca contra ele
-          const [k, cap] = NUDGE[OPT.aim], w = a.peer ? 0.5 : 1, m = dt * cap * w; // contra jogadores: metade
-          P.yaw += Math.max(-m, Math.min(m, a.dy * dt * k * w));
-        }
+      if (OPT.simple && OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
+      if (!OPT.aim || P.knife) return;
+      const a = G.target(); if (!a.near) return; // só com a mira já em cima (3°) de um inimigo à vista
+      slow = 1 - (a.peer ? SLOW_P : SLOW)[OPT.aim];
+      if (!a.peer && now - lookT < 50 && !P.scope && lookDx * a.dy <= 0) { // só enquanto o dedo arrasta, e nunca contra ele
+        const [k, cap] = NUDGE[OPT.aim], m = dt * cap; P.yaw += Math.max(-m, Math.min(m, a.dy * dt * k));
       }
-      const heat = G.heat; if (heat > 0.9) cool = true; else if (heat < 0.45) cool = false; // pára antes de sobreaquecer
-      if (a.hit) { hitT += dt; seenT = now; } else if (!a.near || now - seenT > GRACE) hitT = 0; // folga curta, só com o alvo ainda à vista e ao pé da mira
-      if (!a.sw) sw = false; // interruptor: um tiro de cada vez que a mira lá chega
-      input.auto = armed && (fly0 || !P.shield) && !cool && hitT > DELAY && (!a.sw || !sw);
-      if (input.auto && a.sw && (P.fireCd <= 0 || P.wpn === 'laser')) sw = P.wpn !== 'laser' || hitT > 0.3;
-      input.sprint = run && !input.auto; // a disparar não se corre: a correr não se acerta
     }
 
     let last = '', shown = false, menu = true;
@@ -1383,7 +1377,7 @@ window.MOBILE = (() => {
           if (back) { base.style.left = stick.x + 'px'; base.style.top = stick.y + 'px'; move({ changedTouches: [{ identifier: stick.id, clientX: stick.lx, clientY: stick.ly }] }); }
         }
         if (show) assist();
-        if (armed !== armShown) { armShown = armed; $('hud').classList.toggle('armed', armed); }
+        if (lock !== lockShown) { lockShown = lock; $('hud').classList.toggle('armed', lock); $('btnFire').classList.toggle('on', lock); }
         if (!show) return;
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
         const mic = G.mic, key = [fly, input.crouch, P.prone, G.board, mic, P.shield, OPT.simple, P.fl, P.nv].join();
@@ -5176,7 +5170,7 @@ function kbMouseEv(e) { // botões laterais do rato (4 e 5) também se podem esc
 for (const ev of ['mousedown', 'mouseup', 'auxclick']) addEventListener(ev, kbMouseEv, true);
 addEventListener('blur', () => { for (const k in KB.sent) { const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false); } });
 
-const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -5445,7 +5439,7 @@ setInterval(() => {
   if (s < IDLE_S || IDLE.n < IDLE_WARN) return; // o aviso aparece sempre antes
   active(); quitToMenu(); toast('Voltaste ao menu: ' + IDLE_S + ' s sem jogar.', 'bad', 12);
 }, 1000);
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · toque rápido na zona da mira arma/desarma o fogo (mira âmbar): armado, dispara com a mira num inimigo à vista · no RAID ESCUDO liga/desliga · ⋯ agachar, deitar e faca · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · FOGO: segurar dispara, um toque liga/desliga (mira âmbar), arrastar também aponta · no RAID ESCUDO liga/desliga · ⋯ agachar, deitar e faca · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'LIGADA' : 'DESLIGADA');
@@ -5511,7 +5505,7 @@ const lzHeld = () => P.wpn === 'laser' && !P.awp && !P.knife && !P.inPlane && !P
 const lerp2 = (a, k) => a[0] + (a[1] - a[0]) * k;
 function lzTick(dt) {
   if (LZ.on) lzBeam(dt);
-  const can = lzHeld() && !LZ.on && !P.overheat && !P.shield && P.swap <= 0.05, hold = input.fire || input.auto;
+  const can = lzHeld() && !LZ.on && !P.overheat && !P.shield && P.swap <= 0.05, hold = input.fire;
   if (can && hold && !(LZ.ch >= 1 && !input.fire)) { // a carregar (o tiro automático do telemóvel larga sozinho na carga máxima)
     const was = LZ.ch; LZ.ch = Math.min(1, LZ.ch + dt / LZ.full);
     if ((LZ.snd -= dt) <= 0 && LZ.ch < 1) { LZ.snd = 0.09; SFX.lzCharge(LZ.ch); }
@@ -8012,7 +8006,7 @@ function gearTick(dt) {
 }
 // arma do avião aquece com fogo contínuo: a 100% bloqueia até arrefecer; quente = mais dispersão
 function gunHeatTick(dt) {
-  const C = CHIP, G = C.spec.gun, on = input.fire || input.auto; // auto: telemóvel com o fogo armado
+  const C = CHIP, G = C.spec.gun, on = input.fire;
   C.gspin = G.spin ? (on && !C.hot ? Math.min(1, (C.gspin || 0) + dt / G.spin) : Math.max(0, (C.gspin || 0) - dt * 1.2)) : 1; // canhão rotativo a ganhar/perder rotação
   if (!on || C.fireCd < -0.1) C.fireCd = Math.max(C.fireCd, 0); // cadência certa mesmo com poucos FPS (até 3 tiros por frame), sem rajada acumulada ao voltar a disparar
   for (let n = 0; n < 3 && on && C.fireCd <= 0 && !C.hot; n++) { chipFire(); C.heat = Math.min(1, C.heat + G.rate / G.heat); C.shotT = 0; if (C.heat >= 1) { C.hot = true; addFeed('🔥 arma sobreaquecida: espera que arrefeça'); SFX.tone('sawtooth', 300, 120, 0.3, 0.04); } }
@@ -10642,7 +10636,7 @@ function armFire() {
   const W = WPN[P.wpn];
   if (W.melee) { swordAttack(); return; }
   if (P.rl > 0) return;
-  if (!W.auto && P.semi && !input.auto) return; // semiautomática: um tiro (ou uma rajada) por clique
+  if (!W.auto && P.semi) return; // semiautomática: um tiro (ou uma rajada) por clique
   P.semi = true;
   if ((P.ammo[P.wpn] | 0) <= 0) { armReload(); return; }
   if (W.burst) { P.bq = Math.min(W.burst, P.ammo[P.wpn] | 0) - 1; P.bqW = P.wpn; } // G36: rajada de 3
@@ -11575,7 +11569,7 @@ function ksDrones(dt) {
 function ksMslStart() {
   KSM.on = true; KSM.t = 0; KSM.sendT = 0; KSM.yaw0 = P.yaw; KSM.pit0 = P.pitch;
   KSM.pos.set(P.pos.x, H - 0.06, P.pos.z); P.pitch = -1.2; mslEl.hidden = false; input.fire = false; menuClose(); setScope(0);
-  addFeed('🚀 MÍSSIL: o rato aponta · ' + (IS_TOUCH_ACTIVE ? 'um toque acelera, outro trava' : 'clique') + ' = acelerar · rebenta ao bater');
+  addFeed('🚀 MÍSSIL: o rato aponta · ' + (IS_TOUCH_ACTIVE ? 'FOGO' : 'clique') + ' = acelerar · rebenta ao bater');
 }
 function ksMslEnd(boom) {
   if (!KSM.on) return; KSM.on = false; mslEl.hidden = true;
@@ -13634,12 +13628,10 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
       if (PAD.aim && !P.inPlane && !P.chute && !P.knife) {
         const a = touchTarget(AIM.cone); // mesmos valores do telemóvel (AIM)
         if (a.near) {
-          const w = a.peer ? AIM.peer : 1; // contra jogadores: metade da ajuda
-          slow = 1 - AIM.slow * w;
+          slow = 1 - (a.peer ? AIM.slowP : AIM.slow); // contra jogadores: quase nada, para ser justo com quem está no PC
           const away = Math.abs(rx) > 0.25 && -rx * a.dy < 0; // analógico a afastar do alvo
-          if ((lx || ly || rx || ry || b(7)) && !away && !P.scope) {
-            const k = Math.min(1, dt * AIM.k * w), m = dt * AIM.cap * w, c = (v) => Math.max(-m, Math.min(m, v * k));
-            P.yaw += c(a.dy); P.pitch += c(a.dp);
+          if (!a.peer && rx && !away && !P.scope) { // puxão lateral só contra bots do RAID e só enquanto apontas
+            const m = dt * AIM.cap; P.yaw += Math.max(-m, Math.min(m, a.dy * Math.min(1, dt * AIM.k)));
           }
         }
       }
@@ -14092,7 +14084,7 @@ function walk(dt) {
   // disparo
   P.fireCd -= dt;
   if (P.bq > 0) { if (P.fireCd <= 0) armBurst(); } // rajada a meio (G36)
-  else if ((input.fire || input.auto) && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on) playerFire();
+  else if (input.fire && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on) playerFire();
 }
 // ---- animação de recarga (pose da arma na mão), por fases acertadas com os sons de reloadSeq ----
 // carregador: inclina e baixa → puxa o carregador (sacão para baixo) → mete o novo (pancada para cima) → puxa a culatra
@@ -14179,7 +14171,7 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
 const _tgt = new T.Vector3(), wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // ajuda à mira do comando (a do telemóvel está em touchAim e client/mobile.js): cone, travagem da mira perto do alvo, puxão (k, limite rad/s), metade contra
 // jogadores e a mesma "almofada" das balas contra bots (mag × distância). O rato não tem ajuda (é preciso por natureza) nem almofada.
-const AIM = { cone: 0.11, slow: 0.42, k: 3.8, cap: 0.95, peer: 0.5, mag: 0.022 };
+const AIM = { cone: 0.07, slow: 0.3, slowP: 0.1, k: 1.2, cap: 0.22, mag: 0.022 }; // slowP: contra jogadores só abranda, sem puxão
 const stickAim = () => (IS_TOUCH_ACTIVE && touchUI.aimLevel > 0) || (PAD.on && PAD.aim); // quem aponta com o polegar (ecrã tátil ou analógico)
 function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio até ao inimigo visível mais próximo do centro
   const R = { hit: false, near: false, peer: false, dy: 0, dp: 0 };
@@ -14197,44 +14189,30 @@ function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio at�
   if (isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !p.inv && !unseen(p)) { if (p.fly) test(p.fly[0], p.fly[1], p.fly[2], true); else test(p.pos.x, p.pos.y + p.h * 0.6, p.pos.z, true); }
   return R;
 }
-// telemóvel: o que está na mira. hit: alvo à vista mesmo na mira (hitbox da postura; no avião, num cone à frente) · sw: é o interruptor ·
-// near: inimigo à vista a menos de 3° da mira (medidos até à borda da hitbox) · dy: desvio lateral até ao centro dele
-const TA = { hit: false, near: false, peer: false, sw: false, dy: 0 }, TA_CONE = 0.052, TA_AIR = 0.035;
-function touchAim(air) {
-  TA.hit = TA.near = TA.peer = TA.sw = false; TA.dy = 0; aimRay();
-  const melee = P.knife || (!P.awp && WPN[P.wpn] && WPN[P.wpn].melee), range = air ? (bigMap() ? 12 : 8) : 10, ox = _o.x, oy = _o.y, oz = _o.z, yw = Math.atan2(-_d.x, -_d.z), pt = Math.asin(Math.max(-1, Math.min(1, _d.y)));
-  const foe = (p) => p.st === 'play' && p.hp > 0 && isFFA() && !mate(p) && !p.inv && !unseen(p);
-  if (!air && !melee) {
-    const tw = rayWorld(O, Dv, range), r = rayBots(tw, false), pr = NET.on ? rayPeers(r.t) : null;
-    TA.hit = pr && pr.p ? foe(pr.p) : !!r.bot;
-    if (!TA.hit && !(pr && pr.p) && MAP === 'quarto' && rayBox(O, Dv, SW.a, SW.b, tw + 0.02) !== Infinity) { TA.sw = true; TA.hit = performance.now() >= LIGHT.next; }
-  } else if (P.knife && !air) { const k = knifeCone(); TA.hit = !!k && (!!k.bot || foe(k.p)); aimRay(); }
-  if (air) { chipForward(_cf); _tmp.copy(chip.position); }
-  let best = air ? TA_AIR : TA_CONE;
+// telemóvel: inimigo à vista a menos de 3° da mira (medidos até à borda da hitbox da postura). dy: desvio lateral até ao centro dele
+const TA = { near: false, peer: false, dy: 0 }, TA_CONE = 0.052;
+function touchAim() {
+  TA.near = TA.peer = false; TA.dy = 0; aimRay();
+  const ox = _o.x, oy = _o.y, oz = _o.z, yw = Math.atan2(-_d.x, -_d.z), pt = Math.asin(Math.max(-1, Math.min(1, _d.y)));
+  let best = TA_CONE;
   const test = (x, y, z, hw, h, peer) => { // y: base da hitbox
-    const dx = x - ox, dz = z - oz, L = Math.hypot(dx, dz); if (L < 0.03 || L > range) return;
+    const dx = x - ox, dz = z - oz, L = Math.hypot(dx, dz); if (L < 0.03 || L > 10) return;
     const dy = wrapA(Math.atan2(-dx, -dz) - yw), p0 = Math.atan2(y - oy, L), p1 = Math.atan2(y + h - oy, L);
     const a = Math.hypot(Math.max(0, Math.abs(dy) - Math.atan2(hw, L)) * Math.cos(pt), Math.max(0, p0 - pt, pt - p1)); if (a >= best) return;
-    if (air) { // alcance e arco da arma medidos a partir do avião
-      const ex = x - _tmp.x, ey = y + h / 2 - _tmp.y, ez = z - _tmp.z, E = Math.hypot(ex, ey, ez) || 1, G = CHIP.spec.gun, C = G.cone != null ? G.cone : 0.5;
-      if (E > range || (ex * _cf.x + ey * _cf.y + ez * _cf.z) / E < C) return;
-    }
-    const sx = air ? _tmp.x : ox, sy = air ? _tmp.y : oy, sz = air ? _tmp.z : oz; let see = false;
     for (const k of [0.6, 0.92, 0.15]) { // linha de vista até ao tronco, à cabeça ou aos pés
-      const ex = x - sx, ey = y + h * k - sy, ez = z - sz, E = Math.hypot(ex, ey, ez) || 1; O[0] = sx; O[1] = sy; O[2] = sz; Dv[0] = ex / E; Dv[1] = ey / E; Dv[2] = ez / E;
-      if (rayWorld(O, Dv, E) >= E - 1e-3) { see = true; break; }
+      const ey = y + h * k - oy, E = Math.hypot(dx, ey, dz) || 1; O[0] = ox; O[1] = oy; O[2] = oz; Dv[0] = dx / E; Dv[1] = ey / E; Dv[2] = dz / E;
+      if (rayWorld(O, Dv, E) >= E - 1e-3) { best = a; TA.near = true; TA.peer = peer; TA.dy = dy; return; }
     }
-    if (!see) return;
-    best = a; TA.near = true; TA.peer = peer; TA.dy = dy; if (air) TA.hit = true;
   };
-  for (const b of bots) if (b.alive) { test(b.pos.x, b.pos.y, b.pos.z, b.hr, b.hh, false); if (melee && !P.knife && !air && swordReach(b.pos.x, b.pos.y, b.hh, b.pos.z, b.hr)) TA.hit = true; }
-  if (NET.on) for (const p of NET.peers.values()) if (foe(p)) {
-    if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]); test(p.fly[0], p.fly[1] - f.hv, p.fly[2], f.hb, f.hv * 2, true); }
-    else { test(p.pos.x, p.pos.y, p.pos.z, CFG.pr, p.h, true); if (melee && !P.knife && !air && swordReach(p.pos.x, p.pos.y, p.h, p.pos.z, CFG.pr)) TA.hit = true; }
+  for (const b of bots) if (b.alive) test(b.pos.x, b.pos.y, b.pos.z, b.hr, b.hh, false);
+  if (NET.on && isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !mate(p) && !p.inv && !unseen(p)) {
+    if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]); test(p.fly[0], p.fly[1] - f.hv, p.fly[2], f.hb, f.hv * 2, true); } else test(p.pos.x, p.pos.y, p.pos.z, CFG.pr, p.h, true);
   }
   return TA;
 }
-function touchCut() { P.bq = 0; LZ.ch = 0; if (LZ.on) lzStop(); } // desarmar corta logo: rajada a meio, carga e feixe do laser
+// o toque no FOGO só fica preso nas armas automáticas e no avião (nas outras é um tiro por toque; o laser segura-se para carregar)
+const touchLock = () => P.inPlane || KSM.on || (!P.knife && !P.awp && !P.shield && !!WPN[P.wpn] && !!WPN[P.wpn].auto);
+function touchCut() { P.bq = 0; LZ.ch = 0; if (LZ.on) lzStop(); } // largar o fogo corta logo: rajada a meio, carga e feixe do laser
 function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo, mas ao alcance de um salto e com espaço em cima
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy, d = P.r + 0.02, x = P.pos.x + dx * d, z = P.pos.z + dz * d, UP = 0.33;
   if (x < P.r || x > W - P.r || z < P.r || z > D - P.r) return false;
@@ -14243,7 +14221,7 @@ function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo,
   const free = (px, py, pz, h) => { A0[0] = px - P.r; A0[1] = py; A0[2] = pz - P.r; A1[0] = px + P.r; A1[1] = py + h; A1[2] = pz + P.r; return !SOLIDS.some((s) => boxHit(A0, A1, s)); };
   return free(P.pos.x, P.pos.y + 0.002, P.pos.z, top - P.pos.y + P.h) && free(P.pos.x + dx * 0.03, top + 0.002, P.pos.z + dz * 0.03, P.h);
 }
-const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get heat() { return P.inPlane ? (CHIP.hot ? 1 : CHIP.heat) : P.overheat ? 1 : P.heat; }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
+const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get canLock() { return touchLock(); }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
   get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
   get on() { return IS_TOUCH_ACTIVE; }, set on(v) { if (v !== IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = v; netRaw({ t: 'dev', dev: myDev() }); } },
   get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });

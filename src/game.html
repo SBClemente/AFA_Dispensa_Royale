@@ -3555,7 +3555,7 @@ function kbMouseEv(e) { // botões laterais do rato (4 e 5) também se podem esc
 for (const ev of ['mousedown', 'mouseup', 'auxclick']) addEventListener(ev, kbMouseEv, true);
 addEventListener('blur', () => { for (const k in KB.sent) { const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false); } });
 
-const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -3824,7 +3824,7 @@ setInterval(() => {
   if (s < IDLE_S || IDLE.n < IDLE_WARN) return; // o aviso aparece sempre antes
   active(); quitToMenu(); toast('Voltaste ao menu: ' + IDLE_S + ' s sem jogar.', 'bad', 12);
 }, 1000);
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · toque rápido na zona da mira arma/desarma o fogo (mira âmbar): armado, dispara com a mira num inimigo à vista · no RAID ESCUDO liga/desliga · ⋯ agachar, deitar e faca · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · FOGO: segurar dispara, um toque liga/desliga (mira âmbar), arrastar também aponta · no RAID ESCUDO liga/desliga · ⋯ agachar, deitar e faca · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'LIGADA' : 'DESLIGADA');
@@ -3890,7 +3890,7 @@ const lzHeld = () => P.wpn === 'laser' && !P.awp && !P.knife && !P.inPlane && !P
 const lerp2 = (a, k) => a[0] + (a[1] - a[0]) * k;
 function lzTick(dt) {
   if (LZ.on) lzBeam(dt);
-  const can = lzHeld() && !LZ.on && !P.overheat && !P.shield && P.swap <= 0.05, hold = input.fire || input.auto;
+  const can = lzHeld() && !LZ.on && !P.overheat && !P.shield && P.swap <= 0.05, hold = input.fire;
   if (can && hold && !(LZ.ch >= 1 && !input.fire)) { // a carregar (o tiro automático do telemóvel larga sozinho na carga máxima)
     const was = LZ.ch; LZ.ch = Math.min(1, LZ.ch + dt / LZ.full);
     if ((LZ.snd -= dt) <= 0 && LZ.ch < 1) { LZ.snd = 0.09; SFX.lzCharge(LZ.ch); }
@@ -6391,7 +6391,7 @@ function gearTick(dt) {
 }
 // arma do avião aquece com fogo contínuo: a 100% bloqueia até arrefecer; quente = mais dispersão
 function gunHeatTick(dt) {
-  const C = CHIP, G = C.spec.gun, on = input.fire || input.auto; // auto: telemóvel com o fogo armado
+  const C = CHIP, G = C.spec.gun, on = input.fire;
   C.gspin = G.spin ? (on && !C.hot ? Math.min(1, (C.gspin || 0) + dt / G.spin) : Math.max(0, (C.gspin || 0) - dt * 1.2)) : 1; // canhão rotativo a ganhar/perder rotação
   if (!on || C.fireCd < -0.1) C.fireCd = Math.max(C.fireCd, 0); // cadência certa mesmo com poucos FPS (até 3 tiros por frame), sem rajada acumulada ao voltar a disparar
   for (let n = 0; n < 3 && on && C.fireCd <= 0 && !C.hot; n++) { chipFire(); C.heat = Math.min(1, C.heat + G.rate / G.heat); C.shotT = 0; if (C.heat >= 1) { C.hot = true; addFeed('🔥 arma sobreaquecida: espera que arrefeça'); SFX.tone('sawtooth', 300, 120, 0.3, 0.04); } }
@@ -9021,7 +9021,7 @@ function armFire() {
   const W = WPN[P.wpn];
   if (W.melee) { swordAttack(); return; }
   if (P.rl > 0) return;
-  if (!W.auto && P.semi && !input.auto) return; // semiautomática: um tiro (ou uma rajada) por clique
+  if (!W.auto && P.semi) return; // semiautomática: um tiro (ou uma rajada) por clique
   P.semi = true;
   if ((P.ammo[P.wpn] | 0) <= 0) { armReload(); return; }
   if (W.burst) { P.bq = Math.min(W.burst, P.ammo[P.wpn] | 0) - 1; P.bqW = P.wpn; } // G36: rajada de 3
@@ -9954,7 +9954,7 @@ function ksDrones(dt) {
 function ksMslStart() {
   KSM.on = true; KSM.t = 0; KSM.sendT = 0; KSM.yaw0 = P.yaw; KSM.pit0 = P.pitch;
   KSM.pos.set(P.pos.x, H - 0.06, P.pos.z); P.pitch = -1.2; mslEl.hidden = false; input.fire = false; menuClose(); setScope(0);
-  addFeed('🚀 MÍSSIL: o rato aponta · ' + (IS_TOUCH_ACTIVE ? 'um toque acelera, outro trava' : 'clique') + ' = acelerar · rebenta ao bater');
+  addFeed('🚀 MÍSSIL: o rato aponta · ' + (IS_TOUCH_ACTIVE ? 'FOGO' : 'clique') + ' = acelerar · rebenta ao bater');
 }
 function ksMslEnd(boom) {
   if (!KSM.on) return; KSM.on = false; mslEl.hidden = true;
@@ -12013,12 +12013,10 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
       if (PAD.aim && !P.inPlane && !P.chute && !P.knife) {
         const a = touchTarget(AIM.cone); // mesmos valores do telemóvel (AIM)
         if (a.near) {
-          const w = a.peer ? AIM.peer : 1; // contra jogadores: metade da ajuda
-          slow = 1 - AIM.slow * w;
+          slow = 1 - (a.peer ? AIM.slowP : AIM.slow); // contra jogadores: quase nada, para ser justo com quem está no PC
           const away = Math.abs(rx) > 0.25 && -rx * a.dy < 0; // analógico a afastar do alvo
-          if ((lx || ly || rx || ry || b(7)) && !away && !P.scope) {
-            const k = Math.min(1, dt * AIM.k * w), m = dt * AIM.cap * w, c = (v) => Math.max(-m, Math.min(m, v * k));
-            P.yaw += c(a.dy); P.pitch += c(a.dp);
+          if (!a.peer && rx && !away && !P.scope) { // puxão lateral só contra bots do RAID e só enquanto apontas
+            const m = dt * AIM.cap; P.yaw += Math.max(-m, Math.min(m, a.dy * Math.min(1, dt * AIM.k)));
           }
         }
       }
@@ -12471,7 +12469,7 @@ function walk(dt) {
   // disparo
   P.fireCd -= dt;
   if (P.bq > 0) { if (P.fireCd <= 0) armBurst(); } // rajada a meio (G36)
-  else if ((input.fire || input.auto) && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on) playerFire();
+  else if (input.fire && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on) playerFire();
 }
 // ---- animação de recarga (pose da arma na mão), por fases acertadas com os sons de reloadSeq ----
 // carregador: inclina e baixa → puxa o carregador (sacão para baixo) → mete o novo (pancada para cima) → puxa a culatra
@@ -12558,7 +12556,7 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
 const _tgt = new T.Vector3(), wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // ajuda à mira do comando (a do telemóvel está em touchAim e client/mobile.js): cone, travagem da mira perto do alvo, puxão (k, limite rad/s), metade contra
 // jogadores e a mesma "almofada" das balas contra bots (mag × distância). O rato não tem ajuda (é preciso por natureza) nem almofada.
-const AIM = { cone: 0.11, slow: 0.42, k: 3.8, cap: 0.95, peer: 0.5, mag: 0.022 };
+const AIM = { cone: 0.07, slow: 0.3, slowP: 0.1, k: 1.2, cap: 0.22, mag: 0.022 }; // slowP: contra jogadores só abranda, sem puxão
 const stickAim = () => (IS_TOUCH_ACTIVE && touchUI.aimLevel > 0) || (PAD.on && PAD.aim); // quem aponta com o polegar (ecrã tátil ou analógico)
 function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio até ao inimigo visível mais próximo do centro
   const R = { hit: false, near: false, peer: false, dy: 0, dp: 0 };
@@ -12576,44 +12574,30 @@ function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio at�
   if (isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !p.inv && !unseen(p)) { if (p.fly) test(p.fly[0], p.fly[1], p.fly[2], true); else test(p.pos.x, p.pos.y + p.h * 0.6, p.pos.z, true); }
   return R;
 }
-// telemóvel: o que está na mira. hit: alvo à vista mesmo na mira (hitbox da postura; no avião, num cone à frente) · sw: é o interruptor ·
-// near: inimigo à vista a menos de 3° da mira (medidos até à borda da hitbox) · dy: desvio lateral até ao centro dele
-const TA = { hit: false, near: false, peer: false, sw: false, dy: 0 }, TA_CONE = 0.052, TA_AIR = 0.035;
-function touchAim(air) {
-  TA.hit = TA.near = TA.peer = TA.sw = false; TA.dy = 0; aimRay();
-  const melee = P.knife || (!P.awp && WPN[P.wpn] && WPN[P.wpn].melee), range = air ? (bigMap() ? 12 : 8) : 10, ox = _o.x, oy = _o.y, oz = _o.z, yw = Math.atan2(-_d.x, -_d.z), pt = Math.asin(Math.max(-1, Math.min(1, _d.y)));
-  const foe = (p) => p.st === 'play' && p.hp > 0 && isFFA() && !mate(p) && !p.inv && !unseen(p);
-  if (!air && !melee) {
-    const tw = rayWorld(O, Dv, range), r = rayBots(tw, false), pr = NET.on ? rayPeers(r.t) : null;
-    TA.hit = pr && pr.p ? foe(pr.p) : !!r.bot;
-    if (!TA.hit && !(pr && pr.p) && MAP === 'quarto' && rayBox(O, Dv, SW.a, SW.b, tw + 0.02) !== Infinity) { TA.sw = true; TA.hit = performance.now() >= LIGHT.next; }
-  } else if (P.knife && !air) { const k = knifeCone(); TA.hit = !!k && (!!k.bot || foe(k.p)); aimRay(); }
-  if (air) { chipForward(_cf); _tmp.copy(chip.position); }
-  let best = air ? TA_AIR : TA_CONE;
+// telemóvel: inimigo à vista a menos de 3° da mira (medidos até à borda da hitbox da postura). dy: desvio lateral até ao centro dele
+const TA = { near: false, peer: false, dy: 0 }, TA_CONE = 0.052;
+function touchAim() {
+  TA.near = TA.peer = false; TA.dy = 0; aimRay();
+  const ox = _o.x, oy = _o.y, oz = _o.z, yw = Math.atan2(-_d.x, -_d.z), pt = Math.asin(Math.max(-1, Math.min(1, _d.y)));
+  let best = TA_CONE;
   const test = (x, y, z, hw, h, peer) => { // y: base da hitbox
-    const dx = x - ox, dz = z - oz, L = Math.hypot(dx, dz); if (L < 0.03 || L > range) return;
+    const dx = x - ox, dz = z - oz, L = Math.hypot(dx, dz); if (L < 0.03 || L > 10) return;
     const dy = wrapA(Math.atan2(-dx, -dz) - yw), p0 = Math.atan2(y - oy, L), p1 = Math.atan2(y + h - oy, L);
     const a = Math.hypot(Math.max(0, Math.abs(dy) - Math.atan2(hw, L)) * Math.cos(pt), Math.max(0, p0 - pt, pt - p1)); if (a >= best) return;
-    if (air) { // alcance e arco da arma medidos a partir do avião
-      const ex = x - _tmp.x, ey = y + h / 2 - _tmp.y, ez = z - _tmp.z, E = Math.hypot(ex, ey, ez) || 1, G = CHIP.spec.gun, C = G.cone != null ? G.cone : 0.5;
-      if (E > range || (ex * _cf.x + ey * _cf.y + ez * _cf.z) / E < C) return;
-    }
-    const sx = air ? _tmp.x : ox, sy = air ? _tmp.y : oy, sz = air ? _tmp.z : oz; let see = false;
     for (const k of [0.6, 0.92, 0.15]) { // linha de vista até ao tronco, à cabeça ou aos pés
-      const ex = x - sx, ey = y + h * k - sy, ez = z - sz, E = Math.hypot(ex, ey, ez) || 1; O[0] = sx; O[1] = sy; O[2] = sz; Dv[0] = ex / E; Dv[1] = ey / E; Dv[2] = ez / E;
-      if (rayWorld(O, Dv, E) >= E - 1e-3) { see = true; break; }
+      const ey = y + h * k - oy, E = Math.hypot(dx, ey, dz) || 1; O[0] = ox; O[1] = oy; O[2] = oz; Dv[0] = dx / E; Dv[1] = ey / E; Dv[2] = dz / E;
+      if (rayWorld(O, Dv, E) >= E - 1e-3) { best = a; TA.near = true; TA.peer = peer; TA.dy = dy; return; }
     }
-    if (!see) return;
-    best = a; TA.near = true; TA.peer = peer; TA.dy = dy; if (air) TA.hit = true;
   };
-  for (const b of bots) if (b.alive) { test(b.pos.x, b.pos.y, b.pos.z, b.hr, b.hh, false); if (melee && !P.knife && !air && swordReach(b.pos.x, b.pos.y, b.hh, b.pos.z, b.hr)) TA.hit = true; }
-  if (NET.on) for (const p of NET.peers.values()) if (foe(p)) {
-    if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]); test(p.fly[0], p.fly[1] - f.hv, p.fly[2], f.hb, f.hv * 2, true); }
-    else { test(p.pos.x, p.pos.y, p.pos.z, CFG.pr, p.h, true); if (melee && !P.knife && !air && swordReach(p.pos.x, p.pos.y, p.h, p.pos.z, CFG.pr)) TA.hit = true; }
+  for (const b of bots) if (b.alive) test(b.pos.x, b.pos.y, b.pos.z, b.hr, b.hh, false);
+  if (NET.on && isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !mate(p) && !p.inv && !unseen(p)) {
+    if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]); test(p.fly[0], p.fly[1] - f.hv, p.fly[2], f.hb, f.hv * 2, true); } else test(p.pos.x, p.pos.y, p.pos.z, CFG.pr, p.h, true);
   }
   return TA;
 }
-function touchCut() { P.bq = 0; LZ.ch = 0; if (LZ.on) lzStop(); } // desarmar corta logo: rajada a meio, carga e feixe do laser
+// o toque no FOGO só fica preso nas armas automáticas e no avião (nas outras é um tiro por toque; o laser segura-se para carregar)
+const touchLock = () => P.inPlane || KSM.on || (!P.knife && !P.awp && !P.shield && !!WPN[P.wpn] && !!WPN[P.wpn].auto);
+function touchCut() { P.bq = 0; LZ.ch = 0; if (LZ.on) lzStop(); } // largar o fogo corta logo: rajada a meio, carga e feixe do laser
 function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo, mas ao alcance de um salto e com espaço em cima
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy, d = P.r + 0.02, x = P.pos.x + dx * d, z = P.pos.z + dz * d, UP = 0.33;
   if (x < P.r || x > W - P.r || z < P.r || z > D - P.r) return false;
@@ -12622,7 +12606,7 @@ function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo,
   const free = (px, py, pz, h) => { A0[0] = px - P.r; A0[1] = py; A0[2] = pz - P.r; A1[0] = px + P.r; A1[1] = py + h; A1[2] = pz + P.r; return !SOLIDS.some((s) => boxHit(A0, A1, s)); };
   return free(P.pos.x, P.pos.y + 0.002, P.pos.z, top - P.pos.y + P.h) && free(P.pos.x + dx * 0.03, top + 0.002, P.pos.z + dz * 0.03, P.h);
 }
-const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get heat() { return P.inPlane ? (CHIP.hot ? 1 : CHIP.heat) : P.overheat ? 1 : P.heat; }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
+const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get canLock() { return touchLock(); }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
   get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
   get on() { return IS_TOUCH_ACTIVE; }, set on(v) { if (v !== IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = v; netRaw({ t: 'dev', dev: myDev() }); } },
   get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });
