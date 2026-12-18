@@ -61,7 +61,7 @@ sudo ufw allow 8080/tcp
 - Aberto com duplo clique (sem servidor), o jogo continua a dar para jogar sozinho sem conta.
 
 ## Jogadores e convites
-- O painel **JOGADORES** mostra todas as contas: online primeiro, depois o último acesso. Estado: No Menu, Em Raid, Em Free for all, Em Deathmatch, Em Dogfight, Em Gun Race, Em Payload ou Offline (há X).
+- A aba **Jogadores** mostra todas as contas: online primeiro, depois o último acesso. Estado: No Menu, Em Raid, Em Free for all, Em Deathmatch, Em Dogfight, Em Gun Race, Em Payload ou Offline (há X).
 - **Convidar** alguém online: aparece-lhe um aviso com som e o botão **ACEITAR E ENTRAR** (tecla J a meio do jogo). Se não estiveres numa sala, abre-se um RAID.
 - **Convidar** alguém offline: o convite espera 15 min no servidor e o link é copiado para colares numa mensagem (`/?join=<sala>&from=<nome>`).
 - Links diretos: `/?join=coop`, `/?join=ffa` (free for all), `/?join=tdm` (deathmatch 2v2), `/?join=gun`, `/?join=pay` ou `/?join=air` entram logo numa sala desse modo.
@@ -222,7 +222,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 
 ## Arsenal: caixas, skins, facas e trocas
 
-- Botão **Arsenal** no menu (só com conta). Três separadores: **Inventário** (equipar/tirar e vender), **Caixas** (abrir e comprar) e **Trocas**.
+- Aba **Arsenal** do menu (só com conta): vestiário, inventário e trocas. A aba **Cases** mostra as caixas e o que sai em cada uma. Três separadores: **Inventário** (equipar/tirar e vender), **Caixas** (abrir e comprar) e **Trocas**.
 - **Créditos** 🪙: no fim de cada ronda, **4 por minuto jogado** (até 30 min) × **1,6 se ganhaste** ou **0,8 se perdeste/empataste** (mínimo 3; ex.: 5 min a ganhar = 32, a perder = 16); mais +2 por abate e +50 por promoção de posto (`EARN` em `server/inventory.js`). Contas novas começam com 150 🪙 e uma caixa de cada. A cada **3 rondas** jogadas ganhas uma caixa grátis. Comprar uma caixa custa **120 🪙**.
 - **Skins animadas**: as raras, épicas, lendárias e as facas mexem-se na mão (padrão a correr, cor a rodar, brilho a passar e pulsar; `anim()` em `client/skins.js`, shader em `skinMat()`); no inventário têm a etiqueta ✦ ANIMADA. As militares têm grão, riscos e desgaste.
 - **Duas caixas**: **Caixa Esquadra** (militar a sério: camuflados, digital, carbono, Esquadrilha, Cruz de Cristo, Marechal, Águia Real) e **Caixa Delírio** (troll e fantástica: pastilha elástica, cartão, pizza, banana, néon, galáxia, unicórnio, holograma, **Androide** para a AWP, inspirada na Asiimov, e **Lenda do Dragão** para a AWP, inspirada na Dragon Lore).
@@ -236,15 +236,19 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 
 ## Recordes RAID
 
-- Botão **Recordes** no menu: o melhor raid de cada **conta**, ordenado pelas **vagas limpas**, depois pelo tempo (menos é melhor), depois pela precisão. Há uma tabela por **n.º de vagas** (5, 10 ou 15) e filtros por **tamanho da equipa** (Solo, 2–4, 5–10, 11–25: cada conta tem o seu melhor em cada grupo, para um raid a solo não ser comparado com um de 20) e por aparelho. Mostra também quantos jogadores tinha a equipa e quantos raids contaram.
+- Aba **Records** → **Recordes RAID**: o melhor raid de cada **conta**, ordenado pelas **vagas limpas**, depois pelo tempo (menos é melhor), depois pela precisão. Há uma tabela por **n.º de vagas** (5, 10 ou 15) e filtros por **tamanho da equipa** (Solo, 2–4, 5–10, 11–25: cada conta tem o seu melhor em cada grupo, para um raid a solo não ser comparado com um de 20) e por aparelho. Mostra também quantos jogadores tinha a equipa e quantos raids contaram.
 - O relógio é do servidor: começa quando o 1.º jogador da sala entra em jogo e para quando o raid acaba (DEVORADOR abatido ou equipa toda abatida). Conta a partir de 1 vaga limpa, também nas derrotas, para todos os que jogaram, cada um com a sua precisão.
 - No fim aparece o teu resultado e se foi **novo recorde pessoal** (com a posição na tabela).
 - Fica em `data/profiles.json` (campo `raidBy` de cada conta, `'<vagas>:<grupo>'` → recorde; `raid` guarda o melhor de todos para o perfil; os recordes de antes passaram para a tabela de 10 vagas ao arrancar; os recordes do antigo co-op foram apagados: o servidor limpa o campo `coop` ao arrancar). Também em `http://<ip>:8080/leaderboard.json` (lista `raid`).
 - **Aparelho**: 📱 telemóvel, 💻 PC, 📱💻 os dois na mesma ronda. Aparece nos recordes (com filtro), feitos do dia, perfis, salas e quadros. É o que o próprio jogo indica. Recordes anteriores a este registo mostram "—".
 
-## Menu: feitos do dia, perfis, novidades e música
+## Menu: abas, feitos do dia, perfis, novidades e música
+- **Abas**: Jogar, Arsenal, Cases, Postos, Records e Jogadores. O ponto numa aba diz que há caixas por abrir, patente nova por ver ou mais alguém online.
+- **Jogar**: 1) modo e opções, 2) mapa, **ENTRAR** (junta-te a uma sala igual ou abre uma) ou **Criar sala**. A escolha fica guardada no aparelho. Modo novo: um cartão em `#modeTiles` e as opções em `#modeOpts` (`src/partA.html`). Mapa novo: uma linha em `PMAPS` (`src/game.html`).
+- **Postos**: a **patente de carreira** é XP das estatísticas da conta (abate 10, assistência 5, ronda 20, vitória 50), conta em todos os modos e nunca desce. É só do menu: o posto que aparece no jogo é o **competitivo**, do Free For All.
+- **Records**: **Hall of Fame** com os 10 melhores em K/D (mínimo 5 rondas), abates, vitórias e rondas (`hall()` em `server/profiles.js`).
 - **Feitos do dia**: os melhores e os piores de hoje no servidor (mais abates, maior série, mais dano, mais vitórias, melhor ala, sorte e azar nas caixas, mais mortes, pacifista, quem mais jogou…), com uma frase para cada um, e os **recordes de sempre** do servidor. O dia é o de Lisboa: à meia-noite os feitos recomeçam, os recordes ficam. Guardado em `data/daily.json` (`server/daily.js`).
-- **Perfil de jogador**: clica num nome no painel JOGADORES para ver a carreira, o dia de hoje, o posto e o arsenal dessa conta.
+- **Perfil de jogador**: clica num nome na aba Jogadores ou no Hall of Fame para ver a carreira, o dia de hoje, o posto e o arsenal dessa conta.
 - **Novidades**: o que mudou em cada versão, escrito em `src/partA.html` (`#devList`). Quem fizer uma alteração visível acrescenta lá uma entrada.
 - **Música**: tema de guerra no menu, gerado no navegador (sem ficheiros de áudio). Liga/desliga em **Definições** (♪ MÚSICA).
 

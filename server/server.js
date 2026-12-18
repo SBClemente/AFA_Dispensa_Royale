@@ -705,6 +705,7 @@ function onMsg(c, txt) {
   if (m.t === 'invite') return invite(c, clean(m.name, 12, ''));
   if (m.t === 'ntfy') return PF.setNtfy(c.acct, m.topic) ? toast(c, PF.ntfyOf(c.acct) ? 'Avisos no telemóvel ligados.' : 'Avisos no telemóvel desligados.') : toast(c, 'Tópico inválido: usa letras, números, - e _ (até 64).', 1);
   if (m.t === 'lb') return send(c, { t: 'lb', dev: devOf(m), list: lbList(25, devOf(m), vnOf(m), RAID_G.includes(m.g) ? m.g : ''), vn: vnOf(m), g: RAID_G.includes(m.g) ? m.g : '' }); // recordes do raid (também no menu)
+  if (m.t === 'hall') return send(c, { t: 'hall', ...PF.hall() }); // Hall of Fame (aba Records)
   if (m.t === 'feats') return send(c, DY.feats()); // feitos do dia + recordes de sempre
   if (m.t === 'prof') { // perfil público de um jogador (lista JOGADORES): carreira, hoje e arsenal, sem PIN, tokens nem ntfy
     const key = PF.keyOf(clean(m.name, 12, '')), v = PF.pub(key); if (!v) return toast(c, 'Esse jogador já não existe.', 1);

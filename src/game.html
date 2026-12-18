@@ -3849,7 +3849,7 @@ setInterval(() => {
   active(); quitToMenu(); toast('Voltaste ao menu: ' + IDLE_S + ' s sem jogar.', 'bad', 12);
 }, 1000);
 if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · FOGO: segurar dispara, um toque liga/desliga (mira âmbar), arrastar também aponta · no RAID ESCUDO liga/desliga · ⋯ agachar, deitar e faca · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
-$('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
+$('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; if (!h.hidden) h.scrollIntoView({ block: 'start' }); });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'LIGADA' : 'DESLIGADA');
   if (MUSIC.on) { SFX.init(); musicStart(); } else musicStop();
@@ -4021,7 +4021,7 @@ const vagaEl = $('vagaTxt');
 function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function vagaReset() { // anfitrião / offline: começa o raid
   VAGA.w = 0; VAGA.ph = 0; VAGA.left = 0; VAGA.eaten = []; VAGA.devPw = null; VAGA.t = 4; VAGA.calls = 0; VAGA.fin = false; VAGA.berts = false; VAGA.mod = 0; VAGA.bk2 = -1;
-  if (!NET.on) { const v = +(($('modeTiles').querySelector('.coop .vnSel') || {}).value || 10); VAGA_N = VAGA_NS.includes(v) ? v : 10; } // offline: o cartão
+  if (!NET.on) { const v = +(($('modeOpts').querySelector('.coop .vnSel') || {}).value || 10); VAGA_N = VAGA_NS.includes(v) ? v : 10; } // offline: o cartão
   VAGA.order = vagaOrder(VAGA_N); VAGA.ui = '';
   vagaUI();
 }
@@ -10868,6 +10868,7 @@ function netOn(m) {
     case 'mkS': if (Array.isArray(m.g)) { const was = MK.g.slice(); mkReset(m.s | 0, m.g); MK.g.forEach((g, i) => { if (g !== (was[i] | 0) && MK.list[i]) MK.list[i].at = elapsed + 2; }); } break; // o que tocaste já não existia: acerta o estado
     case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev), VAGA_NS.includes(m.vn) ? m.vn : 10, typeof m.g === 'string' ? m.g : ''); break;
     case 'feats': renderFeats(m); break;
+    case 'hall': drawHall(m); break;
     case 'prof': renderProf(m); break;
     case 'coopRec': coopRec(m); break;
     case 'rank': onRank(m); break;
@@ -10959,11 +10960,13 @@ function devIcon(v) { const d = DEV[cleanDev(v)]; if (!d) return document.create
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function renderLobby() {
   const gate = NET.want && !ACC.me; // no site é preciso conta; o ficheiro aberto com duplo clique (sem servidor) joga sozinho
-  $('gate').hidden = !gate || !NET.conn || !ACC.ready; $('home').hidden = gate; $('topNav').hidden = gate; $('btnLogout').hidden = $('side').hidden = !NET.want;
+  $('gate').hidden = !gate || !NET.conn || !ACC.ready; $('home').hidden = gate; $('topNav').hidden = $('menuFoot').hidden = $('topMe').hidden = gate; $('btnLogout').hidden = $('meChip').hidden = !NET.want;
+  for (const b of $('topNav').children) b.hidden = !NET.want && b.dataset.p !== 'Play'; // sem servidor só há Jogar
   if (gate) $('help').hidden = true;
   const start = $('btnStart'), home = NET.want && NET.conn && !NET.on; // online, fora de sala
   start.textContent = home ? 'Jogar sozinho' : '▶ JOGAR'; start.className = home ? 'ghost' : 'pri';
   $('netStatus').hidden = !NET.want;
+  $('btnGo').hidden = $('btnNew').hidden = $('goTxt').hidden = !home;
   if (!NET.want) { $('lbHome').hidden = true; return; }
   const peers = [...NET.peers.values()];
   const sig = JSON.stringify([NET.conn, !!ACC.me, ACC.ready, !!NET.ws, NET.on, NET.name, NET.hostId, state, NET.rooms, CHIP.by, [...CHAMP.ids], myRp(), peers.map((p) => [p.id, p.name, p.st, p.rp])]);
@@ -10974,6 +10977,7 @@ function renderLobby() {
   ns.className = 'pill' + (!NET.conn ? ' off' : NET.on ? ' room' : '');
   $('btnSpec').hidden = $('btnLeave').hidden = !NET.on; $('lbHome').hidden = !home; $('lbRoom').hidden = !NET.on; renderAcct(); USERS.sig = ''; renderUsers();
   if (gate) return;
+  if (NET.on !== MTAB.room) { MTAB.room = NET.on; if (NET.on) menuTab('Play'); } // entraste numa sala: mostra-a
   if (NET.on) { // dentro da sala: quem está, em que estado, quem é anfitrião / piloto / campeão
     const m = NET.mode || 'coop';
     const mc = m === 'ffa' ? '#c0281e' : m === 'tdm' ? '#a0306e' : m === 'air' ? '#2a74b8' : m === 'gun' ? '#c8741a' : m === 'pay' ? '#8a4ad0' : m === 'comp' ? '#1f8a8a' : '#3f8a3a';
@@ -10992,13 +10996,10 @@ function renderLobby() {
     return;
   }
   if (!home) return;
-  for (const c of document.querySelectorAll('#modeTiles .mode')) { // quanta gente há em cada modo
-    const a = NET.rooms.filter((r) => r.mode === c.dataset.mode), n = a.reduce((t, r) => t + (r.n | 0), 0), k = c.querySelector('.cnt');
-    k.textContent = n ? n + (n === 1 ? ' jogador' : ' jogadores') + ' em ' + a.length + (a.length === 1 ? ' sala' : ' salas') : 'Ninguém a jogar agora'; k.className = 'cnt' + (n ? ' on' : '');
-  }
+  playDraw();
   const L = $('lobbyList'); L.textContent = '';
-  if (!NET.rooms.length) { L.appendChild(el('div', 'empty', 'Ainda não há salas. Carrega em JOGAR para abrir a primeira.')); return; }
-  for (const r of NET.rooms) {
+  if (!NET.rooms.length) { L.appendChild(el('div', 'empty', 'Ainda não há salas. Carrega em ENTRAR para abrir a primeira.')); return; }
+  for (const r of [...NET.rooms].sort((a, b) => (b.mode === PLAY.mode) - (a.mode === PLAY.mode))) { // primeiro as do modo escolhido
     const n = r.n | 0, max = r.max | 0, m = MODE_TXT[r.mode] ? r.mode : 'coop', full = n >= max;
     const d = el('div', 'rm ' + m), t = el('div', 't'), b = el('b'), dots = el('div', 'dots');
     b.append(el('i', 'badge', MODE_TXT[m]), document.createTextNode(cleanTxt(r.name, 16)));
@@ -11060,7 +11061,7 @@ function acctIn(m) { // conta validada pelo servidor: abre o menu
   ACC.quiet = false; if (m.created || ((!p.keys && !p.pad) && (Object.keys(kbDiff()).length || KB.pad))) prefsChanged(); // teclas só deste aparelho: passam para a conta
   acctMsg(''); $('nameIn').value = ACC.me.name; try { localStorage.setItem('dr_name', ACC.me.name); } catch (e) { /* ignora */ }
   if (m.created) toast('Conta criada.'); else if (m.recovered) toast('Conta recuperada. O código antigo já não serve.');
-  gateMode(false); renderLobby(); secBar();
+  gateMode(false); renderLobby(); secBar(); if (!ARS.inv) netRaw({ t: 'inv' });
   if (typeof m.code === 'string') showCode(m.code, followLink); else followLink();
 }
 // ---------------- segurança da conta: código de recuperação, mudar o PIN, outras sessões ----------------
@@ -11208,6 +11209,8 @@ function renderAcct() {
   $('acctWho').textContent = `Abates/mortes ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2).replace('.', ',')} (${n('totalKills')}/${n('totalDeaths')}) · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}` +
     (me.coop && +me.coop.t > 0 ? ` · recorde raid ${recTxt(me.coop)}` : '');
   const mr = $('meRank'); mr.textContent = ''; mr.appendChild(rankBox(myRp()));
+  const ri = RANKS.of(myRp()), cr = $('chipRank'); cr.textContent = ''; cr.appendChild(RANKS.canvas(ri, 16)); $('chipName').textContent = me.name; $('chipKd').textContent = RANKS.LIST[ri].short + ' · K/D ' + kdOf(s);
+  menuDots(); if (MTAB.tab === 'Ranks') drawXp();
 }
 // ---------------- POSTOS (Força Aérea; pontos ganhos no deathmatch, guardados na conta) ----------------
 function rkIdx(rp) { return typeof rp === 'number' && rp >= 0 ? RANKS.of(rp) : -1; }
@@ -11278,7 +11281,7 @@ function invIn(m) {
   if (!m || typeof m !== 'object') return;
   ARS.inv = { coins: Math.max(0, m.coins | 0), crates: m.crates && typeof m.crates === 'object' ? m.crates : {}, items: Array.isArray(m.items) ? m.items.filter((i) => Array.isArray(i) && SKINS.get(i[1])).map((i) => [i[0] | 0, String(i[1])]) : [],
     eq: m.eq && typeof m.eq === 'object' ? m.eq : {}, prog: m.prog | 0, every: m.every | 0 || 3, price: m.price | 0 || 120 };
-  ARS.eq = eqFromInv(ARS.inv); applyMySkins(); renderArsenal();
+  ARS.eq = eqFromInv(ARS.inv); applyMySkins(); renderArsenal(); menuDots(); if (MTAB.tab === 'Cases') drawCases(); if (MTAB.tab === 'Ars') drawArs();
   if (!$('ovWard').hidden) setOutfit(ACC.outfit); // cadeados do vestiário (abriu ou vendeu um uniforme)
 }
 function tradesIn(m) {
@@ -11494,15 +11497,14 @@ function renderUsers() {
   const rows = USERS.list.map(([n, s, t, dv]) => [n, s, s ? USER_ST[s] : 'Offline (' + ago(t + plus) + ')', dv]), sig = JSON.stringify(rows);
   if (sig === USERS.sig) return;
   USERS.sig = sig;
-  const on = rows.filter((r) => r[1]).length; $('usersN').textContent = on + ' online · ' + rows.length + (rows.length === 1 ? ' conta' : ' contas');
-  const L = $('userList'), top = L.scrollTop; L.textContent = '';
+  const on = rows.filter((r) => r[1]).length; $('usersN').textContent = on + ' online · ' + rows.length + (rows.length === 1 ? ' conta' : ' contas'); $('usersDot').hidden = !rows.some((r) => r[1] && r[0].toLowerCase() !== mine); // há mais alguém online
+  const L = $('userList'); L.textContent = '';
   for (const [n, s, txt, dv] of rows) {
     const me = n.toLowerCase() === mine, d = el('div', 'us' + (s ? ' on' : '')), t = el('div', '', n + (me ? ' (tu) ' : ' ')); t.append(devIcon(dv), el('small', '', txt)); d.append(el('i'), t);
     t.className = 'nm'; t.title = 'Ver perfil de ' + n; t.addEventListener('click', () => netRaw({ t: 'prof', name: n })); // perfil completo
     if (!me) { const b = el('button', '', 'Convidar'); b.setAttribute('aria-label', 'Convidar ' + n); b.addEventListener('click', () => netRaw({ t: 'invite', name: n })); d.appendChild(b); }
     L.appendChild(d);
   }
-  L.scrollTop = top;
 }
 setInterval(renderUsers, 5000);
 // ---------------- feitos do dia, perfil de jogador e dev notes ----------------
@@ -11703,7 +11705,10 @@ function acctInit() {
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovFeats').hidden = $('ovProf').hidden = $('ovDev').hidden = true; });
   $('btnRanks').addEventListener('click', openRanks); $('btnRanksClose').addEventListener('click', () => { $('ovRanks').hidden = true; });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') $('ovRanks').hidden = true; });
-  $('btnArs').addEventListener('click', () => openArsenal()); $('btnArsClose').addEventListener('click', () => { if (!ARSU.reel) $('ovArs').hidden = true; });
+  for (const b of $('topNav').children) b.addEventListener('click', () => menuTab(b.dataset.p));
+  $('meChip').addEventListener('click', () => { if (ACC.me) netRaw({ t: 'prof', name: ACC.me.name }); });
+  $('btnTrades').addEventListener('click', () => { netRaw({ t: 'trades' }); $('arsBadge').style.background = ''; openArsenal('trades'); });
+  $('btnArs').addEventListener('click', () => openArsenal('inv')); $('btnArsClose').addEventListener('click', () => { if (!ARSU.reel) $('ovArs').hidden = true; });
   for (const b of $('arsTabs').children) b.addEventListener('click', () => { ARSU.tab = b.dataset.t; if (b.dataset.t === 'trades') { netRaw({ t: 'trades' }); $('arsBadge').style.background = ''; } renderArsenal(); });
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && !ARSU.reel) $('ovArs').hidden = true; });
   $('btnSet').addEventListener('click', () => { $('ovSet').hidden = false; $('ntfyBox').hidden = $('secBox').hidden = !ACC.me; secMsg(''); $('secPin').value = $('secNew').value = ''; mailReset(); secNote(); });
@@ -11718,7 +11723,7 @@ function acctInit() {
 const BOTS = { list: [], at: -1e9, pick: { coop: [''], ffa: [], ally: [], foe: [] }, mode: '', cur: 0 };
 try { const v = JSON.parse(localStorage.getItem('dr_bots2') || '{}'); for (const k in BOTS.pick) if (v && Array.isArray(v[k])) BOTS.pick[k] = v[k].filter((x) => typeof x === 'string').slice(0, 9); } catch (e) { /* sem armazenamento */ }
 const kdTxt = (b) => 'K/D ' + (+b.kdRef || 0).toFixed(2).replace('.', ',') + ' · ' + cleanTxt(b.archetype, 20);
-const botCard = (m) => document.querySelector('.mode[data-mode=' + m + ']'), botOf = (id) => BOTS.list.find((b) => b.id === id), botTag = (id) => { const b = id && botOf(id); return id === 'livre' ? 'Livre' : b ? cleanName(b.displayName) : 'Automático'; };
+const botCard = (m) => document.querySelector('.mopt[data-mode=' + m + ']'), botOf = (id) => BOTS.list.find((b) => b.id === id), botTag = (id) => { const b = id && botOf(id); return id === 'livre' ? 'Livre' : b ? cleanName(b.displayName) : 'Automático'; };
 function botSlots(m) { // lugares deste cartão: [grupo, índice, id]. Deathmatch: primeiro a tua equipa, depois os adversários (a ordem que o servidor espera)
   const n = m === 'tdm' ? +botCard(m).querySelector('.sizeSel').value : 0, L = m === 'tdm' ? [...Array(n - 1).keys()].map((i) => ['ally', i]).concat([...Array(n).keys()].map((i) => ['foe', i])) : [...Array(m === 'ffa' ? 9 : 1).keys()].map((i) => [m, i]);
   return L.map(([g, i]) => [g, i, BOTS.pick[g][i] === undefined ? (m === 'coop' ? '' : 'livre') : BOTS.pick[g][i]]);
@@ -11759,17 +11764,87 @@ function botsDraw() {
   card('', 'Automático', m === 'coop' ? 'Dificuldade normal de cada fação' : 'Misto por K/D');
   for (const b of BOTS.list) { const o = b.real && RUFA.LIST.find((u) => u.id === b.outfitId); card(b.id, cleanName(b.displayName), kdTxt(b), o ? o.sw : null, b.real ? '' : 'Nível'); }
 }
+// ================= MENU: abas do topo e a aba Jogar (1 modo, 2 mapa, ENTRAR) =================
+const MTAB = { tab: 'Play', room: false };
+const kdOf = (s) => ((+s.totalKills || 0) / Math.max(1, +s.totalDeaths || 0)).toFixed(2).replace('.', ',');
+function menuTab(p) {
+  MTAB.tab = p; const N = $('topNav');
+  for (const b of N.children) { const on = b.dataset.p === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('pg' + b.dataset.p).hidden = !on; if (on) N.scrollLeft = b.offsetLeft - N.offsetLeft - (N.clientWidth - b.offsetWidth) / 2; }
+  $('ovStart').scrollTop = 0;
+  if (p === 'Ars') drawArs(); else if (p === 'Cases') drawCases(); else if (p === 'Ranks') drawXp(true); else if (p === 'Rec') netRaw({ t: 'hall' }); else if (p === 'Users') { USERS.sig = ''; renderUsers(); }
+}
+// patente de carreira: XP das estatísticas que a conta já tem (todos os modos, nunca desce). Nomes e divisas dos postos; 10 XP por cada ponto da tabela deles
+const XP = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50 }, XP_K = 10;
+const xpOf = (s) => { let n = 0; for (const k in XP) n += XP[k] * Math.max(0, +s[k] || 0); return Math.round(n); };
+const xpSeen = (v) => { const k = 'dr_xp_' + (ACC.me ? ACC.me.name.toLowerCase() : ''); try { if (v !== undefined) localStorage.setItem(k, v); return +(localStorage.getItem(k) || 0); } catch (e) { return 99; } };
+function menuDots() { // pontos discretos: caixas por abrir, patente nova por ver (Jogadores: em renderUsers)
+  const I = ARS.inv; $('casesDot').hidden = !(I && Object.values(I.crates).some((n) => (n | 0) > 0));
+  $('ranksDot').hidden = !(ACC.me && RANKS.of(xpOf(ACC.me.stats) / XP_K) > xpSeen());
+}
+function drawXp(seen) {
+  if (!ACC.me) return;
+  const s = ACC.me.stats, xp = xpOf(s), i = RANKS.of(xp / XP_K), c = RANKS.LIST[i], nx = RANKS.LIST[i + 1], a = c.min * XP_K, b = nx && nx.min * XP_K;
+  const M = $('xpMe'), t = el('div', 't'), bar = el('div', 'rkbar'), f = el('i'); M.textContent = ''; f.style.width = (nx ? Math.round(100 * (xp - a) / (b - a)) : 100) + '%'; bar.appendChild(f);
+  t.append(el('b', '', c.name), bar, el('span', '', nf(xp) + ' XP' + (nx ? ' · faltam ' + nf(b - xp) + ' para ' + nx.name : ' · chegaste ao topo'))); M.append(RANKS.canvas(i, 46), t);
+  $('xpRule').textContent = [['Abate', 'totalKills'], ['assistência', 'totalAssists'], ['ronda', 'roundsPlayed'], ['vitória', 'wins']].map(([n, k]) => n + ' ' + XP[k] + ' XP (tens ' + nf(s[k]) + ')').join(' · ');
+  const L = $('xpList'); L.textContent = '';
+  RANKS.LIST.forEach((r, k) => { const d = el('div', k === i ? 'on' : k < i ? 'got' : ''), x = el('span', '', r.name); x.appendChild(el('small', '', nf(r.min * XP_K) + ' XP')); d.append(RANKS.canvas(k, 18), x); L.appendChild(d); });
+  const K = $('rkCard'); K.textContent = ''; K.appendChild(rankBox(myRp())); if (seen) { xpSeen(i); menuDots(); }
+}
+function drawHall(m) { // Hall of Fame (hall() em server/profiles.js): listas de [nome, valor]
+  const G = $('hallGrid'), mine = ACC.me ? ACC.me.name.toLowerCase() : ''; G.textContent = '';
+  for (const [k, t, sub] of [['kd', 'Melhor K/D', 'mínimo ' + (m.min | 0) + ' rondas'], ['kills', 'Mais abates', 'carreira'], ['wins', 'Mais vitórias', 'carreira'], ['rounds', 'Mais rondas', 'carreira']]) {
+    const d = el('div', 'hall'), o = el('ol'), A = Array.isArray(m[k]) ? m[k].slice(0, 10) : []; d.append(el('h3', '', t), el('small', '', sub));
+    A.forEach((r, i) => {
+      const n = cleanName(r[0]), li = el('li', n.toLowerCase() === mine ? 'me' : ''); li.title = 'Ver perfil de ' + n;
+      li.append(el('i', '', i + 1), el('span', '', n), el('b', '', k === 'kd' ? (+r[1] || 0).toFixed(2).replace('.', ',') : nf(r[1]))); li.addEventListener('click', () => netRaw({ t: 'prof', name: n })); o.appendChild(li);
+    });
+    d.appendChild(A.length ? o : el('p', 'empty', 'Ainda ninguém.')); G.appendChild(d);
+  }
+}
+function drawArs() { const I = ARS.inv; $('arsSum').textContent = I ? I.items.length + (I.items.length === 1 ? ' skin' : ' skins') + ' · 🪙 ' + nf(I.coins) : ''; }
+function drawCases() { // catálogo das caixas que já existem; abrir (roleta) e comprar é no Arsenal
+  const I = ARS.inv, G = $('casesGrid'), k0 = I ? I.every - I.prog : 0; $('casesSum').textContent = I ? '🪙 ' + nf(I.coins) + ' · grátis daqui a ' + k0 + (k0 === 1 ? ' ronda' : ' rondas') : ''; G.textContent = '';
+  for (const [k, C] of Object.entries(SKINS.CRATES)) {
+    const n = I ? I.crates[k] | 0 : 0, d = el('div', 'casec'), cv = el('canvas'), rr = el('div', 'rr'), b = el('button', n ? 'pri' : '', n ? 'Abrir (' + n + ')' : 'Ver e comprar · ' + C.price + ' 🪙'); cv.width = 260; cv.height = 170; crateArt(k, cv);
+    const its = SKINS.LIST.filter((s) => s.crate === k && SKINS.drops(s));
+    SKINS.RARITY.forEach((R, r) => { const q = its.filter((s) => s.r === r).length; if (q && SKINS.pOf(k, r)) { const e = el('span', '', q + ' ' + R.name); e.style.color = R.color; rr.appendChild(e); } });
+    b.addEventListener('click', () => openArsenal('crates')); d.append(cv, el('b', '', C.name), el('span', '', C.desc || ''), rr, b); G.appendChild(d);
+  }
+}
+// mapas: [id, nome, descrição, modos que o aceitam] (iguais a MAP_OK em server/server.js). Modo novo = um cartão e umas opções em src/partA.html; mapa novo = mais uma linha aqui
+const PMAPS = [['quarto', 'Quarto', 'Camas, secretária e roupeiro', ['coop', 'tdm', 'ffa', 'comp', 'gun']], ['wc', 'Casas de banho', 'Balneário, corredor e sanitas', ['tdm', 'ffa', 'comp', 'gun', 'pay']],
+  ['sala', 'Sala 1', 'Sala de aula, para voar', ['air']], ['anf', 'Anfiteatro', 'Para voar', ['air']]];
+const PLAY = { mode: 'tdm', map: {} };
+try { const v = JSON.parse(localStorage.getItem('dr_play') || '{}'); if (v && Object.hasOwn(MODE_TXT, v.mode)) PLAY.mode = v.mode; if (v && v.map && typeof v.map === 'object') PLAY.map = v.map; } catch (e) { /* sem armazenamento */ }
+const mapFor = (m) => { const L = PMAPS.filter((x) => x[3].includes(m)); return (L.find((x) => x[0] === PLAY.map[m]) || L[0])[0]; };
+const gente = (n) => (n ? n + (n === 1 ? ' jogador' : ' jogadores') : 'Ninguém agora');
+function playDraw() { // contadores e o que está escolhido
+  const m = PLAY.mode, map = mapFor(m), sum = (f) => NET.rooms.reduce((t, r) => t + (f(r) ? r.n | 0 : 0), 0), roomMap = (r) => r.map || (r.mode === 'air' ? 'sala' : 'quarto'), all = sum(() => true);
+  $('playN').textContent = all ? all + ' a jogar agora' : '';
+  for (const b of $('modeTiles').children) { const on = b.dataset.mode === m, n = sum((r) => r.mode === b.dataset.mode), k = b.querySelector('.cnt'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); k.textContent = gente(n); k.classList.toggle('on', !!n); }
+  for (const o of $('modeOpts').children) o.hidden = o.dataset.mode !== m;
+  const G = $('mapTiles');
+  if (!G.children.length) for (const [id, t, d] of PMAPS) { const b = el('button', 'mapc'); b.type = 'button'; b.dataset.map = id; b.append(el('b', '', t), el('span', '', d), el('span', 'cnt')); b.addEventListener('click', () => { PLAY.map[PLAY.mode] = id; playSave(); }); G.appendChild(b); }
+  for (const b of G.children) {
+    const M = PMAPS.find((x) => x[0] === b.dataset.map), ok = M[3].includes(m), on = M[0] === map, n = sum((r) => r.mode === m && roomMap(r) === M[0]), k = b.querySelector('.cnt');
+    b.disabled = !ok; b.style.order = ok ? 0 : 1; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); k.textContent = ok ? gente(n) : M[3].length === 1 ? 'Só em ' + MODE_TXT[M[3][0]] : 'Não dá neste modo'; k.classList.toggle('on', ok && !!n);
+  }
+  const g = $('goTxt'), v = [...botCard(m).querySelectorAll('select')].map((s) => s.selectedOptions[0].textContent).join(' · '); g.textContent = ''; g.append(el('b', '', MODE_TXT[m]), PMAPS.find((x) => x[0] === map)[1] + (v ? ' · ' + v : ''));
+}
+function playSave() { try { localStorage.setItem('dr_play', JSON.stringify({ mode: PLAY.mode, map: PLAY.map })); } catch (e) { /* sem armazenamento */ } playDraw(); }
+function playAsk(t) { // quick = entra numa sala igual a isto (ou cria-a) e começa; create = sala nova, à espera dos outros
+  const m = PLAY.mode, q = (s) => botCard(m).querySelector(s), d = q('.durSel'), sz = q('.sizeSel'), vn = q('.vnSel');
+  netRaw({ t, mode: m, map: mapFor(m), ...(vn ? { vn: +vn.value } : { mins: d ? +d.value : 5 }), ...(sz ? { size: +sz.value } : {}), ...(q('.bpBtn') ? { selectedBotIds: botIds(m) } : {}), name: $('roomIn').value.trim() || NET.name });
+}
 function netInit() {
   acctInit(); botsFill(); botsLoad();
   $('btnBotsClose').addEventListener('click', () => { $('ovBots').hidden = true; });
   for (const [id, v] of [['bkAuto', ''], ['bkNone', 'livre']]) $(id).addEventListener('click', () => { botSlots(BOTS.mode).forEach((s, k) => botSet(BOTS.mode, k, v)); botSave(); botsDraw(); });
   try { $('nameIn').value = ACC.saved ? ACC.saved.name : localStorage.getItem('dr_name') || ''; } catch (e) { /* sem armazenamento */ }
-  for (const c of document.querySelectorAll('#modeTiles .mode')) { // JOGAR = entra numa sala desse modo (ou cria-a) e começa; Criar sala = sala nova, à espera dos outros
-    const ask = (t) => { const d = c.querySelector('.durSel') || c.querySelector('select'), mp = c.querySelector('.mapSel'), sz = c.querySelector('.sizeSel'); netRaw({ t, mode: c.dataset.mode, ...(c.dataset.mode === 'coop' ? { vn: +d.value } : { mins: d ? +d.value : 5 }), ...(mp ? { map: mp.value } : {}), ...(sz ? { size: +sz.value } : {}), ...(c.querySelector('.bpBtn') ? { selectedBotIds: botIds(c.dataset.mode) } : {}), name: $('roomIn').value.trim() || NET.name }); };
-    const bp = c.querySelector('.bpBtn'); if (bp) { bp.addEventListener('click', () => botsOpen(c.dataset.mode)); const sz = c.querySelector('.sizeSel'); if (sz) sz.addEventListener('change', botsFill); }
-    c.querySelector('.go').addEventListener('click', () => { NET.auto = true; ask('quick'); });
-    c.querySelector('.new').addEventListener('click', () => ask('create'));
-  }
+  for (const b of $('modeTiles').children) b.addEventListener('click', () => { PLAY.mode = b.dataset.mode; lobbySig = ''; playSave(); renderLobby(); });
+  for (const c of $('modeOpts').children) { const bp = c.querySelector('.bpBtn'), sz = c.querySelector('.sizeSel'); if (bp) bp.addEventListener('click', () => botsOpen(c.dataset.mode)); if (bp && sz) sz.addEventListener('change', botsFill); c.addEventListener('change', playDraw); }
+  $('btnGo').addEventListener('click', () => { NET.auto = true; playAsk('quick'); }); $('btnNew').addEventListener('click', () => playAsk('create'));
   $('btnBoardNew').addEventListener('click', ffaPlay);
   $('btnLeave').addEventListener('click', () => netRaw({ t: 'leave' }));
   renderLobby(); netConnect();
@@ -12228,7 +12303,7 @@ function padNear(from, els, dir) { // o mais próximo nessa direção (navegaç�
   return best;
 }
 function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/analógico escolhe, A carrega, B volta
-  const els = padTargets(), main = ['btnQuitNo', 'btnResume', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
+  const els = padTargets(), main = ['btnQuitNo', 'btnResume', 'btnGo', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
   if (PAD.f && !els.includes(PAD.f)) padFocus(null);
   if (MENU.open && !PAD.f) padFocus($('buyList').querySelector('button.own') || els[0] || null); // menu de armas: começa na arma que tens na mão
   const ax = g.axes, b = (i) => g.buttons[i] && g.buttons[i].pressed;

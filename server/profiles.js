@@ -276,6 +276,13 @@ function touch(key) { const p = profiles.get(key); if (p) { p.lastSeen = new Dat
 const mixDev = (a, b) => (!a || !b ? a || b || '' : a === b ? a : 'x');
 function setDev(key, dev) { const p = profiles.get(key); if (p && (dev === 'm' || dev === 'p') && p.dev !== dev) { p.dev = dev; save(); } }
 function devRound(key, dev) { const p = profiles.get(key); if (!p || (dev !== 'm' && dev !== 'p')) return; p.devRounds = { m: 0, p: 0, ...p.devRounds }; p.devRounds[dev]++; save(); }
+// Hall of Fame (aba Records): os 10 melhores de carreira em cada tabela, [nome, valor]; guardado 10 s para não ordenar as contas a cada pedido
+const HALL_MIN = 5; let hallC = null, hallAt = 0;
+function hall() {
+  if (hallC && Date.now() - hallAt < 10000) return hallC; hallAt = Date.now();
+  const P = [...profiles.values()].filter((p) => p.stats), top = (f, ok = (p) => f(p) > 0) => P.filter(ok).map((p) => [p.name, Math.round(f(p) * 100) / 100]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+  return (hallC = { min: HALL_MIN, kd: top((p) => p.stats.totalKills / Math.max(1, p.stats.totalDeaths), (p) => p.stats.roundsPlayed >= HALL_MIN && p.stats.totalKills > 0), kills: top((p) => p.stats.totalKills), wins: top((p) => p.stats.wins), rounds: top((p) => p.stats.roundsPlayed) });
+}
 const list = () => [...profiles].map(([key, p]) => ({ key, dev: p.dev || '', name: p.name, seen: Date.parse(p.lastSeen) || 0 }));
 function setNtfy(key, topic) { // tópico ntfy.sh opcional; vazio desliga. Nunca é mostrado aos outros jogadores
   const p = profiles.get(key), t = String(topic || '').trim().replace(/^(https?:\/\/)?ntfy\.sh\//i, '');
@@ -356,4 +363,4 @@ function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
 
 load(); upgrade();
-module.exports = { playstyle, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
+module.exports = { hall, playstyle, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };

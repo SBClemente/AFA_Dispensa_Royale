@@ -213,7 +213,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #specTxt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:14px;font-weight:bold;background:rgba(0,0,0,.55);padding:6px 12px;border:2px solid #9fd27a;color:#dfe;pointer-events:none;white-space:nowrap}
 /* ---- menu: entrada (conta) e lobby em painéis ---- */
 #ovStart,#ovWard,#ovSet,#ovKeys,#ovBots{--bg:#12161f;--bg2:#1a202c;--ln:#2c3444;--tx:#e8ebf2;--mut:#98a2b5;--y:#ffd23a;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);text-align:left}
-#ovStart{justify-content:flex-start;gap:14px;padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
+#ovStart{justify-content:flex-start;gap:14px;padding:0 max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-height:100dvh;scroll-behavior:smooth}
 #ovStart button,#ovWard button,#ovSet button,#ovKeys button,#ovBots button{font:600 14px/1.2 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:0;padding:9px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx);box-shadow:none}
 #ovStart button:hover,#ovWard button:hover,#ovSet button:hover,#ovKeys button:hover,#ovBots button:hover{border-color:#5d6a85}
 .ov button:focus-visible,.ov input:focus-visible,.ov select:focus-visible{outline:2px solid #ffd23a;outline-offset:2px}
@@ -223,10 +223,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #ovStart button.pri,#ovSet button.pri,#ovKeys button.pri{background:var(--y);border-color:var(--y);color:#17130a}
 #ovStart button.ghost{background:transparent;color:var(--mut)}
 #ovStart input,#ovStart select,#ovSet input[type=text],#ovSet input[type=password],#ovSet input[type=email]{font:15px system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;user-select:text;-webkit-user-select:text}
-#topBar{width:100%;max-width:1060px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#topBar h1{font:bold 26px "Courier New",monospace;letter-spacing:2px;text-shadow:2px 2px 0 #a0201a}
-#topBar .sub{margin:0;letter-spacing:2px;font-size:11px}
-#topBar nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+#topBar{position:sticky;top:0;z-index:6;flex:none;width:100%;max-width:1100px;display:flex;align-items:center;gap:12px;padding:calc(10px + var(--st)) 0 10px;background:#0b0e15;box-shadow:0 0 0 100vmax #0b0e15;clip-path:inset(0 -100vmax)}
+#brand{display:flex;align-items:center;gap:10px;flex:none}#topBar h1{font:bold 22px "Courier New",monospace;letter-spacing:1px;text-shadow:2px 2px 0 #a0201a;white-space:nowrap}
+#topNav{flex:1;min-width:0;display:flex;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}#topNav::-webkit-scrollbar{display:none}#topNav[hidden],#topNav button[hidden],#topMe[hidden],#topMe button[hidden],#menuFoot[hidden],.pg[hidden]{display:none!important}
+#ovStart #topNav button{flex:none;position:relative;background:none;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;color:var(--mut);padding:10px 12px}#ovStart #topNav button:hover{color:var(--tx)}#ovStart #topNav button.on{color:var(--tx);border-bottom-color:var(--y)}
+.dot{position:absolute;right:4px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--y)}.dot[hidden]{display:none}#usersDot{background:#5fd068}
+#topMe{flex:none;display:flex;align-items:center;gap:6px;margin-left:auto}#ovStart #topMe>button{height:38px;padding:0 11px;font-size:17px}
+#ovStart #meChip{display:flex;align-items:center;gap:8px;max-width:190px;padding:0 10px;text-align:left}#meChip .t{display:flex;flex-direction:column;min-width:0;font-size:13px;line-height:1.2}#meChip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#meChip small{font-weight:400;font-size:11px;color:var(--mut);white-space:nowrap}#chipRank{display:flex}
+#menuFoot{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 /* Museu dos Créditos (easter egg): só uma faixa por cima da cena 3D */
 #muHud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:1px 1px 0 #000}
 #muHud b{position:absolute;left:12px;top:12px;font-size:15px;letter-spacing:2px;color:#e0b44a}
@@ -252,13 +256,24 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #ggSec p{margin:4px 0 8px;font-size:13px;color:var(--mut)}#ggBtn,#ggLink{min-height:44px;display:flex;justify-content:center;align-items:center;font-size:13px;color:var(--mut);max-width:100%;color-scheme:light}#ggOr{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}#ggOr::before,#ggOr::after{content:"";flex:1;border-top:1px solid var(--ln)}
 #ggNew p{margin:0;font-size:14px}#ggNew label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}#ggOff{font-size:12px;color:var(--mut)}
 #acctMsg{font-size:13px;min-height:18px;color:#9fd27a}#acctMsg.err{color:#ff8a7a}
-#home{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
-#side{display:flex;flex-direction:column;gap:14px;min-width:0}
-#modeTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
-.mode.coop,.rm.coop{--m:#3a8a41}.mode.ffa,.rm.ffa{--m:#c8352a}.mode.tdm,.rm.tdm{--m:#a0306e}.mode.air,.rm.air{--m:#2a74b8}.mode.gun,.rm.gun{--m:#c8741a}.mode.pay,.rm.pay{--m:#8a4ad0}.mode.comp,.rm.comp{--m:#1f8a8a}
-.mode{background:var(--bg2);background:linear-gradient(color-mix(in srgb,var(--m) 14%,transparent),transparent 60px),var(--bg2);border:1px solid var(--ln);border-top:4px solid var(--m);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
-.mode b{font-size:17px;letter-spacing:.5px}.mode p{font-size:12.5px;line-height:1.35;color:var(--mut);max-width:none;margin:0}
-.mode .cnt{font-size:13px;font-weight:600}.mode .cnt.on{color:#8fe08a}
+#home{width:100%;max-width:1100px;display:flex;flex-direction:column;gap:14px}#home[hidden]{display:none}
+.pg,#lbHome{display:flex;flex-direction:column;gap:14px;min-width:0}#lbHome[hidden]{display:none}
+#modeTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px}
+.coop{--m:#3a8a41}.ffa{--m:#c8352a}.tdm{--m:#a0306e}.air{--m:#2a74b8}.gun{--m:#c8741a}.pay{--m:#8a4ad0}.comp{--m:#1f8a8a}
+#ovStart .mode{border-top:4px solid var(--m);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;font-weight:400}
+.mode b{font-size:14px;letter-spacing:.3px}.mode .d{font-size:12px;line-height:1.3;color:var(--mut)}.cnt{font-size:12px;font-weight:600;color:var(--mut);margin-top:auto}#ovStart .cnt.on{color:#8fe08a}
+#ovStart .mode.on,#ovStart .mapc.on{outline:2px solid var(--y);outline-offset:-1px;background:linear-gradient(color-mix(in srgb,var(--m,#555) 34%,transparent),color-mix(in srgb,var(--m,#555) 12%,transparent)),var(--bg2)}
+.mopt{margin-top:10px;padding:10px 12px;border:1px solid var(--ln);border-left:4px solid var(--m);border-radius:8px;background:var(--bg2)}.mopt[hidden]{display:none}.mopt p{max-width:none;margin:0;font-size:13px;line-height:1.35;color:var(--mut)}
+.qo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
+#mapTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#ovStart .mapc{--m:#5d6a85;display:flex;flex-direction:column;gap:3px;text-align:left;font-weight:400;padding:10px 12px;min-width:0}.mapc b{font-size:15px}.mapc span{font-size:12px;color:var(--mut);line-height:1.3}
+.lnk,#casesGrid,#hallGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+#ovStart .lnk button{display:flex;flex-direction:column;gap:3px;text-align:left;font-weight:400;color:var(--mut);font-size:12px}.lnk b{font-size:15px;color:var(--tx)}
+.casec{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg2);font-size:12px;color:var(--mut);line-height:1.35}.casec canvas{width:150px;max-width:100%;align-self:center}.casec b{font-size:15px;color:var(--tx)}.casec .rr{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:auto}
+.hall{background:var(--bg2);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;min-width:0}.hall h3{font-size:14px;margin:0}.hall>small{color:var(--mut);font-size:12px}.hall ol{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.hall li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--ln);cursor:pointer}.hall li i{font-style:normal;width:18px;color:var(--mut)}.hall li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hall li b{font-variant-numeric:tabular-nums}.hall li.me{color:var(--y)}.hall li:nth-child(1) i{color:#ffd23a}.hall li:nth-child(2) i{color:#d8d8e8}.hall li:nth-child(3) i{color:#e0955a}
+#xpMe{display:flex;align-items:center;gap:14px}#xpMe .t{flex:1;min-width:0;font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:5px}#xpMe .t b{font-size:18px;color:var(--tx)}#xpMe .rkbar{width:100%;height:10px;border-radius:5px;overflow:hidden}#ovStart #xpRule{margin:10px 0;max-width:none;font-size:13px}
+#xpList{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:6px}#xpList div{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);font-size:13px;opacity:.6}#xpList .got{opacity:1}#xpList .on{opacity:1;border-color:var(--y)}#xpList small{display:block;color:var(--mut);font-size:11px}
+#rkCard{margin-bottom:10px}
 #ovStart .bpBtn{padding:8px 10px;font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ovBots{justify-content:flex-start;background:rgba(8,10,16,.97);z-index:20;padding-top:0}
 #bkHead{position:sticky;top:0;z-index:3;width:100%;max-width:980px;padding:12px 0 8px;background:#080a10;display:flex;flex-direction:column;gap:8px}#bkHead header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -268,11 +283,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #bkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;width:100%;max-width:980px}
 #ovBots #bkGrid button{font-weight:400;font-size:12px;text-align:left;display:flex;flex-direction:column;gap:5px;color:var(--mut);min-width:0}#bkGrid b{font-size:14px;color:var(--tx);overflow-wrap:anywhere}#bkGrid .sw{display:flex;gap:4px}#bkGrid .sw i{width:20px;height:8px;border-radius:3px}
 @media (max-height:520px){#bkHead{padding:6px 0 4px;gap:5px}#ovBots h1{font-size:16px}#ovStart~#ovBots button,#ovBots button{font-size:13px;padding:7px 10px}}
-.mode .bpInfo{font-size:11px;line-height:1.3;color:var(--mut)}
-.mode .act{display:flex;gap:6px;margin-top:auto;padding-top:4px;align-items:center}
-#ovStart .mode .go{background:var(--m);border-color:var(--m);color:#fff;flex:1;padding:9px;font-size:15px}#ovStart .mode .new{padding:9px 10px;font-size:13px}
-.dur{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}#ovStart .dur select{padding:4px 6px;font-size:12px;width:62%;min-width:0}
-#roomsHead{margin:18px 0 8px}#ovStart #roomIn{font-size:13px;padding:5px 9px;width:200px;min-width:0}
+.bpInfo{font-size:11px;line-height:1.3;color:var(--mut)}
+.dur{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}#ovStart .dur select{padding:7px 8px;font-size:14px;min-width:0}
+#ovStart #roomIn{font-size:13px;padding:5px 9px;width:200px;min-width:0}
 #lobbyList{display:flex;flex-direction:column;gap:6px}
 .rm{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border:1px solid var(--ln);border-left:4px solid var(--m);border-radius:8px}
 .rm .t{flex:1;min-width:0}.rm .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -288,20 +301,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 .pl em{font-style:normal;font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px;background:#4a5263}
 .pl em.s1{background:#2f8a3a}.pl em.s2{background:#a0201a}.pl em.s3{background:#2a74b8}
 .pl.me{outline:1px solid #ffd23a}
-#mainRow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}#ovStart #btnStart.pri{font-size:17px;padding:12px 34px}
+#mainRow{position:sticky;bottom:calc(-16px - var(--sb));z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + var(--sb));background:#0b0e15;border:1px solid var(--ln);border-radius:12px 12px 0 0}#goTxt{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--mut)}#goTxt b{display:block;color:var(--tx);font-size:15px}#mainRow button{flex:none}#ovStart #btnStart.pri,#ovStart #btnGo{font-size:17px;padding:12px 30px}#mainRow [hidden]{display:none}
 #meCard{display:flex;gap:12px;align-items:center}
 #myThumb{width:72px;height:108px;border-radius:10px;background:linear-gradient(#5d6a80,#2c3342);flex:none}
 #meCard>div{min-width:0;display:flex;flex-direction:column;gap:5px;align-items:flex-start;font-size:12px;line-height:1.45;color:var(--mut)}#meCard b{color:var(--tx);font-size:15px}
-#userList{display:flex;flex-direction:column;max-height:min(48vh,420px);overflow-y:auto;touch-action:pan-y}
-.us{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--ln)}.us:last-child{border:0}
+#userList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 24px}
+.us{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--ln);min-width:0}
 .us>i{width:9px;height:9px;border-radius:50%;background:#4a5263;flex:none}.us.on>i{background:#5fd068}
 .us div{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.us small{display:block;font-size:12px;color:var(--mut)}.us.on small{color:#8fe08a}
 #ovStart .us button{padding:6px 10px;font-size:12px}
 #ovStart #btnNotif{width:100%;margin-top:10px;font-size:12px}
-#ovStart #help{max-width:1060px;font-size:13px}#help>div{border-radius:8px}
-@media (max-width:860px){#home{grid-template-columns:minmax(0,1fr)}#userList{max-height:none}#topBar nav{margin-left:0}}
-@media (max-width:540px){#modeTiles{grid-template-columns:minmax(0,1fr)}.panel{padding:12px}}
-@media (max-height:520px){#ovStart .sub{display:none}#topBar h1{font-size:20px}#gate{gap:8px}}
+#ovStart #help{scroll-margin-top:64px;max-width:1100px;font-size:13px}#help>div{border-radius:8px}
+@media (max-width:900px){#topBar{gap:8px}#topBar h1{font-size:17px}#netStatus:not(.off):not(.room){display:none}#ovStart #topNav button{padding:9px 8px;font-size:13px}#ovStart #meChip{max-width:130px}}
+@media (max-width:640px){#topBar{flex-wrap:wrap;padding:calc(8px + var(--st)) 0 0}#topNav{order:3;flex:1 0 100%}#goTxt{display:none}#mainRow{flex-wrap:wrap}#ovStart #btnGo{flex:1}.panel{padding:12px}#roomsHead{flex-wrap:wrap}}
+@media (max-height:500px){#ovStart,.pg,#lbHome,#home{gap:8px}#topBar{padding:calc(4px + var(--st)) 0 4px}#ovStart #topMe>button{height:34px}.panel{padding:10px 12px}.panel h2{margin-bottom:6px}#mainRow{padding:6px 10px calc(6px + var(--sb))}.mode .d,.mapc span:not(.cnt){display:none}#ovStart .mode,#ovStart .mapc{padding:7px 10px;gap:2px}#ovStart #mainRow button{padding:8px 14px}#ovStart #btnStart.pri,#ovStart #btnGo{font-size:15px;padding:9px 24px}#gate{gap:8px}.mopt p{font-size:12px}}
 /* ---- avisos e convites ---- */
 @media (pointer:coarse){#toasts#toasts{bottom:auto;top:10px}}
 #toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:8px;width:min(92vw,330px);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;pointer-events:none}
@@ -375,6 +388,7 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 html,body{overscroll-behavior:none}
 #hud,#touch,.ov{bottom:auto;height:100%;height:100dvh;height:var(--vh,100dvh)}
+#ovStart#ovStart{padding-top:0}
 .ov{max-height:100dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #ovStart,.ov{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
 #feed,#allies,#micTxt{margin-left:var(--sl)}
@@ -432,7 +446,7 @@ html,body{overscroll-behavior:none}
   #ovStart button,#ovWard button,#ovSet button{padding:7px 11px;font-size:13px}
   #topBar h1{font-size:17px}#topBar{gap:8px}.panel{padding:10px;border-radius:10px}.panel h2{margin-bottom:6px}
   .mode{padding:10px;gap:5px}.mode b{font-size:16px}.mode p{font-size:12px}#ovStart .mode .go{padding:8px;font-size:14px}#modeTiles{gap:8px}
-  #home{gap:8px;grid-template-columns:minmax(0,1fr) 240px}#side{gap:8px}#userList{max-height:none}#myThumb{width:48px;height:72px}
+  #myThumb{width:48px;height:72px}
   #gateForm{gap:7px}#gate{gap:7px}#ovSet .panel{gap:8px}#tabB{top:52px}
 }
 @media (max-height:500px) and (min-width:560px){#ovPause{flex-flow:row wrap;align-content:safe center;gap:10px 16px}#ovPause h1,#ovPause .tset,#ovPause p{width:100%;max-width:none}#ovPause .sens{font-size:12px}#ovPause .sens input{width:110px}}
@@ -566,19 +580,20 @@ html,body{overscroll-behavior:none}
 
 <div id="ovStart" class="ov">
   <header id="topBar">
-    <div><h1>AFA 1:18</h1><div class="sub">OPERAÇÃO DISPENSA ROYALE</div></div>
-    <div id="netStatus" class="pill" role="status">a ligar ao servidor…</div>
-    <nav id="topNav" hidden>
-      <button id="btnFeats" class="ghost">Feitos do dia</button>
-      <button id="btnLb" class="ghost">Recordes</button>
-      <button id="btnDev" class="ghost">Novidades</button>
-      <button id="btnRanks" class="ghost">Postos</button>
-      <button id="btnArs" class="ghost">Arsenal<i id="arsBadge" class="ib" hidden></i></button>
-      <button id="btnHelp" class="ghost">Como jogar</button>
-      <button id="btnSet" class="ghost">Definições</button>
-      <button id="btnLogout" class="ghost">Sair da conta</button>
-      <button id="btnCred" class="ghost">Créditos</button>
+    <div id="brand"><h1>AFA 1:18</h1><div id="netStatus" class="pill" role="status">a ligar ao servidor…</div></div>
+    <nav id="topNav" aria-label="Menu" hidden>
+      <button data-p="Play" class="on">Jogar</button>
+      <button data-p="Ars">Arsenal<i id="arsBadge" class="ib" hidden></i></button>
+      <button data-p="Cases">Cases<i id="casesDot" class="dot" hidden></i></button>
+      <button data-p="Ranks">Postos<i id="ranksDot" class="dot" hidden></i></button>
+      <button data-p="Rec">Records</button>
+      <button data-p="Users">Jogadores<i id="usersDot" class="dot" hidden></i></button>
     </nav>
+    <div id="topMe" hidden>
+      <button id="meChip" title="O teu perfil"><span id="chipRank"></span><span class="t"><b id="chipName"></b><small id="chipKd"></small></span></button>
+      <button id="btnSet" aria-label="Definições e conta" title="Definições e conta">⚙</button>
+      <button id="btnLogout" aria-label="Sair da conta" title="Sair da conta">⏻</button>
+    </div>
   </header>
   <section id="gate" class="panel" hidden><img id="gateLogo" src="/logo.webp" width="367" height="480" loading="lazy" alt="Atlas: Manda a vontade que nos une">
     <div id="gateTabs"><button id="tabLogin" class="on" aria-pressed="true">Entrar</button><button id="tabNew" aria-pressed="false">Criar conta</button></div>
@@ -600,36 +615,61 @@ html,body{overscroll-behavior:none}
   </section>
   <div id="home" hidden>
     <div id="secBar" hidden><span><b>Protege a tua conta.</b> Cria um código de recuperação: sem ele, se perderes o PIN perdes a conta.</span><button id="btnSecBar" class="pri">Criar código</button></div>
-    <main class="panel">
+    <main id="pgPlay" class="pg">
       <div id="lbHome">
-        <h2>ESCOLHE O MODO</h2>
-        <div id="modeTiles">
-          <div class="mode coop" data-mode="coop"><b>RAID</b><p>Até 25 jogadores, sem bots: quanto mais gente, mais inimigos e mais vida nos bosses. Cada vaga é uma fação ao calhas com o seu boss e no fim vem o DEVORADOR.</p><span class="cnt"></span><label class="dur">Vagas <select class="vnSel"><option value="5">5 vagas</option><option value="10" selected>10 vagas</option><option value="15">15 vagas</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode tdm" data-mode="tdm"><b>DEATHMATCH</b><p>2 equipas, como no CS: contra jogadores, bots ou os dois. Começa quando a sala encher e ganha a equipa com mais abates.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode comp" data-mode="comp"><b>COMPETITIVO</b><p>Rondas como no CS: compras armas, colete e granadas com o dinheiro que ganhas; quem morre fica de fora até à ronda seguinte. Ganha a 1.ª equipa a 7 rondas.</p><span class="cnt"></span><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode ffa" data-mode="ffa"><b>FREE FOR ALL</b><p>Todos contra todos. Ganha quem tiver mais abates. <span class="cnt"></span></p><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small><label class="dur">Duração da sala nova <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode gun" data-mode="gun"><b>GUN RACE</b><p>Cada abate dá a arma seguinte; ganha quem abater com a faca. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="quarto">Quarto</option><option value="wc">Casas de banho</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode pay" data-mode="pay"><b>PAYLOAD</b><p>Casas de banho, 2 equipas: os DUCHES escoltam a aeronave-bomba pelo corredor até às sanitas; as SANITAS defendem. A aeronave é sólida (serve de abrigo) e cura devagar os DUCHES que estão ao pé dela. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-          <div class="mode air" data-mode="air"><b>DOGFIGHT</b><p>Aviões da FAP na Sala 1 ou no Anfiteatro. <span class="cnt"></span></p><label class="dur">Duração <select><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><label class="dur">Mapa <select class="mapSel"><option value="sala">Sala 1</option><option value="anf">Anfiteatro</option></select></label><div class="act"><button class="go">JOGAR</button><button class="new">Criar sala</button></div></div>
-        </div>
-        <h2 id="roomsHead">SALAS ABERTAS <input id="roomIn" class="r" type="text" maxlength="16" placeholder="nome da sala nova (opcional)" aria-label="Nome da sala nova (opcional)" autocomplete="off" spellcheck="false"></h2>
-        <div id="lobbyList"></div>
+        <section class="panel">
+          <h2>1 · MODO <span class="r" id="playN"></span></h2>
+          <div id="modeTiles">
+            <button type="button" class="mode coop" data-mode="coop" aria-pressed="false"><b>RAID</b><span class="d">Todos contra as fações e os bosses.</span><span class="cnt"></span></button>
+            <button type="button" class="mode tdm" data-mode="tdm" aria-pressed="false"><b>DEATHMATCH</b><span class="d">2 equipas: ganha a que fizer mais abates.</span><span class="cnt"></span></button>
+            <button type="button" class="mode ffa" data-mode="ffa" aria-pressed="false"><b>FREE FOR ALL</b><span class="d">Todos contra todos.</span><span class="cnt"></span></button>
+            <button type="button" class="mode comp" data-mode="comp" aria-pressed="false"><b>COMPETITIVO</b><span class="d">Rondas com compras, como no CS.</span><span class="cnt"></span></button>
+            <button type="button" class="mode gun" data-mode="gun" aria-pressed="false"><b>GUN RACE</b><span class="d">Cada abate dá a arma seguinte.</span><span class="cnt"></span></button>
+            <button type="button" class="mode pay" data-mode="pay" aria-pressed="false"><b>PAYLOAD</b><span class="d">Escolta a aeronave-bomba.</span><span class="cnt"></span></button>
+            <button type="button" class="mode air" data-mode="air" aria-pressed="false"><b>DOGFIGHT</b><span class="d">Combate aéreo com aviões da FAP.</span><span class="cnt"></span></button>
+          </div>
+          <div id="modeOpts">
+            <div class="mopt coop" data-mode="coop" hidden><p>Até 25 jogadores: quanto mais gente, mais inimigos e mais vida nos bosses. Cada vaga é uma fação ao calhas com o seu boss e no fim vem o DEVORADOR.</p><div class="qo"><label class="dur">Vagas <select class="vnSel"><option value="5">5 vagas</option><option value="10" selected>10 vagas</option><option value="15">15 vagas</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
+            <div class="mopt tdm" data-mode="tdm" hidden><p>Contra jogadores, bots ou os dois. Começa quando a sala encher.</p><div class="qo"><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
+            <div class="mopt ffa" data-mode="ffa" hidden><p>Ganha quem tiver mais abates. É aqui que se sobe de posto competitivo.</p><div class="qo"><label class="dur">Duração <select class="durSel"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
+            <div class="mopt comp" data-mode="comp" hidden><p>Compras armas, colete e granadas com o dinheiro que ganhas; quem morre fica de fora até à ronda seguinte. Ganha a 1.ª equipa a 7 rondas.</p><div class="qo"><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></label></div></div>
+            <div class="mopt gun" data-mode="gun" hidden><p>Ganha quem abater com a faca.</p><div class="qo"><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label></div></div>
+            <div class="mopt pay" data-mode="pay" hidden><p>Os DUCHES levam a aeronave pelo corredor até às sanitas; as SANITAS defendem. Serve de abrigo e cura devagar os DUCHES que estão ao pé dela.</p><div class="qo"><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label></div></div>
+            <div class="mopt air" data-mode="air" hidden><p>Todos contra todos, cada um no seu avião.</p><div class="qo"><label class="dur">Duração <select class="durSel"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label></div></div>
+          </div>
+        </section>
+        <section class="panel"><h2>2 · SALA / MAPA</h2><div id="mapTiles"></div></section>
+        <section class="panel"><h2 id="roomsHead">SALAS ABERTAS <input id="roomIn" class="r" type="text" maxlength="16" placeholder="nome da sala nova (opcional)" aria-label="Nome da sala nova (opcional)" autocomplete="off" spellcheck="false"></h2><div id="lobbyList"></div></section>
       </div>
-      <div id="lbRoom" hidden>
+      <div id="lbRoom" class="panel" hidden>
         <div id="roomHead"><i class="badge" id="roomBadge"></i><b id="roomName"></b><span id="roomInfo"></span></div>
         <div id="roomPlayers"></div>
       </div>
       <div id="mainRow">
+        <span id="goTxt"></span>
         <button id="btnStart">JOGAR</button>
+        <button id="btnNew" hidden>Criar sala</button>
+        <button id="btnGo" class="pri" hidden>ENTRAR</button>
         <button id="btnSpec" hidden>Assistir</button>
         <button id="btnLeave" hidden>Sair da sala</button>
       </div>
     </main>
-    <div id="side">
-      <section class="panel"><h2>VESTIÁRIO</h2><div id="meCard"><canvas id="myThumb" width="144" height="216"></canvas><div><b id="meName"></b><span id="acctWho"></span><div id="meRank"></div><button id="btnWard">Mudar skin</button></div></div></section>
-      <section class="panel"><h2>JOGADORES <span class="r" id="usersN"></span></h2><div id="userList"></div><button id="btnNotif" class="ghost" hidden>Avisar-me quando me convidarem</button></section>
+    <div id="pgArs" class="pg" hidden>
+      <section class="panel"><h2>VESTIÁRIO</h2><div id="meCard"><canvas id="myThumb" width="144" height="216"></canvas><div><b id="meName"></b><span id="acctWho"></span><div id="meRank"></div><button id="btnWard">Mudar uniforme</button></div></div></section>
+      <section class="panel"><h2>ARMAS E FACAS <span class="r" id="arsSum"></span></h2><div class="lnk"><button id="btnArs"><b>Inventário</b><span>Equipar, tirar e vender skins</span></button><button id="btnTrades"><b>Trocas</b><span>Propostas com outros jogadores</span></button></div></section>
     </div>
+    <div id="pgCases" class="pg" hidden><section class="panel"><h2>CASES <span class="r" id="casesSum"></span></h2><div id="casesGrid"></div></section></div>
+    <div id="pgRanks" class="pg" hidden>
+      <section class="panel"><h2>CARREIRA <span class="r">todos os modos, nunca desce</span></h2><div id="xpMe"></div><p id="xpRule" class="empty"></p><div id="xpList"></div></section>
+      <section class="panel"><h2>POSTO COMPETITIVO <span class="r">só Free For All</span></h2><div id="rkCard"></div><button id="btnRanks">Ver a tabela de pontos</button></section>
+    </div>
+    <div id="pgRec" class="pg" hidden>
+      <section class="panel"><h2>HALL OF FAME</h2><div id="hallGrid"></div></section>
+      <section class="panel"><h2>MAIS RECORDES</h2><div class="lnk"><button id="btnLb"><b>Recordes RAID</b><span>Melhores raids por vagas e equipa</span></button><button id="btnFeats"><b>Feitos do dia</b><span>O melhor e o pior de hoje, e de sempre</span></button></div></section>
+    </div>
+    <div id="pgUsers" class="pg" hidden><section class="panel"><h2>JOGADORES <span class="r" id="usersN"></span></h2><div id="userList"></div><button id="btnNotif" class="ghost" hidden>Avisar-me quando me convidarem</button></section></div>
   </div>
+  <div id="menuFoot" hidden><button id="btnDev" class="ghost">Novidades</button><button id="btnHelp" class="ghost">Como jogar</button><button id="btnCred" class="ghost">Créditos</button></div>
   <div id="help" hidden>
     <div><b>OBJETIVO</b>RAID: aguenta as 10 vagas. Cada fação (infetados, robôs, militares, demónios, anjos, feiticeiros, insetos, vazios, samurais, culto do sangue) traz o seu boss; na 10.ª vêm dois e depois o boss final, o DEVORADOR. Entre vagas escolhes um bónus; às vezes aparece a BERTS</div>
     <div><b id="ctrlHead">CONTROLOS</b><span id="ctrlTxt">WASD mover · Shift correr (gasta energia) · C/Ctrl agachar, deitar e levantar (carrega outra vez) · Tab quadro · H mostrar/esconder controlos · M liga/desliga o micro (voz por proximidade) · ESC pausa/volumes · rato olhar · clique disparar · R recarregar · botão direito mira · F lanterna | N visão noturna · espaço saltar · no RAID: Q ou clique na roda escudo, e fica ao pé de um colega abatido para o reviver</span></div>
@@ -656,6 +696,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Menu novo · 18/12</h3><ul><li>Tudo em abas no topo: <b>Jogar, Arsenal, Cases, Postos, Records e Jogadores</b>.</li><li>Para jogar escolhes o <b>modo</b>, depois o <b>mapa</b>, e carregas em <b>ENTRAR</b>.</li><li><b>Records</b>: Hall of Fame com os melhores K/D, abates, vitórias e rondas. <b>Postos</b>: patente de carreira, que conta em todos os modos.</li></ul></article>
   <article><h3>Bots que jogam como vocês · 18/12</h3><ul><li>Cada conta tem agora um clone, o <b>Nome_Bot</b>: aponta, reage, mexe-se, baixa-se e passa pelos mesmos sítios que o jogador, com a farda dele.</li><li>No <b>DEATHMATCH</b> escolhes o bot de <b>cada lugar</b>: a tua dupla e os adversários. Também há bots no <b>FREE FOR ALL</b> e no <b>RAID</b>.</li><li>O jogo aprende o teu estilo ronda a ronda (Rushador, ADAD Duelista, Sniper Deitado…). Até às 3 rondas o clone aparece «Em calibração».</li><li>Raids com um bot escolhido não contam para os recordes e o Free For All com bots não conta para os postos.</li></ul></article>
   <article><h3>Bomba nuclear: cutscene, mapa destruído e regra dos 80% · 18/12</h3><ul><li>Quando a <b>BOMBA NUCLEAR</b> rebenta há uma <b>cutscene</b> igual para todos: a câmara sobe, vês o clarão, o cogumelo e a onda de choque. Durante ela ninguém se mexe.</li><li>Só <b>acaba a partida</b> se já tiver passado <b>80% do tempo</b> (no Gun Race: quando o líder vai em 80% dos níveis).</li><li>Antes disso mata os adversários, os abates contam, e o jogo <b>continua no mapa destruído</b>: céu laranja, móveis carbonizados, fogos e cinza a cair, até ao fim da partida.</li></ul></article>
   <article><h3>Rampas sólidas também por baixo · 18/12</h3><ul><li>Saltar debaixo de uma rampa já não a atravessa: <b>bates com a cabeça</b>. A cair de alto também já não passas por ela.</li></ul></article>
