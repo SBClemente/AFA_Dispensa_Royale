@@ -86,7 +86,7 @@ window.MOBILE = (() => {
     function reset() {
       fireOff();
       stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
-      input.fire = input.auto = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
+      input.fire = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
     }
     function start(e) {
       const wait = G.state === 'dead'; // a renascer: o dedo que já está no ecrã fica a valer quando voltas ao jogo

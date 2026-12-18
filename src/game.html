@@ -3555,7 +3555,7 @@ function kbMouseEv(e) { // botões laterais do rato (4 e 5) também se podem esc
 for (const ev of ['mousedown', 'mouseup', 'auxclick']) addEventListener(ev, kbMouseEv, true);
 addEventListener('blur', () => { for (const k in KB.sent) { const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false); } });
 
-const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, auto: false }; // sprint/crouch/climb/auto: só telemóvel
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -3890,7 +3890,7 @@ const lzHeld = () => P.wpn === 'laser' && !P.awp && !P.knife && !P.inPlane && !P
 const lerp2 = (a, k) => a[0] + (a[1] - a[0]) * k;
 function lzTick(dt) {
   if (LZ.on) lzBeam(dt);
-  const can = lzHeld() && !LZ.on && !P.overheat && !P.shield && P.swap <= 0.05, hold = input.fire || input.auto;
+  const can = lzHeld() && !LZ.on && !P.overheat && !P.shield && P.swap <= 0.05, hold = input.fire;
   if (can && hold && !(LZ.ch >= 1 && !input.fire)) { // a carregar (o tiro automático do telemóvel larga sozinho na carga máxima)
     const was = LZ.ch; LZ.ch = Math.min(1, LZ.ch + dt / LZ.full);
     if ((LZ.snd -= dt) <= 0 && LZ.ch < 1) { LZ.snd = 0.09; SFX.lzCharge(LZ.ch); }
@@ -9021,7 +9021,7 @@ function armFire() {
   const W = WPN[P.wpn];
   if (W.melee) { swordAttack(); return; }
   if (P.rl > 0) return;
-  if (!W.auto && P.semi && !input.auto) return; // semiautomática: um tiro (ou uma rajada) por clique
+  if (!W.auto && P.semi) return; // semiautomática: um tiro (ou uma rajada) por clique
   P.semi = true;
   if ((P.ammo[P.wpn] | 0) <= 0) { armReload(); return; }
   if (W.burst) { P.bq = Math.min(W.burst, P.ammo[P.wpn] | 0) - 1; P.bqW = P.wpn; } // G36: rajada de 3
@@ -12469,7 +12469,7 @@ function walk(dt) {
   // disparo
   P.fireCd -= dt;
   if (P.bq > 0) { if (P.fireCd <= 0) armBurst(); } // rajada a meio (G36)
-  else if ((input.fire || input.auto) && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on) playerFire();
+  else if (input.fire && P.fireCd <= 0 && !P.chute && !P.afk && !compFrozen() && !KSM.on) playerFire();
 }
 // ---- animação de recarga (pose da arma na mão), por fases acertadas com os sons de reloadSeq ----
 // carregador: inclina e baixa → puxa o carregador (sacão para baixo) → mete o novo (pancada para cima) → puxa a culatra
