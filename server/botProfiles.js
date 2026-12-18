@@ -1,6 +1,6 @@
 // «DNA de playstyle» de cada jogador e os bots <Nome>_Bot que o imitam.
-// Duas fontes: o estado que o jogador já manda 10x/s (postura, corrida, escudo, sítios) e um resumo de 14 números que o jogo manda a cada 10 s
-// (o que só se sabe no ecrã dele: reação, rajadas, duelos, recargas; ver DNA em src/game.html). Só influencia o clone do próprio.
+// Duas fontes: o estado que o jogador já manda 10x/s (postura, corrida, escudo, sítios) e um resumo de 28 números que o jogo manda a cada 10 s
+// (o que só se sabe no ecrã dele: reação, rajadas, duelos, recargas, saltos, trocas de arma, faca, movimento da mira e desvios; ver DNA em src/game.html). Só influencia o clone do próprio.
 // Por sala e por jogador só há contadores em memória (c.mv); a média vai para data/profiles.json no fim da ronda (PF.playstyle).
 'use strict';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000;
@@ -8,7 +8,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => Math.round(v
 // ---------------- medir (um jogador a pé, em jogo) ----------------
 const STEP = 200, GAP = 1000, IDLE = 3, SPRINT = 0.9, LATERAL = 0.25, MIN_S = 20; // ms entre amostras · ms sem notícias · s parado · m/s a correr (a andar são 0,72) · m/s de lado · s mínimos para a ronda contar
 const HOT_N = 8, HOT_W = 32, HOT_KILL = 4; // zonas favoritas por mapa · célula de 1 m = z * 32 + x · um abate vale 4 s no sítio
-const fresh = () => ({ at: 0, x: 0, z: 0, yaw: 0, side: 0, idle: 0, t: 0, cr: 0, pr: 0, sp: 0, sd: 0, st: 0, hd: 0, hn: 0, hh: 0, hot: new Map(), d: null, dAt: 0 });
+const fresh = () => ({ at: 0, x: 0, z: 0, yaw: 0, side: 0, idle: 0, t: 0, cr: 0, pr: 0, sp: 0, sd: 0, st: 0, hd: 0, hn: 0, hh: 0, kr: 0, kn: 0, hot: new Map(), d: null, dAt: 0 });
 const heat = (S, x, z, w) => { if (x >= 0 && x < HOT_W && z >= 0 && z < 64) { const k = Math.floor(z) * HOT_W + Math.floor(x); S.hot.set(k, (S.hot.get(k) || 0) + w); } };
 function sample(c, m, now = Date.now()) { // c.cr: postura já validada (0 de pé, 1 agachado, 2 deitado)
   const S = c.mv || (c.mv = fresh()), x = +m.x, z = +m.z, yaw = +m.yaw, ms = now - S.at;
@@ -27,11 +27,16 @@ const pause = (c) => { if (c.mv) c.mv.at = 0; }; // morto, a voar ou fora do jog
 function hit(c, t, head) { // tiro aceite noutro jogador ou bot
   if (c.mv && Number.isFinite(c.px) && Number.isFinite(t.px)) { const d = Math.hypot(c.px - t.px, c.pz - t.pz); if (d < 20) { c.mv.hd += d; c.mv.hn++; if (head) c.mv.hh++; } }
 }
-function kill(c) { if (c.mv && !c.fly) heat(c.mv, c.px, c.pz, HOT_KILL); }
+function kill(c, t) { // abate de c em t: o sítio e a distância a que o fechou
+  if (!c.mv || c.fly) return; heat(c.mv, c.px, c.pz, HOT_KILL);
+  const d = t && !t.fly ? Math.hypot(c.px - t.px, c.pz - t.pz) : NaN; if (d < 20) { c.mv.kr += d; c.mv.kn++; }
+}
 // resumo do jogo: [ms até ao 1.º tiro, nº] [tiros, rajadas] [inversões, s de duelo] [baixou-se ao disparar, duelos] [avançou -1..1, nº] [escudo depois de dano, nº] [recargas tapado, nº]
-const DNA_MAX = [40000, 20, 400, 80, 80, 12, 20, 20, 20, 20, 20, 20, 20, 20];
+// [saltos em duelo, saltos] [trocas de arma, s vivo] [encontros colados com facada, nº] [rad/s a virar a mira para o alvo, nº, vezes que passou do alvo]
+// [s de duelo a andar de lado, parado, baixado] [desviou-se a tempo, vezes que lhe apontaram]
+const DNA_MAX = [40000, 20, 400, 80, 80, 12, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 12, 20, 20, 300, 20, 20, 12, 12, 12, 20, 20], DNA_OLD = 14; // DNA_OLD: separadores ainda com o jogo anterior
 function dna(c, a, now = Date.now()) {
-  if (!Array.isArray(a) || a.length !== DNA_MAX.length || !a.every(Number.isFinite)) return;
+  if (!Array.isArray(a) || (a.length !== DNA_MAX.length && a.length !== DNA_OLD) || !a.every(Number.isFinite)) return;
   const S = c.mv || (c.mv = fresh()); if (now - S.dAt < 5000) return; S.dAt = now;
   S.d = S.d || DNA_MAX.map(() => 0); a.forEach((v, i) => { S.d[i] += clamp(v, i === 8 ? -DNA_MAX[i] : 0, DNA_MAX[i]); });
 }
@@ -40,6 +45,8 @@ function finish(c, o) { // fim da ronda: métricas desta ronda (só as que foram
   const q = { crouchRatio: S.cr / S.t, proneRatio: S.pr / S.t, sprintRatio: S.sp / S.t, strafeRate: S.st / S.t };
   if (S.hn >= 3) q.avgKillDist = S.hd / S.hn;
   if (S.hn >= 5) q.headshotRate = S.hh / S.hn;
+  if (S.kn >= 2 && o.pvp) q.killRange = S.kr / S.kn;
+  if (o.pvp && c.fk + c.fa >= 3) q.finishRatio = c.fk / (c.fk + c.fa); // 1 fecha os abates, 0 fica nas assistências
   if (c.sf >= 10) q.accuracy = c.sh / c.sf;
   if (o.pvp && c.fk + c.fd > 0) q.kd = c.fk / Math.max(1, c.fd); // no RAID abatem-se dezenas de bots: não serve de K/D
   const d = S.d, part = (i, min) => (d && d[i + 1] >= min ? clamp(d[i] / d[i + 1], i === 8 ? -1 : 0, 1) : undefined), put = (k, v) => { if (v !== undefined) q[k] = v; };
@@ -49,6 +56,13 @@ function finish(c, o) { // fim da ronda: métricas desta ronda (só as que foram
     if (d[5] >= 5) q.strafeRate = clamp(d[4] / d[5], 0, 4); // em duelo: melhor do que a da ronda toda
     put('dropShotRate', part(6, 3)); const pk = part(8, 3); if (pk !== undefined) q.peekAggression = 0.5 + pk / 2; // 0 segura o ângulo, 1 avança
     put('reloadCoverPct', part(12, 2));
+    if (d[17] && d[5] >= 5) q.duelJump = clamp(d[14] / d[5], 0, 2); // saltos por segundo em duelo
+    if (d[17] && d[5] >= 5) { q.duelLateral = clamp(d[23] / d[5], 0, 1); q.duelStill = clamp(d[24] / d[5], 0, 1); q.duelLow = clamp(d[25] / d[5], 0, 1); }
+    put('dodgeRate', part(26, 3)); // desvia-se quando lhe apontam, antes de levar
+    if (d[17] - d[5] >= 15) q.moveJump = clamp((d[15] - d[14]) / (d[17] - d[5]), 0, 2); // e fora dele
+    if (d[17] >= 20) q.swapRate = clamp(60 * d[16] / d[17], 0, 30); // trocas de arma por minuto
+    put('knifeRate', part(18, 2));
+    if (d[21] >= 3) { q.aimSpeed = clamp(d[20] / d[21], 0.2, 15); q.overshoot = clamp(d[22] / d[21], 0, 1); }
   }
   if (o.raid) { q.shieldRatio = S.sd / S.t; put('shieldReactive', part(10, 3)); } // só no RAID há escudo
   const tot = [...S.hot.values()].reduce((a, b) => a + b, 0);
@@ -70,17 +84,20 @@ function merge(old, f) { // old = p.playstyle (ou nada); n = rondas de cada méd
 
 // ---------------- classificar ----------------
 function archetype(s) { // o traço que mais passa do normal; nenhum = Equilibrado
-  const T = [['Sniper Deitado', (s.proneRatio || 0) / 0.15], ['Escudeiro', (s.shieldRatio || 0) / 0.25], ['Tático Agachado', (s.crouchRatio || 0) / 0.25], ['Rushador', (s.sprintRatio || 0) / 0.3 * (0.6 + 0.8 * (s.peekAggression === undefined ? 0.5 : s.peekAggression))], ['ADAD Duelista', (s.strafeRate || 0) / 0.9]];
+  const T = [['Sniper Deitado', (s.proneRatio || 0) / 0.15], ['Escudeiro', (s.shieldRatio || 0) / 0.25], ['Tático Agachado', (s.crouchRatio || 0) / 0.25], ['Rushador', (s.sprintRatio || 0) / 0.3 * (0.6 + 0.8 * (s.peekAggression === undefined ? 0.5 : s.peekAggression))], ['ADAD Duelista', (s.strafeRate || 0) / 0.9], ['Saltitão', (s.duelJump || 0) / 0.4], ['Faquista', (s.knifeRate || 0) / 0.5]];
   const b = T.reduce((a, x) => (x[1] > a[1] ? x : a)); return b[1] >= 1 ? b[0] : 'Equilibrado';
 }
 function params(s, kd) { // métricas -> como o bot joga. Velocidades nunca acima das de um jogador; o dano e a física são os do jogo
   const sk = 0.45 + 0.28 * Math.log2(Math.max(0.15, kd)), ac = s.accuracy === undefined ? sk : (s.accuracy - 0.08) / 0.35, v = (x, d) => (x === undefined ? d : x);
+  const low = s.duelLow === undefined ? -1 : 1.2 * s.duelLow, pz = low < 0 ? 0 : (s.proneRatio || 0) / Math.max(0.01, (s.proneRatio || 0) + (s.crouchRatio || 0)); // baixar-se a combater manda sobre a média da ronda toda
   const k = clamp(0.6 * sk + 0.4 * clamp(ac, 0, 1), 0, 1); // k: 0 = fraco, 0,45 = médio, 1 = ás
-  return { speed: r3(clamp(0.56 + 0.14 * k, 0.5, 0.72)), strafeCadence: r2(clamp(0.6 + 1.5 * v(s.strafeRate, 0.3), 0.5, 2.6)), crouchChance: r2(clamp(1.3 * v(s.crouchRatio, 0.08), 0, 0.8)), proneChance: r2(clamp(1.2 * v(s.proneRatio, 0), 0, 0.6)),
+  return { speed: r3(clamp(0.56 + 0.14 * k, 0.5, 0.72)), strafeCadence: r2(clamp(0.6 + 1.5 * v(s.strafeRate, 0.3), 0.5, 2.6)), crouchChance: r2(clamp(low < 0 ? 1.3 * v(s.crouchRatio, 0.08) : low * (1 - pz), 0, 0.8)), proneChance: r2(clamp(low < 0 ? 1.2 * v(s.proneRatio, 0) : low * pz, 0, 0.6)),
     aimSpread: r3(k < 0.45 ? 0.075 - 0.03 * k / 0.45 : 0.045 - 0.017 * (k - 0.45) / 0.55), reactionMs: Math.round(clamp(v(s.reactionMs, k < 0.45 ? 850 - 350 * k / 0.45 : 500 - 260 * (k - 0.45) / 0.55), 200, 1500)),
     burst: r2(clamp(v(s.burstLen, 3 + 2 * k), 1, 10)), firePause: r2(1.5 - 0.95 * k), headshot: r2(clamp(v(s.headshotRate, 0.1), 0.02, 0.3)),
-    preferredRange: r2(clamp(v(s.avgKillDist, s.proneRatio >= 0.15 ? 2.2 : s.sprintRatio >= 0.3 ? 0.9 : 1.4), 0.6, 3)), sprintChance: r2(clamp(1.6 * v(s.sprintRatio, 0.15), 0, 0.9)),
+    preferredRange: r2(clamp(v(s.killRange, v(s.avgKillDist, s.proneRatio >= 0.15 ? 2.2 : s.sprintRatio >= 0.3 ? 0.9 : 1.4)), 0.6, 3)), sprintChance: r2(clamp(1.6 * v(s.sprintRatio, 0.15), 0, 0.9)),
     dropShot: r2(clamp(v(s.dropShotRate, 0.08), 0, 0.9)), peek: r2(clamp(v(s.peekAggression, 0.5), 0, 1)), reloadCover: r2(clamp(v(s.reloadCoverPct, 0.2 + 0.5 * k), 0, 1)),
+    jump: r2(clamp(v(s.duelJump, 0.05), 0, 0.8)), jumpMove: r2(clamp(v(s.moveJump, 0.03), 0, 0.4)), swap: r2(clamp(v(s.swapRate, 1), 0, 8)), knife: r2(clamp(v(s.knifeRate, 0.1), 0, 0.9)),
+    finish: r2(clamp(v(s.finishRatio, 0.5), 0, 1)), aimTurn: r2(clamp(v(s.aimSpeed, 3.6) / 3.6, 0.5, 1.3)), overshoot: r2(clamp(v(s.overshoot, 0.15), 0, 0.8)), still: r2(clamp(s.duelLateral === undefined ? 0.2 : s.duelStill / Math.max(0.05, s.duelStill + s.duelLateral), 0.02, 0.95)), dodge: r2(clamp(v(s.dodgeRate, 0.1 + 0.3 * k), 0, 0.9)), // 3,6 rad/s: a viragem média de um bot
     shieldUseChance: r2(clamp(v(s.shieldRatio, 0), 0, 0.9)), shieldReactive: r2(clamp(v(s.shieldReactive, 0), 0, 1)) };
 }
 const blend = (a, b, w) => { const o = {}; for (const k of Object.keys(a)) o[k] = r3(a[k] + (b[k] - a[k]) * w); o.reactionMs = Math.round(o.reactionMs); return o; };
