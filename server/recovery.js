@@ -24,7 +24,7 @@ module.exports = { keyOf, sha, same, newCode, hashCode, tempOk, tempDrop };
 
 if (require.main === module) {
   const name = process.argv.slice(2).join(' '), key = keyOf(name), die = (m) => { console.error('✗ ' + m); process.exit(1); };
-  if (!key) die('uso: dispensa recuperar <nome da conta>');
+  if (!key) die('uso: AFA_Dispensa_Royale recuperar <nome da conta>');
   let p; try { p = JSON.parse(fs.readFileSync(path.join(DIR, 'profiles.json'), 'utf8')).profiles; } catch (e) { die('Não consigo ler as contas: ' + e.message); }
   if (!Object.prototype.hasOwnProperty.call(p, key)) die(`Não há nenhuma conta "${name}".`);
   const code = newCode(), f = fileOf(key);

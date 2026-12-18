@@ -21,7 +21,7 @@ for (const dir of ['server', 'client', 'src', 'tools']) {
 
 // 2. build em dia
 console.log('2. client/index.html gerado a partir de src/');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dispensa-check-')), built = path.join(tmp, 'index.html');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'AFA_Dispensa_Royale-check-')), built = path.join(tmp, 'index.html');
 const b = spawnSync(process.execPath, [path.join(ROOT, 'src', 'build.js'), built], { encoding: 'utf8' });
 const html = b.status === 0 ? fs.readFileSync(built, 'utf8') : '';
 if (b.status !== 0) bad('o build falhou\n' + b.stderr.trim());

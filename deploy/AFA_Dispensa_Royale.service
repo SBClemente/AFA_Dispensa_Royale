@@ -1,0 +1,18 @@
+# Serviço de utilizador (não precisa de sudo):
+#   mkdir -p ~/.config/systemd/user && cp deploy/AFA_Dispensa_Royale.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now AFA_Dispensa_Royale
+#   (para arrancar sem sessão aberta: sudo loginctl enable-linger $USER)
+# Assume a pasta em ~/AFA_Dispensa_Royale e o Node em ~/.local/node (ou muda o ExecStart para /usr/bin/node).
+[Unit]
+Description=Dispensa Royale (servidor do jogo)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/AFA_Dispensa_Royale
+ExecStart=%h/.local/node/bin/node %h/AFA_Dispensa_Royale/server/server.js
+Environment=PORT=8080
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
