@@ -845,7 +845,7 @@ function onMsg(c, txt) {
       if (t && !m.k && !t.fly && !hitOk(t, m.y, m.kn ? 0.02 : 0.002)) break; // tiro/facada por cima de quem está agachado ou deitado
       if (t && t !== c && pvp(r) && !covOk(r, c, t, m.k ? m.o || 0 : null)) break; // o alvo está tapado por uma parede ou um móvel
       if (t && teams(r) && t.tm === c.tm) break; // payload e deathmatch: sem fogo amigo
-      if (t && t !== c && pvp(r) && !r.over && !r.wait && d > 0 && !m.k && !c.fly) BP.hit(c, t, m.head === 1 || m.head === true);
+      if (t && t !== c && pvp(r) && !r.over && !r.wait && d > 0 && !m.k && !m.kn && !m.sw && !c.fly) BP.hit(c, t, m.head === 1 || m.head === true);
       if (r.mode === 'comp' && !r.wait && (!r.cp || r.cp.ph !== 'live' || !c.cAlive)) break; // (no aquecimento luta-se à vontade) // competitivo: só se luta com a ronda a decorrer
       if (t && t.bot) { const h = r.clients.get(r.hostId), d2 = Math.min(+m.d || 0, m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40); if (h && pvp(r) && d2 > 0) send(h, { t: 'pvp', from: c.id, to: t.id, d: d2, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); break; } // tiro num bot: vai para quem o simula
       if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 40 (C96 na cabeça: 38)
@@ -860,7 +860,7 @@ function died(r, c, m) { // c (jogador ou bot do deathmatch) foi abatido por m.k
   if (r.mode === 'comp') compDied(r, c, k, m);
   if (ksMode(r) && !r.over && !r.wait) ksKill(r, c, k);
   if (pvp(r) && !r.over && !r.wait) { // deathmatch em aquecimento: não conta
-    c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; if (!k.bot) BP.kill(k); career(k, { totalKills: 1 }); }
+    c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; if (!k.bot) BP.kill(k, c); career(k, { totalKills: 1 }); }
     if (r.mode === 'tdm' && k && k !== c && k.tm !== c.tm && (k.tm === 0 || k.tm === 1)) { r.ts[k.tm]++; toRoom(r, { t: 'ts', ts: r.ts }); } // ponto para a equipa
     if (r.mode === 'gun' && k && k !== c) gunKill(r, k, c, m.kn === 1);
     if (Array.isArray(m.as)) for (const id of new Set(m.as.slice(0, 8))) { const a = who(r, id); if (a && a !== c && a !== k) { a.fa++; career(a, { totalAssists: 1 }); } }
@@ -881,7 +881,7 @@ function botMsg(c, r, m) { // o anfitrião da sala fala pelos bots do deathmatch
     case 'ev': if (m.e === 'died') { died(r, b, m); toRoom(r, m, c); } break;
     case 'pvp': { // tiro do bot num jogador (nos outros bots o anfitrião aplica-o sozinho)
       const t = r.clients.get(m.to | 0), d = +m.d;
-      if (t && pvp(r) && !r.over && !(teams(r) && t.tm === b.tm) && d > 0 && d <= (m.head ? 100 : 40) && (t.fly || hitOk(t, m.y)) && covOk(r, b, t)) send(t, { t: 'pvp', from: b.id, d, head: m.head ? 1 : 0 });
+      if (t && pvp(r) && !r.over && !(teams(r) && t.tm === b.tm) && d > 0 && d <= (m.head || m.kn ? 100 : 40) && (t.fly || hitOk(t, m.y, m.kn ? 0.02 : 0.002)) && covOk(r, b, t)) send(t, { t: 'pvp', from: b.id, d, head: m.head ? 1 : 0, kn: m.kn ? 1 : 0 });
       break;
     }
     case 'took': { const a = who(r, m.by), d = +m.d; if (pvp(r) && !r.over && !r.wait && a && a !== b && d > 0 && d <= 100) { a.fdmg += d; career(a, { totalDamage: d }); } break; }
