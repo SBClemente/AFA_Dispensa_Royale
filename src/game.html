@@ -3643,7 +3643,7 @@ function edgeLook(dt) {
 }
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === canvas;
-  if (!locked && state === 'play' && !IS_TOUCH_ACTIVE) pause();
+  if (!locked && state === 'play' && !IS_TOUCH_ACTIVE) { if (CON.open) conClose(); else pause(); } // Esc com o terminal aberto só fecha o terminal
 });
 
 // Touch: joystick, mira e botões vivem em client/mobile.js
@@ -4411,7 +4411,7 @@ const ACT = [];
 function activePlayers() {
   ACT.length = 0;
   if (state === 'play' && P.hp > 0) ACT.push(P);
-  if (NET.on) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0) ACT.push(p);
+  if (NET.on && !isTrain()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0) ACT.push(p); // treino: os mobs só te atacam a ti
   return ACT;
 }
 function nearestPlayer(pos) {
@@ -4758,7 +4758,7 @@ function botRise(b) { // um VAZIO levanta-se onde caiu, com metade da vida
 }
 function damageBotAuth(b, dmg, by) {
   if (!b.alive) return;
-  b.hp -= dmg; b.flash = 0.08; b.alert = 6; b.calm = 0;
+  b.hp -= dmg; b.flash = 0.08; b.alert = 6; b.calm = 0; if (isTrain() && OWN_HITS.includes(by || 'TU')) dmgNum(b.pos, b.hh, dmg * 10); // na escala das armas (100 = um jogador)
   if (b.hp <= 0 && b.kind === 'boss' && BOSS[b.bk].rise && !b.rose && (b.stg || 1) >= 3) { // ERRANTE ESCRAVO: levanta-se uma vez
     b.rose = true; b.hp = b.maxHp * 0.3; fxAll(b.pos, 0xd8a040, 30, 1.6); bfeed(b, '💀 o ERRANTE ESCRAVO levantou-se outra vez!'); SFX.hitBot(); return;
   }
@@ -6127,7 +6127,7 @@ CHIP.spec = SPEC_Q;
 let CH_PROBES = SPEC_Q.probes;
 const DM_HP = 1.8;                     // deathmatch: as aeronaves do quarto aguentam 1,8× mais
 const DMA = { ct: 1 };                 // deathmatch: tipo da aeronave em jogo no quarto (o servidor sorteia e muda de tempos a tempos)
-const dmLike = () => NET.on && (NET.mode === 'ffa' || NET.mode === 'tdm'); // free for all e deathmatch: aeronave sorteada pelo servidor
+const dmLike = () => NET.on && (NET.mode === 'ffa' || NET.mode === 'tdm' || isTrain()); // free for all e deathmatch: aeronave sorteada pelo servidor
 function dmSpec() { return dmLike() ? acV(FLEET[DMA.ct]) : SPEC_Q; }
 function chipUse(S, liv) { // troca o avião que usas (tipo e escala do mapa); liv: pintura (por omissão, sorteada)
   CHIP.liv = liv != null ? liv : livRoll(S);
@@ -7198,7 +7198,8 @@ function dmgDirTick(dt) {
   }
 }
 function hurt(dmg, shake, src) {
-  if (state !== 'play' || P.inv > 0) return; // proteção de spawn
+  if (state !== 'play' || P.inv > 0 || TRAIN.god) return; // proteção de spawn (e /god na arena de treino)
+  if (isTrain() && src && src.pid === undefined) dmg = compArmor(dmg, false); // colete também contra os mobs
   if (CHIP.state === 'flying') { chipDamage(dmg, src); return; }
   if (src) P.lastHit = src;
   if (!isFFA()) dmg *= BON.armor; // RAID: bónus PELE DURA
@@ -9296,7 +9297,7 @@ function armTick(dt) {
     else if (!P.awp && P.wpn === 'awp') { if (P.awpN > 0) { P.awp = true; P.overheat = false; P.heat = 0; P.fireCd = Math.max(P.fireCd, 0.4); setScope(0); } else P.wpn = armList()[0] || 'usp'; }
   }
   if (MENU.open && !menuCan()) menuClose();
-  if (IS_TOUCH_ACTIVE) { const n = compOn() && COMP.cn.he + COMP.cn.fl + COMP.cn.sm > 0; uiHide(nadeBtn, !n); if (n) uiTxt(nadeBtn, '💣 ' + NADE_TXT[COMP.nade]); }
+  if (IS_TOUCH_ACTIVE) { const n = (compOn() || isTrain()) && COMP.cn.he + COMP.cn.fl + COMP.cn.sm > 0; uiHide(nadeBtn, !n); if (n) uiTxt(nadeBtn, '💣 ' + NADE_TXT[COMP.nade]); }
   if (isGun() && RACE[GR.me] === 'knife' && !P.knife && !P.shield && state === 'play' && !P.inPlane) P.knife = true; // a faca volta depois de baixar o escudo
   if (P.pump > 0 && (P.pump -= dt) <= 0 && P.wpn === 'nova' && state === 'play') SFX.arm('pump', 1); // caçadeira: clac-clac da bomba
   if (P.rl > 0 && (P.rl -= dt) <= 0) { P.rl = 0; const W = WPN[P.rlW]; if (W && W.mag && P.rlW === P.wpn) { P.ammo[P.rlW] = W.mag; SFX.arm('rack', 1); } }
@@ -9722,7 +9723,7 @@ function roundWon(ok) {
 }
 function leaveRoomLocal() {
   CHAMP.ids = new Set(); CHAMP.wins.clear(); CHAMP.me = false;
-  NET.on = false; NET.spec = false; NET.room = null; NET.mode = 'coop'; RBP.ai = null; RBP.name = ''; botsLoad(); setMap('quarto'); P.played = false; P.out = false; ffaClock(); grHud(); micHUD();
+  trainEnd(); NET.on = false; NET.spec = false; NET.room = null; NET.mode = 'coop'; RBP.ai = null; RBP.name = ''; botsLoad(); setMap('quarto'); P.played = false; P.out = false; ffaClock(); grHud(); micHUD();
   for (const p of NET.peers.values()) dropPeer(p);
   NET.peers.clear(); menuClose();
   if (state !== 'menu') {
@@ -9734,11 +9735,12 @@ function leaveRoomLocal() {
 }
 // ---- FREE FOR ALL (ffa) e DEATHMATCH por equipas (tdm): só jogadores, 5:00, renascer em 2 s, quadro final ----
 const FFA = { over: false, endAt: 0, join: false, sf0: 0, sh0: 0, deaths: 0, dmgBy: new Map() };
-const PVP_MODES = ['ffa', 'tdm', 'air', 'gun', 'pay', 'comp'];
+const PVP_MODES = ['ffa', 'tdm', 'air', 'gun', 'pay', 'comp', 'training'];
+function isTrain() { return NET.on && NET.mode === 'training'; } // arena de treino: 1 jogador, bots e mobs pedidos no terminal
 function isFFA() { return NET.on && PVP_MODES.includes(NET.mode); } // free for all, deathmatch, dogfight, gun race e payload (jogadores contra jogadores)
-const botsOn = () => isTdm() || (NET.on && NET.mode === 'ffa'); // modos com bots <Nome>_Bot, simulados pelo anfitrião
+const botsOn = () => isTdm() || (NET.on && (NET.mode === 'ffa' || isTrain())); // modos com bots <Nome>_Bot, simulados pelo anfitrião
 function isTdm() { return NET.on && (NET.mode === 'tdm' || NET.mode === 'comp'); } // o competitivo usa as mesmas equipas, bases, aquecimento e placar
-function isTeam() { return NET.on && (NET.mode === 'pay' || NET.mode === 'tdm' || NET.mode === 'comp'); } // 2 equipas, sem fogo amigo
+function isTeam() { return NET.on && (NET.mode === 'pay' || NET.mode === 'tdm' || NET.mode === 'comp' || isTrain()); } // 2 equipas, sem fogo amigo
 // deathmatch (como no CS): 1v1 a 5v5; aquecimento até a sala encher, depois ganha a equipa com mais abates. Morrer perde as armas compradas.
 const TDM = { wait: false, n: 0, max: 0, ts: [0, 0], sig: '' };
 const tdmEl = $('tdmHud');
@@ -9773,7 +9775,7 @@ function slotsLoad() { // os 3 lugares guardados no navegador (fora do competiti
 }
 function compJoin(m) { // 'welcome': entra (ou sai) do competitivo
   COMP.out = false; COMP.ph = ''; COMP.n = 0; nadeClear(); ksReset();
-  if (NET.mode !== 'comp') { slotsLoad(); return; }
+  if (NET.mode !== 'comp') { slotsLoad(); if (isTrain()) { COMP.arm = 0; COMP.cn = { he: 0, fl: 0, sm: 0 }; } return; }
   compKit0(); COMP.money = m.money | 0;
   if (m.cp && typeof m.cp === 'object') { compState(m.cp); COMP.out = COMP.ph !== 'buy'; } // a meio de uma ronda: esperas pela seguinte
 }
@@ -9821,7 +9823,7 @@ function compBuy(it) { // pede ao servidor (o dinheiro é dele)
   netRaw({ t: 'cbuy', it });
 }
 function compArmor(d, head, pierce) { // colete: −35% no corpo; capacete: −35% na cabeça (facada nas costas e AWP passam)
-  if (!compOn() || pierce) return d;
+  if (!(compOn() || isTrain()) || pierce) return d;
   return (head ? COMP.arm >= 2 : COMP.arm >= 1) ? d * 0.65 : d;
 }
 function compDied() { // morreste a meio da ronda: ficas a ver os colegas
@@ -9845,13 +9847,13 @@ const nadeGeo = new T.SphereGeometry(NADE_RAD, 8, 6), smokeGeo = new T.SphereGeo
 const nadeMats = {}; for (const k in NADE_COL) nadeMats[k] = new T.MeshLambertMaterial({ color: NADE_COL[k] });
 const flashEl = $('flashFx');
 function nadeKey() { // 4: escolhe a granada seguinte das que tens
-  if (!compOn() || state !== 'play') return;
+  if (!(compOn() || isTrain()) || state !== 'play') return;
   const L = ['he', 'fl', 'sm'].filter((k) => COMP.cn[k] > 0); if (!L.length) { addFeed('💣 não tens granadas · compra-as no menu (B)'); return; }
   COMP.nade = L[(L.indexOf(COMP.nade) + 1) % L.length]; addFeed('💣 ' + NADE_TXT[COMP.nade] + ' pronta · G atira'); SFX.swap(); tdmHud();
 }
 function nadeThrow() { // G: atira para onde olhas (um pouco para cima)
-  if (!compOn() || state !== 'play' || P.inPlane || P.chute) return;
-  if (COMP.ph !== 'live') { if (COMP.ph === 'buy') addFeed('💣 só depois da compra'); return; }
+  if (!(compOn() || isTrain()) || state !== 'play' || P.inPlane || P.chute) return;
+  if (!isTrain() && COMP.ph !== 'live') { if (COMP.ph === 'buy') addFeed('💣 só depois da compra'); return; }
   let k = COMP.nade; if (!(COMP.cn[k] > 0)) k = ['he', 'fl', 'sm'].find((x) => COMP.cn[x] > 0);
   if (!k) { addFeed('💣 não tens granadas · compra-as no menu (B)'); return; }
   if (elapsed - NADE.last < 0.7) return; NADE.last = elapsed;
@@ -9907,6 +9909,7 @@ function nadeBoom(n) {
     blast(p, 0.2, { dust: 0x8a8070 });
     const d = Math.hypot(p.x - P.pos.x, p.y - (P.pos.y + P.h * 0.5), p.z - P.pos.z), foe = n.by === NET.id || !mate(NET.peers.get(n.by));
     if (d < 1.4) P.shake = Math.max(P.shake, 0.4 * (1 - d / 1.4));
+    if (isTrain()) trainBlast(p, NADE_HE.r, NADE_HE.dmg);
     if (alive && foe && d < NADE_HE.r && P.inv <= 0) {
       if (!blastHits(p, P.pos.x, P.pos.y, P.pos.z, P.h, P.r, 0.02)) { coverFX(p); return; }
       let dmg = NADE_HE.dmg * (1 - d / NADE_HE.r) ** 1.3; if (n.by === NET.id) dmg *= 0.5; // a tua: metade
@@ -10377,6 +10380,7 @@ function dmbReset() { let i = 0; for (const p of NET.peers.values()) if (p.bot) 
 function dmbName(id) { if (id === NET.id) return NET.name; const q = NET.peers.get(id); return q ? q.name : 'fogo inimigo'; }
 function dmbDamage(p, d, from) { // anfitrião: dano num bot (de um jogador, de outro bot ou teu)
   const a = dmbAi(p); if (a.dead || a.inv > 0 || !(d > 0) || FFA.over) return;
+  if (isTrain() && from === NET.id) dmgNum(a.pos, a.h, d);
   a.hp -= d; a.hitT = elapsed; a.dmgBy.set(from, elapsed); a.lookT = 0;
   netRaw({ t: 'took', bot: p.id, by: from, d: Math.round(Math.min(d, Math.max(0, a.hp + d)) * 10) / 10 });
   const q = from === NET.id ? P : NET.peers.get(from), qp = q && (q.ai ? q.ai.pos : q.pos);
@@ -10687,6 +10691,7 @@ function ffaStart(left) {
 }
 function ffaClock() {
   ffaEl.hidden = !isFFA(); tdmHud(); if (!isFFA()) return;
+  if (isTrain()) { ffaEl.textContent = TRAIN.god ? 'TREINO · GOD' : 'TREINO'; ffaEl.style.color = '#9fd2ff'; ffaEl.hidden = bots[BOSS_I].alive || bots[BOSS2_I].alive; /* o nome do boss fica no mesmo sítio */ return; }
   if (isTdm() && TDM.wait) { ffaEl.textContent = TDM.n + '/' + TDM.max; ffaEl.style.color = '#ffd23a'; return; } // aquecimento
   if (compOn() && !FFA.over) { // competitivo: relógio da fase da ronda
     const s = Math.max(0, Math.ceil((COMP.until - performance.now()) / 1000));
@@ -10913,7 +10918,7 @@ function netOn(m) {
     case 'rooms': NET.rooms = Array.isArray(m.list) ? m.list.filter((r) => r && typeof r === 'object').slice(0, 50) : []; renderLobby(); break;
     case 'welcome': { // entraste numa sala
       NET.on = true; NET.hostId = m.host | 0; NET.room = { id: m.room | 0, name: cleanTxt(m.roomName, 16) };
-      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = PVP_MODES.includes(m.mode) ? m.mode : 'coop'; VAGA_N = VAGA_NS.includes(m.vn) ? m.vn : 10; /* vagas desta sala (antes do resetGame, que recomeça o raid) */ if (PVP_MODES.includes(NET.mode) && VAGA.bannerT > 0 && vagaEl.textContent.startsWith('RAID')) { vagaEl.hidden = true; VAGA.bannerT = 0; } /* o aviso do RAID saiu antes de se saber o modo */ TDM.wait = !!m.wait; TDM.max = Math.min(10, m.max | 0); TDM.n = (Array.isArray(m.players) ? m.players.length : 0) + 1; TDM.ts = Array.isArray(m.ts) ? [m.ts[0] | 0, m.ts[1] | 0] : [0, 0]; NET.tm = m.tm === 1 ? 1 : 0; compJoin(m); payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(m.map === 'anf' ? 'anf' : NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
+      CHIP.by = m.chip | 0; if (FLEET[m.ct | 0] && m.ct != null) DMA.ct = m.ct | 0; NET.mode = PVP_MODES.includes(m.mode) ? m.mode : 'coop'; VAGA_N = VAGA_NS.includes(m.vn) ? m.vn : 10; /* vagas desta sala (antes do resetGame, que recomeça o raid) */ if (PVP_MODES.includes(NET.mode) && VAGA.bannerT > 0 && vagaEl.textContent.startsWith('RAID')) { vagaEl.hidden = true; VAGA.bannerT = 0; } /* o aviso do RAID saiu antes de se saber o modo */ TDM.wait = !!m.wait; TDM.max = Math.min(10, m.max | 0); TDM.n = (Array.isArray(m.players) ? m.players.length : 0) + 1; TDM.ts = Array.isArray(m.ts) ? [m.ts[0] | 0, m.ts[1] | 0] : [0, 0]; NET.tm = m.tm === 1 ? 1 : 0; compJoin(m); payReset(); if (m.pl && typeof m.pl === 'object') { plSet(m.pl); PAY.z = PAY.zt; } GR.lv.clear(); GR.me = 0; setMap(m.map === 'anf' ? 'anf' : NET.mode === 'air' ? 'sala' : m.map === 'wc' ? 'wc' : 'quarto'); trainJoin(m); if (P.awpN > 0 && isFFA() && !isGun() && !m.awp) { P.awpN = 0; if (P.awp) { dropAWP(); P.wpn = armList()[0] || 'usp'; } } /* o servidor já não sabe desta AWP */ FFA.over = !!m.over; FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); FFA.deaths = 0; NET.lastB = [];
       { const b = NET.mode === 'coop' && m.bp && typeof m.bp === 'object' ? m.bp : null; RBP.ai = b ? botAi(b.ai) : null; RBP.name = b ? cleanName(b.name) : ''; } // antes do resetGame, que veste e arma os bots
       for (const p of NET.peers.values()) dropPeer(p);
       NET.peers.clear();
@@ -10979,6 +10984,9 @@ function netOn(m) {
     case 'feats': renderFeats(m); break;
     case 'hall': drawHall(m); break;
     case 'prof': renderProf(m); break;
+    case 'cmdDo': if (isTrain()) trainDo(m); break;
+    case 'cmdR': conLog(cleanTxt(m.msg, 160), m.bad ? '#ff8a7a' : '#cfe3f2'); break;
+    case 'chat': chatIn(m); break;
     case 'roomBx': { // bónus de sala: no quadro final (e num aviso no RAID, que não tem quadro)
       const x = Math.max(1, Math.min(1.5, +m.x || 1)), t = 'Bónus de sala: ' + String(x).replace('.', ',') + 'x (' + (m.n | 0) + ' jogadores)' + (m.xp > 0 ? ' · +' + (m.xp | 0) + ' XP' : '');
       $('bxTxt').textContent = t; $('bxTxt').hidden = x <= 1; if (x > 1 && !isFFA()) toast(t); break;
@@ -11064,7 +11072,7 @@ function verTry() {
   location.reload();
 }
 let lobbySig = '';
-const MODE_TXT = { coop: 'RAID', ffa: 'FREE FOR ALL', tdm: 'DEATHMATCH', air: 'DOGFIGHT', gun: 'GUN RACE', pay: 'PAYLOAD', comp: 'COMPETITIVO' };
+const MODE_TXT = { coop: 'RAID', ffa: 'FREE FOR ALL', tdm: 'DEATHMATCH', air: 'DOGFIGHT', gun: 'GUN RACE', pay: 'PAYLOAD', comp: 'COMPETITIVO', training: 'ARENA DE TREINO' };
 const ST_TXT = ['NO MENU', 'A JOGAR', 'ABATIDO', 'A VER'];
 const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const DEV = { m: ['📱', 'telemóvel'], p: ['💻', 'PC'], x: ['📱💻', 'telemóvel e PC'] }, cleanDev = (v) => (typeof v === 'string' && Object.hasOwn(DEV, v) ? v : '');
@@ -11093,7 +11101,7 @@ function renderLobby() {
   if (NET.on !== MTAB.room) { MTAB.room = NET.on; if (NET.on) menuTab('Play'); } // entraste numa sala: mostra-a
   if (NET.on) { // dentro da sala: quem está, em que estado, quem é anfitrião / piloto / campeão
     const m = NET.mode || 'coop';
-    const mc = m === 'ffa' ? '#c0281e' : m === 'tdm' ? '#a0306e' : m === 'air' ? '#2a74b8' : m === 'gun' ? '#c8741a' : m === 'pay' ? '#8a4ad0' : m === 'comp' ? '#1f8a8a' : '#3f8a3a';
+    const mc = m === 'ffa' ? '#c0281e' : m === 'tdm' ? '#a0306e' : m === 'air' ? '#2a74b8' : m === 'gun' ? '#c8741a' : m === 'pay' ? '#8a4ad0' : m === 'comp' ? '#1f8a8a' : m === 'training' ? '#5f7f95' : '#3f8a3a';
     $('lbRoom').style.setProperty('--m', mc); $('roomBadge').style.setProperty('--m', mc); $('roomBadge').textContent = MODE_TXT[m] || m;
     $('roomName').textContent = NET.room ? NET.room.name : ''; roomClock();
     const R = $('roomPlayers'); R.textContent = '';
@@ -11111,8 +11119,9 @@ function renderLobby() {
   if (!home) return;
   playDraw();
   const L = $('lobbyList'); L.textContent = '';
-  if (!NET.rooms.length) { L.appendChild(el('div', 'empty', 'Ainda não há salas. Carrega em ENTRAR para abrir a primeira.')); return; }
-  for (const r of [...NET.rooms].sort((a, b) => (b.mode === PLAY.mode) - (a.mode === PLAY.mode))) { // primeiro as do modo escolhido
+  const open = NET.rooms.filter((r) => r.mode !== 'training'); // as de treino são de uma pessoa só
+  if (!open.length) { L.appendChild(el('div', 'empty', 'Ainda não há salas. Carrega em ENTRAR para abrir a primeira.')); return; }
+  for (const r of open.sort((a, b) => (b.mode === PLAY.mode) - (a.mode === PLAY.mode))) { // primeiro as do modo escolhido
     const n = r.n | 0, max = r.max | 0, m = MODE_TXT[r.mode] ? r.mode : 'coop', full = n >= max;
     const d = el('div', 'rm ' + m), t = el('div', 't'), b = el('b'), dots = el('div', 'dots');
     b.append(el('i', 'badge', MODE_TXT[m]), document.createTextNode(cleanTxt(r.name, 16)));
@@ -11138,7 +11147,7 @@ function roomClock() { // relógio do deathmatch / dogfight no cabeçalho da sal
   const info = $('roomInfo'); if (!NET.on) return;
   const nb = [...NET.peers.values()].filter((p) => p.bot).length, n = NET.peers.size + 1 - nb;
   const who = n + (n === 1 ? ' jogador' : ' jogadores') + (nb ? ' + ' + nb + (nb === 1 ? ' bot' : ' bots') : '') + (NET.id === NET.hostId ? ' · és o anfitrião' + (nb ? ' (os bots correm no teu jogo)' : '') : '');
-  info.textContent = isTdm() && TDM.wait ? 'à espera de jogadores: ' + TDM.n + '/' + TDM.max + ' · começa quando a sala encher · ' + who : isFFA() ? (FFA.over ? 'acabou · JOGAR = nova ronda · ' : 'faltam ' + mmss(Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000))) + ' · ') + who : who;
+  info.textContent = isTdm() && TDM.wait ? 'à espera de jogadores: ' + TDM.n + '/' + TDM.max + ' · começa quando a sala encher · ' + who : isTrain() ? 'não conta para nada: sem XP, pontos nem recordes · sem limite de tempo' : isFFA() ? (FFA.over ? 'acabou · JOGAR = nova ronda · ' : 'faltam ' + mmss(Math.max(0, Math.ceil((FFA.endAt - performance.now()) / 1000))) + ' · ') + who : who;
 }
 setInterval(() => { if (!$('ovStart').hidden && NET.on) roomClock(); }, 1000);
 function updatePlayersHUD() { // só colegas: a vida dos adversários aparece na barra ao apontar (foeTick)
@@ -11602,7 +11611,7 @@ function authNeeded(m) { // o servidor não reconheceu a sessão, ou saíste da 
   acctMsg(cleanTxt(m.msg, 120), true); renderLobby(); ggRender(); if (!IS_TOUCH) $($('nameIn').value ? 'pinIn' : 'nameIn').focus();
 }
 // ---------------- jogadores registados, convites e avisos ----------------
-const USERS = { list: [], at: 0, sig: '' }, USER_ST = ['Offline', 'No Menu', 'Em Raid', 'Em Free for all', 'Em Dogfight', 'Em Gun Race', 'Em Payload', 'Em Deathmatch'];
+const USERS = { list: [], at: 0, sig: '' }, USER_ST = ['Offline', 'No Menu', 'Em Raid', 'Em Free for all', 'Em Dogfight', 'Em Gun Race', 'Em Payload', 'Em Deathmatch', 'Em Competitivo', 'Em Treino'];
 function ago(s) { return s < 60 ? 'há instantes' : s < 3600 ? 'há ' + Math.floor(s / 60) + ' min' : s < 86400 ? 'há ' + Math.floor(s / 3600) + ' h' : 'há ' + Math.floor(s / 86400) + ' d'; }
 function renderUsers() {
   if (!ACC.me || $('ovStart').hidden) return;
@@ -11926,7 +11935,7 @@ function drawCases() { // catálogo das caixas que já existem; abrir (roleta) e
   }
 }
 // mapas: [id, nome, descrição, modos que o aceitam] (iguais a MAP_OK em server/server.js). Modo novo = um cartão e umas opções em src/partA.html; mapa novo = mais uma linha aqui
-const PMAPS = [['quarto', 'Quarto', 'Camas, secretária e roupeiro', ['coop', 'tdm', 'ffa', 'comp', 'gun']], ['wc', 'Casas de banho', 'Balneário, corredor e sanitas', ['tdm', 'ffa', 'comp', 'gun', 'pay']],
+const PMAPS = [['quarto', 'Quarto', 'Camas, secretária e roupeiro', ['coop', 'tdm', 'ffa', 'comp', 'gun', 'training']], ['wc', 'Casas de banho', 'Balneário, corredor e sanitas', ['tdm', 'ffa', 'comp', 'gun', 'pay', 'training']],
   ['sala', 'Sala 1', 'Sala de aula, para voar', ['air']], ['anf', 'Anfiteatro', 'Para voar', ['air']]];
 const PLAY = { mode: 'tdm', map: {} };
 try { const v = JSON.parse(localStorage.getItem('dr_play') || '{}'); if (v && Object.hasOwn(MODE_TXT, v.mode)) PLAY.mode = v.mode; if (v && v.map && typeof v.map === 'object') PLAY.map = v.map; } catch (e) { /* sem armazenamento */ }
@@ -12169,6 +12178,139 @@ canvas.addEventListener('pointerdown', () => {
 
 // ================= ESPECTADOR: segue os outros jogadores em 3ª pessoa =================
 const specEl = $('specTxt'), SPEC = { i: 0, cam: new T.Vector3(2.3, 1.2, 5.2), look: new T.Vector3(2.3, 0.3, 3), mode: 0, yaw: 0, pitch: -0.3, keys: new Set(), drag: null };
+// ================= TERMINAL (Arena de Treino) E CHAT (outros modos online) =================
+// Uma só barra: Enter, / ou ` abre-a (💬 no telemóvel). Na arena manda comandos ('cmd'); fora dela manda conversa ('chat').
+// O servidor valida tudo (server/training.js): aqui só se completa o texto e se faz o que ele devolve em 'cmdDo'.
+const CON = { open: false, at: -9, base: null, opts: [], i: -1, hist: [], hi: 0 }, TRAIN = { god: false, lists: null };
+const conEl = $('con'), conIn = $('conIn'), conChips = $('conChips'), conLogEl = $('conLog');
+const conCan = () => NET.on && !NET.spec && ['play', 'dead', 'spec', 'board', 'win', 'lose'].includes(state) && !P.afk && !MENU.open && !BONP.open && !AIR.open && !WHL.open && ovQuit.hidden;
+function conLog(txt, css, who, whoCss) { // sempre textContent: nada do que chega da rede vira HTML
+  const d = el('div'); if (who) { const b = el('b', '', who); b.style.color = whoCss || ''; d.append(b); } const s = el('span', '', txt); if (css) s.style.color = css; d.append(s);
+  conLogEl.append(d); while (conLogEl.children.length > 7) conLogEl.firstChild.remove(); setTimeout(() => d.classList.add('old'), 9000); setTimeout(() => d.remove(), 10000);
+}
+function chatIn(m) {
+  const tm = m.tm === 0 || m.tm === 1 ? m.tm : -1, p = NET.peers.get(m.from | 0);
+  conLog(cleanTxt(m.x, 120), '', '[' + (tm < 0 ? 'TODOS' : TEAM_TXT[tm]) + '] ' + cleanName(m.name) + ': ', tm < 0 ? safeColor(p ? p.color : NET.color) : TEAM_CSS[tm]);
+}
+function conOpen(txt) {
+  if (CON.open || !conCan()) return;
+  const t = isTrain(); CON.open = true; CON.hi = CON.hist.length; conIn.value = txt || ''; conIn.placeholder = t ? (IS_TOUCH_ACTIVE ? 'comando' : '/help · Tab completa') : 'mensagem para a sala';
+  input.fire = input.jump = false; input.mx = input.mz = 0; for (const k in keys) keys[k] = false; tabBoard(false);
+  conEl.hidden = false; conLogEl.classList.add('up'); conEl.classList.toggle('cmd', t); conIn.focus(); conSuggest();
+}
+function conClose() { if (!CON.open) return; CON.open = false; conEl.hidden = true; conLogEl.classList.remove('up'); conIn.blur(); canvas.focus(); }
+function conSend() {
+  const v = conIn.value.trim(); conClose(); if (!v) return;
+  CON.hist.push(v); if (CON.hist.length > 20) CON.hist.shift();
+  if (isTrain() || v[0] === '/') { if (isTrain()) conLog('> ' + v, '#8aa0b4'); netRaw({ t: 'cmd', x: v }); } else netRaw({ t: 'chat', x: v });
+}
+const conNorm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function conWords(a) { // o que pode vir na última palavra de a: lista de [valor, descrição]
+  const L = TRAIN.lists || { mobs: [], give: [] }, n = a.length, c = conNorm(a[0]), w = (x) => x.map((v) => [v, '']);
+  if (n === 1) return [['/spawn', 'mobs e bots'], ['/give', 'armas e equipamento'], ['/clear', 'limpar'], ['/god', 'sem dano'], ['/heal', 'vida'], ['/ammo', 'balas'], ['/help', 'ajuda']];
+  if (c === '/give' && n === 2) return w(L.give).concat(SKINS.LIST.map((s) => [s.id, s.name]));
+  if (c !== '/spawn') return [];
+  if (n === 2) return w(['mob', 'bot']);
+  const bot = conNorm(a[1]) === 'bot';
+  if (n === 3) return bot ? BOTS.list.map((b) => [b.real ? b.displayName : b.id, b.real ? '' : 'nível']) : w(L.mobs);
+  return n === 4 ? w(bot ? ['inimigo', 'aliado'] : ['1', '3', '5', '10', '15']) : [];
+}
+function conSuggest() { // o texto mudou: recomeça as sugestões
+  let v = conIn.value; CON.i = -1; CON.opts = [];
+  if (isTrain()) { if (v && v[0] !== '/') v = '/' + v; const a = v.split(/\s+/), q = conNorm(a[a.length - 1]), W = conWords(a); CON.base = a.slice(0, -1).join(' ') + (a.length > 1 ? ' ' : '');
+    CON.opts = W.filter((x) => conNorm(x[0]).startsWith(q)).concat(q ? W.filter((x) => !conNorm(x[0]).startsWith(q) && conNorm(x.join(' ')).includes(q)) : []).slice(0, 60); }
+  conDraw();
+}
+function conPick(i, done) { // põe a sugestão i no texto; done: passa logo à palavra seguinte
+  CON.i = i; conIn.value = CON.base + CON.opts[i][0] + (done ? ' ' : ''); if (done) conSuggest(); else conDraw();
+}
+function conDraw() {
+  conChips.textContent = '';
+  CON.opts.forEach(([v, d], i) => { const b = el('button', i === CON.i ? 'on' : '', v); b.type = 'button'; b.tabIndex = -1; if (d) b.append(el('small', '', d)); b.addEventListener('click', () => { conPick(i, true); conIn.focus(); }); conChips.append(b); });
+  const on = conChips.children[CON.i]; conChips.scrollLeft = on ? on.offsetLeft - conChips.clientWidth / 2 + on.offsetWidth / 2 : 0;
+}
+conChips.addEventListener('mousedown', (e) => e.preventDefault()); // o input não perde o foco
+conIn.addEventListener('input', conSuggest);
+conIn.addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.key === 'Enter') { e.preventDefault(); conSend(); } else if (e.key === 'Escape') { e.preventDefault(); conClose(); }
+  else if (e.key === 'Tab') { e.preventDefault(); const n = CON.opts.length; if (n === 1 && CON.i < 0) conPick(0, true); else if (n) conPick(e.shiftKey ? (CON.i <= 0 ? n : CON.i) - 1 : (CON.i + 1) % n); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); CON.hi = clamp(CON.hi + (e.key === 'ArrowUp' ? -1 : 1), 0, CON.hist.length); conIn.value = CON.hist[CON.hi] || ''; conSuggest(); }
+});
+conIn.addEventListener('keyup', (e) => e.stopPropagation());
+conIn.addEventListener('blur', () => setTimeout(() => { if (CON.open && document.activeElement !== conIn) conClose(); }, 150));
+$('conGo').addEventListener('click', conSend);
+$('btnMChat').addEventListener('click', () => { if (CON.open) conClose(); else conOpen(); });
+addEventListener('keydown', (e) => { // em fase de captura: no teclado PT a / é Shift+7, que não pode lançar o A-10
+  if (CON.open || e.repeat || e.ctrlKey || e.altKey || e.metaKey || kbTyping(e.target) || !(e.key === 'Enter' || e.key === '/' || e.code === 'Backquote') || !conCan()) return;
+  if (e.key === 'Enter' && e.target && e.target.tagName === 'BUTTON') return;
+  e.preventDefault(); e.stopImmediatePropagation(); conOpen(isTrain() ? '/' : '');
+}, true);
+// ---- Arena de Treino: o que o servidor manda fazer ----
+function trainJoin(m) {
+  TRAIN.god = false; TRAIN.lists = null; conClose(); conLogEl.textContent = ''; $('btnMChat').hidden = false; if (!isTrain()) return;
+  const t = m.tr || {}; TRAIN.lists = { mobs: Array.isArray(t.mobs) ? t.mobs.map(String) : [], give: Array.isArray(t.give) ? t.give.map(String) : [] }; botsLoad();
+  if (MAP === 'wc') { // os mobs nasciam só no quarto: aqui usam os pontos de spawn dos jogadores
+    const F = FFA_SPAWNS.filter((s) => s[1] < 0.05), near = (s) => [s[0], 0, s[2], Math.max(0.1, s[0] - 0.8), Math.max(0.1, s[2] - 0.8), Math.min(W - 0.1, s[0] + 0.8), Math.min(D - 0.1, s[2] + 0.8)];
+    raidSpots({ sp: SPAWNS.map((s, i) => near(F[i % F.length])), boss: F.map((s) => [s[0], s[2]]), area: [0.3, 0.3, W - 0.3, D - 0.3], ally: RAID_Q.ally });
+  }
+  conLog('ARENA DE TREINO: nada conta para XP, pontos ou recordes. ' + (IS_TOUCH_ACTIVE ? '💬 abre o terminal.' : 'Enter ou / abre o terminal, Tab completa.'), '#9fd2ff');
+}
+function trainEnd() { // sair da sala: volta tudo ao que a conta tem
+  conClose(); conLogEl.textContent = ''; $('btnMChat').hidden = true; if (!isTrain()) return;
+  TRAIN.god = false; COMP.arm = 0; if (ARS.inv) { ARS.eq = eqFromInv(ARS.inv); applyMySkins(); } wear(meBody, ACC.outfit); slotsLoad();
+}
+function trainMobs(f, n) {
+  const L = bots.slice(0, BOSS_I).filter((b) => !b.alive), far = SPAWNS.map((s) => [Math.hypot(P.pos.x - s[0], P.pos.y - s[1], P.pos.z - s[2]) + Math.random() * 0.6, s]).sort((a, b) => b[0] - a[0]);
+  VAGA.mod = 0; n = Math.min(n, L.length);
+  for (let i = 0; i < n; i++) { const b = L[i], s = far[i % far.length][1]; botFac(b, f, 1); b.s = b.chase && !FAC[f].ranged ? floorSpot(b, s) : s; b.inW = false; b.rose = false; b.riseT = 0; resetBot(b); trainFree(b); }
+  conLog(n ? '+ ' + n + ' ' + FAC[f].name : 'Não cabem mais mobs: usa /clear.', n ? '#8fe08a' : '#ff8a7a'); updateHUD();
+}
+function trainFree(b) { // nasceu encostado a um móvel (os grandes não cabem em todo o lado): chega-se para o lado até caber
+  const x0 = b.pos.x, z0 = b.pos.z;
+  for (let i = 1; i < 60 && botBlocked(b, b.pos.x, b.pos.z); i++) b.pos.set(clamp(x0 + Math.cos(i * 2.4) * i * 0.02, 0.15, W - 0.15), b.pos.y, clamp(z0 + Math.sin(i * 2.4) * i * 0.02, 0.15, D - 0.15));
+  b.tgt.copy(b.pos); b.npos.copy(b.pos); b.mesh.position.copy(b.pos);
+}
+function trainBoss(k) {
+  const i = !bots[BOSS_I].alive ? BOSS_I : !bots[BOSS2_I].alive ? BOSS2_I : -1; if (i < 0) { conLog('Só cabem 2 bosses: usa /clear.', '#ff8a7a'); return; }
+  VAGA.mod = 0; bossSet(k, 1, 0, i); bossPlace(bots[i]); trainFree(bots[i]); conLog('+ ' + BOSS[k].name, '#8fe08a'); updateHUD();
+}
+function trainSkin(id) { // experimentar uma skin: só neste ecrã, a conta fica como está
+  const s = SKINS.get(id); if (!s) return;
+  if (s.w === 'uniform') wear(meBody, s.uni); else { ARS.eq = { ...ARS.eq, [SK_SHORT[s.w] || s.w]: s.id }; applyMySkins(); if (s.w !== 'shield') trainGun(s.w === 'gun' ? 'usp' : s.w); }
+  conLog('A experimentar: ' + s.name, '#8fe08a');
+}
+function trainGun(w) {
+  if (P.inPlane || state !== 'play') return;
+  if (w === 'awp') { giveAWP(); return; } if (w === 'knife') { ARM.slots[2] = 'knife'; setSlot(true); return; }
+  ARM.slots[slotOf(w)] = w; P.ammo[w] = WPN[w].mag || 0; armEquip(w); armFeed();
+}
+function trainDo(m) {
+  const k = m.k | 0;
+  if (m.do === 'mob' && FAC[k]) trainMobs(k, Math.max(1, Math.min(BOSS_I, m.n | 0)));
+  else if (m.do === 'boss' && BOSS[k]) trainBoss(k);
+  else if (m.do === 'gun' && WPN[m.it]) trainGun(m.it);
+  else if (m.do === 'skin') trainSkin(String(m.s));
+  else if (m.do === 'gear') {
+    if (m.it === 'kev') COMP.arm = Math.max(1, COMP.arm); else if (m.it === 'kevh') COMP.arm = 2; else if (COMP_NADE[m.it]) { COMP.cn[m.it] = COMP_NADE[m.it]; COMP.nade = m.it; }
+    conLog('+ ' + compName(m.it), '#8fe08a');
+  } else if (m.do === 'plane') { if (CHIP.state === 'hidden' || CHIP.state === 'gone') CHIP.next = 0; chipType(m.ct | 0); conLog('✈ ' + FLEET[DMA.ct].name + ' pronto ' + CHIP_SPOT[3], '#8fe08a'); }
+  else if (m.do === 'clear') {
+    bots.forEach(retireBot); zonesClear(); nadeClear(); WAVE.on = false; shockRing.visible = shockWall.visible = false; screamEl.hidden = true; for (const s of shots) { s.m.visible = false; s.life = 0; }
+    for (const p of [...NET.peers.values()]) if (p.bot) { dropPeer(p); NET.peers.delete(p.id); } updateAllyHUD(); conLog('Arena limpa.', '#8fe08a');
+  } else if (m.do === 'god') { TRAIN.god = !TRAIN.god; ffaClock(); conLog(TRAIN.god ? 'God ligado: não levas dano.' : 'God desligado.', '#8fe08a'); }
+  else if (m.do === 'heal') { if (state === 'play') P.hp = maxHp(); conLog('Vida cheia.', '#8fe08a'); updateHUD(); }
+  else if (m.do === 'ammo') { for (const w of WLIST) if (WPN[w].mag) P.ammo[w] = WPN[w].mag; if (P.awpN > 0) P.awpN = AWP.mag; P.heat = 0; P.overheat = false; P.rl = 0; for (const g in COMP_NADE) if (COMP.cn[g] > 0) COMP.cn[g] = COMP_NADE[g]; conLog('Balas cheias.', '#8fe08a'); updateHUD(); }
+}
+function trainBlast(p, r, dmg) { // granada HE: nos modos online cada vítima conta o seu dano; aqui mobs e bots são todos deste PC
+  for (const b of bots) if (b.alive) { const d = Math.hypot(p.x - b.pos.x, p.y - (b.pos.y + b.hh * 0.5), p.z - b.pos.z); if (d < r) damageBot(b, dmg / 10 * (1 - d / r) ** 1.3, 'TU'); }
+  for (const q of NET.peers.values()) if (q.bot && q.ai && !q.ai.dead && !mate(q)) { const d = Math.hypot(p.x - q.ai.pos.x, p.y - (q.ai.pos.y + q.ai.h * 0.5), p.z - q.ai.pos.z); if (d < r && blastHits(p, q.ai.pos.x, q.ai.pos.y, q.ai.pos.z, q.ai.h, CFG.pr, 0.02)) dmbDamage(q, dmg * (1 - d / r) ** 1.3, NET.id); }
+}
+const _dn = new T.Vector3();
+function dmgNum(pos, h, d) { // dano causado, a subir de quem levou
+  _dn.set(pos.x, pos.y + h * 1.1, pos.z).project(camera); if (_dn.z > 1 || !(d > 0)) return;
+  const e = el('div', 'dn', d >= 10 ? Math.round(d) : Math.round(d * 10) / 10); e.style.left = (50 + _dn.x * 50 + (Math.random() - 0.5) * 3) + '%'; e.style.top = (50 - _dn.y * 50) + '%'; $('hud').append(e); setTimeout(() => e.remove(), 750);
+}
 const SPEC_MODES = ['3.ª PESSOA', '1.ª PESSOA', 'CÂMARA LIVRE']; // V muda; na câmara livre: WASD, Espaço/C sobe e desce, arrastar o rato roda
 addEventListener('keyup', (e) => SPEC.keys.delete(e.code));
 canvas.addEventListener('mousedown', (e) => { if (state === 'spec' && SPEC.mode === 2) SPEC.drag = [e.clientX, e.clientY]; });
@@ -12848,7 +12990,7 @@ const keysEl = $('keysHud'), btnExit = $('btnExit');
 function worldRunning() { return NET.on || state === 'play' || state === 'dead'; }
 function worldUpdate(dt) {
   elapsed += dt; SKTIME.value = elapsed % 1000;
-  if (isFFA()) dmbTick(dt); /* deathmatch: os bots (se houver) */ else if (isAuth()) { allySync(); updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt); devArena(dt); // arena do DEVORADOR (todos)
+  if (isTrain()) { updateBots(dt); zoneTick(dt); } if (isFFA()) dmbTick(dt); /* deathmatch: os bots (se houver) */ else if (isAuth()) { allySync(); updateBots(dt); updateAllies(dt); vagaTick(dt); } else netInterp(dt); devArena(dt); // arena do DEVORADOR (todos)
   vagaFx(dt); if (!isFFA()) { zoneTick(dt); bonusTick(dt); } raidFog();
   updateThrows(dt);
   updateShots(dt); updateProj(dt); airPickTick(dt);
