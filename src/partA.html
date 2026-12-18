@@ -51,6 +51,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #ffaTimer{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:24px;font-weight:bold;letter-spacing:2px;text-shadow:2px 2px 0 #000;color:#fff}
 #grHud{position:absolute;left:50%;top:38px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #grHud.knife{color:#ff6a4a;animation:blink .5s steps(2) infinite}
+#wheel{position:absolute;left:50%;top:50%;width:min(380px,80vmin);height:min(380px,80vmin);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(10,14,10,.55) 0 22%,rgba(10,14,10,.78) 23% 70%,transparent 71%);pointer-events:none;z-index:6}
+#wheel .ws{position:absolute;width:27%;height:19%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid rgba(125,255,125,.35);border-radius:10px;background:rgba(0,0,0,.45);color:#dfe;font-size:clamp(10px,1.9vmin,14px);text-align:center;line-height:1.1;transition:transform .06s}
+#wheel .ws small{opacity:.75;font-size:.8em}#wheel .ws canvas{width:92%;height:auto;max-height:70%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#wheel .ws.wc{left:50%;top:50%;border-radius:50%;width:22%;height:22%}
+#wheel .ws.on{border-color:#ffd23a;background:rgba(255,210,58,.25);color:#fff;transform:translate(-50%,-50%) scale(1.12)}#wheel .ws.cur b{color:#7dff7d}#wheel .ws.eq{border-color:rgba(125,255,125,.85)}#wheel .ws.off{opacity:.35}
+#whlCfg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:460px}#whlCfg label{display:flex;flex-direction:column;font-size:12px;opacity:.9}#whlCfg select{margin-top:2px}
 #buyMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow:auto;background:rgba(12,16,12,.9);border:2px solid #7dff7d;border-radius:8px;padding:10px 14px;pointer-events:auto;z-index:20;color:#fff}
 #buyMenu header{display:flex;justify-content:space-between;align-items:baseline;font-weight:bold;color:#7dff7d;margin-bottom:4px}#buyMenu header b{font-size:20px}
 #buyMenu h4{font-size:11px;letter-spacing:2px;color:#9aa;margin:8px 0 3px}
@@ -112,6 +117,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #cross i:nth-child(4){top:-1px;height:2px;width:6px;left:var(--g)}
 #cross.on i{background:#f33}
 #dmg{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,0,0,.75));opacity:0}
+#dmgDir{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#dmgDir i{position:absolute;left:-120px;top:-120px;width:240px;height:240px;border-radius:50%;opacity:0;background:conic-gradient(from -22deg,rgba(255,40,30,.95) 0 44deg,transparent 0);-webkit-mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);filter:drop-shadow(0 0 4px rgba(255,0,0,.8))}
+@media (max-width:700px){#dmgDir i{left:-90px;top:-90px;width:180px;height:180px}}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;
   background:rgba(8,10,20,.78);text-align:center;padding:20px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 @media (max-height:520px){.ov{gap:8px;padding:10px}.ov h1{font-size:clamp(22px,9vh,40px)}.ov p{font-size:11px;line-height:1.3}.ov button{padding:8px 26px;font-size:17px}#help{font-size:11px}}
@@ -181,13 +189,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #healTxt{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#6dff8e;text-shadow:0 0 8px #2f9a48,1px 1px 0 #000}
 #hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;opacity:.6}
 #players{position:absolute;right:12px;top:242px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:3px;font-size:13px;line-height:1.35;text-align:right;text-shadow:1px 1px 0 #000;white-space:pre}
-#hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt,#hud.nobody #wpnTxt,#hud.nobody #buyMenu{display:none}
+#hud.nobody #scope,#hud.nobody #awpTxt,#hud.nobody #healTxt,#hud.nobody #wpnTxt,#hud.nobody #buyMenu,#hud.nobody #wheel{display:none}
 #hud.nobody #hpBox,#hud.nobody #cross,#hud.nobody #heat,#hud.nobody #heatTxt,#hud.nobody #radar,#hud.nobody #lockHint,#hud.nobody #sta,#hud.nobody #invTxt,
-#hud.nobody #fhud,#hud.nobody #gVig,#hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #scream{display:none}
+#hud.nobody #fhud,#hud.nobody #gVig,#hud.nobody #lockBox,#hud.nobody #mslWarn,#hud.nobody #allies,#hud.nobody #hitm,#hud.nobody #shieldTxt,#hud.nobody #chipHud,#hud.nobody #prompt,#hud.nobody #chuteTxt,#hud.nobody #dmg,#hud.nobody #dmgDir,#hud.nobody #scream{display:none}
 #killcam{position:fixed;left:0;right:0;top:9%;text-align:center;pointer-events:none;text-shadow:2px 2px 0 #000}
 #kcBig{font-size:clamp(20px,4.6vw,40px);font-weight:bold;color:#ff4a3a;letter-spacing:3px}
 #kcSub{font-size:clamp(12px,2.2vw,16px);color:#fff;margin-top:6px}
 #killcam.kc::before,#killcam.kc::after{content:'';position:fixed;left:0;right:0;height:8vh;background:#000;z-index:-1}#killcam.kc::before{top:0}#killcam.kc::after{bottom:0}
+#kcCross{position:fixed;left:50%;top:50%;width:0;height:0;--g:4px}#kcCross::before,#kcCross::after{content:'';position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#kcCross::before{left:-1px;top:calc(-1 * var(--g) - 8px);width:2px;height:calc(2 * var(--g) + 16px);-webkit-mask:linear-gradient(#000 0 8px,transparent 0 calc(100% - 8px),#000 0);mask:linear-gradient(#000 0 8px,transparent 0 calc(100% - 8px),#000 0)}
+#kcCross::after{top:-1px;left:calc(-1 * var(--g) - 8px);height:2px;width:calc(2 * var(--g) + 16px);-webkit-mask:linear-gradient(90deg,#000 0 8px,transparent 0 calc(100% - 8px),#000 0);mask:linear-gradient(90deg,#000 0 8px,transparent 0 calc(100% - 8px),#000 0)}
+#kcHud{position:fixed;left:0;right:0;bottom:calc(8vh + 14px);display:flex;justify-content:space-between;padding:0 22px;font-weight:bold;font-size:clamp(16px,2.6vw,26px);color:#fff}#kcHud #kcHp{color:#7fff9a}#kcHud #kcW{flex:1;text-align:right;padding-right:16px;color:#ffd23a;font-size:.75em;align-self:flex-end}
 #killcam.kc #kcBig{color:#fff;background:rgba(200,30,30,.85);display:inline-block;padding:4px 14px;border-radius:6px;font-size:clamp(16px,3.4vw,30px)}
 #kcHint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font-size:13px;color:#ddd;animation:pulse 1s steps(2) infinite}
 #kcVig{position:fixed;inset:0;background:radial-gradient(transparent 45%,rgba(90,0,0,.55));pointer-events:none}
@@ -478,6 +490,7 @@ html,body{overscroll-behavior:none}
   <div id="shieldTxt" hidden>ESCUDO ERGUIDO</div>
   <div id="awpTxt" hidden>AWP</div>
   <div id="wpnTxt" hidden></div>
+  <div id="wheel" hidden></div>
   <div id="buyMenu" hidden><header><span>🔫 ARMAS <small>(B fecha)</small></span></header><div id="buyList"></div>
     <p>Tecla do número = escolher. Renasces com a última que escolheste; a roda do rato passa por todas. A <b>AWP</b> não está aqui: vem na caixa do C-130 (5 balas).</p></div>
   <div id="healTxt" hidden>✚ A CURAR +10/s</div>
@@ -496,8 +509,9 @@ html,body{overscroll-behavior:none}
   <div id="chuteTxt" hidden>PARAQUEDAS · sem armas até aterrares</div>
   <div id="players"></div>
   <div id="dmg"></div>
+  <div id="dmgDir"><i></i><i></i><i></i><i></i></div>
 </div>
-<div id="killcam" hidden><div id="kcVig"></div><div id="kcBig"></div><div id="kcSub"></div><div id="kcHint" hidden>clica ou toca para continuar</div></div>
+<div id="killcam" hidden><div id="kcCross" hidden></div><div id="kcHud" hidden><span id="kcHp"></span><span id="kcW"></span><span id="kcAm"></span></div><div id="kcVig"></div><div id="kcBig"></div><div id="kcSub"></div><div id="kcHint" hidden>clica ou toca para continuar</div></div>
 <div id="specTxt" hidden></div><button id="btnExit" class="quit" hidden>SAIR PARA O MENU</button>
 
 <div id="touch" hidden>
@@ -618,6 +632,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Killcam com o POV real, 3 lugares de armas, roda do Alt, CZ 75 e dano direcional · 18/12</h3><ul><li><b>Killcam a sério</b>: ao morrer vês o ecrã de quem te matou tal como ele o viu: a arma e a skin dele, a mira, o recuo, os tiros, a mira telescópica, a recarga, a vida e as balas.</li><li><b>3 lugares de armas</b>: <b>pesada</b>, <b>leve</b> (USP, Glock, Mauser e a nova <b>CZ 75</b>) e <b>corpo a corpo</b> (faca ou espada). 1/2/3 ou a roda do rato mudam de lugar; o menu (B) troca a arma de um lugar.</li><li><b>Roda de armas</b>: segura <b>Alt</b>, aponta com o rato e larga. Mostra o desenho de cada arma; a escolhida substitui a do seu lugar. Escolhe o que fica em cada direção em Teclas e comando.</li><li><b>Dano direcional</b>: um arco vermelho à volta da mira aponta para quem te acertou e acompanha quando te viras.</li><li>Correção: as balas da HK416 apareciam aos outros como as do canhão do A-10.</li></ul></article>
   <article><h3>Espectador, killcam, recargas, skins animadas e AK/HK mais fortes · 17/12</h3><ul><li><b>Modo espectador</b>: na lista de salas carrega em <b>👁 Ver</b> para assistir a uma partida sem ocupar lugar. <b>V</b> troca entre 3.ª pessoa, 1.ª pessoa e <b>câmara livre</b> (WASD, Espaço/C, Shift; arrasta o rato para rodar); clique ou ←/→ muda de jogador.</li><li><b>Killcam</b> no deathmatch e nos outros modos de jogadores: ao morrer vês 3 s do ponto de vista de quem te matou (clica para saltar). E os <b>bots do deathmatch já não disparam de costas</b>.</li><li><b>AK-47 e HK416</b>: um tiro na cabeça mata, três no peito.</li><li><b>Animações de recarga</b> em todas as armas, também vistas pelos outros.</li><li><b>Caixas</b>: no fim vês o que saiu ao lado do que tens equipado. <b>Skins raras e acima animadas</b> (padrão a correr, cor a mudar, brilho a passar) e as militares com desgaste e riscos.</li><li><b>Créditos</b> conforme o tempo jogado: 4 por minuto, ×1,6 se ganhares e ×0,8 se perderes.</li><li><b>Payload</b>: os medkits estão repartidos pelo mapa todo (já não ficam todos do lado dos DUCHES).</li><li><b>RAID</b>: o <b>ERRANTE ESCRAVO</b> é agora um cavaleiro errante de capa e capuz vermelhos esfarrapados, com um montante partido e o sino na mão; os <b>vazios</b> passaram a cavaleiros de armadura negra, com anéis de espigões e lâminas em brasa (desenhos nossos).</li></ul></article>
   <article><h3>Payload: a aeronave serve de abrigo e cura · 17/12</h3><ul><li>A <b>aeronave-bomba</b> passou a ser <b>sólida</b>: o carrinho, a bomba, a fuselagem e as asas param as balas e os jogadores. Os DUCHES podem abrigar-se atrás dela enquanto a empurram, e quem estiver à frente é empurrado quando ela avança.</li><li><b>Cura</b>: os DUCHES dentro do anel da aeronave recuperam <b>3 de vida por segundo</b> (no HUD aparece «✚ a curar»). As SANITAS não curam.</li><li>Continua a dar para ficar <b>deitado debaixo dela</b>: o carrinho é alto o suficiente para passares por baixo a rastejar (de pé ou agachado não cabes).</li></ul></article>
   <article><h3>Deathmatch com bots · 17/12</h3><ul><li>No cartão do <b>DEATHMATCH</b> há agora <b>Bots</b>: escolhe quantos lugares das equipas ficam para bots, de nenhum até todos menos o teu. Dá para jogar sozinho contra bots (1v1 com 1 bot, por exemplo), só com amigos, ou com amigos e bots misturados. A sala começa quando os lugares das pessoas encherem.</li><li>Os bots dividem-se pelas duas equipas, nascem na metade da sua equipa, andam pelo mapa à procura dos inimigos (no quarto e nas casas de banho), disparam rajadas com AK-47, G36 ou Scorpion Evo e falham mais ao longe, como um jogador médio. Os abates deles contam para a equipa e aparecem no quadro (TAB).</li><li>Os bots correm no jogo do anfitrião da sala (⚑). Se ele sair, outro jogador fica com eles e continuam de onde estavam.</li></ul></article>
@@ -674,7 +689,8 @@ html,body{overscroll-behavior:none}
   <p>Clica numa tecla da lista e carrega na que queres usar. Se ela já fizer outra coisa, as duas trocam. A segunda coluna é uma tecla extra (opcional).</p>
   <div id="kbMsg" role="status"></div>
   <h2>Teclado e rato</h2><div id="kbList"></div>
-  <p>Fixos: rato ou setas para olhar, clique para disparar, botão direito para a mira, roda para trocar de arma, clique na roda para o escudo no RAID, Esc para a pausa. Os números escolhem sempre no menu de armas e nos bónus.</p>
+  <p>Fixos: rato ou setas para olhar, clique para disparar, botão direito para a mira, roda para mudar de lugar (pesada, leve, corpo a corpo), clique na roda para o escudo no RAID, Esc para a pausa. Os números escolhem sempre no menu de armas e nos bónus.</p>
+  <h2>Roda de armas (segurar <span id="whlKey">Alt</span>)</h2><p>Segura a tecla, aponta com o rato (um movimento rápido a partir do centro chega) e larga: a arma ocupa o seu lugar (pesada, leve ou corpo a corpo), substitui a que lá estava e vai para a mão. Para mudar de lugar usa 1/2/3 ou a roda do rato. Escolhe o que fica em cada direção e no centro.</p><div id="whlCfg"></div><div class="row"><button id="whlReset">Repor a roda</button></div>
   <h2>Comando</h2><p id="kbPadNote"></p><div id="kbPad"></div>
 </div><div class="row"><button id="kbReset">Repor predefinições</button><button id="kbClose" class="pri">Fechar</button></div></div>
 <div id="ovCode" class="ov" hidden><h1>CÓDIGO DE RECUPERAÇÃO</h1><p>Guarda-o agora: não volta a aparecer. Se perderes o PIN, é com ele que recuperas a conta. Não o mostres a ninguém.</p><div id="codeTxt"></div><div class="row"><button id="btnCodeCopy">COPIAR</button><button id="btnCodeFile">GUARDAR FICHEIRO</button><button id="btnCodeOk">JÁ O GUARDEI</button></div></div>

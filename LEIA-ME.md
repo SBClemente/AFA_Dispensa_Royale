@@ -130,7 +130,8 @@ sudo ufw allow 8080/tcp
 ## Espectador, killcam e recargas
 
 - **Modo espectador**: na lista de salas, **👁 Ver** entra numa sala a decorrer só para ver, sem ocupar lugar nem contar para as equipas (a lista mostra quantos estão a ver). **V** troca entre 3.ª pessoa, 1.ª pessoa e câmara livre (WASD, Espaço/C para subir/descer, Shift mais rápido, arrastar o rato para rodar); clique ou ←/→ muda de jogador; ESC sai. No servidor: `watchRoom()`/`unwatch()` em `server/server.js`.
-- **Killcam** (deathmatch, FFA, Gun Race, payload): ao morrer vês 3 s de repetição do ponto de vista de quem te matou (`KC`, `kcStart()` em `src/game.html`). Clicar salta a repetição.
+- **Killcam com o POV real** (deathmatch, FFA, Gun Race, payload): ao morrer vês os últimos ~3 s **exatamente como os viu quem te matou**: a câmara dele (com recuo e abanão), a arma e a skin dele, a mira (abre com o recuo e com zoom quando ele mirava), os clarões e o som dos tiros, a recarga, a vida e as balas dele. Cada jogador grava ~4,5 s do próprio ecrã (`kcRec()`, 20 por segundo); quando a vítima avisa que morreu, quem a matou manda-lhe esse clip (mensagem `kc`, ~8 KB) e o servidor só o entrega a essa vítima e só se foi mesmo ele a matá-la. Dos bots do deathmatch (ou se o clip não chegar em 1 s) faz-se um clip parecido com o histórico da rede (`kcSynth()`). Clicar salta a repetição.
+- **Indicador de dano direcional**: cada golpe mostra um arco vermelho à volta da mira a apontar para quem te atingiu; o arco acompanha enquanto rodas a câmara (`dmgDirTick()`). Venenos, sangramentos e zonas no chão só fazem a vinheta.
 - **Animações de recarga** em todas as armas (carregador, caçadeira cartucho a cartucho, Mauser por cima); os outros também te veem a recarregar (`reloadPose()`).
 - Os bots do deathmatch já não disparam de costas: olham para quem estão a atacar.
 
@@ -147,6 +148,7 @@ sudo ufw allow 8080/tcp
 | HK USP | pistola, tiro a tiro | 22 | 0,16 s | 12 | 1,3 s |
 | Glock 18 | pistola 9 mm, **rajada de 3** por clique | 9 | 0,05 s na rajada, 0,36 s entre rajadas | 18 | 1,4 s |
 | Mauser C96 | pistola "broomhandle" 7,63 mm, tiro a tiro, forte mas lenta | 19 | 0,22 s | 10 | 2,4 s |
+| CZ 75 | pistola 9 mm toda em aço, tiro a tiro, a mais certeira das leves | 20 | 0,15 s | 16 | 1,5 s |
 | Espada longa | corpo a corpo, **dano em área** | 60 (pelas costas mata) | 0,8 s | — | — |
 - Tiro na cabeça dá o dobro. O dano desce com a distância (menos nas espingardas, mais na Scorpion e nas pistolas). Nos bots o dano é 1/10.
 - A espada acerta em **todos** os que estão ao alcance num arco de ~120° à tua frente (bots e, no Deathmatch/Gun Race, jogadores), sem atravessar paredes.
@@ -154,8 +156,11 @@ sudo ufw allow 8080/tcp
 - O **laser** é a arma mais eficaz contra veículos: o feixe faz o triplo do dano a aviões e helicópteros.
 
 ## Menu de armas (B)
-- Sem compras nem dinheiro: **B** abre a lista (teclas 1–9, 0 e - escolhem; no telemóvel, botão 🔫 em cima) e a arma vai logo para a mão. A roda do rato passa por todas. Renasces com a última que escolheste.
-- Ordem do menu: USP, Glock 18, Mauser C96, Scorpion Evo 3, Benelli Supernova, AK-47, HK416, G36, G3, Laser, Espada longa. No Gun Race a arma vem com o nível; no Dogfight todos voam.
+- **3 lugares de armas**: cada jogador leva só uma **pesada** (espingardas, Scorpion Evo, caçadeira, laser), uma **leve** (USP, Glock 18, Mauser C96, CZ 75) e uma de **corpo a corpo** (faca ou espada). **1 / 2 / 3** ou a roda do rato mudam de lugar (carregar no lugar que já tens na mão recarrega). A AWP da caixa do C-130 entra no lugar das pesadas enquanto tiver balas (o 1 alterna entre ela e a tua pesada). Renasces com a pesada na mão. Fica guardado no navegador (`dr_slots`); `ARM.slots`, `slotGo()`, `slotSet()` em `src/game.html`.
+- **Menu (B)**: sem compras nem dinheiro; teclas 1–9, 0, - e = escolhem (no telemóvel, botão 🔫 em cima). A arma escolhida **vai para o seu lugar e substitui a que lá estava**. Cada linha diz o lugar e mostra «NO LUGAR» nas que levas.
+- **Roda de armas (segurar Alt)**: aparece uma roda com o desenho de cada arma (com a tua skin), o lugar e as balas; o rato deixa de rodar a câmara e basta um movimento rápido a partir do centro para apontar uma fatia; largar o Alt (ou clicar) pega nela, e ela substitui a do seu lugar. O centro é a faca. O que fica em cada direção escolhe-se em **Teclas e comando › Roda de armas** (guardado em `dr_roda`); a tecla também se pode mudar.
+- Ordem do menu: USP, Glock 18, Mauser C96, CZ 75, Scorpion Evo 3, Benelli Supernova, AK-47, HK416, G36, G3, Laser, Espada longa, Faca. No Gun Race a arma vem com o nível; no Dogfight todos voam.
+- A HK416 usava na rede o mesmo código do GAU-8 do A-10: os outros jogadores viam e ouviam as balas dela como o canhão. Passou a ter código próprio.
 - Recarregar a meio (R) deita fora as balas que sobravam no carregador, como numa arma a sério.
 
 ## Frota da FAP (aeronaves)
