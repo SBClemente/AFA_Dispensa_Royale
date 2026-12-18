@@ -55,8 +55,14 @@ window.MOBILE = (() => {
     const $ = (id) => document.getElementById(id), { P, input, canvas } = G;
     const layer = $('touch'), base = $('stickBase'), knob = $('stickKnob'), R = 50;
     const stick = { id: null, x: 0, y: 0 }, looks = new Map(), held = new Map(); // dedo -> posição / dedo -> botão
+    const TAP = { t0: 0, far: false, at: 0, low: false }; // toque no analógico: 1 agacha (ou levanta), 2 deita
+    function stanceTap() {
+      if (P.inPlane || P.chute || P.wing || P.hp <= 0) return; const now = performance.now();
+      if (now - TAP.at < 320) { TAP.at = 0; P.prone = !TAP.low; input.crouch = false; return; } // 2.º toque: deita; se já estavas deitado, ficas de pé
+      TAP.at = now; TAP.low = P.prone; if (P.prone || input.crouch) P.prone = input.crouch = false; else input.crouch = true;
+    }
     const TAP_MS = 200; // FOGO: mais curto do que isto é um toque (liga/desliga), mais longo é segurar
-    let run = false, lookT = 0, lookDx = 0, slow = 1; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo
+    let run = false, lookT = 0, lookDx = 0, slow = 1, hold = 1, tgtDy = 0; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo (hold: o mesmo, a sair devagar de cima dele)
     let lock = false, lockShown = false, fireT = 0; // lock: fogo preso por um toque no FOGO (só armas automáticas e avião) · fireT: quando o dedo carregou
     function fireOff() { lock = false; fireT = 0; input.fire = false; if (G.on) G.cut(); } // corta logo, também rajadas e o laser
     const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
@@ -103,7 +109,7 @@ window.MOBILE = (() => {
         if (HOLD[b.id]) { held.set(t.identifier, b); b.classList.add('down'); HOLD[b.id][0](); looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
         if (t.clientX < innerWidth / 2) {
           if (stick.id !== null) continue;
-          stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY;
+          stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY; TAP.t0 = performance.now(); TAP.far = false;
           base.style.left = t.clientX + 'px'; base.style.top = t.clientY + 'px';
         } else looks.set(t.identifier, [t.clientX, t.clientY]);
       }
@@ -115,13 +121,13 @@ window.MOBILE = (() => {
           stick.lx = t.clientX; stick.ly = t.clientY; if (!shown) continue; // a renascer: só guarda onde está o dedo
           let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
           if (m > R) { dx *= R / m; dy *= R / m; }
-          const live = m > R * 0.12; input.mx = live ? dx / R : 0; input.mz = live ? dy / R : 0;
-          run = m >= R && dy < -R * 0.5; input.sprint = run; // até à borda, para a frente; stamina e escudo são regras do jogo
+          if (m > 9) TAP.far = true; const live = m > R * 0.12; input.mx = live ? dx / R : 0; input.mz = live ? dy / R : 0;
+          run = m >= R && dy < -R * 0.5; input.sprint = run; if (run && input.crouch) input.crouch = false; // correr levanta · até à borda, para a frente; stamina e escudo são regras do jogo
           base.classList.toggle('run', run); knob.style.transform = `translate(${dx}px,${dy}px)`;
           continue;
         }
         const l = looks.get(t.identifier); if (!l) continue;
-        const k = 0.009 * G.sens * (P.scope ? G.zoom : 1) * slow;
+        const k = 0.009 * G.sens * (P.scope ? G.zoom : 1) * ((t.clientX - l[0]) * tgtDy > 0 && Math.abs(t.clientX - l[0]) < 12 ? hold : slow);
         lookT = performance.now(); lookDx = t.clientX - l[0];
         P.yaw -= (t.clientX - l[0]) * k; P.pitch -= (t.clientY - l[1]) * k;
         l[0] = t.clientX; l[1] = t.clientY;
@@ -129,7 +135,7 @@ window.MOBILE = (() => {
     }
     function end(e) {
       for (const t of e.changedTouches) {
-        if (t.identifier === stick.id) stickOff();
+        if (t.identifier === stick.id) { if (e.type === 'touchend' && shown && TAP.t0 && !TAP.far && performance.now() - TAP.t0 < 220) stanceTap(); TAP.t0 = 0; stickOff(); }
         if (e.type === 'touchcancel') fireOff(); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
         looks.delete(t.identifier); release(t.identifier);
       }
@@ -146,15 +152,16 @@ window.MOBILE = (() => {
     $('btnMFs').hidden = !fsReq || standalone;
 
     $('btnKnife').addEventListener('touchstart', () => layer.classList.remove('more'), { passive: true });
-    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · FOGO: segura ou toca'; };
+    const hint = () => { $('hint').textContent = 'esquerda: mover, 1 toque agacha, 2 deitam · direita: apontar · FOGO: segura ou toca'; };
     options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { slow = 1; last = ''; hint(); }); hint();
 
     // ajuda à mira: nunca dispara, nunca vira a câmara sozinha e não mexe na altura. Contra jogadores só abranda, e pouco (quem está no PC não tem nada)
-    const SLOW = [0, 0.3, 0.4], SLOW_P = [0, 0.1, 0.18], NUDGE = [[0, 0], [1.2, 0.22], [2.2, 0.4]]; // travão contra bots do RAID · contra jogadores · puxão lateral, só no RAID (força, máximo em rad/s)
+    // STICKY: resistência a mais quando o dedo, devagar, tira a mira de cima do alvo (um gesto rápido passa sempre); metade contra jogadores
+    const STICKY = 0.12, SLOW = [0, 0.38, 0.48], SLOW_P = [0, 0.14, 0.24], NUDGE = [[0, 0], [1.4, 0.26], [2.5, 0.46]]; // travão contra bots do RAID · contra jogadores · puxão lateral, só no RAID (força, máximo em rad/s)
     let jumpT = 0, t0 = 0, fly0 = false, msl = false;
     function assist() {
       const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-      slow = 1;
+      slow = hold = 1; tgtDy = 0;
       if (!!P.inPlane !== fly0 || G.missile !== msl) { fly0 = !!P.inPlane; msl = G.missile; fireOff(); } // entrar ou sair do avião larga o fogo
       if (lock && (!input.fire || !G.canLock)) fireOff(); // trocou de arma, levantou o escudo…
       if (msl || fly0 || P.chute || P.hp <= 0) return;
@@ -162,7 +169,7 @@ window.MOBILE = (() => {
       if (OPT.simple && OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
       if (!OPT.aim || P.knife) return;
       const a = G.target(); if (!a.near) return; // só com a mira já em cima (3°) de um inimigo à vista
-      slow = 1 - (a.peer ? SLOW_P : SLOW)[OPT.aim];
+      slow = 1 - (a.peer ? SLOW_P : SLOW)[OPT.aim]; hold = slow - (a.peer ? STICKY / 2 : STICKY); tgtDy = a.dy;
       if (!a.peer && now - lookT < 50 && !P.scope && lookDx * a.dy <= 0) { // só enquanto o dedo arrasta, e nunca contra ele
         const [k, cap] = NUDGE[OPT.aim], m = dt * cap; P.yaw += Math.max(-m, Math.min(m, a.dy * dt * k));
       }

@@ -10,9 +10,11 @@ const GUNS = ['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'laser', 'evo', 'usp', 'gl
 const GEAR = { colete: 'kev', capacete: 'kevh', he: 'he', flash: 'fl', fumo: 'sm' };
 const PLANES = ['f16', 'chipmunk', 'tb30', 'koala', 'merlin', 'c295', 'p3', 'kc390', 'c130', 'a10']; // pela ordem de FLEET
 const TEAMS = { alunos: 0, aliado: 0, comando: 1, inimigo: 1 };
-const MAX_BOTS = 9, MAX_MOBS = 15;
-const HELP = ['/spawn mob <tipo> [1-15] · /spawn bot <nome> [inimigo|aliado]', '/give <arma, colete, capacete, he, flash, fumo, asas, avião ou skin>', '/clear limpa tudo · /god · /heal · /ammo'];
-const LISTS = { mobs: [...MOBS, ...BOSSES.filter(Boolean)], give: [...GUNS, ...Object.keys(GEAR), 'asas', ...PLANES], max: MAX_MOBS };
+// /remove: o que tira cada palavra ('bots' e 'bonecos' saem da sala no servidor; o resto é do jogo)
+const REMOVE = { colete: 'kev', capacete: 'kevh', he: 'he', flash: 'fl', fumo: 'sm', granadas: 'nades', asas: 'wings', skins: 'skins', mobs: 'mobs', bots: 'bots', bonecos: 'dummies', tudo: 'all' };
+const MAX_BOTS = 9, MAX_MOBS = 15, MAX_DUMMIES = 5;
+const HELP = ['/spawn mob <tipo> [1-15] · /spawn bot <nome> [inimigo|aliado]', '/give <arma, colete, capacete, he, flash, fumo, asas, avião ou skin>', '/remove <colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo>', '/boneco [colete|capacete] põe um boneco com medidor de dano onde tens a mira', '/clear limpa a sala · /god · /heal · /ammo · basta o nome: “colete”, “robo 5”'];
+const LISTS = { mobs: [...MOBS, ...BOSSES.filter(Boolean)], give: [...GUNS, ...Object.keys(GEAR), 'asas', ...PLANES], guns: GUNS, planes: PLANES, bosses: BOSSES.filter(Boolean), remove: Object.keys(REMOVE), max: MAX_MOBS };
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // devolve { do, … } para executar, { help } ou { err }. bots: lista de server/botProfiles.js
@@ -20,6 +22,14 @@ function parse(line, bots) {
   const a = String(line || '').slice(0, 120).trim().replace(/^\//, '').split(/\s+/), cmd = norm(a[0]), x = norm(a[1]);
   if (cmd === 'help' || cmd === 'ajuda') return { help: HELP };
   if (['clear', 'god', 'heal', 'ammo'].includes(cmd)) return { do: cmd };
+  if (cmd === 'boneco') {
+    if (x && x !== 'colete' && x !== 'capacete') return { err: 'Usa /boneco, /boneco colete ou /boneco capacete.' };
+    return { do: 'dummy', ar: x === 'colete' ? 1 : x === 'capacete' ? 2 : 0 };
+  }
+  if (cmd === 'remove' || cmd === 'tirar') {
+    const k = x === 'boneco' ? 'bonecos' : x;
+    return Object.hasOwn(REMOVE, k) ? { do: 'rem', it: REMOVE[k] } : { err: 'Usa /remove ' + Object.keys(REMOVE).join(', ') + '.' };
+  }
   if (cmd === 'spawn' && x === 'mob') {
     const t = norm(a[2]), k = MOBS.indexOf(t), b = t ? BOSSES.indexOf(t) : -1;
     if (k >= 0) return { do: 'mob', k, n: Math.max(1, Math.min(MAX_MOBS, parseInt(a[3], 10) || 1)) };
@@ -38,6 +48,7 @@ function parse(line, bots) {
     if (PLANES.includes(x)) return { do: 'plane', ct: PLANES.indexOf(x) };
     const s = x && SK.get(x === 'asas' ? 'x_fap' : x); return s ? { do: 'skin', s: s.id } : { err: 'Item desconhecido. Carrega em Tab para ver a lista.' };
   }
+  if (cmd) for (const p of ['give ', 'spawn mob ', 'spawn bot ']) { const r = parse(p + a.join(' '), bots); if (!r.err) return r; } // só o nome: “colete”, “robo 5”, “ás aliado”
   return { err: 'Comando desconhecido. Escreve /help.' };
 }
-module.exports = { parse, LISTS, MAX_BOTS };
+module.exports = { parse, LISTS, MAX_BOTS, MAX_DUMMIES };
