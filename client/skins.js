@@ -17,6 +17,8 @@ const SLOT_NAME = { gun: 'Pistola (USP)', glock: 'Glock 18', c96: 'Mauser C96', 
 const CRATES = {
   mil: { name: 'Caixa Esquadra', desc: 'Skins militares a sério: camuflados, carbono, insígnias e ouro de oficial.', color: '#5a7a3a', price: 120 },
   fan: { name: 'Caixa Delírio', desc: 'Skins troll, fantásticas e fascinantes: néon, galáxias, pizza… e a lenda do dragão.', color: '#c03ad0', price: 120 },
+  farda: { name: 'Caixa Fardas', desc: 'Uniformes militares: paraquedista, ártico, piloto de caça… até às Operações Especiais.', color: '#3a5a7a', price: 120, uni: true },
+  palha: { name: 'Caixa Palhaçada', desc: 'Uniformes troll: pijama, banana, palhaço, dinossauro… e o lendário Capitão Bacalhau.', color: '#e8902a', price: 120, uni: true },
 };
 // p = padrão (t = tipo, c = cores), m = metal, r = rugosidade, g = brilho próprio (néon)
 const LIST = [
@@ -113,6 +115,10 @@ for (const [k, kn] of Object.entries(KNIVES)) for (const [f, fi] of Object.entri
   if (!fi.crate) continue;
   LIST.push({ id: 'k_' + k + '_' + f, w: 'knife', crate: fi.crate, r: 5, knife: k, fin: fi.name, name: '★ ' + kn + ' | ' + fi.name, p: fi.p, m: fi.m, r2: fi.r2 });
 }
+// ---------- uniformes das caixas Fardas e Palhaçada: o catálogo está em client/uniforms.js (carregado antes deste ficheiro) ----------
+// w 'uniform' não é um espaço de arma: veste-se no vestiário (ou com o botão Vestir no Arsenal); ter o item = ter o uniforme desbloqueado
+const UNI = typeof module !== 'undefined' && module.exports ? require('./uniforms.js').LIST : (root.RUFA && root.RUFA.LIST) || [];
+for (const o of UNI) if (o.crate) LIST.push({ id: 'u_' + o.id, w: 'uniform', crate: o.crate, r: o.r, name: o.name, uni: o.id, note: o.desc });
 const DEFAULT_KNIFE = { id: 'k_baioneta_aco', w: 'knife', r: -1, knife: 'baioneta', name: 'Faca de Combate', p: FINISH.aco.p, m: FINISH.aco.m, r2: FINISH.aco.r2 };
 const BY = new Map(LIST.map((s) => [s.id, s])); BY.set(DEFAULT_KNIFE.id, DEFAULT_KNIFE);
 
@@ -122,11 +128,13 @@ const drops = (s) => !GONE.has(s.w);
 function roll(crate, rnd) {
   let x = rnd() * 100, r = 0;
   for (; r < RARITY.length - 1; r++) { if (x < RARITY[r].p) break; x -= RARITY[r].p; }
-  const pool = LIST.filter((s) => s.crate === crate && s.r === r && drops(s));
+  let pool = LIST.filter((s) => s.crate === crate && s.r === r && drops(s));
+  while (!pool.length && r > 0) pool = LIST.filter((s) => s.crate === crate && s.r === --r && drops(s)); // caixa sem essa raridade (as de uniformes não têm facas): desce para a seguinte
   return pool[Math.floor(rnd() * pool.length)] || LIST.find((s) => s.crate === crate);
 }
-const chance = (crate, s) => RARITY[s.r].p / LIST.filter((o) => o.crate === crate && o.r === s.r && drops(o)).length; // % de sair esta skin
-const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance, drops };
+const pOf = (crate, r) => RARITY[r].p + (r === 4 && crate && CRATES[crate] && CRATES[crate].uni ? RARITY[5].p : 0); // nas caixas sem facas, os 0,3% passam para a Lendária
+const chance = (crate, s) => pOf(crate, s.r) / LIST.filter((o) => o.crate === crate && o.r === s.r && drops(o)).length; // % de sair esta skin
+const api = { RARITY, SLOTS, SLOT_NAME, CRATES, LIST, KNIVES, FINISH, DEFAULT_KNIFE, get: (id) => BY.get(id), roll, chance, drops, pOf };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // no servidor pára aqui
 
 // ---------------- padrões (canvas 256x256, sem costuras: tudo o que sai da borda volta do outro lado) ----------------
@@ -210,7 +218,7 @@ function finish(g, s, R) { // acabamento: grão fino de tinta e, nas militares, 
 const ANIM_P = { galaxy: { flow: 0.05, pulse: 0.5 }, lava: { flow: 0.035, pulse: 0.6 }, neon: { flow: 0.06, pulse: 0.7 }, holo: { hue: 0.18 }, bands: { hue: 0.25 }, unicorn: { hue: 0.12 },
   fade: { hue: 0.06 }, doppler: { flow: 0.02, hue: 0.05 }, marble: { flow: 0.02 }, disco: { sheen: 1.2 }, android: { sheen: 0.7, pulse: 0.3 }, dragon: { sheen: 0.8, pulse: 0.2 } };
 function anim(s) {
-  if (!s || !(s.r >= 3)) return null;
+  if (!s || !s.p || !(s.r >= 3)) return null; // uniformes (sem padrão) não têm animação
   const a = Object.assign({ flow: 0, hue: 0, sheen: 0.55, pulse: 0 }, ANIM_P[s.p.t] || {});
   if (s.r >= 4) a.sheen = Math.max(a.sheen, 0.8); if (s.r === 5) a.sheen = Math.max(a.sheen, 1);
   return a;

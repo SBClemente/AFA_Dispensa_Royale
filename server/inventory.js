@@ -45,7 +45,7 @@ function round(key, won, secs) { // fim de ronda jogada: créditos pelo tempo de
   const mins = Math.max(0, Math.min(EARN.maxMin, (+secs || 0) / 60)), f = won ? EARN.win : EARN.loss;
   const coins = Math.max(EARN.minRound, Math.round(EARN.perMin * mins * f)); I.coins += coins;
   let crate = null; I.prog = (I.prog || 0) + 1;
-  if (I.prog >= CRATE_EVERY) { I.prog = 0; crate = rnd() < 0.5 ? 'mil' : 'fan'; I.crates[crate] = (I.crates[crate] || 0) + 1; }
+  if (I.prog >= CRATE_EVERY) { I.prog = 0; const ks = Object.keys(SK.CRATES); crate = ks[Math.floor(rnd() * ks.length)]; I.crates[crate] = (I.crates[crate] || 0) + 1; } // qualquer das 4 caixas
   PF.dirty(); push(key);
   return { coins, crate, mins: Math.round(mins), f };
 }
@@ -93,7 +93,7 @@ function answer(c, id, ok) {
   H.L.info('NET', `⇄ troca feita: ${PF.nameOf(t.from)} ↔ ${PF.nameOf(t.to)}`);
   for (const o of H.clientsOf(t.from)) H.toast(o, PF.nameOf(t.to) + ' aceitou a troca! Os itens já estão no teu Arsenal.');
   H.toast(c, 'Troca feita!');
-  push(t.from, true); push(t.to, true); pushTrades(t.from, t.to);
+  push(t.from, true); push(t.to, true); pushTrades(t.from, t.to); H.outfit(t.from); H.outfit(t.to); // quem deu o uniforme vestido fica com o de origem
 }
 
 // ---------------- mensagens do cliente (só com conta) ----------------
@@ -124,7 +124,7 @@ function handle(c, m) {
     case 'sell': {
       const it = itemOf(I, m.u | 0), s = it && SK.get(it.s); if (!s) return true;
       if ([...trades.values()].some((t) => (t.from === c.acct && t.give.includes(it.u)) || (t.to === c.acct && t.get.includes(it.u)))) { H.toast(c, 'Esse item está numa proposta de troca.', 1); return true; }
-      dropItem(I, it.u); I.coins += SK.RARITY[s.r].sell; PF.dirty(); push(c.acct, true); return true;
+      dropItem(I, it.u); I.coins += SK.RARITY[s.r].sell; PF.dirty(); push(c.acct, true); if (s.w === 'uniform') H.outfit(c.acct); return true;
     }
     case 'invOf': { // itens de outro jogador (para pedir numa troca)
       const key = PF.keyOf(String(m.name || '')), O = key !== c.acct && A(key);
