@@ -21,5 +21,7 @@ module.exports = (src) => {
     out[k] = { s: Array.from(m.solids, (s) => [...s.a, ...s.b].map(r)), r: Array.from(m.ramps, (p) => [p.axis === 'x' ? 0 : 2, ...[p.x0, p.z0, p.x1, p.z1, p.ya, p.yb].map(r)]) };
     if (out[k].s.length < 20) throw new Error('colliders: o mapa ' + k + ' ficou só com ' + out[k].s.length + ' caixas');
   }
+  const pay = /PAY\.box = (\[\[[\s\S]*?\]\]);/.exec(src); if (!pay) throw new Error('colliders: não encontro PAY.box em src/game.html');
+  out.pay = vm.runInNewContext(pay[1].replace(/\/\/.*$/gm, '')).map((b) => Array.from(b, r)); // aeronave do Payload, relativa ao centro do carrinho
   return out;
 };

@@ -119,6 +119,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #cross i:nth-child(3){top:-1px;height:2px;width:6px;right:var(--g)}
 #cross i:nth-child(4){top:-1px;height:2px;width:6px;left:var(--g)}
 #cross.on i{background:#f33}
+/* telemóvel: fogo armado (toque rápido na zona da mira) = mira âmbar com um anel fino; também se vê com a mira telescópica */
+#hud.armed #cross:not(.on) i{background:#ffb020}
+#hud.armed #cross::after{content:"";visibility:visible;position:absolute;left:-17px;top:-17px;width:32px;height:32px;border:1px solid rgba(255,150,40,.85);border-radius:50%;animation:armP .22s ease-out}
+@keyframes armP{0%{transform:scale(1.7);opacity:0}100%{transform:scale(1);opacity:1}}
 #dmg{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,0,0,.75));opacity:0}
 #dmgDir{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
 #dmgDir i{position:absolute;left:-120px;top:-120px;width:240px;height:240px;border-radius:50%;opacity:0;background:conic-gradient(from -22deg,rgba(255,40,30,.95) 0 44deg,transparent 0);-webkit-mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);filter:drop-shadow(0 0 4px rgba(255,0,0,.8))}
@@ -146,7 +150,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #stickKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.45)}
 .tbtn{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid rgba(255,255,255,.7);color:#fff;
   font:bold 13px "Courier New",monospace;display:flex;align-items:center;justify-content:center}
-#btnFire{right:max(22px,env(safe-area-inset-right));bottom:40px;width:92px;height:92px;background:rgba(220,40,30,.55)}
 #btnJump{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:26px;width:64px;height:64px;background:rgba(40,120,220,.5)}
 .tbtn.down{filter:brightness(1.6)}
 #chipHud{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(46vw,340px);text-align:center;font-size:13px;font-weight:bold;text-shadow:1px 1px 0 #000;color:#bfe8ff}
@@ -367,7 +370,6 @@ html,body{overscroll-behavior:none}
 .touch #micTxt,.touch #keysHud,.touch #lockHint{display:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
-#btnFire{right:20px;bottom:44px;width:90px;height:90px}
 #btnJump,#btnDown{right:122px;bottom:20px;width:64px;height:64px}
 #btnShield,#btnUp{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
 #btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
@@ -388,7 +390,7 @@ html,body{overscroll-behavior:none}
 #blind{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at center,#fff 35%,#fff6dc 100%)} /* lanterna de outro jogador apontada à cara */
 #nvg.glare{background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,rgba(225,255,225,.5),rgba(120,255,140,.28) 70%,rgba(0,40,10,.6) 100%)}
 .tset{display:none;gap:6px 16px;font:14px system-ui,"Segoe UI",Roboto,sans-serif;text-align:left}.touch .tset{display:grid;grid-template-columns:auto auto;justify-content:center}
-.tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}
+.tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}.tset select{font:14px system-ui,sans-serif;padding:4px 6px}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
 #touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch,#touch.fly #btnProne{display:none}
 #touch:not(.fly):not(.raid) #btnShield{display:none} /* o escudo só existe no RAID: nos outros modos o botão só aparece no avião (mísseis/rockets) */
@@ -523,7 +525,6 @@ html,body{overscroll-behavior:none}
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
   <div id="btnJump" class="tbtn">SALTO</div>
-  <div id="btnFire" class="tbtn">FOGO</div>
   <div id="btnShield" class="tbtn">ESCUDO</div>
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnKnife" class="tbtn">FACA</div>
@@ -639,6 +640,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Telemóvel sem botão FOGO e cobertura a sério · 18/12</h3><ul><li><b>Telemóvel</b>: um <b>toque rápido</b> na zona da mira arma ou desarma o fogo (mira âmbar com um anel). Armado, dispara quando a mira está em cima de um inimigo à vista, a pé e no avião.</li><li><b>Aim Assist Mobile</b> nas Definições: OFF, Fraco ou Médio. Já não vira a câmara sozinho.</li><li><b>Aviões estacionados</b> e a <b>aeronave do Payload</b> param as balas. As <b>tábuas das rampas</b> já não se atravessam de lado.</li></ul></article>
   <article><h3>Modo COMPETITIVO, granadas e killstreaks · 18/12</h3><ul><li><b>COMPETITIVO</b> (novo cartão no menu): rondas como no CS, de 1v1 a 5v5. Na <b>COMPRA</b> (12 s) ficas parado na base e compras com <b>B</b>; depois a ronda dura 1:45 e ganha a equipa que abater a outra toda. Ganha a partida a 1.ª equipa a <b>7 rondas</b>.</li><li><b>Dinheiro</b>: começas com $800 e só a USP e a faca. Abate +$300 (faca +$1500), ronda ganha +$3250, perdida +$1400 a +$3400. Quem sobrevive guarda as armas; quem morre fica a ver os colegas até à ronda seguinte e perde o que comprou.</li><li><b>Colete</b> e <b>capacete</b> (−35% de dano) e <b>granadas</b>: <b>HE</b>, <b>flash</b> (cega quem estiver a olhar) e <b>fumo</b>. <b>G</b> atira, <b>4</b> escolhe; ressaltam nos móveis e rebentam no mesmo sítio para todos.</li><li><b>Killstreaks</b> no Free for all, Deathmatch e Gun Race: <b>3 abates seguidos</b> = drone kamikaze (5), <b>5</b> = míssil guiado pelo portátil (6), <b>7</b> = ataque do A-10 (7), <b>10</b> = <b>BOMBA NUCLEAR</b> (8): 10 s de sirene e acaba a partida.</li><li>Correção: ao entrar numa sala, a equipa, o mapa e o relógio às vezes não eram lidos.</li></ul></article>
   <article><h3>RAID até 25 jogadores, 7 fações novas, inimigos que voam e um DEVORADOR novo · 18/12</h3><ul><li><b>RAID até 25 jogadores</b> e sem bots aliados: quanto mais gente, mais inimigos (entram reforços à medida que caem) e mais vida nos bosses.</li><li>Ao criar a sala escolhes <b>5, 10 ou 15 vagas</b>. A ordem das fações é ao calhas e os bosses foram nivelados: a dificuldade sobe com a vaga e com a equipa.</li><li><b>7 fações novas</b>, cada uma com 2 tipos e o seu boss: <b>piratas</b> (CAPITÃ MARÉ-NEGRA), <b>aliens</b> (SOBERANO ESTELAR), <b>fantasmas</b> (DAMA DO VÉU), <b>ents</b> (ANCIÃO DA FLORESTA), <b>elfos</b> (SENHORA DAS FOLHAS), <b>orcs</b> (CHEFE ROMPE-OSSOS) e <b>anões</b> (REI DA FORJA).</li><li><b>Inimigos voadores</b>: drones e fantasmas sobem, dão voltas à tua volta e mergulham.</li><li><b>O DEVORADOR</b> engole os bosses que derrotaste e usa os ataques deles, tem uma 4.ª fase (FOME FINAL) e a <b>arena fecha-se</b> a cada fase: fora do círculo vermelho perdes vida.</li><li><b>Recordes</b> por n.º de vagas e por tamanho da equipa (Solo, 2–4, 5–10, 11–25).</li><li>AK-47 e HK416 voltaram a um dano normal contra o RAID (continuam iguais no PvP).</li><li><b>Faca</b>: o golpe conta num cone à frente da mira, já não falha golpes que pareciam certos.</li></ul></article>
   <article><h3>Killcam com o POV real, 3 lugares de armas, roda do Alt, CZ 75 e dano direcional · 18/12</h3><ul><li><b>Killcam a sério</b>: ao morrer vês o ecrã de quem te matou tal como ele o viu: a arma e a skin dele, a mira, o recuo, os tiros, a mira telescópica, a recarga, a vida e as balas.</li><li><b>3 lugares de armas</b>: <b>pesada</b>, <b>leve</b> (USP, Glock, Mauser e a nova <b>CZ 75</b>) e <b>corpo a corpo</b> (faca ou espada). 1/2/3 ou a roda do rato mudam de lugar; o menu (B) troca a arma de um lugar.</li><li><b>Roda de armas</b>: segura <b>Alt</b>, aponta com o rato e larga. Mostra o desenho de cada arma; a escolhida substitui a do seu lugar. Escolhe o que fica em cada direção em Teclas e comando.</li><li><b>Dano direcional</b>: um arco vermelho à volta da mira aponta para quem te acertou e acompanha quando te viras.</li><li>Correção: as balas da HK416 apareciam aos outros como as do canhão do A-10.</li></ul></article>

@@ -64,7 +64,7 @@ const BODY = 1.2, STANCE_H = [0.105, 0.0651, 0.0315].map((h) => h * BODY), STANC
 const solidMap = (r) => r.map || (r.mode === 'air' ? 'sala' : 'quarto'); // o mesmo que setMap() recebe no 'welcome' (src/game.html)
 function covOk(r, from, to, at = null) { // linha livre do atirador (ou do centro da explosão) até ao alvo, com as caixas do mapa
   const o = Array.isArray(at) && at.length === 3 && at.every((v) => Number.isFinite(+v)) ? at.map(Number) : null;
-  if ((at !== null && !o) || SOL.hit(solidMap(r), from, to, o)) return true; // explosão sem centro (página antiga): passa
+  if ((at !== null && !o) || SOL.hit(solidMap(r), from, to, o, r.mode === 'pay' && r.pl && !r.pl.boom ? r.pl.z : undefined)) return true; // explosão sem centro (página antiga): passa
   r.cov = (r.cov | 0) + 1; if (r.cov === 1 || r.cov % 50 === 0) L.info(rc(r), `🛡 [${r.name}] ${r.cov} tiro(s) recusado(s): alvo atrás de um móvel (último: ${from.name} → ${to.name})`);
   return false;
 }

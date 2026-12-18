@@ -33,17 +33,17 @@ window.MOBILE = (() => {
     try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignora */ }
   }
 
-  // ---- opções (guardadas neste aparelho). Simples: dois polegares, o jogo dispara, salta e ajuda a apontar; Manual: tudo à mão ----
-  const OPT = { simple: true, fire: true, aim: true, jump: true };
-  try { const o = JSON.parse(localStorage.getItem('dr_touch') || '{}'); for (const k in OPT) if (typeof o[k] === 'boolean') OPT[k] = o[k]; } catch (e) { /* sem armazenamento */ }
+  // ---- opções (guardadas neste aparelho). Simples: o jogo salta sozinho e o escudo é um toque; Manual: tudo à mão ----
+  const OPT = { simple: true, aim: 1, jump: true }, AIMS = ['OFF', 'Fraco', 'Médio']; // aim: nível da ajuda à mira
+  try { const o = JSON.parse(localStorage.getItem('dr_touch') || '{}'); for (const k in OPT) { if (k === 'aim') { if (o.aim === false) OPT.aim = 0; else if ([0, 1, 2].includes(o.aim)) OPT.aim = o.aim; } else if (typeof o[k] === 'boolean') OPT[k] = o[k]; } } catch (e) { /* sem armazenamento */ }
   function options(hosts, changed) { // o mesmo bloco em Definições e na Pausa
     const all = [];
-    const sync = () => { for (const [k, c] of all) { c.checked = OPT[k]; c.disabled = k !== 'simple' && !OPT.simple; } };
+    const sync = () => { for (const [k, c] of all) { if (k === 'aim') c.value = String(OPT.aim); else { c.checked = OPT[k]; c.disabled = k === 'jump' && !OPT.simple; } } };
     for (const [host, before] of hosts) {
       const box = document.createElement('div'); box.className = 'tset';
-      for (const [k, txt] of [['simple', 'Controlos simples'], ['fire', 'Disparo automático'], ['aim', 'Ajuda à mira'], ['jump', 'Salto automático']]) {
-        const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; l.append(c, txt); box.appendChild(l); all.push([k, c]);
-        c.addEventListener('change', () => { OPT[k] = c.checked; sync(); changed(); try { localStorage.setItem('dr_touch', JSON.stringify(OPT)); } catch (e) { /* ignora */ } });
+      for (const [k, txt] of [['simple', 'Controlos simples'], ['jump', 'Salto automático'], ['aim', 'Aim Assist Mobile']]) {
+        const l = document.createElement('label'), c = document.createElement(k === 'aim' ? 'select' : 'input'); if (k === 'aim') { AIMS.forEach((t, i) => c.add(new Option(t, i))); l.append(txt, c); } else { c.type = 'checkbox'; l.append(c, txt); } box.appendChild(l); all.push([k, c]);
+        c.addEventListener('change', () => { OPT[k] = k === 'aim' ? +c.value : c.checked; sync(); changed(); try { localStorage.setItem('dr_touch', JSON.stringify(OPT)); } catch (e) { /* ignora */ } });
       }
       host.insertBefore(box, before);
     }
@@ -55,7 +55,10 @@ window.MOBILE = (() => {
     const $ = (id) => document.getElementById(id), { P, input, canvas } = G;
     const layer = $('touch'), base = $('stickBase'), knob = $('stickKnob'), R = 50;
     const stick = { id: null, x: 0, y: 0 }, looks = new Map(), held = new Map(); // dedo -> posição / dedo -> botão
+    const TAP_MS = 200, TAP_PX = 10; // um toque: curto e quase sem mexer
     let run = false, lookT = 0, lookDx = 0, slow = 1; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo
+    let armed = false, armShown = false; // shootingArmed: só um toque na zona da mira o liga; desligado, a arma nunca dispara
+    function arm(on) { armed = on; hitT = 0; if (!on) { input.auto = false; if (G.on) G.cut(); } }
     const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
     if (isTouch) set(true);
     addEventListener('touchstart', () => { if (!G.on) set(true); }, { passive: true });
@@ -63,7 +66,6 @@ window.MOBILE = (() => {
 
     // manter premido: [ao carregar, ao largar]; arrastar a partir do botão também aponta
     const HOLD = {
-      btnFire: [() => { input.fire = true; }, () => { input.fire = false; }],
       btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
       btnJump: [() => { input.jump = true; }, () => {}],
       btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
@@ -79,6 +81,7 @@ window.MOBILE = (() => {
       HOLD[b.id][1](); b.classList.remove('down');
     }
     function reset() {
+      arm(false);
       stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
       input.fire = input.auto = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); hitT = 0; slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
     }
@@ -99,7 +102,7 @@ window.MOBILE = (() => {
           if (stick.id !== null) continue;
           stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY;
           base.style.left = t.clientX + 'px'; base.style.top = t.clientY + 'px';
-        } else looks.set(t.identifier, [t.clientX, t.clientY]);
+        } else looks.set(t.identifier, [t.clientX, t.clientY, b === canvas || b === layer ? performance.now() : 0, t.clientX, t.clientY]); // 3.º: hora, só se começou na zona livre (pode ser um toque)
       }
     }
     function move(e) {
@@ -116,6 +119,7 @@ window.MOBILE = (() => {
         }
         const l = looks.get(t.identifier); if (!l) continue;
         const k = 0.009 * G.sens * (P.scope ? G.zoom : 1) * slow;
+        if (l[2] && Math.hypot(t.clientX - l[3], t.clientY - l[4]) >= TAP_PX) l[2] = 0; // é um arrasto
         lookT = performance.now(); lookDx = t.clientX - l[0];
         P.yaw -= (t.clientX - l[0]) * k; P.pitch -= (t.clientY - l[1]) * k;
         l[0] = t.clientX; l[1] = t.clientY;
@@ -124,6 +128,9 @@ window.MOBILE = (() => {
     function end(e) {
       for (const t of e.changedTouches) {
         if (t.identifier === stick.id) stickOff();
+        const l = looks.get(t.identifier);
+        if (e.type === 'touchcancel') arm(false); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
+        else if (l && l[2] && shown && performance.now() - l[2] < TAP_MS) arm(!armed);
         looks.delete(t.identifier); release(t.identifier);
       }
     }
@@ -131,42 +138,48 @@ window.MOBILE = (() => {
       el.addEventListener('touchstart', start, { passive: false }); el.addEventListener('touchmove', move, { passive: false });
       el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
     }
+    document.addEventListener('visibilitychange', () => arm(false)); addEventListener('blur', () => arm(false));
+    addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') arm(false); });
     // botões de toque simples: usam click (o fullscreen só é aceite num gesto completo)
     const tap = (id, fn) => { const b = $(id); b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); b.addEventListener('click', fn); };
     tap('btnMPause', G.pause); tap('btnMBoard', () => G.tabBoard(!G.board)); tap('btnMMic', G.toggleMic); tap('btnMFs', toggleFs);
     $('btnMFs').hidden = !fsReq || standalone;
 
     $('btnKnife').addEventListener('touchstart', () => layer.classList.remove('more'), { passive: true });
-    const hint = () => { $('hint').textContent = OPT.simple ? 'esquerda: mover · direita: apontar' + (OPT.fire ? ' · mira no inimigo: dispara' : '') : 'esquerda: mover · direita: olhar'; };
+    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · toque rápido: armar/desarmar o fogo'; };
     options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { input.auto = false; slow = 1; last = ''; hint(); }); hint();
 
-    // controlos simples: só decide por ti quando a pé; o dano, a imprecisão e o calor são os mesmos de toda a gente
-    let hitT = 0, cool = false, jumpT = 0, t0 = 0;
+    // armado, dispara quando a mira está mesmo em cima de um alvo à vista; o dano, a imprecisão e o calor são os mesmos de toda a gente
+    const DELAY = 0.07, GRACE = 100, SLOW = [0, 0.3, 0.4], NUDGE = [[0, 0], [1.2, 0.22], [2.2, 0.4]]; // s com o alvo na mira · ms de folga · travão da mira · puxão lateral (força, máximo em rad/s)
+    let hitT = 0, seenT = -1e9, sw = false, cool = false, jumpT = 0, t0 = 0, fly0 = false, msl = false;
     function assist() {
       const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
       input.auto = false; slow = 1;
-      if (!OPT.simple || P.inPlane || P.chute || P.hp <= 0) { hitT = 0; return; }
+      if (!!P.inPlane !== fly0) { fly0 = !!P.inPlane; arm(false); } // entrar ou sair do avião desarma
+      if (G.missile !== msl) { msl = G.missile; arm(false); input.fire = false; }
+      if (msl) { input.fire = armed; return; } // a guiar o míssil: o toque acelera
+      if (P.chute || P.hp <= 0) { hitT = 0; return; }
       const mag = Math.hypot(input.mx, input.mz);
-      if (OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
-      const A = G.aim || { cone: 0.11, slow: 0.42, k: 3.8, cap: 0.95, peer: 0.5 }; // os mesmos valores do comando (AIM em game.html)
-      const a = (OPT.fire || OPT.aim) && !P.knife ? G.target(A.cone) : null;
-      if (OPT.aim && a && a.near) {
-        const w = a.peer ? A.peer : 1; // contra jogadores: metade da ajuda
-        slow = 1 - A.slow * w;
-        const looking = now - lookT < 300, away = now - lookT < 90 && lookDx * a.dy > 0.2 * Math.abs(a.dy); // arrastar para longe do alvo manda sempre
-        if ((looking || mag > 0.1) && !away && !P.scope) {
-          const k = Math.min(1, dt * A.k * w), m = dt * A.cap * w, c = (v) => Math.max(-m, Math.min(m, v * k));
-          P.yaw += c(a.dy); P.pitch += c(a.dp);
+      if (OPT.simple && OPT.jump && !fly0 && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
+      if (!armed && (!OPT.aim || fly0)) return;
+      const a = G.target(fly0);
+      if (OPT.aim && a.near && !fly0 && !P.knife) { // só com a mira já em cima (3°) de um inimigo à vista: nunca vira a câmara sozinha nem mexe na altura
+        slow = 1 - SLOW[OPT.aim];
+        if (now - lookT < 50 && !P.scope && lookDx * a.dy <= 0) { // só enquanto o dedo arrasta, e nunca contra ele
+          const [k, cap] = NUDGE[OPT.aim], w = a.peer ? 0.5 : 1, m = dt * cap * w; // contra jogadores: metade
+          P.yaw += Math.max(-m, Math.min(m, a.dy * dt * k * w));
         }
       }
-      if (P.heat > 0.9 || P.overheat) cool = true; else if (P.heat < 0.45) cool = false; // pára antes de sobreaquecer
-      hitT = a && a.hit ? hitT + dt : 0;
-      input.auto = OPT.fire && hitT > 0.12 && !cool && !P.shield && !P.awp && !P.knife && !(P.inv > 0);
+      const heat = G.heat; if (heat > 0.9) cool = true; else if (heat < 0.45) cool = false; // pára antes de sobreaquecer
+      if (a.hit) { hitT += dt; seenT = now; } else if (!a.near || now - seenT > GRACE) hitT = 0; // folga curta, só com o alvo ainda à vista e ao pé da mira
+      if (!a.sw) sw = false; // interruptor: um tiro de cada vez que a mira lá chega
+      input.auto = armed && (fly0 || !P.shield) && !cool && hitT > DELAY && (!a.sw || !sw);
+      if (input.auto && a.sw && (P.fireCd <= 0 || P.wpn === 'laser')) sw = P.wpn !== 'laser' || hitT > 0.3;
       input.sprint = run && !input.auto; // a disparar não se corre: a correr não se acerta
     }
 
     let last = '', shown = false, menu = true;
-    return { // uma vez por frame
+    return { get aimLevel() { return OPT.aim; }, // uma vez por frame:
       tick() {
         const st = G.state;
         if (st === 'menu') menu = true; else if (st === 'play' && menu) { menu = false; if (G.on && isTouch) enterFs(); }
@@ -180,8 +193,9 @@ window.MOBILE = (() => {
           }
           if (back) { base.style.left = stick.x + 'px'; base.style.top = stick.y + 'px'; move({ changedTouches: [{ identifier: stick.id, clientX: stick.lx, clientY: stick.ly }] }); }
         }
+        if (show) assist();
+        if (armed !== armShown) { armShown = armed; $('hud').classList.toggle('armed', armed); }
         if (!show) return;
-        assist();
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
         const mic = G.mic, key = [fly, input.crouch, P.prone, G.board, mic, P.shield, OPT.simple, P.fl, P.nv].join();
         if (key === last) return; last = key;

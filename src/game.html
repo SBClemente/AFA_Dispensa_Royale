@@ -978,7 +978,34 @@ function rayWorld(o, d, maxT) {
   let best = maxT;
   for (const s of SOLIDS) { const t = rayBox(o, d, s.a, s.b, best); if (t < best) best = t; }
   for (const rp of RAMPS) { const t = rayRamp(o, d, rp, best); if (t < best) best = t; }
+  if (COVER.length && Math.abs(d[1]) < 0.999) for (const c of COVER) { // (a prumo mede-se a altura do chão: aí não contam)
+    if (c.off || inBox(o, c) || rayBox(o, d, c.a, c.b, best) >= best) continue;
+    for (const s of c.L) { const t = rayBox(o, d, s.a, s.b, best); if (t < best) best = t; }
+  }
   return best;
+}
+// cobertura só para balas e linha de vista (não para andar): aviões estacionados do dogfight e o vão da aeronave do Payload.
+// { a, b: caixa de fora; L: caixas; off: desligada enquanto houver lá alguém dentro }
+const COVER = [], inBox = (o, c) => o[0] > c.a[0] && o[0] < c.b[0] && o[1] > c.a[1] && o[1] < c.b[1] && o[2] > c.a[2] && o[2] < c.b[2];
+function coverOf(L) { const c = { a: [9e9, 9e9, 9e9], b: [-9e9, -9e9, -9e9], L, off: false }; for (const s of L) for (let i = 0; i < 3; i++) { c.a[i] = Math.min(c.a[i], s.a[i]); c.b[i] = Math.max(c.b[i], s.b[i]); } return c; }
+// caixas de um avião parado, tiradas da própria malha: quadrícula de n × n vista de cima (a altura é a da malha em cada quadrado), juntando vizinhos iguais
+function planeBoxes(geo, x, y, z, yaw, n, o) {
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  const p = geo.attributes.position, ix = geo.index, N = ix ? ix.count : p.count, B = geo.boundingBox, cx = (B.max.x - B.min.x) / n, cz = (B.max.z - B.min.z) / n, lo = new Float32Array(n * n).fill(9e9), hi = new Float32Array(n * n).fill(-9e9);
+  const cl = (v) => Math.max(0, Math.min(n - 1, Math.floor(v)));
+  for (let i = 0; i < N; i += 3) { // cada triângulo parte-se em pontos a menos de meio quadrado uns dos outros
+    const v = [0, 1, 2].map((k) => { const q = ix ? ix.getX(i + k) : i + k; return [p.getX(q), p.getY(q), p.getZ(q)]; });
+    const S = Math.max(1, Math.ceil(Math.max(...[[0, 1], [1, 2], [0, 2]].map(([a, b]) => Math.max(Math.abs(v[a][0] - v[b][0]) / cx, Math.abs(v[a][2] - v[b][2]) / cz))) * 2));
+    for (let a = 0; a <= S; a++) for (let b = 0; b <= S - a; b++) { const w = [a / S, b / S, 1 - (a + b) / S], q = [0, 1, 2].map((k) => v[0][k] * w[0] + v[1][k] * w[1] + v[2][k] * w[2]), c = cl((q[2] - B.min.z) / cz) * n + cl((q[0] - B.min.x) / cx); if (q[1] < lo[c]) lo[c] = q[1]; if (q[1] > hi[c]) hi[c] = q[1]; }
+  }
+  const L = [], co = Math.cos(yaw), si = Math.sin(yaw), tol = (B.max.y - B.min.y) * 0.12;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let c = j * n + i; if (hi[c] < lo[c]) continue;
+    let l = lo[c], h = hi[c], e = i + 1; while (Math.abs(si) < 0.01 || Math.abs(co) < 0.01 ? e < n && hi[j * n + e] >= lo[j * n + e] && Math.abs(lo[j * n + e] - l) < tol && Math.abs(hi[j * n + e] - h) < tol : false) { l = Math.min(l, lo[j * n + e]); h = Math.max(h, hi[j * n + e]); e++; }
+    const X = [B.min.x + i * cx, B.min.x + e * cx], Z = [B.min.z + j * cz, B.min.z + (j + 1) * cz], wx = [], wz = []; for (const u of X) for (const w of Z) { wx.push(x + u * co + w * si); wz.push(z - u * si + w * co); }
+    L.push({ a: [Math.min(...wx), y + l - 0.002, Math.min(...wz)], b: [Math.max(...wx), y + h + 0.002, Math.max(...wz)], ...o }); i = e - 1;
+  }
+  return L;
 }
 // tábua inclinada: desconta-se a inclinação ao raio e fica uma caixa direita
 const RAMP_TH = 0.015, _ro = [0, 0, 0], _rd = [0, 0, 0], _ra = [0, 0, 0], _rb = [0, 0, 0];
@@ -3304,8 +3331,10 @@ function botBlocked(b, x, z) {
   const r = b.br, y = b.pos.y;
   const a0 = [x - r, y + 0.006, z - r], a1 = [x + r, y + b.hh, z + r];
   for (const s of SOLIDS) if (boxHit(a0, a1, s)) return true;
+  _rbd.pos.set(x, y, z); _rbd.r = r; _rbd.h = b.hh; if (RAMPS.length && rampIn(_rbd)) { _rbd.pos.copy(b.pos); if (!rampIn(_rbd)) return true; } // tábuas das rampas
   return false;
 }
+const _rbd = { pos: new T.Vector3(), r: 0, h: 0 };
 function pickTarget(b) {
   const s = b.s;
   for (let k = 0; k < 6; k++) {
@@ -3377,6 +3406,10 @@ function moveAxis(b, ax, d) {
   const x1 = p[ax], y1 = p.y; p[ax] = from; if (i !== 1) p.y = y0; bodyBox(b, A0, A1);
   if (SOLIDS.some((o) => boxHit(A0, A1, o))) { p[ax] = x1; if (i !== 1) p.y = y1; } else if (i === 1) { b.vel.y = 0; if (d < 0) b.ground = true; }
 }
+function rampIn(b) { // o corpo está enfiado numa tábua que não dá para subir (a mais de 4,5 cm dos pés)?
+  for (const rp of RAMPS) { const c = rampUnder(rp, b.pos, b.r); if (c !== null && c < b.pos.y + b.h - 0.002 && c + RAMP_TH > b.pos.y + 0.045) return true; }
+  return false;
+}
 function moveBody(b, dt) {
   const dx = b.vel.x * dt, dy = b.vel.y * dt, dz = b.vel.z * dt;
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) / 0.02));
@@ -3384,7 +3417,11 @@ function moveBody(b, dt) {
   b.ground = false;
   for (let k = 0; k < n; k++) {
     b.ground = b.ground || wasGround;
-    moveAxis(b, 'x', dx / n); moveAxis(b, 'z', dz / n);
+    if (RAMPS.length && (dx || dz)) { // a tábua também é sólida de lado e por baixo: não se atravessa
+      const q = b.pos, free = !rampIn(b), x0 = q.x, z0 = q.z, y0 = q.y;
+      moveAxis(b, 'x', dx / n); if (free && rampIn(b)) { q.x = x0; q.y = y0; }
+      const y1 = q.y; moveAxis(b, 'z', dz / n); if (free && rampIn(b)) { q.z = z0; q.y = y1; }
+    } else { moveAxis(b, 'x', dx / n); moveAxis(b, 'z', dz / n); }
     b.ground = false; moveAxis(b, 'y', dy / n);
   }
   const p = b.pos; // segurança: nunca sair do quarto
@@ -3787,7 +3824,7 @@ setInterval(() => {
   if (s < IDLE_S || IDLE.n < IDLE_WARN) return; // o aviso aparece sempre antes
   active(); quitToMenu(); toast('Voltaste ao menu: ' + IDLE_S + ' s sem jogar.', 'bad', 12);
 }, 1000);
-if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · controlos simples: dispara e salta sozinho, no RAID ESCUDO liga/desliga, ⋯ agachar, deitar e faca (muda em Definições) · FOGO: manter premido, arrastar também aponta · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
+if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · toque rápido na zona da mira arma/desarma o fogo (mira âmbar): armado, dispara com a mira num inimigo à vista · no RAID ESCUDO liga/desliga · ⋯ agachar, deitar e faca · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; });
 $('btnMusic').addEventListener('click', () => {
   MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'LIGADA' : 'DESLIGADA');
@@ -6354,10 +6391,10 @@ function gearTick(dt) {
 }
 // arma do avião aquece com fogo contínuo: a 100% bloqueia até arrefecer; quente = mais dispersão
 function gunHeatTick(dt) {
-  const C = CHIP, G = C.spec.gun;
-  C.gspin = G.spin ? (input.fire && !C.hot ? Math.min(1, (C.gspin || 0) + dt / G.spin) : Math.max(0, (C.gspin || 0) - dt * 1.2)) : 1; // canhão rotativo a ganhar/perder rotação
-  if (!input.fire || C.fireCd < -0.1) C.fireCd = Math.max(C.fireCd, 0); // cadência certa mesmo com poucos FPS (até 3 tiros por frame), sem rajada acumulada ao voltar a disparar
-  for (let n = 0; n < 3 && input.fire && C.fireCd <= 0 && !C.hot; n++) { chipFire(); C.heat = Math.min(1, C.heat + G.rate / G.heat); C.shotT = 0; if (C.heat >= 1) { C.hot = true; addFeed('🔥 arma sobreaquecida: espera que arrefeça'); SFX.tone('sawtooth', 300, 120, 0.3, 0.04); } }
+  const C = CHIP, G = C.spec.gun, on = input.fire || input.auto; // auto: telemóvel com o fogo armado
+  C.gspin = G.spin ? (on && !C.hot ? Math.min(1, (C.gspin || 0) + dt / G.spin) : Math.max(0, (C.gspin || 0) - dt * 1.2)) : 1; // canhão rotativo a ganhar/perder rotação
+  if (!on || C.fireCd < -0.1) C.fireCd = Math.max(C.fireCd, 0); // cadência certa mesmo com poucos FPS (até 3 tiros por frame), sem rajada acumulada ao voltar a disparar
+  for (let n = 0; n < 3 && on && C.fireCd <= 0 && !C.hot; n++) { chipFire(); C.heat = Math.min(1, C.heat + G.rate / G.heat); C.shotT = 0; if (C.heat >= 1) { C.hot = true; addFeed('🔥 arma sobreaquecida: espera que arrefeça'); SFX.tone('sawtooth', 300, 120, 0.3, 0.04); } }
   C.shotT += dt;
   if (C.shotT > 0.3 || C.hot) C.heat = Math.max(0, C.heat - dt * (C.hot ? 0.55 : 0.45));
   if (C.hot && C.heat < 0.25) C.hot = false;
@@ -7038,6 +7075,27 @@ function updateChip(dt) {
   btnPlane.textContent = C.state === 'flying' ? 'SAIR' : 'AVIÃO';
 }
 const chipTaken = () => NET.on && CHIP.by && CHIP.by !== NET.id && NET.peers.has(CHIP.by); // outro jogador está a pilotar
+// o avião estacionado (secretária, ou onde o piloto o deixou) é sólido para todos: entra em SOLIDS enquanto lá está
+const CHS = { L: [], key: '' };
+function chipSolid() {
+  const C = CHIP, on = C.state === 'parked' && chip.visible && !isAir(), key = on ? [MAP, C.spec.name, r3(chip.position.x), r3(chip.position.y), r3(chip.position.z), r3(C.yaw)].join() : '';
+  if (key === CHS.key && (!on || SOLIDS.includes(CHS.L[0]))) return;
+  const i = SOLIDS.indexOf(CHS.L[0]); if (i >= 0) SOLIDS.splice(i, CHS.L.length);
+  CHS.key = key; CHS.L = on ? planeBoxes(C.spec.parked || C.spec.geo, chip.position.x, chip.position.y, chip.position.z, C.yaw, 9, { pay: 1 }) : []; SOLIDS.push(...CHS.L);
+}
+function coverTick() { // quem está dentro de uma destas caixas (a descolar da mesa, ao lado da bomba) não fica protegido por ela
+  const pay = isPay() && !PAY.boom && SOLIDS.includes(PAY.sol[0]);
+  if (isAir() && !PADS[0].cov) for (const p of PADS) { const V = p.type.V.sala; p.cov = coverOf(planeBoxes(V.parked || V.geo, p.x, p.y + V.gear, p.z, p.yaw, 8)); }
+  COVER.length = 0;
+  if (pay) { const z = PAY.z, c = PAY.cov; c.forEach((g, k) => { const q = PAY.fill[k]; for (const s of [g, g.L[0]]) { s.a[0] = PAY.x + q[0]; s.a[1] = q[1]; s.a[2] = z + q[2]; s.b[0] = PAY.x + q[3]; s.b[1] = q[4]; s.b[2] = z + q[5]; } COVER.push(g); }); }
+  if (isAir()) for (const p of PADS) if (p.mesh.visible) COVER.push(p.cov);
+  if (!COVER.length) return;
+  const on = (c, q, m, h) => q.x > c.a[0] - m && q.x < c.b[0] + m && q.z > c.a[2] - m && q.z < c.b[2] + m && q.y < c.b[1] + m && q.y + h > c.a[1] - m;
+  for (const c of COVER) {
+    c.off = state === 'play' && (P.inPlane ? on(c, chip.position, 0.12, 0) : on(c, P.pos, P.r * 0.6, P.h)); if (c.off) continue;
+    for (const q of NET.peers.values()) if (q.st === 'play' && (q.fly ? on(c, _tgt.set(q.fly[0], q.fly[1], q.fly[2]), 0.12, 0) : on(c, q.pos, CFG.pr * 0.6, q.h))) { c.off = true; break; }
+  }
+}
 function chipPark(p) { // a aeronave fica parada onde o piloto a deixou
   if (CHIP.spec !== dmSpec()) chipUse(dmSpec());
   CHIP.state = 'parked'; CHIP.hp = CHIP.maxHp; CHIP.yaw = p[3]; CHIP.pitch = CHIP.roll = CHIP.spd = CHIP.thr = 0;
@@ -8148,7 +8206,7 @@ function dbgColliders() {
   if (!DBGC || performance.now() < DBGC.next) return; DBGC.next = performance.now() + 250; // a aeronave do payload anda: refaz-se 4x por segundo
   const p = [], c = [], E = [0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7];
   const add = (f, r, g, b) => { for (const i of E) { p.push(...f(i)); c.push(r, g, b); } };
-  for (const s of SOLIDS) add((i) => [i & 1 ? s.b[0] : s.a[0], i & 2 ? s.b[1] : s.a[1], i & 4 ? s.b[2] : s.a[2]], 0.1, 1, 0.3);
+  for (const s of SOLIDS.concat(...COVER.filter((c) => !c.off).map((c) => c.L))) add((i) => [i & 1 ? s.b[0] : s.a[0], i & 2 ? s.b[1] : s.a[1], i & 4 ? s.b[2] : s.a[2]], 0.1, 1, 0.3);
   for (const q of RAMPS) add((i) => { const x = i & 1 ? q.x1 : q.x0, z = i & 4 ? q.z1 : q.z0; return [x, rampHeight(q, x, z) - (i & 2 ? 0 : RAMP_TH), z]; }, 1, 0.85, 0.1);
   if (!DBGC.m) { DBGC.m = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.4, depthTest: false, fog: false })); DBGC.m.frustumCulled = false; DBGC.m.renderOrder = 9; scene.add(DBGC.m); }
   DBGC.m.geometry.dispose(); const g = DBGC.m.geometry = new T.BufferGeometry();
@@ -9896,7 +9954,7 @@ function ksDrones(dt) {
 function ksMslStart() {
   KSM.on = true; KSM.t = 0; KSM.sendT = 0; KSM.yaw0 = P.yaw; KSM.pit0 = P.pitch;
   KSM.pos.set(P.pos.x, H - 0.06, P.pos.z); P.pitch = -1.2; mslEl.hidden = false; input.fire = false; menuClose(); setScope(0);
-  addFeed('🚀 MÍSSIL: o rato aponta · ' + (IS_TOUCH_ACTIVE ? 'toca em DISPARO' : 'clique') + ' = acelerar · rebenta ao bater');
+  addFeed('🚀 MÍSSIL: o rato aponta · ' + (IS_TOUCH_ACTIVE ? 'um toque acelera, outro trava' : 'clique') + ' = acelerar · rebenta ao bater');
 }
 function ksMslEnd(boom) {
   if (!KSM.on) return; KSM.on = false; mslEl.hidden = true;
@@ -9979,6 +10037,7 @@ function navBuild() { // grelha de 5 cm do chão: onde cabe um boneco de pé (os
     if (x < r || x > W - r || z < r || z > D - r) continue;
     A0[0] = x - r; A0[1] = CFG.step + 0.002; A0[2] = z - r; A1[0] = x + r; A1[1] = CFG.ph; A1[2] = z + r;
     let ok = 1; for (const s of SOLIDS) if (boxHit(A0, A1, s)) { ok = 0; break; }
+    _rbd.pos.set(x, 0, z); _rbd.r = r; _rbd.h = CFG.ph; if (ok && rampIn(_rbd)) ok = 0; // por baixo de uma tábua onde não cabe de pé
     NAV.ok[j * nx + i] = ok;
   }
 }
@@ -10205,6 +10264,9 @@ const PAYG = new T.Group(); PAYG.visible = false; scene.add(PAYG);
 // o carrinho só começa a 0,04 do chão, por isso deitado (0,036) ainda dá para ficar debaixo dela
 PAY.box = [[-0.17, 0.04, -0.31, 0.17, 0.08, 0.31], [-0.07, 0.08, -0.24, 0.07, 0.205, 0.34], [-0.045, 0.205, -0.46, 0.045, 0.37, 0.47], // carrinho (com as rodas), bomba, fuselagem
   [-0.29, 0.26, -0.22, 0.29, 0.31, 0.12], [-0.012, 0.37, -0.42, 0.012, 0.515, -0.28]]; // asas, deriva
+// vãos por baixo do carrinho (rodas) e ao lado da bomba, até à asa: param as balas, para quem se abriga atrás; deixam de parar se alguém lá estiver metido
+PAY.fill = [[-0.17, 0, -0.31, 0.17, 0.04, 0.31], [-0.17, 0.08, -0.31, 0.17, 0.26, 0.34]];
+PAY.cov = PAY.fill.map(() => coverOf([{ a: [0, 0, 0], b: [0, 0, 0] }]));
 PAY.sol = PAY.box.map(() => ({ a: [0, 0, 0], b: [0, 0, 0], pay: 1 }));
 const PAY_HEAL = 3; // vida por segundo aos DUCHES dentro do anel da aeronave
 function paySolid(on) { // mete/tira as caixas da aeronave em SOLIDS (setMap reconstrói SOLIDS, por isso verifica-se sempre)
@@ -12494,10 +12556,10 @@ function trackFPS(raw) { // frames desenhados no último segundo, atualizado a c
 }
 // ---- ajudas do telemóvel (controlos simples): o que está na mira e degraus que pedem salto ----
 const _tgt = new T.Vector3(), wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-// ajuda à mira IGUAL no telemóvel e no comando (Fase 2, 17/12): cone, travagem da mira perto do alvo, puxão (k, limite rad/s), metade contra
+// ajuda à mira do comando (a do telemóvel está em touchAim e client/mobile.js): cone, travagem da mira perto do alvo, puxão (k, limite rad/s), metade contra
 // jogadores e a mesma "almofada" das balas contra bots (mag × distância). O rato não tem ajuda (é preciso por natureza) nem almofada.
 const AIM = { cone: 0.11, slow: 0.42, k: 3.8, cap: 0.95, peer: 0.5, mag: 0.022 };
-const stickAim = () => IS_TOUCH_ACTIVE || (PAD.on && PAD.aim); // quem aponta com o polegar (ecrã tátil ou analógico)
+const stickAim = () => (IS_TOUCH_ACTIVE && touchUI.aimLevel > 0) || (PAD.on && PAD.aim); // quem aponta com o polegar (ecrã tátil ou analógico)
 function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio até ao inimigo visível mais próximo do centro
   const R = { hit: false, near: false, peer: false, dy: 0, dp: 0 };
   aimRay(); const r = rayBots(rayWorld(O, Dv, 5), true), pr = NET.on ? rayPeers(r.t) : null;
@@ -12514,6 +12576,44 @@ function touchTarget(cone) { // hit: inimigo visível na mira; dy/dp: desvio at�
   if (isFFA()) for (const p of NET.peers.values()) if (p.st === 'play' && p.hp > 0 && !p.inv && !unseen(p)) { if (p.fly) test(p.fly[0], p.fly[1], p.fly[2], true); else test(p.pos.x, p.pos.y + p.h * 0.6, p.pos.z, true); }
   return R;
 }
+// telemóvel: o que está na mira. hit: alvo à vista mesmo na mira (hitbox da postura; no avião, num cone à frente) · sw: é o interruptor ·
+// near: inimigo à vista a menos de 3° da mira (medidos até à borda da hitbox) · dy: desvio lateral até ao centro dele
+const TA = { hit: false, near: false, peer: false, sw: false, dy: 0 }, TA_CONE = 0.052, TA_AIR = 0.035;
+function touchAim(air) {
+  TA.hit = TA.near = TA.peer = TA.sw = false; TA.dy = 0; aimRay();
+  const melee = P.knife || (!P.awp && WPN[P.wpn] && WPN[P.wpn].melee), range = air ? (bigMap() ? 12 : 8) : 10, ox = _o.x, oy = _o.y, oz = _o.z, yw = Math.atan2(-_d.x, -_d.z), pt = Math.asin(Math.max(-1, Math.min(1, _d.y)));
+  const foe = (p) => p.st === 'play' && p.hp > 0 && isFFA() && !mate(p) && !p.inv && !unseen(p);
+  if (!air && !melee) {
+    const tw = rayWorld(O, Dv, range), r = rayBots(tw, false), pr = NET.on ? rayPeers(r.t) : null;
+    TA.hit = pr && pr.p ? foe(pr.p) : !!r.bot;
+    if (!TA.hit && !(pr && pr.p) && MAP === 'quarto' && rayBox(O, Dv, SW.a, SW.b, tw + 0.02) !== Infinity) { TA.sw = true; TA.hit = performance.now() >= LIGHT.next; }
+  } else if (P.knife && !air) { const k = knifeCone(); TA.hit = !!k && (!!k.bot || foe(k.p)); aimRay(); }
+  if (air) { chipForward(_cf); _tmp.copy(chip.position); }
+  let best = air ? TA_AIR : TA_CONE;
+  const test = (x, y, z, hw, h, peer) => { // y: base da hitbox
+    const dx = x - ox, dz = z - oz, L = Math.hypot(dx, dz); if (L < 0.03 || L > range) return;
+    const dy = wrapA(Math.atan2(-dx, -dz) - yw), p0 = Math.atan2(y - oy, L), p1 = Math.atan2(y + h - oy, L);
+    const a = Math.hypot(Math.max(0, Math.abs(dy) - Math.atan2(hw, L)) * Math.cos(pt), Math.max(0, p0 - pt, pt - p1)); if (a >= best) return;
+    if (air) { // alcance e arco da arma medidos a partir do avião
+      const ex = x - _tmp.x, ey = y + h / 2 - _tmp.y, ez = z - _tmp.z, E = Math.hypot(ex, ey, ez) || 1, G = CHIP.spec.gun, C = G.cone != null ? G.cone : 0.5;
+      if (E > range || (ex * _cf.x + ey * _cf.y + ez * _cf.z) / E < C) return;
+    }
+    const sx = air ? _tmp.x : ox, sy = air ? _tmp.y : oy, sz = air ? _tmp.z : oz; let see = false;
+    for (const k of [0.6, 0.92, 0.15]) { // linha de vista até ao tronco, à cabeça ou aos pés
+      const ex = x - sx, ey = y + h * k - sy, ez = z - sz, E = Math.hypot(ex, ey, ez) || 1; O[0] = sx; O[1] = sy; O[2] = sz; Dv[0] = ex / E; Dv[1] = ey / E; Dv[2] = ez / E;
+      if (rayWorld(O, Dv, E) >= E - 1e-3) { see = true; break; }
+    }
+    if (!see) return;
+    best = a; TA.near = true; TA.peer = peer; TA.dy = dy; if (air) TA.hit = true;
+  };
+  for (const b of bots) if (b.alive) { test(b.pos.x, b.pos.y, b.pos.z, b.hr, b.hh, false); if (melee && !P.knife && !air && swordReach(b.pos.x, b.pos.y, b.hh, b.pos.z, b.hr)) TA.hit = true; }
+  if (NET.on) for (const p of NET.peers.values()) if (foe(p)) {
+    if (p.fly) { const f = acV(FLEET[p.ft] || FLEET[1]); test(p.fly[0], p.fly[1] - f.hv, p.fly[2], f.hb, f.hv * 2, true); }
+    else { test(p.pos.x, p.pos.y, p.pos.z, CFG.pr, p.h, true); if (melee && !P.knife && !air && swordReach(p.pos.x, p.pos.y, p.h, p.pos.z, CFG.pr)) TA.hit = true; }
+  }
+  return TA;
+}
+function touchCut() { P.bq = 0; LZ.ch = 0; if (LZ.on) lzStop(); } // desarmar corta logo: rajada a meio, carga e feixe do laser
 function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo, mas ao alcance de um salto e com espaço em cima
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy, d = P.r + 0.02, x = P.pos.x + dx * d, z = P.pos.z + dz * d, UP = 0.33;
   if (x < P.r || x > W - P.r || z < P.r || z > D - P.r) return false;
@@ -12522,7 +12622,7 @@ function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo,
   const free = (px, py, pz, h) => { A0[0] = px - P.r; A0[1] = py; A0[2] = pz - P.r; A1[0] = px + P.r; A1[1] = py + h; A1[2] = pz + P.r; return !SOLIDS.some((s) => boxHit(A0, A1, s)); };
   return free(P.pos.x, P.pos.y + 0.002, P.pos.z, top - P.pos.y + P.h) && free(P.pos.x + dx * 0.03, top + 0.002, P.pos.z + dz * 0.03, P.h);
 }
-const touchUI = MOBILE.init({ target: touchTarget, aim: AIM, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
+const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get heat() { return P.inPlane ? (CHIP.hot ? 1 : CHIP.heat) : P.overheat ? 1 : P.heat; }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
   get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
   get on() { return IS_TOUCH_ACTIVE; }, set on(v) { if (v !== IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = v; netRaw({ t: 'dev', dev: myDev() }); } },
   get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });
@@ -12530,7 +12630,7 @@ function frame() {
   requestAnimationFrame(frame); touchUI.tick();
   const raw = clock.getDelta(), dt = Math.min(0.05, raw);
   padPoll(dt); // comando Xbox/PS
-  trackFPS(raw);
+  trackFPS(raw); chipSolid(); coverTick();
   if (state === 'play') localUpdate(dt);
   else if (state === 'dead') updateDeathCam(dt);
   else if (state === 'spec') updateSpec(dt);
