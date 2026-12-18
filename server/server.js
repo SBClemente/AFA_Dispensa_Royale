@@ -294,12 +294,23 @@ function pickHost(r) { // anfitrião = quem já é (com a janela visível) ou o 
 }
 // ---- deathmatch (FFA): 5 min, estatísticas por jogador ----
 const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para testes
-function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.gl = 0; c.played = false; c.rd = null; c.ks = 0; c.ksAv = {}; } // ks: abates seguidos (killstreaks)
+function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.gl = 0; c.played = false; c.rd = null; c.mxp = c.actS = c.idlS = 0; c.ks = 0; c.ksAv = {}; } // ks: abates seguidos (killstreaks)
 // ---- contas: login, uniforme e carreira ----
-const career = (c, d) => { if (c && c.acct) { PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
+const XP_W = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50 }; // igual a XP em src/game.html
+const career = (c, d) => { if (c && c.acct) { for (const k in XP_W) c.mxp = (c.mxp || 0) + XP_W[k] * (d[k] || 0); PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
 function styleDone(r, c) { const q = BP.finish(c, { pvp: pvp(r) && r.mode !== 'air', raid: !pvp(r), map: solidMap(r) }); if (q && c.acct) PF.playstyle(c.acct, q); } // estilo desta ronda -> média da conta
+// BÓNUS DE SALA: mais pessoas a jogar a sério = mais XP no fim da partida (tudo o que o XP dela valeu × a parte extra). Só contam humanos na sala
+// com pelo menos 20 s ativos e mais tempo ativos do que parados; bots, espectadores e AFK ficam de fora. Teto fixo: 1,5x.
+const roomMult = (n) => (n >= 6 ? 1.5 : n === 5 ? 1.4 : n >= 3 ? 1.2 : 1);
+const isActive = (c) => c.played && c.actS >= 20 && c.actS > c.idlS;
+function activity(c, m) { // a cada 'st' de quem está vivo: mexeu-se ou olhou para outro lado nos últimos 20 s?
+  const now = Date.now(), k = [m.x, m.z, m.yaw].join(), dt = Math.min(1, (now - (c.stAt || now)) / 1000); c.stAt = now;
+  if (k !== c.stK) { c.stK = k; c.mvAt = now; }
+  if (now - c.mvAt < 20000) c.actS += dt; else c.idlS += dt;
+}
 function roundDone(r, winner) { // fim de ronda: conta para quem jogou
+  const n = [...r.clients.values()].filter(isActive).length, x = roomMult(n);
   for (const c of r.clients.values()) {
     const won = winner === c || (winner === 'team' && c.played) || (winner && winner.tm != null && winner.tm === c.tm && c.played); // co-op: ganha a equipa toda; payload: a equipa vencedora
     if (c.played || won) {
@@ -307,7 +318,9 @@ function roundDone(r, winner) { // fim de ronda: conta para quem jogou
       const g = c.acct && INV.round(c.acct, won, c.pt0 ? (Date.now() - c.pt0) / 1000 : 0); // créditos (tempo de jogo × vitória/derrota) e caixas do arsenal
       if (g) toast(c, `+${g.coins} créditos (${g.mins} min · ${won ? 'vitória ×' : 'derrota ×'}${String(g.f).replace('.', ',')})` + (g.crate ? ` · ganhaste uma ${SK.CRATES[g.crate].name}!` : ''));
     }
-    c.played = false; c.pt0 = 0; c.mv = null; sendStats(c);
+    const bx = x > 1 && c.acct && isActive(c) ? Math.round(c.mxp * (x - 1)) : 0; if (bx) PF.add(c.acct, { bonusXp: bx });
+    send(c, { t: 'roomBx', x, n, xp: bx });
+    c.played = false; c.mxp = c.actS = c.idlS = 0; c.pt0 = 0; c.mv = null; sendStats(c);
   }
 }
 const lbList = (n, dev, vn, g) => PF.coopTop(n, dev, vn, g).map((e) => [e.name, e.t, e.acc, e.n, e.runs, String(e.at).slice(0, 10), e.dev, e.w, e.vn]);
@@ -748,6 +761,7 @@ function onMsg(c, txt) {
       const s = m.s | 0;
       if (s !== c.s) { L.info(rc(r), `· [${r.name}] ${c.name}: ${STATE[s] || '?'}`); roomsDirty = true; } // o lobby mostra quem está a jogar
       if (s === 1 && !r.over && !r.wonRound) { c.rdev = PF.mixDev(c.played ? c.rdev : '', c.dev); if (!c.played || !c.pt0) c.pt0 = Date.now(); c.played = true; if (!pvp(r) && !r.t0) r.t0 = Date.now(); } // conta para rondas jogadas; o relógio do recorde co-op começa com o 1.º a jogar
+      if (s === 1 && !r.over && !r.wait && !r.wonRound) activity(c, m); // para o bónus de sala
       c.s = s; c.hp = Math.max(0, Math.min(100, m.hp | 0)); c.px = +m.x; c.pz = +m.z; // posição: o payload vê quem está ao pé da aeronave
       if (m.f && r.mode !== 'air' && r.chipBy !== c.id) delete m.f; // dogfight: todos voam // só o piloto (pilotId) manda a posição do Chipmunk
       c.fly = s === 1 && !!m.f; const cr = s === 1 && !c.fly && (m.cr === 1 || m.cr === 2) ? m.cr : 0;

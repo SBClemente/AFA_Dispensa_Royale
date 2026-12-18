@@ -55,6 +55,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #wheel .ws{position:absolute;width:27%;height:19%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid rgba(125,255,125,.35);border-radius:10px;background:rgba(0,0,0,.45);color:#dfe;font-size:clamp(10px,1.9vmin,14px);text-align:center;line-height:1.1;transition:transform .06s}
 #wheel .ws small{opacity:.75;font-size:.8em}#wheel .ws canvas{width:92%;height:auto;max-height:70%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#wheel .ws.wc{left:50%;top:50%;border-radius:50%;width:22%;height:22%}
 #wheel .ws.on{border-color:#ffd23a;background:rgba(255,210,58,.25);color:#fff;transform:translate(-50%,-50%) scale(1.12)}#wheel .ws.cur b{color:#7dff7d}#wheel .ws.eq{border-color:rgba(125,255,125,.85)}#wheel .ws.off{opacity:.35}
+#wheel .ws:empty{display:none}#wheel .ws small+small{color:#ffd23a;opacity:1}#wheel .wh{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:12px;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px}
 #whlCfg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:460px}#whlCfg label{display:flex;flex-direction:column;font-size:12px;opacity:.9}#whlCfg select{margin-top:2px}
 #buyMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow:auto;background:rgba(12,16,12,.9);border:2px solid #7dff7d;border-radius:8px;padding:10px 14px;pointer-events:auto;z-index:20;color:#fff}
 #buyMenu header{display:flex;justify-content:space-between;align-items:baseline;font-weight:bold;color:#7dff7d;margin-bottom:4px}#buyMenu header b{font-size:20px}
@@ -141,7 +142,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 .ov button{font:bold 20px "Courier New",monospace;padding:12px 34px;border:3px solid #fff;background:#c0281e;color:#fff;
   cursor:pointer;letter-spacing:2px;box-shadow:4px 4px 0 #000}
 .ov button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
-#ovQuit{z-index:40;background:rgba(0,0,0,.6)}#ovQuit>div{padding:18px 22px;border:2px solid #fff;border-radius:8px;background:#141a14;max-width:92vw}#ovQuit h2{font-size:20px;margin-bottom:14px}#ovQuit button{font-size:16px;padding:10px 20px}#btnQuitNo#btnQuitNo{background:#2b3a26}
+#ovQuit,#ovOut{z-index:40;background:rgba(0,0,0,.6)}#ovQuit>div,#ovOut>div{padding:18px 22px;border:2px solid #fff;border-radius:8px;background:#141a14;max-width:92vw}#ovQuit h2,#ovOut h2{font-size:20px;margin-bottom:14px}#ovQuit button,#ovOut button{font-size:16px;padding:10px 20px}#btnOutNo#btnOutNo,#btnQuitNo#btnQuitNo{background:#2b3a26}
 #ovWin h1{animation:pulse .6s steps(2) infinite}
 @keyframes pulse{50%{color:#fff}}
 #touch{position:fixed;inset:0;pointer-events:none}
@@ -403,8 +404,9 @@ html,body{overscroll-behavior:none}
 #btnShield,#btnUp{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
 #btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
 #btnProne{right:266px;bottom:18px;width:56px;height:56px;background:rgba(150,110,220,.5);font-size:10px}
+#btnNade{right:122px;bottom:96px;width:64px;height:64px;background:rgba(120,130,70,.6);font-size:11px}#touch.fly #btnNade{display:none}
 #btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
-#btnScope,#btnReload{right:36px;bottom:146px;width:58px;height:58px}
+#btnScope{right:36px;bottom:146px;width:58px;height:58px}#btnReload{right:114px;bottom:170px;width:54px;height:54px;font-size:9px}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
 #btnWpn{right:198px;bottom:218px;width:52px;height:52px;font-size:10px}
 #touch.fly #btnKnife,#touch.fly #btnWpn,#touch.fly #btnReload{display:none}
@@ -559,6 +561,7 @@ html,body{overscroll-behavior:none}
   <div id="btnScope" class="tbtn">MIRA</div>
   <div id="btnKnife" class="tbtn">FACA</div>
   <div id="btnWpn" class="tbtn">ARMA ⇄</div>
+  <div id="btnNade" class="tbtn" hidden>HE</div>
   <div id="btnReload" class="tbtn">RECAR&shy;REGAR</div>
   <div id="btnPlane" class="tbtn">AVIÃO</div>
   <div id="btnGear" class="tbtn">TREM ▲</div>
@@ -697,6 +700,7 @@ html,body{overscroll-behavior:none}
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
   <article><h3>Bots mais parecidos contigo · 18/12</h3><ul><li>O teu <b>_Bot</b> passa a copiar também os <b>saltos</b>, como <b>viras a mira</b>, a <b>faca</b>, se <b>trocas de arma</b>, se <b>fechas o abate ou ficas na assistência</b> a <b>que distância matas</b>, se lutas <b>parado ou de lado</b>, se te <b>baixas</b> e se te <b>desvias</b> quando te apontam.</li><li>Precisa de algumas rondas tuas para apanhar os hábitos novos.</li></ul></article>
+  <article><h3>Mais jogadores, mais XP · roda de compras · 18/12</h3><ul><li><b>Bónus de sala</b>: com 3 ou 4 pessoas a jogar ganhas 1,2x de XP, com 5 ganhas 1,4x e com 6 ou mais 1,5x. Bots e quem está parado não contam.</li><li><b>Roda de compras</b> no competitivo: PC <b>Alt</b>, comando <b>LB/L1</b>, telemóvel <b>segurar o botão da arma</b>. No comando, correr passa a ser só no <b>L3</b>.</li><li><b>Granadas</b> também no comando (cruz ↓) e no telemóvel (botão próprio).</li><li>O botão ⏻ pergunta antes de terminar a sessão.</li></ul></article>
   <article><h3>Menu novo · 18/12</h3><ul><li>Tudo em abas no topo: <b>Jogar, Arsenal, Cases, Postos, Records e Jogadores</b>.</li><li>Para jogar escolhes o <b>modo</b>, depois o <b>mapa</b>, e carregas em <b>ENTRAR</b>.</li><li><b>Records</b>: Hall of Fame com os melhores K/D, abates, vitórias e rondas. <b>Postos</b>: patente de carreira, que conta em todos os modos.</li></ul></article>
   <article><h3>Bots que jogam como vocês · 18/12</h3><ul><li>Cada conta tem agora um clone, o <b>Nome_Bot</b>: aponta, reage, mexe-se, baixa-se e passa pelos mesmos sítios que o jogador, com a farda dele.</li><li>No <b>DEATHMATCH</b> escolhes o bot de <b>cada lugar</b>: a tua dupla e os adversários. Também há bots no <b>FREE FOR ALL</b> e no <b>RAID</b>.</li><li>O jogo aprende o teu estilo ronda a ronda (Rushador, ADAD Duelista, Sniper Deitado…). Até às 3 rondas o clone aparece «Em calibração».</li><li>Raids com um bot escolhido não contam para os recordes e o Free For All com bots não conta para os postos.</li></ul></article>
   <article><h3>Bomba nuclear: cutscene, mapa destruído e regra dos 80% · 18/12</h3><ul><li>Quando a <b>BOMBA NUCLEAR</b> rebenta há uma <b>cutscene</b> igual para todos: a câmara sobe, vês o clarão, o cogumelo e a onda de choque. Durante ela ninguém se mexe.</li><li>Só <b>acaba a partida</b> se já tiver passado <b>80% do tempo</b> (no Gun Race: quando o líder vai em 80% dos níveis).</li><li>Antes disso mata os adversários, os abates contam, e o jogo <b>continua no mapa destruído</b>: céu laranja, móveis carbonizados, fogos e cinza a cair, até ao fim da partida.</li></ul></article>
@@ -773,11 +777,12 @@ html,body{overscroll-behavior:none}
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Voz <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1 id="winTitle">DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><small id="bxTxt" hidden></small><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="ovPick" class="ov" hidden><h1>ESCOLHE A AERONAVE</h1><div id="pickGrid"></div><p id="pickT"></p></div>
 <div id="revTxt" hidden></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="ovQuit" class="ov" role="dialog" aria-modal="true" aria-labelledby="quitT" hidden><div><h2 id="quitT">Sair da partida?</h2><div class="row"><button id="btnQuitYes">Confirmar</button><button id="btnQuitNo">Cancelar</button></div></div></div>
+<div id="ovOut" class="ov" role="dialog" aria-modal="true" aria-labelledby="outT" hidden><div><h2 id="outT">Terminar sessão?</h2><div class="row"><button id="btnOutYes">Confirmar</button><button id="btnOutNo">Cancelar</button></div></div></div>
 <div id="ovErr" class="ov" hidden><h1>ERRO</h1><p id="errTxt"></p></div>
 
 <!-- Three.js r149 (MIT, (c) 2010-2023 Three.js Authors) embutido: verificado contra o SRI sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R -->
