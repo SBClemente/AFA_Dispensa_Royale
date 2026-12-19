@@ -386,6 +386,7 @@ function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume)
   send(c, { t: 'acct', ...v, token: a.token, created: a.created, code: a.code, recovered: a.recovered });
   c.sk = INV.skinsOf(a.key); send(c, INV.view(a.key)); send(c, INV.tradesOf(a.key)); // arsenal: skins, caixas e trocas
   for (const i of takeInvites(a.key)) send(c, i);
+  send(c, { t: 'devs', list: FB.devs() }); // contas dos devs: badge dourada DEV no menu, perfis, quadros e Bugs & Sugestões
   send(c, { t: 'fbNews', at: FB.last() }); // Bugs & Sugestões: ponto na aba se houver publicações que ainda não viste
   usersDirty = true;
 }

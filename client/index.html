@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-ZGdQTg2nOuvDHA07lNzZ7FbCYWugt1/5m/KKqnBpruo=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-R5fuMa/VxXOMBmyitFoxF2Gln/tKo5upgbejHTpvGZk=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="69141ceb3f9c">
+<meta name="dr-build" content="e6d79caaa042">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -524,6 +524,7 @@ html,body{overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){#newsTrack{animation-duration:calc(var(--nd,60s) * 2)}}
 #ovStart.news{padding-bottom:calc(42px + var(--sb))}#ovStart.news #mainRow{bottom:-12px;padding-bottom:10px}
 /* Bugs & Sugestões */
+span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;background:linear-gradient(135deg,#ffe27a,#d4a017 55%,#ffd23a);color:#2a1d00;font:800 10px/15px system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:.6px;vertical-align:middle;text-shadow:none;box-shadow:0 0 6px rgba(255,200,40,.45);white-space:nowrap}h1 span.devb{font-size:14px;line-height:22px;padding:0 8px;margin-left:10px}
 #pgFb .panel h2{white-space:normal;flex-wrap:wrap}#fbForm{display:flex;flex-direction:column;gap:8px}#fbForm .row{display:flex;align-items:center;gap:10px}#fbCnt{margin-right:auto;color:var(--mut)}
 #fbKind,#fbBar{display:flex;gap:6px;flex-wrap:wrap}#fbBar{margin-bottom:10px}#fbBar .sp{flex:1}
 #ovStart #fbKind button.on,#ovStart #fbBar button.on{background:#333d52;border-color:var(--y);color:#fff}#ovStart #fbBar button{padding:6px 10px;font-size:12px}
@@ -770,7 +771,7 @@ html,body{overscroll-behavior:none}
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
-  <article><h3>Novidades a passar, catálogo de skins e Bugs &amp; Sugestões · 19/12</h3><ul><li><b>Faixa de novidades</b> a deslizar no fundo do menu: um toque abre as Novidades.</li><li><b>Catálogo</b> (Arsenal › Catálogo): todas as skins que existem, de armas, facas, asas e uniformes, com as que já tens, as que te faltam e em que caixa saem (e a probabilidade).</li><li><b>Bugs &amp; Sugestões</b>, aba nova no topo do menu: qualquer um publica, vota (▲) e comenta. O estado (a tratar, feito, não vai acontecer) é marcado pelos administradores.</li><li>No <b>fim da partida</b> perguntamos como correu (de 😡 a 🤩, com comentário opcional). <b>Saltar</b> não envia nada e <b>Não perguntar mais</b> desliga a pergunta.</li></ul></article>
+  <article><h3>Novidades a passar, catálogo de skins e Bugs &amp; Sugestões · 19/12</h3><ul><li><b>Faixa de novidades</b> a deslizar no fundo do menu: um toque abre as Novidades.</li><li><b>Catálogo</b> (Arsenal › Catálogo): todas as skins que existem, de armas, facas, asas e uniformes, com as que já tens, as que te faltam e em que caixa saem (e a probabilidade).</li><li><b>Bugs &amp; Sugestões</b>, aba nova no topo do menu: qualquer um publica, vota (▲) e comenta. O estado (a tratar, feito, não vai acontecer) é marcado pelos devs.</li><li>Os <b>devs</b> do jogo têm agora uma badge dourada <b>DEV</b> ao lado do nome (Jogadores, perfil, sala, quadro e Bugs &amp; Sugestões).</li><li>No <b>fim da partida</b> perguntamos como correu (de 😡 a 🤩, com comentário opcional). <b>Saltar</b> não envia nada e <b>Não perguntar mais</b> desliga a pergunta.</li></ul></article>
   <article><h3>/bot: a ficha de cada bot · 19/12</h3><ul><li>Na <b>Arena de Treino</b>, <b>/bot</b> e o nome (ou o separador <b>Fichas</b> do terminal) mostra como joga um <b>_Bot</b>: o que foi medido ao jogador, o valor que o bot usa, em quantas rondas, e as zonas favoritas no mapa. O que ainda não foi medido aparece como <b>normal</b>.</li></ul></article>
   <article><h3>Comando: roda de armas e compras · 19/12</h3><ul><li><b>Segurar Y/△</b> abre a roda de armas (no competitivo, a de compras). Aponta com qualquer um dos analógicos ou roda com a <b>cruz ← →</b>; larga o Y para pegar na arma. Um toque no Y continua a trocar entre arma e faca.</li><li><b>LB/L1</b>: segurar faz o mesmo; com um toque a roda fica aberta, <b>A/✕</b> escolhe e <b>B/○</b> fecha.</li><li>Vê-se bem o que está escolhido, na roda (com o nome e o preço) e no menu de compras, que já não salta para outra arma depois de comprares.</li></ul></article>
   <article><h3>Terminal rápido e boneco de dano · 18/12</h3><ul><li><b>Terminal da Arena de Treino</b>: agora tem separadores (Rápido, Equipar, Armas, Mobs, Bosses, Bots, Aviões, Skins, Tirar) e <b>um toque executa</b>. No PC também dá com as teclas <b>1 a 9</b>, ou escreve só parte do nome (“cap”, “robo 5”) e <b>Enter</b>. <b>T</b> repete o último comando.</li><li><b>Boneco com medidor de dano</b>: aponta para onde o queres e escolhe <b>Boneco</b> (ou <b>/boneco</b>). Mostra o dano total, o dano por segundo e em quanto tempo abatias um jogador. Há também com colete e com capacete.</li><li><b>/remove</b>: tira colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo.</li><li><b>Telemóvel</b>: um toque no analógico esquerdo <b>agacha</b> (outro levanta), dois toques <b>deitam</b>. A ajuda à mira segura um pouco mais em cima do alvo.</li><li><b>3.ª pessoa</b>: <b>V</b> (👤) passa por costas, <b>cara</b> e 1.ª pessoa.</li><li>O botão de sair da conta volta a ver-se bem no telemóvel.</li></ul></article>
@@ -12724,7 +12725,7 @@ function fillBoard(tb, list) {
     if (!Array.isArray(r)) continue;
     const tr = document.createElement('tr'); if ((r[7] | 0) === NET.id) tr.className = 'me';
     const td0 = document.createElement('td'), i = document.createElement('i'); i.style.background = safeColor(r[1]);
-    td0.append(i, cleanName(r[0]), ' ', devIcon(r[11]));
+    td0.append(i, cleanName(r[0]), devBadge(r[0]), ' ', devIcon(r[11]));
     if (isTeam()) { const q = NET.peers.get(r[7] | 0), tm = (r[7] | 0) === NET.id ? NET.tm : q ? q.tm : -1; if (tm === 0 || tm === 1) { const s = el('small', '', TEAM_TXT[tm]); s.style.color = TEAM_CSS[tm]; td0.append(' ', s); } } // equipa de cada um
     if (r[12] > 0) td0.append(' ', el('small', 'gl', 'nv. ' + (r[12] | 0) + ' · ' + RACE_TXT(Math.min(RACE.length, r[12] | 0) - 1))); // gun race: nível da arma
     if (CHAMP.ids.has(r[7] | 0)) { const c = document.createElement('span'); c.className = 'crown'; c.textContent = '👑'; c.title = 'mais vitórias nesta sala'; td0.appendChild(c); }
@@ -12994,6 +12995,7 @@ function netOn(m) {
     case 'feats': renderFeats(m); break;
     case 'fb': fbIn(m); break; // Bugs & Sugestões
     case 'fbNews': fbNewsIn(m); break;
+    case 'devs': DEVS.clear(); if (Array.isArray(m.list)) for (const n of m.list.slice(0, 50)) DEVS.add(String(n).normalize('NFC').toLowerCase()); renderAcct(); USERS.sig = ''; if (MTAB.tab === 'Users') renderUsers(); if (FBK.data && fbOn()) fbDraw(); break;
     case 'hall': drawHall(m); break;
     case 'prof': renderProf(m); break;
     case 'cmdDo': if (isTrain()) trainDo(m); break;
@@ -13091,6 +13093,9 @@ const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const DEV = { m: ['📱', 'telemóvel'], p: ['💻', 'PC'], x: ['📱💻', 'telemóvel e PC'] }, cleanDev = (v) => (typeof v === 'string' && Object.hasOwn(DEV, v) ? v : '');
 const myDev = () => (IS_TOUCH_ACTIVE ? 'm' : 'p');
 function devIcon(v) { const d = DEV[cleanDev(v)]; if (!d) return document.createTextNode(''); const e = el('span', 'dev', d[0]); e.title = 'joga no ' + d[1]; e.setAttribute('role', 'img'); e.setAttribute('aria-label', d[1]); return e; }
+const DEVS = new Set(); // contas dos devs (o servidor manda a lista ao entrar)
+const isDevName = (n) => DEVS.has(String(n || '').normalize('NFC').toLowerCase());
+function devBadge(n) { if (!isDevName(n)) return document.createTextNode(''); const b = el('span', 'devb', 'DEV'); b.title = 'Dev do jogo'; return b; }
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function renderLobby() {
   const gate = NET.want && !ACC.me; // no site é preciso conta; o ficheiro aberto com duplo clique (sem servidor) joga sozinho
@@ -13124,7 +13129,7 @@ function renderLobby() {
       const ri = rkIdx(rp); if (ri >= 0) d.appendChild(RANKS.canvas(ri, 12)); // posto
       const tags = (id === NET.hostId ? ' ⚑' : '') + (CHIP.by && id === CHIP.by ? ' ✈' : '') + (CHAMP.ids.has(id) ? ' 👑' : '');
       const sp = el('span', '', (ri >= 0 ? RANKS.LIST[ri].short + ' ' : '') + name + (me ? ' (tu)' : '') + tags); if (ri >= 0) sp.title = RANKS.LIST[ri].name;
-      d.append(sp, devIcon(dv), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
+      d.append(sp, devBadge(name), devIcon(dv), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
     };
     add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true, myRp(), myDev());
     for (const p of peers) add(p.id, p.name + (p.bot ? ' 🤖' : ''), p.color, STATE_CODE[p.st] || 0, false, p.rp, p.dv);
@@ -13345,7 +13350,7 @@ function renderAcct() {
   $('acctWho').textContent = `Abates/mortes ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2).replace('.', ',')} (${n('totalKills')}/${n('totalDeaths')}) · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}` +
     (me.coop && +me.coop.t > 0 ? ` · recorde raid ${recTxt(me.coop)}` : '');
   const mr = $('meRank'); mr.textContent = ''; mr.appendChild(rankBox(myRp()));
-  const ri = RANKS.of(myRp()), cr = $('chipRank'); cr.textContent = ''; cr.appendChild(RANKS.canvas(ri, 16)); $('chipName').textContent = me.name; $('chipKd').textContent = RANKS.LIST[ri].short + ' · K/D ' + kdOf(s);
+  const ri = RANKS.of(myRp()), cr = $('chipRank'); cr.textContent = ''; cr.appendChild(RANKS.canvas(ri, 16)); $('chipName').textContent = me.name; $('chipName').append(devBadge(me.name)); $('chipKd').textContent = RANKS.LIST[ri].short + ' · K/D ' + kdOf(s);
   menuDots(); if (MTAB.tab === 'Ranks') drawXp();
 }
 // ---------------- POSTOS (Força Aérea; pontos ganhos no deathmatch, guardados na conta) ----------------
@@ -13638,7 +13643,7 @@ function renderUsers() {
   const on = rows.filter((r) => r[1]).length; $('usersN').textContent = on + ' online · ' + rows.length + (rows.length === 1 ? ' conta' : ' contas'); $('usersDot').hidden = !rows.some((r) => r[1] && r[0].toLowerCase() !== mine); // há mais alguém online
   const L = $('userList'); L.textContent = '';
   for (const [n, s, txt, dv] of rows) {
-    const me = n.toLowerCase() === mine, d = el('div', 'us' + (s ? ' on' : '')), t = el('div', '', n + (me ? ' (tu) ' : ' ')); t.append(devIcon(dv), el('small', '', txt)); d.append(el('i'), t);
+    const me = n.toLowerCase() === mine, d = el('div', 'us' + (s ? ' on' : '')), t = el('div', '', n + (me ? ' (tu) ' : ' ')); t.append(devBadge(n), devIcon(dv), el('small', '', txt)); d.append(el('i'), t);
     t.className = 'nm'; t.title = 'Ver perfil de ' + n; t.addEventListener('click', () => netRaw({ t: 'prof', name: n })); // perfil completo
     if (!me) { const b = el('button', '', 'Convidar'); b.setAttribute('aria-label', 'Convidar ' + n); b.addEventListener('click', () => netRaw({ t: 'invite', name: n })); d.appendChild(b); }
     L.appendChild(d);
@@ -13684,7 +13689,7 @@ function renderFeats(m) {
 }
 function renderProf(m) {
   const S = m.stats || {}, k = +S.totalKills || 0, d = +S.totalDeaths || 0, rp = Math.max(0, m.rp | 0), rk = RANKS.of(rp), st = Math.max(0, Math.min(USER_ST.length - 1, m.st | 0));
-  $('pfName').textContent = cleanName(m.name); thumb(RUFA.valid(cleanTxt(m.outfit, 24)), $('pfThumb'));
+  $('pfName').textContent = cleanName(m.name); $('pfName').append(devBadge(m.name)); thumb(RUFA.valid(cleanTxt(m.outfit, 24)), $('pfThumb'));
   const sub = $('pfSub'); sub.textContent = ''; sub.append(RANKS.canvas(rk, 24), el('span', '', RANKS.LIST[rk].name + ' · ' + nf(rp) + ' pts · ' + (st ? USER_ST[st] : 'Offline (' + ago(Math.max(0, (Date.now() - (+m.seen || 0)) / 1000)) + ')') + ' · desde ' + cleanTxt(m.since, 10).split('-').reverse().join('/')));
   const G = $('pfGrid'); G.textContent = '';
   const c = (t, txt, cls, dv) => featCard(G, cls || '', t, txt, dv);
@@ -14045,7 +14050,7 @@ function fbPost(p, admin) {
   v.setAttribute('aria-pressed', !!p.me); v.addEventListener('click', () => netRaw({ t: 'fbVote', id }));
   meta.append(el('span', 'tag', k === 'bug' ? '🐞 BUG' : '💡 SUGESTÃO'));
   if (st && !admin) meta.appendChild(el('span', 'st ' + FB_ST[st][1], FB_ST[st][0])); // os administradores mudam-no na lista ao lado
-  meta.append(el('span', '', cleanName(p.n) + ' · ' + agoTxt(p.at)));
+  const au = el('span', '', cleanName(p.n)); au.append(devBadge(p.n), ' · ' + agoTxt(p.at)); meta.append(au);
   const reps = Array.isArray(p.rep) ? p.rep.slice(0, 30) : [], open = FBK.open.has(id), bc = el('button', '', '💬 ' + (reps.length ? reps.length + (reps.length === 1 ? ' comentário' : ' comentários') : 'Comentar'));
   bc.addEventListener('click', () => { if (open) FBK.open.delete(id); else FBK.open.add(id); fbDraw(); if (!open) { const i = document.getElementById('fbR' + id); if (i) i.focus(); } });
   meta.appendChild(bc);
@@ -14058,7 +14063,7 @@ function fbPost(p, admin) {
   bd.append(el('div', 'tx', fbTxt(p.x, 600)), meta);
   if (open) {
     const R = el('div', 'reps');
-    for (const r of reps) { const x = el('div', 'rep'); x.append(el('b', '', cleanName(r.n)), ' ', fbTxt(r.x, 300), ' ', el('small', '', agoTxt(r.at))); R.appendChild(x); }
+    for (const r of reps) { const x = el('div', 'rep'); x.append(el('b', '', cleanName(r.n)), devBadge(r.n), ' ', fbTxt(r.x, 300), ' ', el('small', '', agoTxt(r.at))); R.appendChild(x); }
     const row = el('div', 'rrow'), inp = el('input'), go = el('button', 'pri', 'Enviar'); inp.type = 'text'; inp.maxLength = 300; inp.id = 'fbR' + id; inp.placeholder = 'Escreve um comentário…'; inp.setAttribute('aria-label', 'Comentário'); inp.autocomplete = 'off';
     const send = () => { const x = inp.value.trim(); if (x.length < 2) return; netRaw({ t: 'fbRep', id, x }); inp.value = ''; };
     go.addEventListener('click', send); inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); }); inp.addEventListener('keyup', (e) => e.stopPropagation());

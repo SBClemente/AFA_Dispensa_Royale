@@ -1,5 +1,5 @@
 // Bugs & Sugestões (aba do menu) e opinião no fim da partida, em data/feedback.json.
-// Qualquer conta publica, vota (+1) e comenta. Quem escreveu apaga o seu; as contas em ADMINS (.env) também mudam o estado e apagam tudo.
+// Qualquer conta publica, vota (+1) e comenta. Quem escreveu apaga o seu; os devs (ADMINS no .env, ver DEVS) também mudam o estado e apagam tudo.
 'use strict';
 const fs = require('fs'), path = require('path');
 const L = require('./log');
@@ -24,8 +24,11 @@ function save() {
 }
 process.on('exit', () => { if (timer) try { fs.writeFileSync(FILE, JSON.stringify(D), { mode: 0o600 }); } catch (e) { /* nada a fazer */ } });
 
-// administradores: nomes de conta separados por vírgulas em ADMINS (.env ou ambiente), sem distinguir maiúsculas
-const admins = () => new Set(String(process.env.ADMINS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+// administradores (os devs do jogo, com a badge dourada DEV): nomes de conta separados por vírgulas em ADMINS (.env ou ambiente),
+// sem distinguir maiúsculas. Sem ADMINS (ou vazio) valem os devs de origem
+const DEVS = ['142710F', 'MikeMathew', 'ordePSTA', 'Texas', 'PenisPikino'];
+const devs = () => { const a = String(process.env.ADMINS || '').split(',').map((s) => s.trim()).filter(Boolean); return a.length ? a : DEVS; };
+const admins = () => new Set(devs().map((s) => s.normalize('NFC').toLowerCase()));
 const isAdmin = (key) => !!key && admins().has(key);
 // texto livre: sem HTML nem caracteres invisíveis; as quebras de linha ficam (no máximo 2 seguidas)
 const txt = (x, n) => (typeof x === 'string' ? x.slice(0, n * 2).normalize('NFC').replace(/\r\n?/g, '\n').replace(/[<>]|[^\P{C}\n]|[\p{Zl}\p{Zp}]/gu, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n) : '');
@@ -90,4 +93,4 @@ function handle(key, name, m) {
   return null;
 }
 
-module.exports = { handle, list, last, isAdmin };
+module.exports = { handle, list, last, isAdmin, devs };
