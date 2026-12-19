@@ -69,7 +69,7 @@ function addBots(r, B) {
   }
 }
 function newBot(r, q, i, tm, k) { // i: quantos há iguais (nome); k: nº do bot (uniforme)
-  return { id: nextId++, bot: true, ai: { ...q.params, hot: q.real ? BP.hotOf(PF.styleOf(q.id.slice(2)), solidMap(r)) : [] }, name: q.displayName + (i > 1 ? ' ' + i : ''), color: '#c8c8c8', outfit: q.real ? q.outfitId + (q.gender === 'F' ? ':F' : '') : BOT_FITS[k % BOT_FITS.length], tm, s: 0, hp: 100, cr: 0, cr0: 0, crAt: 0, wins: 0, kills: 0, deaths: 0 };
+  return { id: nextId++, qid: q.id, bot: true, ai: { ...q.params, hot: q.real ? BP.hotOf(PF.styleOf(q.id.slice(2)), solidMap(r)) : [] }, name: q.displayName + (i > 1 ? ' ' + i : ''), color: '#c8c8c8', outfit: q.real ? q.outfitId + (q.gender === 'F' ? ':F' : '') : BOT_FITS[k % BOT_FITS.length], tm, s: 0, hp: 100, cr: 0, cr0: 0, crAt: 0, wins: 0, kills: 0, deaths: 0 };
 }
 const who = (r, id) => r.clients.get(id | 0) || (r.bots && r.bots.get(id | 0)); // jogador ou bot da sala
 // gun race: cada abate passa para a arma seguinte (RACE em src/game.html); o último nível é a faca e quem abate com ela ganha
@@ -300,7 +300,7 @@ function pickHost(r) { // anfitrião = quem já é (com a janela visível) ou o 
 }
 // ---- deathmatch (FFA): 5 min, estatísticas por jogador ----
 const FFA_MS = (+process.env.FFA_SECS || 300) * 1000; // FFA_SECS só para testes
-function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.gl = 0; c.played = false; c.rd = null; c.mxp = c.actS = c.idlS = 0; c.ks = 0; c.ksAv = {}; } // ks: abates seguidos (killstreaks)
+function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.hh = c.gl = 0; c.cal0 = null; c.played = false; c.rd = null; c.mxp = c.actS = c.idlS = 0; c.ks = 0; c.ksAv = {}; } // ks: abates seguidos (killstreaks)
 // ---- contas: login, uniforme e carreira ----
 const XP_W = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50 }; // igual a XP em src/game.html
 const career = (c, d) => { if (c && c.acct && !isTrain(c.room)) { for (const k in XP_W) c.mxp = (c.mxp || 0) + XP_W[k] * (d[k] || 0); PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
@@ -315,8 +315,17 @@ function activity(c, m) { // a cada 'st' de quem está vivo: mexeu-se ou olhou p
   if (k !== c.stK) { c.stK = k; c.mvAt = now; }
   if (now - c.mvAt < 20000) c.actS += dt; else c.idlS += dt;
 }
+function botsDone(r) { // fim de ronda: cada <Nome>_Bot que jogou compara-se com o jogador real (BP.calibrate). Só conta o que mudou desde a última vez
+  if (!r.bots || !pvp(r) || r.mode === 'air') return;
+  for (const b of r.bots.values()) {
+    const z = b.cal0 || {}, f = { sf: b.sf - (z.sf | 0), sh: b.sh - (z.sh | 0), hh: (b.hh | 0) - (z.hh | 0), k: b.fk - (z.k | 0), d: b.fd - (z.d | 0) };
+    b.cal0 = { sf: b.sf, sh: b.sh, hh: b.hh | 0, k: b.fk, d: b.fd };
+    if (!b.dum && b.played && typeof b.qid === 'string' && b.qid.startsWith('j:')) PF.botCal(b.qid.slice(2), f);
+  }
+}
 function roundDone(r, winner) { // fim de ronda: conta para quem jogou
   if (isTrain(r)) return;
+  botsDone(r);
   const n = [...r.clients.values()].filter(isActive).length, x = roomMult(n);
   for (const c of r.clients.values()) {
     const won = winner === c || (winner === 'team' && c.played) || (winner && winner.tm != null && winner.tm === c.tm && c.played); // co-op: ganha a equipa toda; payload: a equipa vencedora
@@ -397,9 +406,9 @@ function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume)
 const MODE_N = { coop: 2, ffa: 3, air: 4, gun: 5, pay: 6, tdm: 7, comp: 8, training: 9 };
 function userList() { // [nome, estado (0 offline, 1 menu, 2 co-op, 3 ffa, 4 dogfight), segundos desde o último acesso, último aparelho]: online primeiro, depois o mais recente
   const on = new Map(); for (const c of clients.values()) if (c.ready) on.set(c.acct, Math.max(on.get(c.acct) || 0, c.room ? MODE_N[c.room.mode] : 1));
-  const now = Date.now(), all = PF.list().map((p) => ({ n: p.name, s: on.get(p.key) || 0, seen: p.seen, dev: p.dev }));
+  const now = Date.now(), all = PF.list().map((p) => ({ n: p.name, s: on.get(p.key) || 0, seen: p.seen, dev: p.dev, bot: p.bot }));
   all.sort((a, b) => !!b.s - !!a.s || b.seen - a.seen);
-  return { t: 'users', list: all.slice(0, 300).map((p) => [p.n, p.s, p.s ? 0 : Math.max(0, Math.round((now - p.seen) / 1000)), p.dev]) };
+  return { t: 'users', list: all.slice(0, 300).map((p) => [p.n, p.s, p.s ? 0 : Math.max(0, Math.round((now - p.seen) / 1000)), p.dev, p.bot]) };
 }
 const INVITE_MS = 15 * 60000, pending = new Map(); // conta do alvo -> convites à espera que abra o jogo
 const toast = (c, msg, bad) => send(c, { t: 'toast', msg, bad: bad ? 1 : 0 });
@@ -739,7 +748,8 @@ function onMsg(c, txt) {
     const key = PF.keyOf(clean(m.name, 12, '')), v = PF.pub(key); if (!v) return toast(c, 'Esse jogador já não existe.', 1);
     const sk = v.items.map((id) => SK.get(id)).filter(Boolean).sort((a, b) => b.r - a.r)[0];
     const on = [...clients.values()].find((o) => o.ready && o.acct === key);
-    return send(c, { t: 'prof', ...v, items: v.items.length, bestSkin: sk ? [sk.name, sk.r] : null, st: on ? (on.room ? MODE_N[on.room.mode] : 1) : 0, ...DY.of(key) });
+    const bq = BP.find(botList(), 'j:' + key), bot = bq ? BP.card(bq, PF.styleOf(key), PF.calOf(key)) : null; // a versão bot dele (specs, perks e precisão)
+    return send(c, { t: 'prof', ...v, bot, items: v.items.length, bestSkin: sk ? [sk.name, sk.r] : null, st: on ? (on.room ? MODE_N[on.room.mode] : 1) : 0, ...DY.of(key) });
   }
   if (m.t === 'dev') { // passou do rato para o toque, ou ao contrário
     const d = devOf(m); if (!d || d === c.dev) return;
@@ -935,7 +945,7 @@ function command(c, r, x) { // fora do treino não executa nada: só avisa quem 
     if (!r.bots) r.bots = new Map();
     if ([...r.bots.values()].filter((b) => !b.dum).length >= TR.MAX_BOTS) return say(`Já tens ${TR.MAX_BOTS} bots: usa /clear.`, 1);
     const i = [...r.bots.values()].filter((b) => b.qid === q.q.id).length + 1, b = newBot(r, q.q, i, q.tm, r.bots.size);
-    b.qid = q.q.id; zeroStats(b); r.bots.set(b.id, b); return send(c, { t: 'join', ...info(b), bot: 1, ai: b.ai });
+    zeroStats(b); r.bots.set(b.id, b); return send(c, { t: 'join', ...info(b), bot: 1, ai: b.ai });
   }
   if (q.do === 'dummy') { // boneco parado com medidor de dano: para a sala é um bot; o jogo põe-no onde está a mira. A mais do limite sai o mais antigo
     if (!r.bots) r.bots = new Map();
@@ -967,7 +977,8 @@ function botMsg(c, r, m) { // o anfitrião da sala fala pelos bots do deathmatch
       const cr = s === 1 && (m.cr === 1 || m.cr === 2) ? m.cr : 0; if (cr !== b.cr) { b.cr0 = b.cr; b.cr = cr; b.crAt = Date.now(); }
       if (s === 1) SOL.seen(b, m, STANCE_H[cr]); else b.trail = null;
       if (s === 1 && !r.over) b.played = true;
-      delete m.sf; delete m.sh; if (!cr) delete m.cr; toRoom(r, m, c); break;
+      const sf = Math.min(60, Math.max(0, m.sf | 0)); if (sf && pvp(r) && !r.over && !r.wait) { const sh = Math.min(sf, Math.max(0, m.sh | 0)); b.sf += sf; b.sh += sh; b.hh = (b.hh | 0) + Math.min(sh, Math.max(0, m.hh | 0)); } // tiros desde o último estado (precisão do bot)
+      delete m.sf; delete m.sh; delete m.hh; if (!cr) delete m.cr; toRoom(r, m, c); break;
     }
     case 'ev': if (m.e === 'died') { died(r, b, m); toRoom(r, m, c); } break;
     case 'pvp': { // tiro do bot num jogador (nos outros bots o anfitrião aplica-o sozinho)
