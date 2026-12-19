@@ -101,21 +101,43 @@ function params(s, kd) { // métricas -> como o bot joga. Velocidades nunca acim
     shieldUseChance: r2(clamp(v(s.shieldRatio, 0), 0, 0.9)), shieldReactive: r2(clamp(v(s.shieldReactive, 0), 0, 1)) };
 }
 const blend = (a, b, w) => { const o = {}; for (const k of Object.keys(a)) o[k] = r3(a[k] + (b[k] - a[k]) * w); o.reactionMs = Math.round(o.reactionMs); return o; };
+const isCal = (s) => !!s && ((s.r | 0) >= CAL_ROUNDS || (s.k | 0) >= CAL_KILLS);
 
 // ---------------- lista de bots ----------------
 const botName = (n) => String(n).trim().split(/\s+/).map((w) => { const c = [...w]; return (c[0] || '').toUpperCase() + c.slice(1).join('').toLowerCase(); }).join('_') + '_Bot'; // ordePSTA -> Ordepsta_Bot
-const preset = (id, name, kd, s) => ({ id, displayName: name + '_Bot', name, kdRef: kd, archetype: archetype(s), outfitId: '', gender: 'M', real: false, calibrated: true, params: params(s, kd) });
+const preset = (id, name, kd, s) => ({ id, displayName: name + '_Bot', name, kdRef: kd, archetype: archetype(s), outfitId: '', gender: 'M', real: false, calibrated: true, acc: s.accuracy, params: params(s, kd) });
 const PRESETS = [
   preset('as', 'Ás', 4, { accuracy: 0.4, strafeRate: 0.7, crouchRatio: 0.2, sprintRatio: 0.28, avgKillDist: 1.6 }),
   preset('veterano', 'Veterano', 2, { accuracy: 0.28, strafeRate: 0.5, crouchRatio: 0.15, sprintRatio: 0.25, avgKillDist: 1.5 }),
   preset('medio', 'Médio', 1, { accuracy: 0.22, strafeRate: 0.3, crouchRatio: 0.06, sprintRatio: 0.15, avgKillDist: 1.4 }),
   preset('recruta', 'Recruta', 0.4, { accuracy: 0.12, strafeRate: 0.1, crouchRatio: 0.02, sprintRatio: 0.05, avgKillDist: 1.2 })];
 const MAX_CLONES = 120, TTL = 30000;
-function clone(p) { // p = PF.players(): { key, name, outfitId, sex, stats, playstyle }
+// ---------------- calibração: o _Bot joga, mede-se e corrige-se ----------------
+// O DNA diz como o jogador joga; a calibração confirma que o bot chega ao mesmo nível. Em cada ronda em que um <Nome>_Bot joga (deathmatch ou free for all)
+// o anfitrião conta-lhe os tiros, os acertos e os tiros na cabeça, e o servidor os abates e as mortes. No fim, comparam-se com os do jogador real:
+// acertou mais do que ele, a mira (aim) baixa; acertou menos, sobe. Ganhou mais duelos do que ele costuma, o ritmo (pace: reação e pausas entre rajadas) abranda.
+// Passos de no máximo ±12 % por ronda, para uma ronda de sorte ou azar não o fazer oscilar. Fica em data/profiles.json (PF.botCal).
+const CAL_SHOTS = 15, CAL_DUELS = 3, CAL_STEP = 0.12, AIM = [0.4, 2.5], PACE = [0.6, 1.6];
+const targetKd = (s, T) => (s && s.kd !== undefined ? s.kd : T ? T.totalKills / Math.max(1, T.totalDeaths) : undefined);
+function calibrate(old, f, s, T) { // old = p.botCal; f = { sf, sh, hh, k, d } desta ronda do bot; s = playstyle e T = stats do jogador real. Devolve o botCal novo (ou o antigo, se a ronda não chegou)
+  const acc = f.sf >= CAL_SHOTS ? clamp(f.sh / f.sf, 0, 1) : undefined, kd = f.k + f.d >= CAL_DUELS ? f.k / Math.max(1, f.d) : undefined;
+  if (acc === undefined && kd === undefined) return old || null;
+  const c = { aim: 1, pace: 1, r: 0, ...(old || {}) }, w = Math.max(WEIGHT, 1 / (c.r + 1)), ema = (a, b) => r3(a === undefined ? b : a + (b - a) * w), step = (x) => clamp(x, 1 - CAL_STEP, 1 + CAL_STEP);
+  if (acc !== undefined) {
+    c.acc = ema(c.acc, acc); if (f.sh >= 5) c.hs = ema(c.hs, clamp(f.hh / f.sh, 0, 1));
+    if (s && s.accuracy !== undefined) c.aim = r3(clamp(c.aim * step(Math.sqrt((s.accuracy + 0.03) / (acc + 0.03))), AIM[0], AIM[1])); // +0,03: uma ronda a 0 % não o põe a acertar tudo
+  }
+  const tk = targetKd(s, T);
+  if (kd !== undefined) { c.kd = ema(c.kd, kd); if (tk !== undefined) c.pace = r3(clamp(c.pace * step(Math.pow((tk + 0.15) / (kd + 0.15), 0.3)), PACE[0], PACE[1])); }
+  c.r++; c.at = Date.now(); return c;
+}
+const withCal = (P, cal) => (cal ? { ...P, aimCal: r3(clamp(+cal.aim || 1, AIM[0], AIM[1])), reactionMs: Math.round(clamp(P.reactionMs / (+cal.pace || 1), 150, 1500)), firePause: r2(clamp(P.firePause / (+cal.pace || 1), 0.4, 2)) } : P);
+function clone(p) { // p = PF.players(): { key, name, outfitId, sex, stats, playstyle, botCal }
   const s = p.playstyle || {}, T = p.stats, career = T.totalKills / Math.max(1, T.totalDeaths), kd = s.kd !== undefined ? s.kd : career;
   const calibrated = (s.r | 0) >= CAL_ROUNDS || (s.k | 0) >= CAL_KILLS, w = calibrated ? 1 : Math.max((s.r | 0) / CAL_ROUNDS, (s.k | 0) / CAL_KILLS);
   const base = T.roundsPlayed < 3 || T.totalKills + T.totalDeaths < 10 ? PRESETS[2] : PRESETS.reduce((a, b) => (Math.abs(Math.log(b.kdRef / Math.max(0.1, career))) < Math.abs(Math.log(a.kdRef / Math.max(0.1, career))) ? b : a)); // em calibração: parte do nível mais parecido com a carreira
-  return { id: 'j:' + p.key, displayName: botName(p.name), name: p.name, kdRef: r2(kd), archetype: calibrated ? archetype(s) : 'Em calibração', outfitId: p.outfitId, gender: p.sex === 'F' ? 'F' : 'M', real: true, calibrated, rounds: s.r | 0, params: blend(base.params, params(s, Math.min(kd, 8)), w) };
+  return { id: 'j:' + p.key, displayName: botName(p.name), name: p.name, kdRef: r2(kd), archetype: calibrated ? archetype(s) : 'Em calibração', outfitId: p.outfitId, gender: p.sex === 'F' ? 'F' : 'M', real: true, calibrated, rounds: s.r | 0,
+    acc: p.botCal && p.botCal.acc !== undefined ? p.botCal.acc : s.accuracy, params: withCal(blend(base.params, params(s, Math.min(kd, 8)), w), p.botCal) }; // acc: precisão do bot (medida em jogo; antes disso, a do jogador)
 }
 let cache = null, at = 0;
 function list(players) { // calibrados por K/D, depois os que estão em calibração. players: função, só chamada quando a lista guardada passa de 30 s
@@ -152,7 +174,29 @@ const ROWS = [
   ['Escudo (RAID)', 'Usa o escudo', 'shieldUseChance', ['shieldRatio'], PC, PC], ['Escudo (RAID)', 'Levanta-o com dano', 'shieldReactive', ['shieldReactive'], PC, PC]];
 function describe(b, s, map) { // b: entrada da lista; s: playstyle da conta (os níveis base não têm). Linha: [grupo, nome, medido ou '', valor do bot, rondas que contaram]
   s = s || {}; const n = s.n || {}, r = s.r | 0, k = s.k | 0, of = (p) => s[p] !== undefined && n[p] > 0;
-  return { name: b.displayName, arch: b.archetype, real: b.real ? 1 : 0, cal: b.calibrated ? 1 : 0, kd: b.kdRef, r, k, w: Math.round(100 * (!b.real ? 0 : b.calibrated ? 1 : Math.min(1, Math.max(r / CAL_ROUNDS, k / CAL_KILLS)))), need: [CAL_ROUNDS, CAL_KILLS],
+  return { name: b.displayName, arch: b.archetype, acc: b.acc === undefined ? null : b.acc, real: b.real ? 1 : 0, cal: b.calibrated ? 1 : 0, kd: b.kdRef, r, k, w: Math.round(100 * (!b.real ? 0 : b.calibrated ? 1 : Math.min(1, Math.max(r / CAL_ROUNDS, k / CAL_KILLS)))), need: [CAL_ROUNDS, CAL_KILLS],
     rows: ROWS.map(([g, t, p, M, fm, fb]) => { const m = M.find(of); return [g, t, m ? fm(s[m], m) : '', fb(b.params[p]), m ? n[m] : 0]; }), hot: hotOf(s, map).slice(0, 3) };
 }
-module.exports = { describe, sample, pause, hit, kill, dna, finish, merge, archetype, params, list, find, mixed, hotOf, botName, PRESETS };
+// ---------------- página Jogadores: a versão bot de cada um ----------------
+// perks: os traços em que o bot sai do normal (o mesmo valor que ele usa em jogo). [ícone, nome, o que faz, quando]
+const PERKS = [
+  ['⚡', 'Reflexos', 'reage em menos de 1/3 de segundo', (p) => p.reactionMs <= 330], ['🎯', 'Cabeceiro', 'procura a cabeça', (p) => p.headshot >= 0.18],
+  ['🧊', 'Mão firme', 'mira que assenta depressa', (p) => p.aimSpread <= 0.034], ['🔫', 'Gatilho leve', 'rajadas longas', (p) => p.burst >= 6],
+  ['↔', 'ADAD', 'troca de lado sem parar', (p) => p.strafeCadence >= 1.6 && p.still < 0.35], ['🏃', 'Rushador', 'corre e avança para o duelo', (p) => p.sprintChance >= 0.45 && p.peek >= 0.6],
+  ['🏕', 'Paciente', 'segura o ângulo e espera', (p) => p.peek <= 0.3 && p.still >= 0.5], ['🐇', 'Saltitão', 'salta a meio do duelo', (p) => p.jump >= 0.3],
+  ['🐍', 'Rasteiro', 'baixa-se ou deita-se a disparar', (p) => p.proneChance >= 0.25 || p.dropShot >= 0.4], ['💨', 'Esquivo', 'sai da mira antes de levar', (p) => p.dodge >= 0.5],
+  ['🔪', 'Faquista', 'colado a ti, puxa da faca', (p) => p.knife >= 0.45], ['🪓', 'Finalizador', 'não larga quem está ferido', (p) => p.finish >= 0.7],
+  ['🔭', 'Longe', 'prefere lutar à distância', (p) => p.preferredRange >= 2.2], ['🧱', 'Recarrega tapado', 'procura abrigo para recarregar', (p) => p.reloadCover >= 0.65],
+  ['🔄', 'Troca rápida', 'muda de arma em vez de recarregar', (p) => p.swap >= 3], ['🛡', 'Escudeiro', 'escudo sempre à mão (RAID)', (p) => p.shieldUseChance >= 0.3]];
+const perks = (P) => PERKS.filter((x) => x[3](P)).slice(0, 6).map(([i, n, d]) => [i, n, d]);
+// specs: o essencial do que o bot usa. [nome, valor]
+const SPECS = [['Reação', (p) => p.reactionMs + ' ms'], ['Tiros na cabeça', (p) => PC(p.headshot)], ['Balas por rajada', (p) => String(Math.round(p.burst * 10) / 10).replace('.', ',')], ['Velocidade', (p) => N1(p.speed) + ' m/s'],
+  ['Distância preferida', (p) => N1(p.preferredRange) + ' m'], ['Corre', (p) => PC(p.sprintChance)], ['Avança', (p) => PC(p.peek)], ['Agachado / deitado', (p) => PC(p.crouchChance) + ' / ' + PC(p.proneChance)]];
+function card(b, s, cal) { // b: entrada da lista (clone); s: playstyle; cal: botCal. Tudo o que o perfil mostra do <Nome>_Bot
+  s = s || {}; const P = b.params, c = cal || {};
+  return { name: b.displayName, arch: b.archetype, cal: b.calibrated ? 1 : 0, w: Math.round(100 * (b.calibrated ? 1 : Math.min(1, Math.max((s.r | 0) / CAL_ROUNDS, (s.k | 0) / CAL_KILLS)))), r: s.r | 0, need: [CAL_ROUNDS, CAL_KILLS], kd: b.kdRef,
+    acc: s.accuracy === undefined ? null : r3(s.accuracy), hs: s.headshotRate === undefined ? null : r3(s.headshotRate), // o jogador real
+    bacc: c.acc === undefined ? null : c.acc, bhs: c.hs === undefined ? null : c.hs, bkd: c.kd === undefined ? null : r2(c.kd), cr: c.r | 0, aim: r2(+c.aim || 1), pace: r2(+c.pace || 1), // o bot, medido nas rondas dele
+    specs: SPECS.map(([n, f]) => [n, f(P)]), perks: perks(P) };
+}
+module.exports = { card, perks, calibrate, isCal, describe, sample, pause, hit, kill, dna, finish, merge, archetype, params, list, find, mixed, hotOf, botName, PRESETS };

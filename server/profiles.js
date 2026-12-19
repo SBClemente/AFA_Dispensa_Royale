@@ -262,7 +262,8 @@ function add(key, delta) { // estatísticas de carreira
   save();
 }
 function playstyle(key, round) { const p = profiles.get(key); if (p && round) { p.playstyle = BP.merge(p.playstyle, round); save(); } } // DNA de jogo (média móvel por ronda), ver server/botProfiles.js
-const players = () => [...profiles].map(([key, p]) => ({ key, name: p.name, outfitId: p.outfitId, sex: p.sex, stats: p.stats, playstyle: p.playstyle })); // só o que os bots precisam
+function botCal(key, f) { const p = profiles.get(key); if (!p) return; const c = BP.calibrate(p.botCal, f, p.playstyle, p.stats); if (c && c !== p.botCal) { p.botCal = c; save(); } } // o _Bot jogou uma ronda: corrige-o para ficar ao nível do jogador
+const players = () => [...profiles].map(([key, p]) => ({ key, name: p.name, outfitId: p.outfitId, sex: p.sex, stats: p.stats, playstyle: p.playstyle, botCal: p.botCal })); // só o que os bots precisam
 function setOutfit(key, o) { // 'id' (homem) ou 'id:F' (mulher)
   const p = profiles.get(key), [id, sex] = norm(o).split(':'); if (!p || !owned(p).has(id)) return false;
   p.outfitId = id; p.sex = sex || 'M'; save(); return true;
@@ -283,7 +284,7 @@ function hall() {
   const P = [...profiles.values()].filter((p) => p.stats), top = (f, ok = (p) => f(p) > 0) => P.filter(ok).map((p) => [p.name, Math.round(f(p) * 100) / 100]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
   return (hallC = { min: HALL_MIN, kd: top((p) => p.stats.totalKills / Math.max(1, p.stats.totalDeaths), (p) => p.stats.roundsPlayed >= HALL_MIN && p.stats.totalKills > 0), kills: top((p) => p.stats.totalKills), wins: top((p) => p.stats.wins), rounds: top((p) => p.stats.roundsPlayed) });
 }
-const list = () => [...profiles].map(([key, p]) => ({ key, dev: p.dev || '', name: p.name, seen: Date.parse(p.lastSeen) || 0 }));
+const list = () => [...profiles].map(([key, p]) => ({ key, dev: p.dev || '', name: p.name, seen: Date.parse(p.lastSeen) || 0, bot: !p.playstyle ? '' : BP.isCal(p.playstyle) ? p.playstyle.archetype : 'Em calibração' })); // bot: estilo do <Nome>_Bot
 function setNtfy(key, topic) { // tópico ntfy.sh opcional; vazio desliga. Nunca é mostrado aos outros jogadores
   const p = profiles.get(key), t = String(topic || '').trim().replace(/^(https?:\/\/)?ntfy\.sh\//i, '');
   if (!p || (t && !/^[A-Za-z0-9_-]{1,64}$/.test(t))) return false;
@@ -375,4 +376,4 @@ function progress(key) { // o que conta para as conquistas e para os postos
 }
 
 load(); upgrade();
-module.exports = { keys: () => [...profiles.keys()], rewards, progress, hall, playstyle, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
+module.exports = { keys: () => [...profiles.keys()], rewards, progress, hall, playstyle, botCal, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, calOf: (key) => (profiles.get(key) || {}).botCal, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
