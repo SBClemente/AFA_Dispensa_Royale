@@ -1033,8 +1033,8 @@ function pointInSolid(p) {
 const AC_SND = { f16: ['jet'], kc390: ['fan'], a10: ['fan', { hog: 1 }], chip: ['piston', { f: 38, cyl: 1 }], tb30: ['piston', { f: 54, cyl: 1.6 }], koala: ['heli', { bp: 21 }], merlin: ['heli', { bp: 15, heavy: 1 }],
   c130: ['turboprop', { n: 4, f: 62 }], p3: ['turboprop', { n: 4, f: 72 }], c295: ['turboprop', { n: 2, f: 84 }] };
 function acSound(S) { const a = AC_SND[S.id] || ['piston']; return [a[0], Object.assign({ id: S.id }, a[1] || {})]; }
-const VOL = { sfx: 1, chat: 1 }; // volumes da pausa (guardados)
-try { const v = JSON.parse(localStorage.getItem('dr_vol') || '{}'); if (v.sfx >= 0) VOL.sfx = Math.min(1, +v.sfx); if (v.chat >= 0) VOL.chat = Math.min(1.5, +v.chat); } catch (e) { /* sem armazenamento */ }
+const VOL = { sfx: 1, chat: 1, music: 0.6, mOn: true }; // volumes da pausa e das definições (guardados); mOn = música ligada (botão ♪)
+try { const v = JSON.parse(localStorage.getItem('dr_vol') || '{}'); if (v.sfx >= 0) VOL.sfx = Math.min(1, +v.sfx); if (v.chat >= 0) VOL.chat = Math.min(1.5, +v.chat); if (v.music >= 0) VOL.music = Math.min(1, +v.music); if (v.mOn === false) VOL.mOn = false; } catch (e) { /* sem armazenamento */ }
 // Cadeia: sons → bus (volume) → compressor → colunas, com envio para um eco da sala (convolução com resposta gerada).
 // Sons no mundo passam por panorâmica (esquerda/direita), filtro de distância e Doppler (motores).
 const _aR = new T.Vector3(), _aF = new T.Vector3(), _aV = new T.Vector3(), _aC = new T.Vector3(), _aCV = new T.Vector3(), _aLP = new T.Vector3(), _aLV = new T.Vector3();
@@ -1744,7 +1744,7 @@ const SFX = {
 
 // ================= MÚSICA DO MENU: tema de guerra (sintetizado, sem ficheiros) =================
 // Ré menor a 88 BPM, 8 compassos em ciclo: cordas graves em ostinato, coro de cordas, taikos; os metais entram no 5.º compasso.
-const MUSIC = { on: true, playing: false, timer: 0, step: 0, next: 0, bus: null };
+const MUSIC = { on: VOL.mOn, playing: false, timer: 0, step: 0, next: 0, bus: null };
 const BPM = 88, SPB = 60 / BPM / 4; // semicolcheias
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 const CH = [[50, 3], [46, 4], [43, 3], [45, 4], [50, 3], [46, 4], [48, 4], [45, 4]]; // [fundamental, 3.ª] de cada compasso: Rém Si♭ Sol m Lá | Rém Si♭ Dó Lá
@@ -1758,7 +1758,7 @@ function mVoice(type, f, dur, vol, d, cut, att, det) { // oscilador com filtro e
 }
 function musicNote(i, t) {
   const c = SFX.ctx, d = Math.max(0, t - c.currentTime), bar = i >> 4, s = i & 15, [r, th] = CH[bar], late = bar >= 4;
-  if (!MUSIC.bus) { MUSIC.bus = c.createGain(); MUSIC.bus.connect(SFX.out); }
+  if (!MUSIC.bus) { MUSIC.bus = c.createGain(); MUSIC.bus.gain.value = VOL.music; MUSIC.bus.connect(SFX.out); }
   const dst = SFX.dst; SFX.dst = MUSIC.bus; // taikos e caixa também passam pelo bus da música
   mVoice('sawtooth', midi(r), SPB * 0.9, OST[s] ? 0.055 : 0.025, d, OST[s] ? 1200 : 700, 0.008); // ostinato
   if (OST[s]) mVoice('sine', midi(r - 12), SPB * 1.6, 0.11, d, 400, 0.005);                    // sub
@@ -3818,6 +3818,16 @@ for (const id of ['btnSpec', 'btnWinSpec', 'btnLoseSpec']) $(id).addEventListene
 for (const el of document.querySelectorAll('.sensIn')) el.addEventListener('input', () => {
   sens = parseFloat(el.value) || 1; for (const o of document.querySelectorAll('.sensIn')) o.value = String(sens); prefsChanged();
 });
+for (const el of document.querySelectorAll('.volMusic')) { // volume da música: na pausa e nas definições (os dois ficam iguais)
+  el.value = String(VOL.music);
+  el.addEventListener('input', () => {
+    VOL.music = parseFloat(el.value) || 0; for (const o of document.querySelectorAll('.volMusic')) o.value = String(VOL.music);
+    if (MUSIC.bus && SFX.ctx) MUSIC.bus.gain.setTargetAtTime(VOL.music, SFX.ctx.currentTime, 0.05);
+    if (VOL.music > 0 && !MUSIC.on && !ACC.quiet) musicSet(true); // subir o volume volta a ligar a música
+    try { localStorage.setItem('dr_vol', JSON.stringify(VOL)); } catch (e) { /* ignora */ }
+    prefsChanged();
+  });
+}
 for (const [id, k] of [['volSfx', 'sfx'], ['volChat', 'chat']]) {
   const el = $(id); el.value = String(VOL[k]);
   el.addEventListener('input', () => {
@@ -3865,12 +3875,20 @@ setInterval(() => {
 }, 1000);
 if (IS_TOUCH) $('ctrlTxt').textContent = 'polegar esquerdo move (até à borda: corre) · direito aponta · FOGO: segurar dispara, um toque liga/desliga (mira âmbar), arrastar também aponta · no RAID ESCUDO liga/desliga · ⋯ agachar, deitar e faca · no avião: joystick acelera e vira, SOBE/DESCE · em cima: pausa, quadro, micro, ecrã inteiro';
 $('btnHelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('btnHelp').textContent = h.hidden ? 'Como jogar' : 'Fechar ajuda'; if (!h.hidden) h.scrollIntoView({ block: 'start' }); });
-$('btnMusic').addEventListener('click', () => {
-  MUSIC.on = !MUSIC.on; $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'LIGADA' : 'DESLIGADA');
-  if (MUSIC.on) { SFX.init(); musicStart(); } else musicStop();
-});
+function musicSet(on) { // ligar/desligar a música: botão ♪ do topo do menu, definições e pausa (fica guardado)
+  MUSIC.on = VOL.mOn = on; musicUi();
+  try { localStorage.setItem('dr_vol', JSON.stringify(VOL)); } catch (e) { /* ignora */ }
+  if (on) { SFX.init(); if (state !== 'play') musicStart(); } else musicStop();
+}
+function musicUi() {
+  $('btnMusic').textContent = '♪ MÚSICA: ' + (MUSIC.on ? 'LIGADA' : 'DESLIGADA');
+  const b = $('btnMute'); b.classList.toggle('off', !MUSIC.on); b.title = MUSIC.on ? 'Desligar a música' : 'Ligar a música'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', !MUSIC.on);
+}
+$('btnMusic').addEventListener('click', () => musicSet(!MUSIC.on));
+$('btnMute').addEventListener('click', (e) => { e.stopPropagation(); musicSet(!MUSIC.on); });
+musicUi();
 // o browser só deixa tocar som depois do primeiro toque/tecla: arranca a música do menu nesse momento
-function menuMusicKick() { if (state === 'menu' || state === 'win' || state === 'lose') { SFX.init(); musicStart(); } }
+function menuMusicKick(e) { if (e && e.target && e.target.closest && e.target.closest('#btnMute')) return; if (state === 'menu' || state === 'win' || state === 'lose') { SFX.init(); musicStart(); } }
 addEventListener('pointerdown', menuMusicKick); addEventListener('keydown', menuMusicKick);
 
 // ================= DISPARO DO JOGADOR =================
@@ -11278,7 +11296,7 @@ function acctIn(m) { // conta validada pelo servidor: abre o menu
   if (typeof m.token === 'string') acctStore({ name: ACC.me.name, token: m.token });
   setOutfit(m.outfit);
   const p = m.prefs || {}; ACC.quiet = true; // aplica as preferências guardadas pelos próprios sliders
-  for (const [el, v] of [[document.querySelector('.sensIn'), p.sens], [$('volSfx'), p.sfx], [$('volChat'), p.chat]]) if (typeof v === 'number') { el.value = String(v); el.dispatchEvent(new Event('input')); }
+  for (const [el, v] of [[document.querySelector('.sensIn'), p.sens], [$('volSfx'), p.sfx], [$('volChat'), p.chat], [document.querySelector('.volMusic'), p.music]]) if (typeof v === 'number') { el.value = String(v); el.dispatchEvent(new Event('input')); }
   if (p.keys || p.pad) { kbApply(p.keys, p.pad); kbSave(false); if (KB.open) kbRender(); } // teclas guardadas na conta (vêm de outro aparelho)
   ACC.quiet = false; if (m.created || ((!p.keys && !p.pad) && (Object.keys(kbDiff()).length || KB.pad))) prefsChanged(); // teclas só deste aparelho: passam para a conta
   acctMsg(''); $('nameIn').value = ACC.me.name; try { localStorage.setItem('dr_name', ACC.me.name); } catch (e) { /* ignora */ }
@@ -11422,7 +11440,7 @@ function secInit() {
 }
 function prefsChanged() { // junta as alterações dos sliders e manda uma vez
   if (ACC.quiet || !ACC.me) return;
-  clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat, keys: kbDiff(), pad: KB.pad }); }, 500);
+  clearTimeout(ACC.prefT); ACC.prefT = setTimeout(() => { if (ACC.me) netRaw({ t: 'prefs', sens, sfx: VOL.sfx, chat: VOL.chat, music: VOL.music, keys: kbDiff(), pad: KB.pad }); }, 500);
 }
 function renderAcct() {
   const me = ACC.me; if (!me) return;
