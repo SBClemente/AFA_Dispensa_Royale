@@ -6,7 +6,7 @@ const SK = require('../client/skins.js');
 const PF = require('./profiles'), DY = require('./daily');
 
 const MAX_ITEMS = 400, CRATE_EVERY = 3, TRADE_TTL = 24 * 3600 * 1000, MAX_OUT = 10, MAX_SIDE = 12, MAX_COINS = 1e7;
-const EARN = { kill: 2, perMin: 4, win: 1.6, loss: 0.8, minRound: 3, maxMin: 30, promo: 50 }; // ronda: perMin por minuto jogado × fator (vitória 1,6 / derrota ou empate 0,8), mínimo minRound, até maxMin minutos
+const EARN = { kill: 2, perMin: 4, win: 1.6, loss: 0.8, minRound: 3, maxMin: 30 }; // ronda: perMin por minuto jogado × fator (vitória 1,6 / derrota ou empate 0,8), mínimo minRound, até maxMin minutos
 const rnd = () => crypto.randomInt(0, 2 ** 30) / 2 ** 30; // sorteio com o gerador criptográfico do Node
 let H = null; // { send(c, o), toast(c, msg, bad), clientsOf(key) -> [c], L }
 const trades = new Map(); let nextTrade = 1;
@@ -45,11 +45,17 @@ function round(key, won, secs) { // fim de ronda jogada: créditos pelo tempo de
   const mins = Math.max(0, Math.min(EARN.maxMin, (+secs || 0) / 60)), f = won ? EARN.win : EARN.loss;
   const coins = Math.max(EARN.minRound, Math.round(EARN.perMin * mins * f)); I.coins += coins;
   let crate = null; I.prog = (I.prog || 0) + 1;
-  if (I.prog >= CRATE_EVERY) { I.prog = 0; const ks = Object.keys(SK.CRATES); crate = ks[Math.floor(rnd() * ks.length)]; I.crates[crate] = (I.crates[crate] || 0) + 1; } // qualquer das 4 caixas
+  if (I.prog >= CRATE_EVERY) { I.prog = 0; crate = anyCrate(I); } // qualquer das 4 caixas
   PF.dirty(); push(key);
   return { coins, crate, mins: Math.round(mins), f };
 }
-function promo(key) { const I = A(key); if (I) { I.coins += EARN.promo; PF.dirty(); push(key); } }
+function anyCrate(I) { const ks = Object.keys(SK.CRATES), k = ks[Math.floor(rnd() * ks.length)]; I.crates[k] = (I.crates[k] || 0) + 1; return k; }
+function give(key, crates, coins) { // recompensas (server/rewards.js): n caixas sorteadas entre as 4 e créditos; devolve as caixas que saíram
+  const I = A(key); if (!I) return null;
+  const out = []; for (let i = 0; i < (crates | 0); i++) out.push(anyCrate(I));
+  I.coins += Math.max(0, coins | 0); PF.dirty(); if (H) push(key);
+  return out;
+}
 
 // ---------------- propostas de troca ----------------
 const tradeView = (t) => ({ id: t.id, from: PF.nameOf(t.from), to: PF.nameOf(t.to), give: t.give.map((u) => [u, (itemOf(A(t.from), u) || {}).s || '']),
@@ -136,4 +142,4 @@ function handle(c, m) {
   }
   return false;
 }
-module.exports = { init: (h) => { H = h; }, handle, view, skinsOf, kill, round, promo, tradesOf, EARN };
+module.exports = { init: (h) => { H = h; }, handle, view, skinsOf, kill, round, give, tradesOf, EARN };
