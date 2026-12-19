@@ -521,7 +521,7 @@ function tdmWait(r) { // deathmatch: quantos faltam para começar (todos na sala
 // O DINHEIRO e as compras vivem aqui (o cliente só pede: 'cbuy'; 'buy' é a compra de caixas do arsenal); quem morre fica de fora até à ronda seguinte e perde o que comprou.
 // Preços iguais a COMP_SHOP em src/game.html.
 const COMP = { buy: 12000, live: 105000, end: 5000, late: 15000, win: 7, start: 800, max: 16000, kill: 300, knife: 1500, winR: 3250, lose: [1400, 1900, 2400, 2900, 3400] };
-const COMP_SHOP = { glock: 200, usp: 200, c96: 300, cz: 500, evo: 1300, nova: 1050, g36: 2200, ak47: 2700, hk416: 3100, hkg3: 4200, kev: 650, kevh: 1000, he: 300, fl: 200, sm: 300 };
+const COMP_SHOP = { glock: 200, usp: 200, c96: 300, evo: 1300, nova: 1050, g36: 2200, ak47: 2700, hk416: 3100, hkg3: 4200, kev: 650, kevh: 1000, he: 300, fl: 200, sm: 300 };
 const COMP_NADE = { he: 1, fl: 2, sm: 1 }; // granadas: máximo de cada uma
 const compMsg = (r) => { const al = [0, 0]; for (const o of r.clients.values()) if (o.cAlive && (o.tm === 0 || o.tm === 1)) al[o.tm]++;
   return { t: 'cr', ph: r.cp.ph, n: r.cp.n, left: Math.max(0, r.cp.until - Date.now()), ts: r.ts, al, win: r.cp.win, ...(r.cp.why ? { why: r.cp.why } : {}) }; };
