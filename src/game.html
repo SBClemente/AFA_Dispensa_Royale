@@ -3788,7 +3788,7 @@ function endGame(win) {
     $('winTitle').textContent = !NET.on ? 'DISPENSA ROYALE' : RND.ok ? 'VITÓRIA!' : 'DERROTA';
     if (NET.on) $('winStats').textContent = `${RND.winTxt} · ronda de ${t} · abates ${P.kills} · precisão ${acc}%`;
     else $('winStats').textContent = `Raid completo em ${t} · precisão ${acc}% · abates ${P.kills}` + (wasDead ? '' : ` · vida restante ${Math.ceil(P.hp)}`);
-    $('ovWin').hidden = false; if (NET.on && !RND.ok) SFX.lose(); else SFX.win(); setTimeout(musicStart, 1200);
+    $('ovWin').hidden = false; if (NET.on && !RND.ok) SFX.lose(); else SFX.win(); setTimeout(musicStart, 1200); fbEndShow('ovWin', '#btnWin');
   } else {
     const by = P.lastHit ? P.lastHit.name : 'fogo inimigo';
     $('loseStats').textContent = `Abatido ${por(by)} na vaga ${Math.max(1, VAGA.w)}/${VAGA_N} · aguentaste ${t} · abates ${P.kills}` + (NET.on ? ' · voltas na próxima vaga, ou antes se um colega ficar ao pé do teu corpo ' + REV_T + ' s' : '');
@@ -10774,7 +10774,7 @@ function fillBoard(tb, list) {
     if (!Array.isArray(r)) continue;
     const tr = document.createElement('tr'); if ((r[7] | 0) === NET.id) tr.className = 'me';
     const td0 = document.createElement('td'), i = document.createElement('i'); i.style.background = safeColor(r[1]);
-    td0.append(i, cleanName(r[0]), ' ', devIcon(r[11]));
+    td0.append(i, cleanName(r[0]), devBadge(r[0]), ' ', devIcon(r[11]));
     if (isTeam()) { const q = NET.peers.get(r[7] | 0), tm = (r[7] | 0) === NET.id ? NET.tm : q ? q.tm : -1; if (tm === 0 || tm === 1) { const s = el('small', '', TEAM_TXT[tm]); s.style.color = TEAM_CSS[tm]; td0.append(' ', s); } } // equipa de cada um
     if (r[12] > 0) td0.append(' ', el('small', 'gl', 'nv. ' + (r[12] | 0) + ' · ' + RACE_TXT(Math.min(RACE.length, r[12] | 0) - 1))); // gun race: nível da arma
     if (CHAMP.ids.has(r[7] | 0)) { const c = document.createElement('span'); c.className = 'crown'; c.textContent = '👑'; c.title = 'mais vitórias nesta sala'; td0.appendChild(c); }
@@ -10795,7 +10795,7 @@ function showBoard(list) {
   hideOverlays(); killEl.hidden = true; killTag.visible = false; meBody.visible = false; specEl.hidden = true; touchLayer.hidden = true;
   $('hud').classList.remove('nobody');
   if (document.exitPointerLock && locked) document.exitPointerLock();
-  $('ovBoard').hidden = false; SFX.win();
+  $('ovBoard').hidden = false; SFX.win(); fbEndShow('ovBoard', '#btnBoardNew');
 }
 // ---- VOZ DE PROXIMIDADE: WebRTC P2P (mesh) + Web Audio; o servidor só reencaminha o signaling ----
 const VOICE = { ok: !!window.RTCPeerConnection, pcs: new Map(), mic: null, micAn: null, muted: false, ctx: null, asked: false, dk: null, t: 0, buf: new Uint8Array(512), talk: false };
@@ -11043,6 +11043,9 @@ function netOn(m) {
     case 'mkS': if (Array.isArray(m.g)) { const was = MK.g.slice(); mkReset(m.s | 0, m.g); MK.g.forEach((g, i) => { if (g !== (was[i] | 0) && MK.list[i]) MK.list[i].at = elapsed + 2; }); } break; // o que tocaste já não existia: acerta o estado
     case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev), VAGA_NS.includes(m.vn) ? m.vn : 10, typeof m.g === 'string' ? m.g : ''); break;
     case 'feats': renderFeats(m); break;
+    case 'fb': fbIn(m); break; // Bugs & Sugestões
+    case 'fbNews': fbNewsIn(m); break;
+    case 'devs': DEVS.clear(); if (Array.isArray(m.list)) for (const n of m.list.slice(0, 50)) DEVS.add(String(n).normalize('NFC').toLowerCase()); renderAcct(); USERS.sig = ''; if (MTAB.tab === 'Users') renderUsers(); if (FBK.data && fbOn()) fbDraw(); break;
     case 'hall': drawHall(m); break;
     case 'prof': renderProf(m); break;
     case 'cmdDo': if (isTrain()) trainDo(m); break;
@@ -11140,11 +11143,15 @@ const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const DEV = { m: ['📱', 'telemóvel'], p: ['💻', 'PC'], x: ['📱💻', 'telemóvel e PC'] }, cleanDev = (v) => (typeof v === 'string' && Object.hasOwn(DEV, v) ? v : '');
 const myDev = () => (IS_TOUCH_ACTIVE ? 'm' : 'p');
 function devIcon(v) { const d = DEV[cleanDev(v)]; if (!d) return document.createTextNode(''); const e = el('span', 'dev', d[0]); e.title = 'joga no ' + d[1]; e.setAttribute('role', 'img'); e.setAttribute('aria-label', d[1]); return e; }
+const DEVS = new Set(); // contas dos devs (o servidor manda a lista ao entrar)
+const isDevName = (n) => DEVS.has(String(n || '').normalize('NFC').toLowerCase());
+function devBadge(n) { if (!isDevName(n)) return document.createTextNode(''); const b = el('span', 'devb', 'DEV'); b.title = 'Dev do jogo'; return b; }
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function renderLobby() {
   const gate = NET.want && !ACC.me; // no site é preciso conta; o ficheiro aberto com duplo clique (sem servidor) joga sozinho
   $('gate').hidden = !gate || !NET.conn || !ACC.ready; $('home').hidden = gate; $('topNav').hidden = $('menuFoot').hidden = $('topMe').hidden = gate; $('btnLogout').hidden = $('meChip').hidden = !NET.want;
   for (const b of $('topNav').children) b.hidden = !NET.want && b.dataset.p !== 'Play'; // sem servidor só há Jogar
+  newsShow();
   if (gate) $('help').hidden = true;
   const start = $('btnStart'), home = NET.want && NET.conn && !NET.on; // online, fora de sala
   start.textContent = home ? 'Jogar sozinho' : '▶ JOGAR'; start.className = home ? 'ghost' : 'pri';
@@ -11172,7 +11179,7 @@ function renderLobby() {
       const ri = rkIdx(rp); if (ri >= 0) d.appendChild(RANKS.canvas(ri, 12)); // posto
       const tags = (id === NET.hostId ? ' ⚑' : '') + (CHIP.by && id === CHIP.by ? ' ✈' : '') + (CHAMP.ids.has(id) ? ' 👑' : '');
       const sp = el('span', '', (ri >= 0 ? RANKS.LIST[ri].short + ' ' : '') + name + (me ? ' (tu)' : '') + tags); if (ri >= 0) sp.title = RANKS.LIST[ri].name;
-      d.append(sp, devIcon(dv), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
+      d.append(sp, devBadge(name), devIcon(dv), el('em', 's' + st, ST_TXT[st])); R.appendChild(d);
     };
     add(NET.id, NET.name, NET.color, STATE_CODE[state] || 0, true, myRp(), myDev());
     for (const p of peers) add(p.id, p.name + (p.bot ? ' 🤖' : ''), p.color, STATE_CODE[p.st] || 0, false, p.rp, p.dv);
@@ -11393,7 +11400,7 @@ function renderAcct() {
   $('acctWho').textContent = `Abates/mortes ${(n('totalKills') / Math.max(1, n('totalDeaths'))).toFixed(2).replace('.', ',')} (${n('totalKills')}/${n('totalDeaths')}) · ${n('wins')} vitória${n('wins') === 1 ? '' : 's'} em ${n('roundsPlayed')} ronda${n('roundsPlayed') === 1 ? '' : 's'}` +
     (me.coop && +me.coop.t > 0 ? ` · recorde raid ${recTxt(me.coop)}` : '');
   const mr = $('meRank'); mr.textContent = ''; mr.appendChild(rankBox(myRp()));
-  const ri = RANKS.of(myRp()), cr = $('chipRank'); cr.textContent = ''; cr.appendChild(RANKS.canvas(ri, 16)); $('chipName').textContent = me.name; $('chipKd').textContent = RANKS.LIST[ri].short + ' · K/D ' + kdOf(s);
+  const ri = RANKS.of(myRp()), cr = $('chipRank'); cr.textContent = ''; cr.appendChild(RANKS.canvas(ri, 16)); $('chipName').textContent = me.name; $('chipName').append(devBadge(me.name)); $('chipKd').textContent = RANKS.LIST[ri].short + ' · K/D ' + kdOf(s);
   menuDots(); if (MTAB.tab === 'Ranks') drawXp();
 }
 // ---------------- POSTOS (Força Aérea; pontos ganhos no deathmatch, guardados na conta) ----------------
@@ -11445,7 +11452,8 @@ function itemCard(id, opts = {}) {
   d.append(cv, el('b', '', s.name), el('span', 'rr', s.w === 'knife' ? (s.r === 5 ? '★ Faca rara · ' : 'Padrão · ') + SKINS.KNIVES[s.knife] : r.name + ' · ' + SLOT_PT[s.w]));
   if (s.note) d.appendChild(el('small', '', s.note));
   if (SKINS.anim(s)) d.appendChild(el('span', 'anim', '✦ ANIMADA'));
-  if (s.w === 'uniform') thumb(s.uni + sexOf(), cv); else itemThumb(s.id, cv); return d; // uniforme: fotografia do boneco vestido
+  const draw = () => { if (s.w === 'uniform') thumb(s.uni + sexOf(), cv); else itemThumb(s.id, cv); }; // uniforme: fotografia do boneco vestido
+  if (opts.lazy) lazyThumb(cv, draw); else draw(); return d;
 }
 const CRATE_ART = { // cores (topo, lado, frente, fita, letras) e as marcas das duas faces
   mil: ['#5b6b3a', '#3e4a27', '#4b5a30', '#c9b36a', '#e8dcae', '★', 'FAP'], fan: ['#d94cc6', '#7b2bd6', '#a43ad8', '#ffe14a', '#fff', '?!', '☺'],
@@ -11490,7 +11498,7 @@ function renderArsenal() {
   $('arsProg').textContent = I ? `próxima caixa grátis daqui a ${I.every - I.prog} ronda${I.every - I.prog === 1 ? '' : 's'} · 4 por minuto jogado (vitória ×1,6, derrota ×0,8), +2 por abate, +50 por promoção` : '';
   if (!I) { B.textContent = ''; return; }
   const sy = $('ovArs').scrollTop; B.textContent = '';
-  if (ARSU.tab === 'inv') renderInv(B, I); else if (ARSU.tab === 'crates') renderCrates(B, I); else renderTrades(B, I);
+  if (ARSU.tab === 'inv') renderInv(B, I); else if (ARSU.tab === 'crates') renderCrates(B, I); else if (ARSU.tab === 'cat') renderCatalog(B, I); else renderTrades(B, I);
   $('ovArs').scrollTop = sy;
 }
 function renderInv(B, I) {
@@ -11687,7 +11695,7 @@ function renderUsers() {
   for (const [n, s, txt, dv, bs] of rows) {
     const me = n.toLowerCase() === mine, d = el('div', 'us' + (s ? ' on' : '')), t = el('div', '', n + (me ? ' (tu) ' : ' ')), sm = el('small', '', txt);
     if (bs) { const b = el('span', 'ubot', '🤖 ' + bs); b.title = 'Versão bot: ' + n + '_Bot (abre o perfil)'; sm.append(' · ', b); } // a versão bot de cada um: detalhes no perfil
-    t.append(devIcon(dv), sm); d.append(el('i'), t);
+    t.append(devBadge(n), devIcon(dv), sm); d.append(el('i'), t);
     t.className = 'nm'; t.title = 'Ver perfil de ' + n; t.addEventListener('click', () => netRaw({ t: 'prof', name: n })); // perfil completo
     if (!me) { const b = el('button', '', 'Convidar'); b.setAttribute('aria-label', 'Convidar ' + n); b.addEventListener('click', () => netRaw({ t: 'invite', name: n })); d.appendChild(b); }
     L.appendChild(d);
@@ -11733,7 +11741,7 @@ function renderFeats(m) {
 }
 function renderProf(m) {
   const S = m.stats || {}, k = +S.totalKills || 0, d = +S.totalDeaths || 0, rp = Math.max(0, m.rp | 0), rk = RANKS.of(rp), st = Math.max(0, Math.min(USER_ST.length - 1, m.st | 0));
-  $('pfName').textContent = cleanName(m.name); thumb(RUFA.valid(cleanTxt(m.outfit, 24)), $('pfThumb'));
+  $('pfName').textContent = cleanName(m.name); $('pfName').append(devBadge(m.name)); thumb(RUFA.valid(cleanTxt(m.outfit, 24)), $('pfThumb'));
   const sub = $('pfSub'); sub.textContent = ''; sub.append(RANKS.canvas(rk, 24), el('span', '', RANKS.LIST[rk].name + ' · ' + nf(rp) + ' pts · ' + (st ? USER_ST[st] : 'Offline (' + ago(Math.max(0, (Date.now() - (+m.seen || 0)) / 1000)) + ')') + ' · desde ' + cleanTxt(m.since, 10).split('-').reverse().join('/')));
   const G = $('pfGrid'); G.textContent = '';
   const c = (t, txt, cls, dv) => featCard(G, cls || '', t, txt, dv);
@@ -11971,7 +11979,8 @@ function menuTab(p) {
   MTAB.tab = p; const N = $('topNav');
   for (const b of N.children) { const on = b.dataset.p === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('pg' + b.dataset.p).hidden = !on; if (on) N.scrollLeft = b.offsetLeft - N.offsetLeft - (N.clientWidth - b.offsetWidth) / 2; }
   $('ovStart').scrollTop = 0;
-  if (p === 'Ars') drawArs(); else if (p === 'Cases') drawCases(); else if (p === 'Ranks') drawXp(true); else if (p === 'Rec') netRaw({ t: 'hall' }); else if (p === 'Users') { USERS.sig = ''; renderUsers(); }
+  if (p === 'Ars') drawArs(); else if (p === 'Cases') drawCases(); else if (p === 'Ranks') drawXp(true); else if (p === 'Rec') netRaw({ t: 'hall' }); else if (p === 'Users') { USERS.sig = ''; renderUsers(); } else if (p === 'Fb') fbOpenTab();
+  fbDot();
 }
 // patente de carreira: XP das estatísticas que a conta já tem (todos os modos, nunca desce). Nomes e divisas dos postos; 10 XP por cada ponto da tabela deles
 const XP = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50, bonusXp: 1 }, XP_K = 10;
@@ -12016,6 +12025,180 @@ function drawHall(m) { // Hall of Fame (hall() em server/profiles.js): listas de
   }
 }
 function drawArs() { const I = ARS.inv; $('arsSum').textContent = I ? I.items.length + (I.items.length === 1 ? ' skin' : ' skins') + ' · 🪙 ' + nf(I.coins) : ''; }
+// ================= CATÁLOGO (Arsenal › Catálogo): todas as skins que existem e como se desbloqueiam =================
+const CATL = { filt: 'all', miss: false, obs: null };
+function lazyThumb(cv, draw) { // ~140 fotografias 3D: só se tiram quando o cartão aparece no ecrã
+  if (!window.IntersectionObserver) return draw();
+  if (!CATL.obs) CATL.obs = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { CATL.obs.unobserve(e.target); const f = e.target._th; e.target._th = null; if (f) f(); } }, { rootMargin: '300px' });
+  cv._th = draw; CATL.obs.observe(cv);
+}
+const pctTxt = (x) => String(+x.toFixed(x < 0.1 ? 3 : 2)).replace('.', ',') + '%';
+function catEntries() { // uniformes de série, faca de série e tudo o que sai nas caixas
+  const out = RUFA.LIST.filter((o) => !o.crate).map((o) => ({ w: 'uniform', free: o }));
+  out.push({ w: 'knife', s: SKINS.DEFAULT_KNIFE, def: true });
+  for (const s of SKINS.LIST) out.push({ w: s.w, s });
+  return out;
+}
+function catCard(e, n) { // n = quantas tens (os de série contam sempre como teus)
+  let d;
+  if (e.free) {
+    d = el('div', 'icard'); const cv = el('canvas'); cv.width = 210; cv.height = 140; d.style.setProperty('--rc', '#8a93a3');
+    d.append(cv, el('b', '', e.free.name), el('span', 'rr', 'Padrão · Uniforme')); lazyThumb(cv, () => thumb(e.free.id + sexOf(), cv));
+  } else d = itemCard(e.s.id, { lazy: true });
+  const s = e.s, how = el('small', 'how');
+  if (e.free || e.def) how.textContent = 'De série: todos têm.';
+  else if (!SKINS.drops(s)) how.textContent = 'Já não sai nas caixas: só por troca.';
+  else how.textContent = SKINS.CRATES[s.crate].name + ' · ' + pctTxt(SKINS.chance(s.crate, s)) + ' por caixa';
+  d.appendChild(how);
+  if (n) d.appendChild(el('span', 'own', e.free || e.def ? '✓ TENS' : '✓ TENS' + (n > 1 ? ' ×' + n : '')));
+  else {
+    d.classList.add('lock'); d.appendChild(el('span', 'lk', '🔒 FALTA'));
+    if (s && s.crate && SKINS.drops(s)) { const bt = el('div', 'bt'), b = el('button', '', 'Ver a caixa'); b.addEventListener('click', () => { ARSU.tab = 'crates'; renderArsenal(); $('ovArs').scrollTop = 0; }); bt.appendChild(b); d.appendChild(bt); }
+  }
+  return d;
+}
+function renderCatalog(B, I) {
+  const have = new Map(); for (const [, id] of I.items) have.set(id, (have.get(id) || 0) + 1);
+  const all = catEntries(), cnt = (e) => (e.free || e.def ? 1 : have.get(e.s.id) | 0), got = all.filter(cnt).length;
+  const head = el('div', 'catHead'), bar = el('div', 'rkbar'), f = el('i'); f.style.width = Math.round(100 * got / all.length) + '%'; bar.appendChild(f);
+  head.append(el('b', '', `Desbloqueaste ${got} de ${all.length}`), bar, el('span', '', Math.round(100 * got / all.length) + '%'));
+  B.append(el('h3', '', 'CATÁLOGO'), head, el('p', '', 'Tudo o que existe no jogo: uniformes, skins de cada arma, asas e facas. As que te faltam saem nas caixas (compram-se com créditos ou ganhas uma a cada ' + I.every + ' rondas) ou chegam por troca.'));
+  const fb = el('div'); fb.id = 'arsFilt';
+  for (const [k, t] of [['all', 'Tudo'], ['uniform', 'Uniformes'], ...SKINS.SLOTS.map((w) => [w, w === 'knife' ? 'Facas' : SLOT_PT[w]])]) {
+    const b = el('button', CATL.filt === k ? 'on' : '', t); b.addEventListener('click', () => { CATL.filt = k; renderArsenal(); }); fb.appendChild(b);
+  }
+  const bm = el('button', CATL.miss ? 'on' : '', CATL.miss ? '✓ Só as que me faltam' : 'Só as que me faltam'); bm.addEventListener('click', () => { CATL.miss = !CATL.miss; renderArsenal(); }); fb.appendChild(bm);
+  B.appendChild(fb);
+  let shown = 0;
+  for (const w of ['uniform', ...SKINS.SLOTS]) {
+    if (CATL.filt !== 'all' && CATL.filt !== w) continue;
+    const grp = all.filter((e) => e.w === w).sort((a, b) => ((b.s ? b.s.r : -1) - (a.s ? a.s.r : -1))), list = grp.filter((e) => !CATL.miss || !cnt(e)); if (!list.length) continue;
+    const h = el('h3', 'catGrp', w === 'knife' ? 'FACAS' : w === 'uniform' ? 'UNIFORMES' : (SKINS.SLOT_NAME[w] || SLOT_PT[w]).toUpperCase()); h.appendChild(el('small', '', grp.filter(cnt).length + '/' + grp.length));
+    const g = el('div', 'igrid'); for (const e of list) g.appendChild(catCard(e, cnt(e)));
+    B.append(h, g); shown += list.length;
+  }
+  if (!shown) B.appendChild(el('p', '', CATL.miss ? 'Já tens tudo o que há aqui. 🏆' : 'Nada aqui.'));
+}
+// ================= FAIXA DE NOVIDADES: os títulos de #devList a deslizar no fundo do menu =================
+function newsFill() {
+  const T = $('newsTrack'), H = [...$('devList').querySelectorAll('article h3')].slice(0, 8).map((h) => h.textContent.trim()); T.textContent = '';
+  if (!H.length) return;
+  const one = () => { const f = document.createDocumentFragment(); for (const t of H) { const k = t.lastIndexOf(' · '), s = el('span'); s.append(el('b', '', k > 0 ? t.slice(0, k) : t), k > 0 ? el('i', '', ' · ' + t.slice(k + 3)) : ''); f.appendChild(s); f.appendChild(el('i', '', '◆')); } return f; };
+  T.append(one(), one()); // duas cópias seguidas: a animação anda metade e recomeça sem salto
+  T.style.setProperty('--nd', Math.max(30, Math.round(H.join('').length * 0.22)) + 's'); // ~ a mesma velocidade, seja qual for o tamanho
+}
+function newsShow() { const on = !$('home').hidden; $('newsBar').hidden = !on; $('ovStart').classList.toggle('news', on); }
+// ================= BUGS & SUGESTÕES (aba do menu) =================
+const FBK = { k: 'bug', filt: 'all', sort: 'top', data: null, last: 0, open: new Set() };
+const FB_ST = { '': ['Aberto', ''], visto: ['A tratar', 'visto'], feito: ['Feito', 'feito'], nao: ['Não vai acontecer', 'nao'] };
+const FB_HINT = { bug: 'O que aconteceu? Diz em que modo e mapa estavas, o que estavas a fazer e se volta a acontecer.', ideia: 'O que gostavas de ver no jogo? Uma arma, um modo, um mapa, uma mudança…' };
+const fbTxt = (s, n) => String(s || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').slice(0, n);
+const fbSeen = (v) => { const k = 'dr_fb_' + (ACC.me ? ACC.me.name.toLowerCase() : ''); try { if (v !== undefined) localStorage.setItem(k, v); return +(localStorage.getItem(k) || 0); } catch (e) { return Infinity; } };
+function agoTxt(at) {
+  const s = Math.max(0, (Date.now() - (+at || 0)) / 1000);
+  return s < 60 ? 'agora' : s < 3600 ? 'há ' + Math.floor(s / 60) + ' min' : s < 86400 ? 'há ' + Math.floor(s / 3600) + ' h' : s < 86400 * 30 ? 'há ' + Math.floor(s / 86400) + (s < 172800 ? ' dia' : ' dias') : new Date(+at).toLocaleDateString('pt-PT');
+}
+function fbOn() { return MTAB.tab === 'Fb' && !$('ovStart').hidden && !$('home').hidden; }
+function fbDot() { $('fbDot').hidden = !(FBK.last > fbSeen()) || fbOn(); }
+function fbNewsIn(m) { FBK.last = Math.max(FBK.last, +m.at || 0); if (fbOn()) netRaw({ t: 'fbList' }); else fbDot(); }
+function fbIn(m) {
+  FBK.data = { admin: !!m.admin, posts: Array.isArray(m.posts) ? m.posts.slice(0, 200).filter((p) => p && typeof p === 'object') : [], match: m.match && typeof m.match === 'object' ? m.match : null };
+  for (const p of FBK.data.posts) FBK.last = Math.max(FBK.last, +p.at || 0);
+  if (fbOn()) { fbSeen(FBK.last); fbDraw(); } fbDot();
+}
+function fbKind(k) { FBK.k = k; for (const b of $('fbKind').children) { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('fbTxt').placeholder = FB_HINT[k]; }
+function fbDraw() {
+  const D = FBK.data, L = $('fbList'), bar = $('fbBar'); bar.textContent = '';
+  for (const [k, t] of [['all', 'Tudo'], ['bug', '🐞 Bugs'], ['ideia', '💡 Sugestões'], ['open', 'Por resolver']]) { const b = el('button', FBK.filt === k ? 'on' : '', t); b.addEventListener('click', () => { FBK.filt = k; fbDraw(); }); bar.appendChild(b); }
+  bar.appendChild(el('span', 'sp'));
+  for (const [k, t] of [['top', 'Mais votadas'], ['new', 'Recentes']]) { const b = el('button', FBK.sort === k ? 'on' : '', t); b.addEventListener('click', () => { FBK.sort = k; fbDraw(); }); bar.appendChild(b); }
+  if (!D) return;
+  const sy = $('ovStart').scrollTop;
+  let P = D.posts.filter((p) => FBK.filt === 'all' || (FBK.filt === 'open' ? p.st !== 'feito' && p.st !== 'nao' : p.k === FBK.filt));
+  if (FBK.sort === 'top') P = P.slice().sort((a, b) => (b.v | 0) - (a.v | 0) || (+b.at || 0) - (+a.at || 0));
+  $('fbN').textContent = D.posts.length + (D.posts.length === 1 ? ' publicação' : ' publicações');
+  L.textContent = '';
+  if (!P.length) L.appendChild(el('p', 'empty', D.posts.length ? 'Nada com este filtro.' : 'Ainda não há nada. Sê o primeiro a reportar um bug ou a dar uma ideia!'));
+  for (const p of P) L.appendChild(fbPost(p, D.admin));
+  fbMatchDraw(D.match); $('ovStart').scrollTop = sy;
+}
+function fbPost(p, admin) {
+  const id = p.id | 0, k = p.k === 'bug' ? 'bug' : 'ideia', st = FB_ST[p.st] ? p.st : '', d = el('div', 'fbp ' + k), bd = el('div', 'bd'), meta = el('div', 'meta');
+  const v = el('button', 'vote' + (p.me ? ' on' : '')); v.append(el('span', '', '▲'), el('b', '', String(p.v | 0))); v.title = p.me ? 'Tirar o voto' : 'Também quero / também me acontece';
+  v.setAttribute('aria-pressed', !!p.me); v.addEventListener('click', () => netRaw({ t: 'fbVote', id }));
+  meta.append(el('span', 'tag', k === 'bug' ? '🐞 BUG' : '💡 SUGESTÃO'));
+  if (st && !admin) meta.appendChild(el('span', 'st ' + FB_ST[st][1], FB_ST[st][0])); // os administradores mudam-no na lista ao lado
+  const au = el('span', '', cleanName(p.n)); au.append(devBadge(p.n), ' · ' + agoTxt(p.at)); meta.append(au);
+  const reps = Array.isArray(p.rep) ? p.rep.slice(0, 30) : [], open = FBK.open.has(id), bc = el('button', '', '💬 ' + (reps.length ? reps.length + (reps.length === 1 ? ' comentário' : ' comentários') : 'Comentar'));
+  bc.addEventListener('click', () => { if (open) FBK.open.delete(id); else FBK.open.add(id); fbDraw(); if (!open) { const i = document.getElementById('fbR' + id); if (i) i.focus(); } });
+  meta.appendChild(bc);
+  if (admin) {
+    const sel = el('select'); sel.setAttribute('aria-label', 'Estado');
+    for (const [k2, [t]] of Object.entries(FB_ST)) { const o = el('option', '', t); o.value = k2; if (k2 === st) o.selected = true; sel.appendChild(o); }
+    sel.addEventListener('change', () => netRaw({ t: 'fbSt', id, st: sel.value })); meta.appendChild(sel);
+  }
+  if (p.mine || admin) { const del = el('button', '', 'Apagar'); del.addEventListener('click', () => { if (confirm('Apagar esta publicação?')) netRaw({ t: 'fbDel', id }); }); meta.appendChild(del); }
+  bd.append(el('div', 'tx', fbTxt(p.x, 600)), meta);
+  if (open) {
+    const R = el('div', 'reps');
+    for (const r of reps) { const x = el('div', 'rep'); x.append(el('b', '', cleanName(r.n)), devBadge(r.n), ' ', fbTxt(r.x, 300), ' ', el('small', '', agoTxt(r.at))); R.appendChild(x); }
+    const row = el('div', 'rrow'), inp = el('input'), go = el('button', 'pri', 'Enviar'); inp.type = 'text'; inp.maxLength = 300; inp.id = 'fbR' + id; inp.placeholder = 'Escreve um comentário…'; inp.setAttribute('aria-label', 'Comentário'); inp.autocomplete = 'off';
+    const send = () => { const x = inp.value.trim(); if (x.length < 2) return; netRaw({ t: 'fbRep', id, x }); inp.value = ''; };
+    go.addEventListener('click', send); inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); }); inp.addEventListener('keyup', (e) => e.stopPropagation());
+    row.append(inp, go); R.appendChild(row); bd.appendChild(R);
+  }
+  d.append(v, bd); return d;
+}
+const FB_STARS = ['', '😡', '🙁', '😐', '🙂', '🤩'];
+function fbMatchDraw(M) {
+  const B = $('fbMatch'); B.textContent = ''; $('fbAvg').textContent = '';
+  if (!M || !(M.n > 0)) { B.appendChild(el('p', 'empty', 'Ainda ninguém deu a sua opinião no fim de uma partida.')); return; }
+  const avg = Math.max(1, Math.min(5, +M.avg || 0)); $('fbAvg').textContent = FB_STARS[Math.round(avg)] + ' ' + String(avg).replace('.', ',') + ' / 5 · ' + nf(M.n) + (M.n === 1 ? ' opinião' : ' opiniões');
+  const modes = el('div', 'modes');
+  for (const [k, v] of Object.entries(M.by || {})) if (Array.isArray(v) && v[1] > 0) modes.appendChild(el('span', '', (MODE_TXT[k] || 'OUTRO') + ' · ' + String(Math.round(10 * v[0] / v[1]) / 10).replace('.', ',') + ' (' + (v[1] | 0) + ')'));
+  B.appendChild(modes);
+  const rc = Array.isArray(M.recent) ? M.recent.slice(0, 25) : [];
+  if (rc.length) B.appendChild(el('b', '', 'Últimos comentários'));
+  for (const r of rc) { const d = el('div', 'mc'); d.append(FB_STARS[Math.max(1, Math.min(5, r.r | 0))] + ' ' + fbTxt(r.x, 300) + ' ', el('small', '', [r.n ? cleanName(r.n) : '', MODE_TXT[r.mode] || '', agoTxt(r.at)].filter(Boolean).join(' · '))); B.appendChild(d); }
+}
+function fbOpenTab() { if (!FBK.data) $('fbList').textContent = 'A carregar…'; fbKind(FBK.k); netRaw({ t: 'fbList' }); if (FBK.data) fbDraw(); fbSeen(FBK.last); fbDot(); }
+// ================= OPINIÃO NO FIM DA PARTIDA (saltar não envia nada) =================
+const FBE = { r: 0, done: false };
+const fbNever = (v) => { try { if (v) localStorage.setItem('dr_fbEnd', 'off'); return localStorage.getItem('dr_fbEnd') === 'off'; } catch (e) { return false; } };
+function fbEndShow(ovId, before) { // partida online acabada, com conta (não na Arena de Treino)
+  const F = $('fbEnd'); FBE.r = 0; FBE.done = false;
+  if (!NET.on || !ACC.me || isTrain() || fbNever()) { F.hidden = true; return; }
+  const ov = $(ovId), ref = before && ov.querySelector(before); ov.insertBefore(F, ref || null);
+  for (const b of $('fbStars').children) b.classList.remove('on');
+  $('fbStars').hidden = $('fbEndFoot').hidden = false; $('fbEndMore').hidden = $('fbEndOk').hidden = true; $('fbEndTxt').value = ''; F.hidden = false;
+}
+function fbEndDone(sent) {
+  FBE.done = true; $('fbStars').hidden = $('fbEndMore').hidden = $('fbEndFoot').hidden = true;
+  if (sent) $('fbEndOk').hidden = false; else $('fbEnd').hidden = true;
+}
+(function fbInit() {
+  newsFill();
+  $('newsBtn').addEventListener('click', () => { $('ovDev').hidden = false; }); $('newsWin').addEventListener('click', () => { $('ovDev').hidden = false; });
+  $('btnCat').addEventListener('click', () => openArsenal('cat'));
+  for (const b of $('fbKind').children) b.addEventListener('click', () => fbKind(b.dataset.k));
+  const ta = $('fbTxt'), cnt = () => { $('fbCnt').textContent = ta.value.length + '/600'; };
+  for (const ev of ['keydown', 'keyup']) ta.addEventListener(ev, (e) => e.stopPropagation()); // a escrever: as teclas não chegam ao jogo (N, M, F…)
+  ta.addEventListener('input', cnt); fbKind('bug');
+  $('btnFbSend').addEventListener('click', () => {
+    const x = ta.value.trim(); if (x.length < 5) { toast('Escreve um pouco mais (pelo menos 5 letras).', 'bad'); ta.focus(); return; }
+    if (!NET.ws || NET.ws.readyState !== 1) { toast('Sem ligação ao servidor.', 'bad'); return; }
+    netRaw({ t: 'fbNew', k: FBK.k, x }); ta.value = ''; cnt(); FBK.filt = 'all'; FBK.sort = 'new';
+  });
+  for (const b of $('fbStars').children) b.addEventListener('click', () => {
+    if (FBE.done) return; FBE.r = +b.dataset.r; for (const o of $('fbStars').children) o.classList.toggle('on', o === b);
+    $('fbEndMore').hidden = false; $('fbEndTxt').focus({ preventScroll: true });
+  });
+  const tx = $('fbEndTxt'), send = () => { if (!FBE.r || FBE.done) return; netRaw({ t: 'fbMatch', r: FBE.r, x: tx.value.trim() }); fbEndDone(true); };
+  tx.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); }); tx.addEventListener('keyup', (e) => e.stopPropagation());
+  $('btnFbEndSend').addEventListener('click', send);
+  $('btnFbEndSkip').addEventListener('click', () => fbEndDone(false));
+  $('btnFbEndNever').addEventListener('click', () => { fbNever(true); fbEndDone(false); toast('Não voltamos a perguntar. Bugs e ideias: aba Bugs & Sugestões.'); });
+})();
 function drawCases() { // catálogo das caixas que já existem; abrir (roleta) e comprar é no Arsenal
   const I = ARS.inv, G = $('casesGrid'), k0 = I ? I.every - I.prog : 0; $('casesSum').textContent = I ? '🪙 ' + nf(I.coins) + ' · grátis daqui a ' + k0 + (k0 === 1 ? ' ronda' : ' rondas') : ''; G.textContent = '';
   for (const [k, C] of Object.entries(SKINS.CRATES)) {

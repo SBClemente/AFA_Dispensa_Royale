@@ -10,7 +10,7 @@ const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
 const BUILD = (() => { try { return (/<meta name="dr-build" content="([0-9a-f]{12})">/.exec(fs.readFileSync(GAME, 'utf8')) || [])[1] || ''; } catch (e) { return ''; } })(); // versão da página no arranque
 const AUTH = require('./auth'); // Google e email (lê o .env)
-const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), BP = require('./botProfiles'), SK = require('../client/skins.js'), DY = require('./daily'), TR = require('./training'), RW = require('./rewards');
+const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), BP = require('./botProfiles'), SK = require('../client/skins.js'), DY = require('./daily'), TR = require('./training'), FB = require('./feedback'), RW = require('./rewards');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 25, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
@@ -398,6 +398,8 @@ function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume)
   c.sk = INV.skinsOf(a.key); send(c, INV.view(a.key)); send(c, INV.tradesOf(a.key)); // arsenal: skins, caixas e trocas
   RW.login(c); // recompensas por progressão: o que falta pagar, avisos de quando estava fora e lista das conquistas
   for (const i of takeInvites(a.key)) send(c, i);
+  send(c, { t: 'devs', list: FB.devs() }); // contas dos devs: badge dourada DEV no menu, perfis, quadros e Bugs & Sugestões
+  send(c, { t: 'fbNews', at: FB.last() }); // Bugs & Sugestões: ponto na aba se houver publicações que ainda não viste
   usersDirty = true;
 }
 // ---- jogadores registados e convites ----
@@ -756,6 +758,15 @@ function onMsg(c, txt) {
   if (m.t === 'prefs') { if (c.acct) PF.setPrefs(c.acct, m); return; }
   if (isTrain(c.room) && ['open', 'buy', 'sell', 'tradeNew', 'tradeAns'].includes(m.t)) return toast(c, 'Na Arena de Treino não se mexe em caixas nem em trocas.', 1);
   if (INV.handle(c, m)) return; // arsenal: caixas, equipar, vender, trocas
+  if (typeof m.t === 'string' && m.t.startsWith('fb')) { // Bugs & Sugestões e opinião no fim da partida (server/feedback.js)
+    if (m.t === 'fbMatch' && c.room) { m.mode = c.room.mode; m.map = c.room.map || ''; } // o modo e o mapa vêm da sala, não do cliente
+    if (m.t === 'fbMatch' && isTrain(c.room)) return;
+    const o = FB.handle(c.acct, PF.nameOf(c.acct) || c.name, m); if (!o) return; // o nome da conta (c.name pode ter um número a mais com 2 janelas)
+    if (o.toast) toast(c, o.toast, o.bad);
+    if (o.list) send(c, FB.list(c.acct));
+    if (o.news || (o.list && m.t !== 'fbList')) { const n = { t: 'fbNews', at: FB.last(), ch: o.news ? undefined : 1 }; for (const x of clients.values()) if (x.ready && x !== c) send(x, n); } // quem tiver a aba aberta pede a lista outra vez
+    return;
+  }
   if (m.t === 'outfit') { // só a string do uniforme, e só quando muda
     const o = c.acct ? PF.anyOutfit(m.o) : PF.validOutfit(m.o); if (o === c.outfit || (c.acct && !PF.setOutfit(c.acct, o))) return; // com conta: só os uniformes que tem (setOutfit verifica)
     c.outfit = o; if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c);
