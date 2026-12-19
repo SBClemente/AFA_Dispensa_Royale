@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-4rguNbrg4JWop63SFOjxqCtOlriV38F1TuKNMlXMpks=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-eqaJx/UqjQaDVH4sLCVNY33ysBYf+4BiQhWdGsFed9k=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-w00BuJ/pd+61VTU+meu9SiXLHJ9Z2Tu8ZNo10QYhSYM=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="a9358350266c">
+<meta name="dr-build" content="b1c58fff2485">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -135,9 +135,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #cross i:nth-child(4){top:-1px;height:2px;width:6px;left:var(--g)}
 #cross.on i{background:#f33}
 /* telemóvel: fogo preso (um toque no FOGO) = mira âmbar com um anel fino; também se vê com a mira telescópica */
-#hud.armed #cross:not(.on) i{background:#ffb020}
-#hud.armed #cross::after{content:"";visibility:visible;position:absolute;left:-17px;top:-17px;width:32px;height:32px;border:1px solid rgba(255,150,40,.85);border-radius:50%;animation:armP .22s ease-out}
-@keyframes armP{0%{transform:scale(1.7);opacity:0}100%{transform:scale(1);opacity:1}}
 #dmg{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,0,0,.75));opacity:0}
 #dmgDir{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
 #dmgDir i{position:absolute;left:-120px;top:-120px;width:240px;height:240px;border-radius:50%;opacity:0;background:conic-gradient(from -22deg,rgba(255,40,30,.95) 0 44deg,transparent 0);-webkit-mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);filter:drop-shadow(0 0 4px rgba(255,0,0,.8))}
@@ -427,21 +424,25 @@ html,body{overscroll-behavior:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
 #btnFire{right:20px;bottom:44px;width:90px;height:90px}
-#btnJump,#btnDown{right:122px;bottom:20px;width:64px;height:64px}
-#btnShield,#btnUp{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
-#btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
-#btnProne{right:266px;bottom:18px;width:56px;height:56px;background:rgba(150,110,220,.5);font-size:10px}
+#btnJump{right:122px;bottom:20px;width:64px;height:64px}
+#btnShield{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
+#btnCrouch{right:198px;bottom:18px;width:62px;height:62px;background:rgba(150,110,220,.5);font-size:10px;flex-direction:column;line-height:1.1}#btnCrouch small{font-size:7px;opacity:.8}
 #btnNade{right:122px;bottom:96px;width:64px;height:64px;background:rgba(120,130,70,.6);font-size:11px}#touch.fly #btnNade{display:none}
 #btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
 #btnScope{right:36px;bottom:146px;width:58px;height:58px}#btnReload{right:114px;bottom:170px;width:54px;height:54px;font-size:9px}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
 #btnWpn{right:198px;bottom:218px;width:52px;height:52px;font-size:10px}
 #touch.fly #btnKnife,#touch.fly #btnWpn,#touch.fly #btnReload{display:none}
-#btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
-#hint{white-space:nowrap}
-#btnMore{right:202px;bottom:24px;width:50px;height:50px;background:rgba(0,0,0,.4);font-size:24px}
-#touch:not(.simple) #btnMore,#touch.fly #btnMore,#touch.simple:not(.more) #btnCrouch,#touch.simple:not(.more) #btnProne,#touch.simple:not(.more) #btnKnife{display:none}
-#touch.simple #btnCrouch{right:264px;bottom:20px}#touch.simple #btnKnife{right:264px;bottom:90px;width:60px;height:60px}#touch.simple #btnProne{right:264px;bottom:160px;width:60px;height:60px}
+#hint{white-space:nowrap}#touch.fly #hint{display:none}
+/* alavanca do motor (avião): à direita, ao lado do FOGO. No helicóptero sobe/desce e volta ao meio */
+#thrLever{display:none;position:absolute;pointer-events:auto;touch-action:none;right:126px;bottom:20px;width:56px;height:min(170px,calc(var(--vh,100vh) - 150px));margin:0 var(--sr) var(--sb) 0;border-radius:14px;border:2px solid rgba(255,255,255,.6);background:linear-gradient(to top,rgba(40,160,220,.15),rgba(40,160,220,.45))}#touch.fly #thrLever{display:block}
+#thrLever.hasab::before{content:"PC";position:absolute;left:0;right:0;top:0;height:9%;border-radius:12px 12px 0 0;background:rgba(255,120,30,.55);font:bold 9px/1.6 monospace;text-align:center;color:#fff}
+#thrLever.heli{background:linear-gradient(to top,rgba(40,160,220,.4),rgba(40,160,220,.1) 45%,rgba(40,160,220,.1) 55%,rgba(40,160,220,.4))}
+#thrLever i{position:absolute;left:4px;right:4px;bottom:50%;height:2px;background:rgba(255,255,255,.35);display:none}#thrLever.heli i{display:block}
+#thrKnob{position:absolute;left:-6px;right:-6px;height:30px;margin-bottom:-15px;border-radius:8px;border:2px solid #fff;background:rgba(40,160,220,.85);color:#fff;font:bold 10px/26px monospace;text-align:center;text-shadow:1px 1px 0 #000;bottom:0}
+#thrLever.down #thrKnob{filter:brightness(1.4)}#thrLever.ab #thrKnob{background:rgba(255,120,30,.9)}
+#thrLever b{position:absolute;left:50%;transform:translateX(-50%);font:bold 9px monospace;color:#fff;text-shadow:1px 1px 0 #000;white-space:nowrap}#thrLever b.t{top:-14px}#thrLever b.d{bottom:-14px}
+#thrLever .h{display:none}#thrLever.heli .h{display:inline}#thrLever.heli .w{display:none}
 #btnLamp,#btnNvg{right:auto;left:calc(170px + var(--sl));bottom:22px;width:48px;height:48px;background:rgba(0,0,0,.4);font-size:11px}#btnNvg{bottom:78px}#touch.fly #btnLamp{display:none}
 /* visão noturna: fósforo verde, vinheta e scanlines finas; com as luzes acesas (.glare) encandeia */
 #nvg{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 45%,rgba(0,14,4,.82) 100%),rgba(30,255,90,.13)}
@@ -450,7 +451,7 @@ html,body{overscroll-behavior:none}
 .tset{display:none;gap:6px 16px;font:14px system-ui,"Segoe UI",Roboto,sans-serif;text-align:left}.touch .tset{display:grid;grid-template-columns:auto auto;justify-content:center}
 .tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}.tset select{font:14px system-ui,sans-serif;padding:4px 6px}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
-#touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch,#touch.fly #btnProne{display:none}
+#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch{display:none}
 #touch:not(.fly):not(.raid) #btnShield{display:none} /* o escudo só existe no RAID: nos outros modos o botão só aparece no avião (mísseis/rockets) */
 #touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
 #btnGear{display:none;right:264px;bottom:92px;width:60px;height:60px;background:rgba(110,120,140,.6);font-size:10px}#touch.fly.gear #btnGear{display:flex} /* no avião: trem de aterragem */
@@ -635,13 +636,10 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
   <div id="btnGear" class="tbtn">TREM ▲</div>
   <div id="btnAbil" class="tbtn">FLARES</div>
   <div id="btnBomb" class="tbtn">💣</div>
-  <div id="btnCrouch" class="tbtn">AGACHAR</div>
-  <div id="btnProne" class="tbtn">DEITAR</div>
+  <div id="btnCrouch" class="tbtn">AGACHAR<small>segura: deitar</small></div>
   <div id="btnLamp" class="tbtn">LUZ</div>
   <div id="btnNvg" class="tbtn">NVG</div>
-  <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
-  <div id="btnUp" class="tbtn">SOBE</div>
-  <div id="btnDown" class="tbtn">DESCE</div>
+  <div id="thrLever" aria-label="Motor"><i></i><b class="t"><span class="w">MOTOR</span><span class="h">SOBE</span></b><div id="thrKnob"><span class="w">▲▼</span><span class="h">▲▼</span></div><b class="d"><span class="w">TRAVÃO</span><span class="h">DESCE</span></b></div>
   <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Escolher arma" hidden>🔫</button><button id="btnMCam" aria-label="Vista em 1.ª ou 3.ª pessoa">👤</button><button id="btnMChat" aria-label="Terminal ou chat" hidden>💬</button></div>
   <div id="rotMsg">↻ Roda o telemóvel para horizontal</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
@@ -782,6 +780,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><section id="pfBot" hidden></section><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Controlos no telemóvel · 19/12</h3><ul><li><b>FOGO</b>: dispara enquanto o seguras, como o analógico, e arrastar a partir dele aponta. Acabou o toque para ligar e outro para desligar.</li><li>Sem o menu <b>⋯</b>: <b>AGACHAR</b> está sempre à mão (toque agacha, segurar deita) e a <b>FACA</b> também.</li><li>Os botões do topo (<b>3.ª pessoa</b>, <b>chat</b>, pausa…) já não ficam tapados pela caixa de abates e vagas.</li><li><b>Avião</b>: o analógico da esquerda pilota (cima sobe, baixo desce, lados viram) e a <b>alavanca do motor</b> fica à direita: fica onde a deixas, no fundo trava e no topo (PC) liga a pós-combustão. No <b>helicóptero</b> a alavanca sobe e desce e volta ao meio quando a largas. Saíram os botões SOBE e DESCE.</li></ul></article>
   <article><h3>Botão da música · 19/12</h3><ul><li>Botão <b>♪</b> no topo do menu: liga e desliga a música, e fica guardado para a próxima vez.</li><li>Volume da <b>Música</b> nas Definições e na pausa (ESC), guardado na conta. A música do menu começa mais baixa.</li></ul></article>
   <article><h3>Caixa do dia · 19/12</h3><ul><li>Cada dia em que entras no jogo ganhas <b>1 caixa</b> (qualquer das 4).</li><li><b>Retroativo</b>: quem já jogava recebe 1 caixa por cada dia desde que criou a conta até à última visita.</li></ul></article>
   <article><h3>Mauser C96 · 19/12</h3><ul><li>Correção: o cano da <b>Mauser</b> estava solto à frente da arma; agora sai da armação.</li></ul></article>
@@ -1634,10 +1633,17 @@ window.MOBILE = (() => {
       if (now - TAP.at < 320) { TAP.at = 0; P.prone = !TAP.low; input.crouch = false; return; } // 2.º toque: deita; se já estavas deitado, ficas de pé
       TAP.at = now; TAP.low = P.prone; if (P.prone || input.crouch) P.prone = input.crouch = false; else input.crouch = true;
     }
-    const TAP_MS = 200; // FOGO: mais curto do que isto é um toque (liga/desliga), mais longo é segurar
     let run = false, lookT = 0, lookDx = 0, slow = 1, hold = 1, tgtDy = 0; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo (hold: o mesmo, a sair devagar de cima dele)
-    let lock = false, lockShown = false, fireT = 0; // lock: fogo preso por um toque no FOGO (só armas automáticas e avião) · fireT: quando o dedo carregou
-    function fireOff() { lock = false; fireT = 0; input.fire = false; if (G.on) G.cut(); } // corta logo, também rajadas e o laser
+    function fireOff() { input.fire = false; if (G.on) G.cut(); } // corta logo, também rajadas e o laser
+    // AGACHAR: toque agacha/levanta · segurar deita/levanta (o mesmo que 1 e 2 toques no analógico)
+    const STANCE_MS = 280; let stanceT = 0, stanceHeld = false;
+    function stanceDown() { stanceHeld = false; clearTimeout(stanceT); stanceT = setTimeout(() => { stanceHeld = true; if (!P.inPlane && P.hp > 0) { P.prone = !P.prone; input.crouch = false; } }, STANCE_MS); }
+    function stanceUp() { clearTimeout(stanceT); if (!stanceHeld && !P.inPlane && P.hp > 0) { input.crouch = P.prone || !input.crouch; P.prone = false; } stanceHeld = false; }
+    // alavanca do motor (avião, à direita): arrasta para cima/baixo e fica onde a deixas. No helicóptero sobe/desce e volta ao meio (pairar) quando a largas
+    const lever = $('thrLever'), leverKnob = $('thrKnob'), LV = { id: null, y: 0, v0: 0, v: 0, top: 1 };
+    function leverShow() { const f = LV.v / LV.top; leverKnob.style.bottom = (f * 100).toFixed(1) + '%'; lever.classList.toggle('ab', LV.v > 1); }
+    function leverSet(v) { LV.v = Math.max(0, Math.min(LV.top, v)); if (G.heli) { const c = (LV.v - 0.5) * 2; input.climb = Math.abs(c) < 0.12 ? 0 : Math.max(-1, Math.min(1, c)); } else input.thr = LV.v; leverShow(); }
+    function leverInit() { const h = G.heli; LV.top = !h && G.ab ? 1.1 : 1; lever.classList.toggle('heli', h); lever.classList.toggle('hasab', LV.top > 1); LV.id = null; leverSet(h ? 0.5 : G.thr); }
     const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
     if (isTouch) set(true);
     addEventListener('touchstart', () => { if (!G.on) set(true); }, { passive: true });
@@ -1645,12 +1651,10 @@ window.MOBILE = (() => {
 
     // manter premido: [ao carregar, ao largar]; arrastar a partir do botão também aponta
     const HOLD = {
-      btnFire: [() => { if (lock) { fireOff(); return; } fireT = performance.now(); input.fire = true; }, // preso: o toque seguinte desliga
-        () => { if (!fireT) return; if (performance.now() - fireT < TAP_MS && G.canLock) lock = true; else input.fire = false; fireT = 0; }],
+      btnFire: [() => { input.fire = true; }, () => { input.fire = false; }], // dispara enquanto o dedo estiver no FOGO (como o analógico)
+      btnCrouch: [stanceDown, stanceUp],
       btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
-      btnJump: [() => { input.jump = input.wing = true; }, () => {}],
-      btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
-      btnDown: [() => { input.climb = -1; }, () => { input.climb = 0; }]
+      btnJump: [() => { input.jump = input.wing = true; }, () => {}]
     };
     function stickOff() {
       stick.id = null; input.mx = input.mz = 0; input.sprint = run = false;
@@ -1665,18 +1669,16 @@ window.MOBILE = (() => {
     function reset() {
       fireOff();
       stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
-      input.fire = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
+      input.fire = input.jump = input.crouch = P.prone = false; fly0 = false; slow = 1; input.climb = 0; input.thr = null; LV.id = null; clearTimeout(stanceT); P.shield = false; G.tabBoard(false);
     }
     function start(e) {
       const wait = G.state === 'dead'; // a renascer: o dedo que já está no ecrã fica a valer quando voltas ao jogo
       if (G.state !== 'play' && !wait) return;
       e.preventDefault();
       for (const t of e.changedTouches) {
-        const b = t.target;
+        const b = (t.target.closest && t.target.closest('.tbtn')) || t.target; // toque no texto de dentro (ex.: <small>) conta como o botão
         if (wait) { if (t.clientX < innerWidth / 2 && stick.id === null) { stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY; } else looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
-        if (b.id === 'btnMore') { layer.classList.toggle('more'); continue; }
-        if (b.id === 'btnProne') { P.prone = !P.prone; input.crouch = false; layer.classList.remove('more'); continue; }
-        if (b.id === 'btnCrouch') { input.crouch = P.prone || !input.crouch; P.prone = false; layer.classList.remove('more'); continue; }
+        if (lever.contains(b)) { if (LV.id === null) { LV.id = t.identifier; LV.y = t.clientY; LV.v0 = LV.v; lever.classList.add('down'); } continue; }
         if (b.id === 'btnLamp') { G.lamp(); continue; }
         if (b.id === 'btnNvg') { G.nvg(); continue; }
         if (HOLD[b.id]) { held.set(t.identifier, b); b.classList.add('down'); HOLD[b.id][0](); looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
@@ -1690,6 +1692,7 @@ window.MOBILE = (() => {
     function move(e) {
       if (e.cancelable) e.preventDefault();
       for (const t of e.changedTouches) {
+        if (t.identifier === LV.id) { const h = lever.clientHeight || 150; leverSet(LV.v0 + (LV.y - t.clientY) / h * LV.top); continue; }
         if (t.identifier === stick.id) {
           stick.lx = t.clientX; stick.ly = t.clientY; if (!shown) continue; // a renascer: só guarda onde está o dedo
           let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
@@ -1709,6 +1712,7 @@ window.MOBILE = (() => {
     function end(e) {
       for (const t of e.changedTouches) {
         if (t.identifier === stick.id) { if (e.type === 'touchend' && shown && TAP.t0 && !TAP.far && performance.now() - TAP.t0 < 220) stanceTap(); TAP.t0 = 0; stickOff(); }
+        if (t.identifier === LV.id) { LV.id = null; lever.classList.remove('down'); if (G.heli) leverSet(0.5); }
         if (e.type === 'touchcancel') fireOff(); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
         looks.delete(t.identifier); release(t.identifier);
       }
@@ -1724,8 +1728,7 @@ window.MOBILE = (() => {
     tap('btnMPause', G.pause); tap('btnMBoard', () => G.tabBoard(!G.board)); tap('btnMMic', G.toggleMic); tap('btnMFs', toggleFs);
     $('btnMFs').hidden = !fsReq || standalone;
 
-    $('btnKnife').addEventListener('touchstart', () => layer.classList.remove('more'), { passive: true });
-    const hint = () => { $('hint').textContent = 'esquerda: mover, 1 toque agacha, 2 deitam · direita: apontar · FOGO: segura ou toca'; };
+    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · FOGO: segura e arrasta'; };
     options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { slow = 1; last = ''; hint(); }); hint();
 
     // ajuda à mira: nunca dispara, nunca vira a câmara sozinha e não mexe na altura. Contra jogadores só abranda, e pouco (quem está no PC não tem nada)
@@ -1735,8 +1738,9 @@ window.MOBILE = (() => {
     function assist() {
       const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
       slow = hold = 1; tgtDy = 0;
-      if (!!P.inPlane !== fly0 || G.missile !== msl) { fly0 = !!P.inPlane; msl = G.missile; fireOff(); } // entrar ou sair do avião larga o fogo
-      if (lock && (!input.fire || !G.canLock)) fireOff(); // trocou de arma, levantou o escudo…
+      if (!!P.inPlane !== fly0 || G.missile !== msl) { // entrar ou sair do avião larga o fogo e acerta a alavanca do motor
+        fly0 = !!P.inPlane; msl = G.missile; fireOff(); input.climb = 0; if (fly0) leverInit(); else { input.thr = null; LV.id = null; }
+      }
       if (msl || fly0 || P.chute || P.hp <= 0) return;
       const mag = Math.hypot(input.mx, input.mz);
       if (OPT.simple && OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
@@ -1748,6 +1752,13 @@ window.MOBILE = (() => {
       }
     }
 
+    // os botões do topo (pausa… 3.ª pessoa, chat) ficam sempre à esquerda da caixa de abates/vagas, que muda de largura
+    const mTop = $('mTop'), countEl = $('count'), portrait = window.matchMedia ? matchMedia('(orientation: portrait)') : null; let topT = 0, topR = '';
+    function topBar() {
+      const now = performance.now(); if (now - topT < 250) return; topT = now;
+      const r = countEl.getBoundingClientRect(), v = portrait && portrait.matches || !r.width ? '' : Math.max(150, Math.ceil(innerWidth - r.left + 8)) + 'px';
+      if (v !== topR) { topR = v; mTop.style.right = v; }
+    }
     let last = '', shown = false, menu = true;
     return { get aimLevel() { return OPT.aim; }, // uma vez por frame:
       tick() {
@@ -1764,12 +1775,12 @@ window.MOBILE = (() => {
           if (back) { base.style.left = stick.x + 'px'; base.style.top = stick.y + 'px'; move({ changedTouches: [{ identifier: stick.id, clientX: stick.lx, clientY: stick.ly }] }); }
         }
         if (show) assist();
-        if (lock !== lockShown) { lockShown = lock; $('hud').classList.toggle('armed', lock); $('btnFire').classList.toggle('on', lock); }
         if (!show) return;
+        topBar();
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
         const mic = G.mic, key = [fly, input.crouch, P.prone, G.board, mic, P.shield, OPT.simple, P.fl, P.nv].join();
         if (key === last) return; last = key;
-        layer.classList.toggle('fly', fly); layer.classList.toggle('simple', OPT.simple); $('btnShield').classList.toggle('on', !!P.shield); $('btnMore').classList.toggle('on', input.crouch || P.prone); $('btnProne').classList.toggle('on', P.prone); $('btnCrouch').classList.toggle('on', input.crouch); $('btnLamp').classList.toggle('on', !!P.fl); $('btnNvg').classList.toggle('on', !!P.nv); $('btnMBoard').classList.toggle('on', G.board);
+        layer.classList.toggle('fly', fly); $('btnShield').classList.toggle('on', !!P.shield); const bc = $('btnCrouch'); bc.classList.toggle('on', input.crouch || P.prone); bc.firstChild.textContent = P.prone ? 'DEITADO' : input.crouch ? 'AGACHADO' : 'AGACHAR'; $('btnLamp').classList.toggle('on', !!P.fl); $('btnNvg').classList.toggle('on', !!P.nv); $('btnMBoard').classList.toggle('on', G.board);
         const mb = $('btnMMic'); mb.hidden = !mic; mb.classList.toggle('off', mic === 'off'); mb.classList.toggle('on', mic === 'talk');
       }
     };
@@ -5599,7 +5610,7 @@ function kbMouseEv(e) { // botões laterais do rato (4 e 5) também se podem esc
 for (const ev of ['mousedown', 'mouseup', 'auxclick']) addEventListener(ev, kbMouseEv, true);
 addEventListener('blur', () => { for (const k in KB.sent) { const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false); } });
 
-const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, thr: null }; // sprint/crouch/climb/thr: só telemóvel (thr: alavanca do motor, null fora do avião)
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -8477,9 +8488,11 @@ function gunHeatTick(dt) {
 const _vw = new T.Vector3();
 function wingFly(dt, dy) {
   const C = CHIP, S = C.spec, K = S.fm;
-  let th = 0; if (keys.KeyW) th += 1; if (keys.KeyS) th -= 1; th -= input.mz;
+  const lever = IS_TOUCH_ACTIVE && input.thr != null; // telemóvel: alavanca do motor à direita (o analógico da esquerda pilota)
+  let th = 0; if (keys.KeyW) th += 1; if (keys.KeyS) th -= 1; if (!lever) th -= input.mz;
+  if (lever && !th) { const m = dt * 1.5; C.thr += Math.max(-m, Math.min(m, Math.min(1, input.thr) - C.thr)); }
   C.thr = Math.max(0, Math.min(1, C.thr + th * dt * (K.ab ? 1.2 : 0.9)));
-  const boost = keys.ShiftLeft || keys.ShiftRight || (IS_TOUCH_ACTIVE && input.mz < -0.92);
+  const boost = keys.ShiftLeft || keys.ShiftRight || (IS_TOUCH_ACTIVE && (lever ? input.thr > 1 : input.mz < -0.92)); // alavanca no topo (zona PC) = pós-combustão
   C.ab = !!(K.ab && boost && C.thr > 0.9 && !C.ground && !C.abLock);
   if (K.ab) { // pós-combustão gasta combustível (~8 s seguidos); recupera devagar e só volta a acender acima de 30%
     if (C.ab) { C.abF -= dt / 8; if (C.abF <= 0) { C.abF = 0; C.abLock = true; C.ab = false; addFeed('pós-combustão esgotada: espera que recupere'); } }
@@ -8487,7 +8500,7 @@ function wingFly(dt, dy) {
   }
   // trem recolhido = menos arrasto: mais velocidade máxima, mais aceleração e plana mais (sensação arcade)
   const gu = S.retract ? 1 - C.gp : 0, belly = S.retract && C.gp < 0.6;
-  const perf = dmgPerf(), brake = (keys.KeyS || input.mz > 0.9) && C.thr <= 0.01; // S com o motor ao mínimo: travões / aerofreio
+  const perf = dmgPerf(), brake = (keys.KeyS || (lever ? input.thr <= 0 : input.mz > 0.9)) && C.thr <= 0.01; // S com o motor ao mínimo: travões / aerofreio
   C.brk = brake && (C.ground ? !belly : K.brake > 0);
   const vmax = S.vmax * (C.ab ? 1 + (K.ab - 1) * (S.abK || 1) : 1) * (1 + K.gearUp * gu) * perf, tgt = C.ground && belly ? 0 : C.thr * vmax; // de barriga no chão não acelera
   const dec = C.ground ? (belly ? 2.4 : C.brk ? 3.2 : 1.6) : K.drag * (1 - 0.3 * gu) + (C.brk ? K.brake : 0);
@@ -8644,7 +8657,7 @@ function chipFly(dt) {
   if (!heli) {
     if (keys.ArrowUp || keys.Space) P.pitch += dt * 1.2 * sens; // subir: rato, seta ou Espaço
     if (keys.ArrowDown || keys.KeyC || keys.ControlLeft || keys.ControlRight) P.pitch -= dt * 1.2 * sens; // descer: rato, seta, C ou Ctrl
-    P.pitch += input.climb * dt * 1.2 * sens; // telemóvel: SOBE/DESCE
+    if (IS_TOUCH_ACTIVE && input.thr != null) P.pitch -= input.mz * dt * 1.2 * sens; // telemóvel: analógico para cima sobe, para baixo desce
     P.yaw -= input.mx * dt * 1.6;
   }
   edgeLook(dt);
@@ -15776,8 +15789,6 @@ function touchAim() {
   }
   return TA;
 }
-// o toque no FOGO só fica preso nas armas automáticas e no avião (nas outras é um tiro por toque; o laser segura-se para carregar)
-const touchLock = () => P.inPlane || KSM.on || (!P.knife && !P.awp && !P.shield && !!WPN[P.wpn] && !!WPN[P.wpn].auto);
 function touchCut() { P.bq = 0; LZ.ch = 0; if (LZ.on) lzStop(); } // largar o fogo corta logo: rajada a meio, carga e feixe do laser
 function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo, mas ao alcance de um salto e com espaço em cima
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy, d = P.r + 0.02, x = P.pos.x + dx * d, z = P.pos.z + dz * d, UP = 0.33;
@@ -15787,7 +15798,7 @@ function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo,
   const free = (px, py, pz, h) => { A0[0] = px - P.r; A0[1] = py; A0[2] = pz - P.r; A1[0] = px + P.r; A1[1] = py + h; A1[2] = pz + P.r; return !SOLIDS.some((s) => boxHit(A0, A1, s)); };
   return free(P.pos.x, P.pos.y + 0.002, P.pos.z, top - P.pos.y + P.h) && free(P.pos.x + dx * 0.03, top + 0.002, P.pos.z + dz * 0.03, P.h);
 }
-const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get canLock() { return touchLock(); }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
+const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get heli() { return !!(P.inPlane && CHIP.spec.heli); }, get thr() { return CHIP.thr || 0; }, get ab() { return !!(P.inPlane && CHIP.spec.fm && CHIP.spec.fm.ab); }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
   get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
   get on() { return IS_TOUCH_ACTIVE; }, set on(v) { if (v !== IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = v; netRaw({ t: 'dev', dev: myDev() }); } },
   get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });

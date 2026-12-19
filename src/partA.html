@@ -135,9 +135,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #cross i:nth-child(4){top:-1px;height:2px;width:6px;left:var(--g)}
 #cross.on i{background:#f33}
 /* telemóvel: fogo preso (um toque no FOGO) = mira âmbar com um anel fino; também se vê com a mira telescópica */
-#hud.armed #cross:not(.on) i{background:#ffb020}
-#hud.armed #cross::after{content:"";visibility:visible;position:absolute;left:-17px;top:-17px;width:32px;height:32px;border:1px solid rgba(255,150,40,.85);border-radius:50%;animation:armP .22s ease-out}
-@keyframes armP{0%{transform:scale(1.7);opacity:0}100%{transform:scale(1);opacity:1}}
 #dmg{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,0,0,.75));opacity:0}
 #dmgDir{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
 #dmgDir i{position:absolute;left:-120px;top:-120px;width:240px;height:240px;border-radius:50%;opacity:0;background:conic-gradient(from -22deg,rgba(255,40,30,.95) 0 44deg,transparent 0);-webkit-mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);mask:radial-gradient(circle closest-side,transparent 78%,#000 79%,#000 92%,transparent 93%);filter:drop-shadow(0 0 4px rgba(255,0,0,.8))}
@@ -427,21 +424,25 @@ html,body{overscroll-behavior:none}
 .tbtn{margin:0 var(--sr) var(--sb) 0;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:1px 1px 0 #000}
 #stickBase{display:block;left:calc(92px + var(--sl));top:calc(100% - 92px - var(--sb))}#stickBase.run{border-color:#ffd23a;background:rgba(255,210,58,.18)}
 #btnFire{right:20px;bottom:44px;width:90px;height:90px}
-#btnJump,#btnDown{right:122px;bottom:20px;width:64px;height:64px}
-#btnShield,#btnUp{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
-#btnCrouch{right:198px;bottom:18px;width:60px;height:60px;background:rgba(150,110,220,.5);font-size:10px}
-#btnProne{right:266px;bottom:18px;width:56px;height:56px;background:rgba(150,110,220,.5);font-size:10px}
+#btnJump{right:122px;bottom:20px;width:64px;height:64px}
+#btnShield{right:122px;bottom:96px;width:64px;height:64px;font-size:11px}
+#btnCrouch{right:198px;bottom:18px;width:62px;height:62px;background:rgba(150,110,220,.5);font-size:10px;flex-direction:column;line-height:1.1}#btnCrouch small{font-size:7px;opacity:.8}
 #btnNade{right:122px;bottom:96px;width:64px;height:64px;background:rgba(120,130,70,.6);font-size:11px}#touch.fly #btnNade{display:none}
 #btnPlane{right:198px;bottom:92px;width:60px;height:60px;font-size:12px}
 #btnScope{right:36px;bottom:146px;width:58px;height:58px}#btnReload{right:114px;bottom:170px;width:54px;height:54px;font-size:9px}
 #btnKnife{right:198px;bottom:160px;width:52px;height:52px;font-size:10px}
 #btnWpn{right:198px;bottom:218px;width:52px;height:52px;font-size:10px}
 #touch.fly #btnKnife,#touch.fly #btnWpn,#touch.fly #btnReload{display:none}
-#btnUp,#btnDown{background:rgba(40,160,220,.55);font-size:12px}
-#hint{white-space:nowrap}
-#btnMore{right:202px;bottom:24px;width:50px;height:50px;background:rgba(0,0,0,.4);font-size:24px}
-#touch:not(.simple) #btnMore,#touch.fly #btnMore,#touch.simple:not(.more) #btnCrouch,#touch.simple:not(.more) #btnProne,#touch.simple:not(.more) #btnKnife{display:none}
-#touch.simple #btnCrouch{right:264px;bottom:20px}#touch.simple #btnKnife{right:264px;bottom:90px;width:60px;height:60px}#touch.simple #btnProne{right:264px;bottom:160px;width:60px;height:60px}
+#hint{white-space:nowrap}#touch.fly #hint{display:none}
+/* alavanca do motor (avião): à direita, ao lado do FOGO. No helicóptero sobe/desce e volta ao meio */
+#thrLever{display:none;position:absolute;pointer-events:auto;touch-action:none;right:126px;bottom:20px;width:56px;height:min(170px,calc(var(--vh,100vh) - 150px));margin:0 var(--sr) var(--sb) 0;border-radius:14px;border:2px solid rgba(255,255,255,.6);background:linear-gradient(to top,rgba(40,160,220,.15),rgba(40,160,220,.45))}#touch.fly #thrLever{display:block}
+#thrLever.hasab::before{content:"PC";position:absolute;left:0;right:0;top:0;height:9%;border-radius:12px 12px 0 0;background:rgba(255,120,30,.55);font:bold 9px/1.6 monospace;text-align:center;color:#fff}
+#thrLever.heli{background:linear-gradient(to top,rgba(40,160,220,.4),rgba(40,160,220,.1) 45%,rgba(40,160,220,.1) 55%,rgba(40,160,220,.4))}
+#thrLever i{position:absolute;left:4px;right:4px;bottom:50%;height:2px;background:rgba(255,255,255,.35);display:none}#thrLever.heli i{display:block}
+#thrKnob{position:absolute;left:-6px;right:-6px;height:30px;margin-bottom:-15px;border-radius:8px;border:2px solid #fff;background:rgba(40,160,220,.85);color:#fff;font:bold 10px/26px monospace;text-align:center;text-shadow:1px 1px 0 #000;bottom:0}
+#thrLever.down #thrKnob{filter:brightness(1.4)}#thrLever.ab #thrKnob{background:rgba(255,120,30,.9)}
+#thrLever b{position:absolute;left:50%;transform:translateX(-50%);font:bold 9px monospace;color:#fff;text-shadow:1px 1px 0 #000;white-space:nowrap}#thrLever b.t{top:-14px}#thrLever b.d{bottom:-14px}
+#thrLever .h{display:none}#thrLever.heli .h{display:inline}#thrLever.heli .w{display:none}
 #btnLamp,#btnNvg{right:auto;left:calc(170px + var(--sl));bottom:22px;width:48px;height:48px;background:rgba(0,0,0,.4);font-size:11px}#btnNvg{bottom:78px}#touch.fly #btnLamp{display:none}
 /* visão noturna: fósforo verde, vinheta e scanlines finas; com as luzes acesas (.glare) encandeia */
 #nvg{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 45%,rgba(0,14,4,.82) 100%),rgba(30,255,90,.13)}
@@ -450,7 +451,7 @@ html,body{overscroll-behavior:none}
 .tset{display:none;gap:6px 16px;font:14px system-ui,"Segoe UI",Roboto,sans-serif;text-align:left}.touch .tset{display:grid;grid-template-columns:auto auto;justify-content:center}
 .tset label{display:flex;align-items:center;gap:8px;min-height:28px}.tset input{width:20px;height:20px;accent-color:#ffd23a}.tset input:disabled{opacity:.4}.tset select{font:14px system-ui,sans-serif;padding:4px 6px}
 .tbtn.on{border-color:#ffd23a;color:#ffd23a}
-#touch:not(.fly) #btnUp,#touch:not(.fly) #btnDown,#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch,#touch.fly #btnProne{display:none}
+#touch.fly #btnJump,#touch.fly #btnShield,#touch.fly #btnCrouch{display:none}
 #touch:not(.fly):not(.raid) #btnShield{display:none} /* o escudo só existe no RAID: nos outros modos o botão só aparece no avião (mísseis/rockets) */
 #touch.fly.sec #btnShield{display:flex;right:198px;bottom:18px;width:60px;height:60px;background:rgba(230,110,40,.6);font-size:10px} /* no avião: mísseis/rockets */
 #btnGear{display:none;right:264px;bottom:92px;width:60px;height:60px;background:rgba(110,120,140,.6);font-size:10px}#touch.fly.gear #btnGear{display:flex} /* no avião: trem de aterragem */
@@ -635,13 +636,10 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
   <div id="btnGear" class="tbtn">TREM ▲</div>
   <div id="btnAbil" class="tbtn">FLARES</div>
   <div id="btnBomb" class="tbtn">💣</div>
-  <div id="btnCrouch" class="tbtn">AGACHAR</div>
-  <div id="btnProne" class="tbtn">DEITAR</div>
+  <div id="btnCrouch" class="tbtn">AGACHAR<small>segura: deitar</small></div>
   <div id="btnLamp" class="tbtn">LUZ</div>
   <div id="btnNvg" class="tbtn">NVG</div>
-  <div id="btnMore" class="tbtn" aria-label="Mais: agachar, deitar e faca">⋯</div>
-  <div id="btnUp" class="tbtn">SOBE</div>
-  <div id="btnDown" class="tbtn">DESCE</div>
+  <div id="thrLever" aria-label="Motor"><i></i><b class="t"><span class="w">MOTOR</span><span class="h">SOBE</span></b><div id="thrKnob"><span class="w">▲▼</span><span class="h">▲▼</span></div><b class="d"><span class="w">TRAVÃO</span><span class="h">DESCE</span></b></div>
   <div id="mTop"><button id="btnMPause" aria-label="Pausa">❚❚</button><button id="btnMBoard" aria-label="Quadro de resultados">☰</button><button id="btnMMic" aria-label="Ligar ou desligar o micro" hidden>🎙</button><button id="btnMFs" aria-label="Ecrã inteiro">⛶</button><button id="btnMBuy" aria-label="Escolher arma" hidden>🔫</button><button id="btnMCam" aria-label="Vista em 1.ª ou 3.ª pessoa">👤</button><button id="btnMChat" aria-label="Terminal ou chat" hidden>💬</button></div>
   <div id="rotMsg">↻ Roda o telemóvel para horizontal</div>
   <div id="hint">esquerda: mover · direita: olhar</div>
@@ -782,6 +780,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><section id="pfBot" hidden></section><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Controlos no telemóvel · 19/12</h3><ul><li><b>FOGO</b>: dispara enquanto o seguras, como o analógico, e arrastar a partir dele aponta. Acabou o toque para ligar e outro para desligar.</li><li>Sem o menu <b>⋯</b>: <b>AGACHAR</b> está sempre à mão (toque agacha, segurar deita) e a <b>FACA</b> também.</li><li>Os botões do topo (<b>3.ª pessoa</b>, <b>chat</b>, pausa…) já não ficam tapados pela caixa de abates e vagas.</li><li><b>Avião</b>: o analógico da esquerda pilota (cima sobe, baixo desce, lados viram) e a <b>alavanca do motor</b> fica à direita: fica onde a deixas, no fundo trava e no topo (PC) liga a pós-combustão. No <b>helicóptero</b> a alavanca sobe e desce e volta ao meio quando a largas. Saíram os botões SOBE e DESCE.</li></ul></article>
   <article><h3>Botão da música · 19/12</h3><ul><li>Botão <b>♪</b> no topo do menu: liga e desliga a música, e fica guardado para a próxima vez.</li><li>Volume da <b>Música</b> nas Definições e na pausa (ESC), guardado na conta. A música do menu começa mais baixa.</li></ul></article>
   <article><h3>Caixa do dia · 19/12</h3><ul><li>Cada dia em que entras no jogo ganhas <b>1 caixa</b> (qualquer das 4).</li><li><b>Retroativo</b>: quem já jogava recebe 1 caixa por cada dia desde que criou a conta até à última visita.</li></ul></article>
   <article><h3>Mauser C96 · 19/12</h3><ul><li>Correção: o cano da <b>Mauser</b> estava solto à frente da arma; agora sai da armação.</li></ul></article>

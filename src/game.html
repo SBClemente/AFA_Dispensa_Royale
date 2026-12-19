@@ -3583,7 +3583,7 @@ function kbMouseEv(e) { // botões laterais do rato (4 e 5) também se podem esc
 for (const ev of ['mousedown', 'mouseup', 'auxclick']) addEventListener(ev, kbMouseEv, true);
 addEventListener('blur', () => { for (const k in KB.sent) { const c = KB.sent[k]; delete KB.sent[k]; if (c) kbSend(c, false); } });
 
-const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0 }; // sprint/crouch/climb: só telemóvel
+const input = { mx: 0, mz: 0, fire: false, jump: false, sprint: false, crouch: false, climb: 0, thr: null }; // sprint/crouch/climb/thr: só telemóvel (thr: alavanca do motor, null fora do avião)
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys[e.code] = true;
@@ -6461,9 +6461,11 @@ function gunHeatTick(dt) {
 const _vw = new T.Vector3();
 function wingFly(dt, dy) {
   const C = CHIP, S = C.spec, K = S.fm;
-  let th = 0; if (keys.KeyW) th += 1; if (keys.KeyS) th -= 1; th -= input.mz;
+  const lever = IS_TOUCH_ACTIVE && input.thr != null; // telemóvel: alavanca do motor à direita (o analógico da esquerda pilota)
+  let th = 0; if (keys.KeyW) th += 1; if (keys.KeyS) th -= 1; if (!lever) th -= input.mz;
+  if (lever && !th) { const m = dt * 1.5; C.thr += Math.max(-m, Math.min(m, Math.min(1, input.thr) - C.thr)); }
   C.thr = Math.max(0, Math.min(1, C.thr + th * dt * (K.ab ? 1.2 : 0.9)));
-  const boost = keys.ShiftLeft || keys.ShiftRight || (IS_TOUCH_ACTIVE && input.mz < -0.92);
+  const boost = keys.ShiftLeft || keys.ShiftRight || (IS_TOUCH_ACTIVE && (lever ? input.thr > 1 : input.mz < -0.92)); // alavanca no topo (zona PC) = pós-combustão
   C.ab = !!(K.ab && boost && C.thr > 0.9 && !C.ground && !C.abLock);
   if (K.ab) { // pós-combustão gasta combustível (~8 s seguidos); recupera devagar e só volta a acender acima de 30%
     if (C.ab) { C.abF -= dt / 8; if (C.abF <= 0) { C.abF = 0; C.abLock = true; C.ab = false; addFeed('pós-combustão esgotada: espera que recupere'); } }
@@ -6471,7 +6473,7 @@ function wingFly(dt, dy) {
   }
   // trem recolhido = menos arrasto: mais velocidade máxima, mais aceleração e plana mais (sensação arcade)
   const gu = S.retract ? 1 - C.gp : 0, belly = S.retract && C.gp < 0.6;
-  const perf = dmgPerf(), brake = (keys.KeyS || input.mz > 0.9) && C.thr <= 0.01; // S com o motor ao mínimo: travões / aerofreio
+  const perf = dmgPerf(), brake = (keys.KeyS || (lever ? input.thr <= 0 : input.mz > 0.9)) && C.thr <= 0.01; // S com o motor ao mínimo: travões / aerofreio
   C.brk = brake && (C.ground ? !belly : K.brake > 0);
   const vmax = S.vmax * (C.ab ? 1 + (K.ab - 1) * (S.abK || 1) : 1) * (1 + K.gearUp * gu) * perf, tgt = C.ground && belly ? 0 : C.thr * vmax; // de barriga no chão não acelera
   const dec = C.ground ? (belly ? 2.4 : C.brk ? 3.2 : 1.6) : K.drag * (1 - 0.3 * gu) + (C.brk ? K.brake : 0);
@@ -6628,7 +6630,7 @@ function chipFly(dt) {
   if (!heli) {
     if (keys.ArrowUp || keys.Space) P.pitch += dt * 1.2 * sens; // subir: rato, seta ou Espaço
     if (keys.ArrowDown || keys.KeyC || keys.ControlLeft || keys.ControlRight) P.pitch -= dt * 1.2 * sens; // descer: rato, seta, C ou Ctrl
-    P.pitch += input.climb * dt * 1.2 * sens; // telemóvel: SOBE/DESCE
+    if (IS_TOUCH_ACTIVE && input.thr != null) P.pitch -= input.mz * dt * 1.2 * sens; // telemóvel: analógico para cima sobe, para baixo desce
     P.yaw -= input.mx * dt * 1.6;
   }
   edgeLook(dt);
@@ -13760,8 +13762,6 @@ function touchAim() {
   }
   return TA;
 }
-// o toque no FOGO só fica preso nas armas automáticas e no avião (nas outras é um tiro por toque; o laser segura-se para carregar)
-const touchLock = () => P.inPlane || KSM.on || (!P.knife && !P.awp && !P.shield && !!WPN[P.wpn] && !!WPN[P.wpn].auto);
 function touchCut() { P.bq = 0; LZ.ch = 0; if (LZ.on) lzStop(); } // largar o fogo corta logo: rajada a meio, carga e feixe do laser
 function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo, mas ao alcance de um salto e com espaço em cima
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy, d = P.r + 0.02, x = P.pos.x + dx * d, z = P.pos.z + dz * d, UP = 0.33;
@@ -13771,7 +13771,7 @@ function ledgeAhead(mx, mz) { // obstáculo à frente alto de mais para o passo,
   const free = (px, py, pz, h) => { A0[0] = px - P.r; A0[1] = py; A0[2] = pz - P.r; A1[0] = px + P.r; A1[1] = py + h; A1[2] = pz + P.r; return !SOLIDS.some((s) => boxHit(A0, A1, s)); };
   return free(P.pos.x, P.pos.y + 0.002, P.pos.z, top - P.pos.y + P.h) && free(P.pos.x + dx * 0.03, top + 0.002, P.pos.z + dz * 0.03, P.h);
 }
-const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get canLock() { return touchLock(); }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
+const touchUI = MOBILE.init({ target: touchAim, cut: touchCut, get missile() { return KSM.on; }, get heli() { return !!(P.inPlane && CHIP.spec.heli); }, get thr() { return CHIP.thr || 0; }, get ab() { return !!(P.inPlane && CHIP.spec.fm && CHIP.spec.fm.ab); }, ledge: ledgeAhead, P, input, canvas, lamp: lampToggle, nvg: nvgToggle, toggleShield, tabBoard, toggleMic, pause,
   get state() { return state; }, get sens() { return sens; }, get zoom() { return camera.fov / 72; }, get board() { return TABB.on; },
   get on() { return IS_TOUCH_ACTIVE; }, set on(v) { if (v !== IS_TOUCH_ACTIVE) { IS_TOUCH_ACTIVE = v; netRaw({ t: 'dev', dev: myDev() }); } },
   get mic() { return !NET.on || !VOICE.ok ? '' : !VOICE.mic || VOICE.muted ? 'off' : VOICE.talk ? 'talk' : 'live'; } });
