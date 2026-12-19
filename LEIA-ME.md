@@ -253,6 +253,7 @@ Afinar velocidade, viragem, vida e armas em `src/game.html` (`FM`, `GUN`, `SEC` 
 - **Conquistas** (aba Postos, painel CONQUISTAS): 22 metas de abates, vitórias, rondas, assistências, dano, melhor série de sempre, raids feitos e raids limpos. Cada uma dá 1 a 3 caixas (qualquer das 4).
 - **Subir de posto**: patente de carreira (XP) e posto competitivo (Elo, pelo melhor de sempre `rpPeak`, para descer e voltar a subir não pagar outra vez) dão **25 🪙 × n.º do posto** (2.º Cabo 25 … Marechal 550; de Soldado a Marechal são 6325 🪙 em cada um).
 - **Recordes batidos**: 1 caixa por bater um recorde de sempre do servidor (maior série, mais abates, mais dano e mais vitórias num dia; não as mortes nem a sorte nas caixas), um recorde pessoal do RAID (por tabela de vagas e equipa) ou o 1.º lugar de uma tabela do RAID. No máximo 1 caixa por recorde por dia.
+- **Caixa do dia**: 1 caixa no primeiro dia em que entras (ou acabas uma ronda) em cada dia de Lisboa (`rw.day`). Retroativo: quem já tinha conta recebeu 1 caixa por cada dia entre a criação da conta e a última visita (no máximo 30).
 - **Raid do dia**: o primeiro raid de cada dia (dia de Lisboa, pelo menos 1 vaga limpa) dá 1 caixa.
 - **Retroativo**: ao arrancar, as contas que ainda não têm `rw` recebem tudo o que já tinham feito (conquistas, postos e os recordes que têm agora). Quem está fora vê um aviso ao entrar. A Arena de Treino não conta para nada disto.
 
