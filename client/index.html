@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-p0R3GKvCjU/bicyXhwRPcrF9MrgDTOTl+GKyG0A4BDo=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-jVGfjSh0QSsQkvh2AoTU4xBiy3VY9ncQLE9+DxMQvoM=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="4ced19f724a2">
+<meta name="dr-build" content="3abbc926a38d">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -10810,7 +10810,7 @@ const WPN = {
       .box(-0.006, -0.006, -0.064, 0.006, 0.012, -0.01, 0x2a2c31)     // armação
       .box(-0.0062, 0.0, -0.06, 0.0062, 0.004, -0.016, 0x3a3d44)      // fresagem lateral
       .box(-0.0055, -0.032, -0.064, 0.0055, -0.006, -0.044, 0x2a2c31) // carregador fixo
-      .cyl('z', 0, 0.006, -0.088, 0.0032, 0.034, 0x2a2c31, 10)        // cano comprido
+      .cyl('z', 0, 0.006, -0.0835, 0.0032, 0.043, 0x2a2c31, 10)       // cano comprido (de -0,105 a -0,062: entra 2 mm na armação, que acaba em -0,064; antes ficava um vão de 7 mm)
       .box(-0.0015, 0.009, -0.103, 0.0015, 0.014, -0.099, 0x1b1c1f)   // ponto de mira
       .box(-0.004, 0.012, -0.044, 0.004, 0.016, -0.03, 0x1b1c1f)      // alça tangente
       .box(-0.002, 0.012, -0.012, 0.002, 0.021, -0.006, 0x1b1c1f)     // cão
