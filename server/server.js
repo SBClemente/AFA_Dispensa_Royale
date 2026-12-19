@@ -516,13 +516,26 @@ function payTick(r, dt, force) { // quem está ao pé da aeronave decide: só at
   if (force || st !== p.st || a !== p.a || d !== p.d || (st && now - p.sent > 240) || now - p.sent > 2000) { p.st = st; p.a = a; p.d = d; p.sent = now; toRoom(r, plMsg(p)); }
 }
 function endPay(r, tm) { // fim do payload ou do deathmatch: ganha uma equipa inteira (deathmatch empatado: tm = -1, ninguém ganha)
-  r.over = true; for (const c of r.clients.values()) if (c.tm === tm) c.wins++;
+  r.over = true; r.overAt = Date.now(); r.nxt = null; r.nxtN = 0; for (const c of r.clients.values()) if (c.tm === tm) c.wins++;
   if (r.bots) for (const b of r.bots.values()) if (b.tm === tm) b.wins++;
   roundDone(r, tm >= 0 ? { tm } : null); pushWins(r); roomsDirty = true;
-  toRoom(r, { t: 'ffaEnd', board: board(r), tw: tm, ...(r.ts ? { ts: r.ts } : {}) });
+  toRoom(r, { t: 'ffaEnd', board: board(r), tw: tm, nx: NEXT_MS, of: r.clients.size, ...(r.ts ? { ts: r.ts } : {}) });
   if (r.mode === 'tdm') L.info('TDM', `★★ [${r.name}] fim do deathmatch ${r.ts[0]}-${r.ts[1]}: ${tm < 0 ? 'empate' : tm ? 'ganhou o COMANDO' : 'ganharam os ALUNOS'}`);
   else if (r.mode === 'comp') L.info('COMP', `★★ [${r.name}] fim do competitivo ${r.ts[0]}-${r.ts[1]}: ${tm ? 'ganhou o COMANDO' : 'ganharam os ALUNOS'}`);
   else L.info('PAY', `★★ [${r.name}] fim do payload: ${tm ? 'ganhou o COMANDO (defesa)' : 'ganharam os ALUNOS (ataque)'}`);
+}
+// nova ronda depois do quadro final: só começa quando o último jogador sair do quadro (NOVA RONDA) ou passados NEXT_MS da espera
+const NEXT_MS = 15000;
+function ffaNext(r) { // deathmatch e competitivo: sem a sala cheia, voltam ao aquecimento
+  r.overAt = 0; r.nxt = null;
+  if ((r.mode === 'tdm' || r.mode === 'comp') && r.clients.size < cap(r)) { r.over = false; r.wait = true; tdmWait(r); } else startFfa(r);
+}
+function nxtCheck(r) { // chamado quando alguém fica pronto ou sai da sala, e no relógio do servidor
+  if (!pvp(r) || !r.over || isTrain(r)) return;
+  if (!r.overAt) r.overAt = Date.now();
+  const n = [...r.clients.values()].filter((c) => r.nxt && r.nxt.has(c.id)).length, left = r.overAt + NEXT_MS - Date.now();
+  if (n >= r.clients.size || left <= 0) return ffaNext(r);
+  if (n !== r.nxtN) { r.nxtN = n; toRoom(r, { t: 'ffaNxt', n, of: r.clients.size, left }); }
 }
 function tdmWait(r) { // deathmatch: quantos faltam para começar (todos na sala veem; o lobby também)
   toRoom(r, { t: 'wait', n: r.clients.size + nBots(r), max: r.max }); roomsDirty = true;
@@ -635,9 +648,9 @@ function gunKill(r, k, v, kn) { // k abateu v: sobe um nível; facada rouba um n
   if (k.gl === GUN_N - 1) L.info('GUN', `🔪 [${r.name}] ${k.name} chegou à faca`);
 }
 function endPvp(r, wc) { // fim da ronda (relógio ou abate final do gun race): vitória para wc
-  r.over = true; if (wc) wc.wins++;
+  r.over = true; r.overAt = Date.now(); r.nxt = null; r.nxtN = 0; if (wc) wc.wins++;
   if (r.mode === 'ffa' && !nBots(r)) rankMatch(r); // postos: só o free for all a pé e sem bots
-  roundDone(r, wc); pushWins(r); roomsDirty = true; const b = board(r); toRoom(r, { t: 'ffaEnd', board: b, ...(r.mode === 'gun' && wc && wc.gl >= GUN_N - 1 ? { win: wc.name } : {}) }); // coroa antes do quadro final
+  roundDone(r, wc); pushWins(r); roomsDirty = true; const b = board(r); toRoom(r, { t: 'ffaEnd', board: b, nx: NEXT_MS, of: r.clients.size, ...(r.mode === 'gun' && wc && wc.gl >= GUN_N - 1 ? { win: wc.name } : {}) }); // coroa antes do quadro final
   L.info(rc(r), `★★ [${r.name}] fim do ${MODE_NAME[r.mode]}: ${wc ? 'ganhou ' + wc.name + ' (' + wc.fk + ' abates' + (r.mode === 'gun' ? ', nível ' + (wc.gl + 1) : '') + ')' : b.length ? 'sem vencedor' : 'sala vazia'}`);
 }
 // vitórias nesta sala: campeão(ões) = quem tem mais (pelo menos 1); empate -> todos os empatados
@@ -656,6 +669,7 @@ setInterval(() => {
   for (const r of rooms.values()) if (dmLike(r) && !isTrain(r) && !r.chipBy && r.ctAt && now >= r.ctAt) toRoom(r, { t: 'chipType', ct: newCt(r) }); // aeronave parada: troca
   for (const r of rooms.values()) if (r.mode === 'pay' && !r.over) { payTick(r, Math.min(1, (now - (r.plT || now)) / 1000)); r.plT = now; }
   for (const r of rooms.values()) if (r.mode === 'comp' && !r.over && !r.wait) compTick(r, now); // competitivo: rondas (sem relógio da partida)
+  for (const r of rooms.values()) if (pvp(r) && r.over) nxtCheck(r); // quadro final: nova ronda passados NEXT_MS
   for (const r of rooms.values()) if (pvp(r) && r.mode !== 'comp' && !isTrain(r) && !r.over && !r.wait && now >= r.endAt) {
     if (r.mode === 'pay') { if (!(r.pl && r.pl.boom)) endPay(r, 1); continue; } // tempo esgotado: a defesa aguentou
     if (r.mode === 'tdm') { endPay(r, r.ts[0] > r.ts[1] ? 0 : r.ts[1] > r.ts[0] ? 1 : -1); continue; } // mais abates da equipa
@@ -706,7 +720,7 @@ function leaveRoom(c, quiet) {
   toRoom(r, { t: 'leave', id: c.id });
   if (!quiet) L.info(rc(r), `◀ ${c.name} saiu da sala "${r.name}" · ${r.clients.size} na sala`);
   if (!r.clients.size) { rooms.delete(r.id); L.info(rc(r), `✕ sala "${r.name}" fechada`); if (r.specs) for (const o of [...r.specs.values()]) { unwatch(o); toast(o, 'A sala que estavas a ver fechou.'); } }
-  else { if (r.hostId === c.id) { r.hostId = 0; pickHost(r); } pushWins(r); if (r.wait) tdmWait(r); }
+  else { if (r.hostId === c.id) { r.hostId = 0; pickHost(r); } pushWins(r); if (r.wait) tdmWait(r); if (r.over) { r.nxtN = -1; nxtCheck(r); } }
   if (!c.dead) { send(c, { t: 'left' }); sendStats(c); }
   pushRooms();
 }
@@ -875,7 +889,7 @@ function onMsg(c, txt) {
     }
     case 'chat': chat(c, r, m.x); break;
     case 'ksUse': if (ksMode(r)) ksUse(r, c, m); break; // killstreak ganha: o servidor confirma e avisa a sala
-    case 'ffaNew': if (pvp(r) && r.over) { if ((r.mode === 'tdm' || r.mode === 'comp') && r.clients.size < cap(r)) { r.over = false; r.wait = true; tdmWait(r); } else startFfa(r); } break; // deathmatch: sem a sala cheia, volta ao aquecimento
+    case 'ffaNew': if (pvp(r) && r.over) { (r.nxt || (r.nxt = new Set())).add(c.id); nxtCheck(r); } break; // pronto para a ronda seguinte (começa quando todos estiverem prontos ou ao fim de NEXT_MS)
     case 'kc': { // killcam com o POV real (18/12): quem matou manda à vítima os ~4 s que viu (≈ 70 frames de números, < 16 KB).
       // Só passa para essa vítima, se o servidor a registou morta por este jogador há menos de 5 s, e só uma vez por morte.
       const t = r.clients.get(m.to | 0);

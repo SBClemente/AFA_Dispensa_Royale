@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-n8+mS/kxoPphLW5stFH8cT3T8NApbhn6bf6iTQlHEUQ=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-p0R3GKvCjU/bicyXhwRPcrF9MrgDTOTl+GKyG0A4BDo=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="b24bceca56bf">
+<meta name="dr-build" content="4ced19f724a2">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -60,7 +60,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #micTxt.talk{color:#7dff7d;text-shadow:0 0 8px #7dff7d,1px 1px 0 #000}
 #dcTxt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:18px;font-weight:bold;color:#ff4a3a;background:rgba(0,0,0,.6);padding:4px 12px;border:2px solid #ff4a3a;white-space:nowrap}
 #payHud{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:min(340px,70vw);font:bold 12px monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}#payHud .pt{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}#payHud .pb{position:relative;height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:5px}#payHud .pb i{position:absolute;left:0;top:0;bottom:0;background:#4aa8ff;border-radius:5px}#payHud .pb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffd23a}#payHud .pb em{position:absolute;top:-9px;font-style:normal;font-size:16px;transform:translateX(-50%)}#payHud.st2 .pb i{background:#ffd23a}#payHud.st3 .pb i{background:#ff5a48}
-#tdmHud{position:absolute;left:50%;top:40px;transform:translateX(-50%);text-align:center;font:bold 15px monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none;white-space:nowrap}#tdmHud .sc{display:flex;gap:10px;justify-content:center}#tdmHud .t0{color:#4aa8ff}#tdmHud .t1{color:#ff5a48}#tdmHud.me0 .t0,#tdmHud.me1 .t1{text-decoration:underline}#tdmHud small{display:block;font-size:10px;opacity:.85;margin-top:2px}
+#tdmHud{position:absolute;left:50%;top:40px;transform:translateX(-50%);text-align:center;font:bold 15px monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none;white-space:nowrap}#tdmHud .sc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}#tdmHud .sc b{display:flex;align-items:center;gap:6px}#tdmHud .t0{justify-self:end;color:#4aa8ff}#tdmHud .t1{justify-self:start;color:#ff5a48}#tdmHud .ts{min-width:1.7em;padding:1px 5px;border-radius:4px;color:#fff;font-size:17px;line-height:1.15;font-variant-numeric:tabular-nums;text-align:center}#tdmHud .t0 .ts{background:rgba(40,120,220,.75)}#tdmHud .t1 .ts{background:rgba(210,60,45,.75)}#tdmHud .tn{border-bottom:2px solid transparent}#tdmHud.me0 .t0 .tn,#tdmHud.me1 .t1 .tn{border-bottom-color:currentColor}#tdmHud small{display:block;font-size:10px;opacity:.85;margin-top:3px}.touch #tdmHud{top:68px;font-size:13px}.touch #tdmHud .ts{font-size:14px}.touch #tdmHud small{white-space:normal;max-width:min(360px,calc(100vw - 260px));margin:3px auto 0}
 #ffaTimer{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:24px;font-weight:bold;letter-spacing:2px;text-shadow:2px 2px 0 #000;color:#fff}
 #grHud{position:absolute;left:50%;top:38px;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#ffd27a;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px;text-shadow:1px 1px 0 #000;white-space:nowrap}
 #grHud.knife{color:#ff6a4a;animation:blink .5s steps(2) infinite}
@@ -69,8 +69,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 #wheel .ws small{opacity:.75;font-size:.8em}#wheel .ws canvas{width:92%;height:auto;max-height:70%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#wheel .ws.wc{left:50%;top:50%;border-radius:50%;width:22%;height:22%}
 #wheel .ws.on{border-color:#ffd23a;background:rgba(255,210,58,.25);color:#fff;transform:translate(-50%,-50%) scale(1.12)}#wheel .ws.cur b{color:#7dff7d}#wheel .ws.eq{border-color:rgba(125,255,125,.85)}#wheel .ws.off{opacity:.35}#wheel .ws.on{opacity:1;border-width:3px;box-shadow:0 0 14px rgba(255,210,58,.75);z-index:1}#wheel .ws.on.off{border-color:#ff8a5a;box-shadow:0 0 14px rgba(255,110,60,.7)}
 #wheel .wn{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font:bold 18px system-ui,sans-serif;color:#ffd23a;background:rgba(0,0,0,.7);padding:4px 12px;border-radius:6px}#wheel .wn:empty{display:none}
-#wheel .ws:empty{display:none}#wheel .ws small+small{color:#ffd23a;opacity:1}#wheel .wh{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:12px;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px}
-#whlCfg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:460px}#whlCfg label{display:flex;flex-direction:column;font-size:12px;opacity:.9}#whlCfg select{margin-top:2px}
+#wheel.many{width:min(540px,94vmin);height:min(540px,94vmin);background:radial-gradient(circle,rgba(10,14,10,.55) 0 18%,rgba(10,14,10,.78) 19% 76%,transparent 77%)}#wheel.many .ws{width:15.5%;height:11.5%;font-size:clamp(9px,1.6vmin,12px);border-radius:8px}#wheel.many .ws.wc{width:18%;height:18%}#wheel.many .ws>b{font-size:1.7em;line-height:1}#wheel .ws:empty{display:none}#wheel .ws small+small{color:#ffd23a;opacity:1}#wheel .wh{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:12px;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px}
+#whlCfg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:640px}#whlCfg label{display:flex;flex-direction:column;font-size:12px;opacity:.9}#whlCfg select{margin-top:2px}
 #buyMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow:auto;background:rgba(12,16,12,.9);border:2px solid #7dff7d;border-radius:8px;padding:10px 14px;pointer-events:auto;z-index:20;color:#fff}
 #buyMenu header{display:flex;justify-content:space-between;align-items:baseline;font-weight:bold;color:#7dff7d;margin-bottom:4px}#buyMenu header b{font-size:20px}
 #buyMenu h4{font-size:11px;letter-spacing:2px;color:#9aa;margin:8px 0 3px}
@@ -345,6 +345,7 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #board td.rk b.up{color:#6fe07a}#board td.rk b.dn{color:#ff6a5a}
 #rankUp{margin:2px auto 4px;display:flex;align-items:center;gap:12px;justify-content:center;font-size:17px;color:#ffd23a;font-weight:bold;text-shadow:0 0 8px rgba(255,190,0,.5)}
 #rankUp.dn{color:#ff8a7a;text-shadow:none}
+#boardWait{margin:0 auto 8px;font-size:14px;color:#cfe;text-shadow:1px 1px 0 #000}#boardWait b{color:#ffd23a}
 .rkbox{display:flex;align-items:center;gap:8px;margin-top:4px;cursor:pointer;min-width:0;max-width:100%}.rkbox .t{min-width:0}#meRank .rkbar{width:120px}#meRank .rkbox .t b{color:#ffd23a}.rkbox .t{display:flex;flex-direction:column;gap:2px;font-size:12px}
 .rkbox .t b{font-size:14px}.rkbar{width:180px;height:6px;background:#333;border:1px solid #555}.rkbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#ffd23a)}
 .dots canvas.rk{border-bottom:2px solid #000}
@@ -459,7 +460,7 @@ html,body{overscroll-behavior:none}
 #mTop button.on{border-color:#7dff7d;color:#7dff7d}#btnMMic.off{opacity:.55;text-decoration:line-through}
 #btnExit{position:fixed;left:calc(12px + var(--sl));top:calc(10px + var(--st));width:auto;padding:0 14px;font-size:14px;z-index:5;cursor:pointer}
 #rotMsg{display:none;position:absolute;left:50%;top:36%;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.65);font:600 14px system-ui,sans-serif;white-space:nowrap}
-@media (orientation:portrait){#rotMsg{display:block}#mTop{right:calc(12px + var(--sr));top:calc(176px + var(--st))}#hint{display:none}#stickBase{top:calc(100% - 250px - var(--sb))}.touch #ffaTimer#ffaTimer{top:34px}}
+@media (orientation:portrait){#rotMsg{display:block}#mTop{right:calc(12px + var(--sr));top:calc(176px + var(--st))}#hint{display:none}#stickBase{top:calc(100% - 250px - var(--sb))}.touch #ffaTimer#ffaTimer{top:34px}.touch #tdmHud{top:56px}}
 @media (pointer:coarse){#toasts .toast:not(.inv):not(:has(input)){pointer-events:none}#toasts#toasts{left:50%;right:auto;transform:translateX(-50%);top:calc(10px + var(--st))}}
 @media (max-height:500px),(max-width:900px){
   .ov table,#tabB#tabB table{font-size:12px;margin:4px auto 8px}#board td,#board th,#tabB td,#tabB th,#lbTab td,#lbTab th{padding:3px 7px}
@@ -571,7 +572,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
   <canvas id="radar" width="176" height="176"></canvas>
   <div id="fps">FPS --</div>
   <div id="ffaTimer" hidden>5:00</div>
-  <div id="tdmHud" hidden><div class="sc"><b class="t0">🎓 ALUNOS <span id="tdmS0">0</span></b><i>:</i><b class="t1"><span id="tdmS1">0</span> COMANDO 🎖</b></div><small id="tdmSub"></small></div>
+  <div id="tdmHud" hidden><div class="sc"><b class="t0"><span class="tn">🎓 ALUNOS</span><span id="tdmS0" class="ts">0</span></b><i>:</i><b class="t1"><span id="tdmS1" class="ts">0</span><span class="tn">COMANDO 🎖</span></b></div><small id="tdmSub"></small></div>
   <div id="payHud" hidden><div class="pt"><b id="payTeam"></b><span id="paySt"></span></div><div class="pb"><i id="payFill"></i><u style="left:11.4%"></u><u style="left:76.4%"></u><em id="payCart">✈</em></div></div>
   <div id="grHud" hidden></div>
   <div id="keysHud" hidden></div><div id="micTxt" hidden>🎙 MICRO (M)</div>
@@ -779,6 +780,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><section id="pfBot" hidden></section><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Correções: roda, Y, placar, Dama do Véu e nova ronda · 19/12</h3><ul><li><b>Roda de armas</b> (Alt / segurar Y): agora tem todas as armas da tabela, incluindo o <b>laser</b>, a Glock, a C96, a AWP e as <b>granadas</b> (no competitivo e no treino escolher uma granada é como a tecla 4). Quem já tinha uma roda personalizada fica com as que faltavam nas fatias novas.</li><li><b>Comando, toque no Y/△</b>: passa pelos lugares por ordem, <b>faca → leve → pesada → faca</b> (salta o lugar vazio).</li><li><b>Placar ALUNOS contra COMANDO</b>: os números ficam em caixas com a cor da equipa e os dois pontos sempre ao centro; no telemóvel o placar já não fica por cima do relógio.</li><li><b>DAMA DO VÉU</b> (boss dos fantasmas) mais fácil: menos vida e dano, cura metade e leva mais dano fora da cura. O <b>nevoeiro</b> do RAID passou a escuro.</li><li><b>Nova ronda</b> (online): depois do quadro final, só começa quando todos carregarem em NOVA RONDA (o último a sair do quadro) ou ao fim de 15 s.</li></ul></article>
   <article><h3>Novidades a passar, catálogo de skins e Bugs &amp; Sugestões · 19/12</h3><ul><li><b>Faixa de novidades</b> a deslizar no fundo do menu: um toque abre as Novidades.</li><li><b>Catálogo</b> (Arsenal › Catálogo): todas as skins que existem, de armas, facas, asas e uniformes, com as que já tens, as que te faltam e em que caixa saem (e a probabilidade).</li><li><b>Bugs &amp; Sugestões</b>, aba nova no topo do menu: qualquer um publica, vota (▲) e comenta. O estado (a tratar, feito, não vai acontecer) é marcado pelos devs.</li><li>Os <b>devs</b> do jogo têm agora uma badge dourada <b>DEV</b> ao lado do nome (Jogadores, perfil, sala, quadro e Bugs &amp; Sugestões).</li><li>No <b>fim da partida</b> perguntamos como correu (de 😡 a 🤩, com comentário opcional). <b>Saltar</b> não envia nada e <b>Não perguntar mais</b> desliga a pergunta.</li></ul></article>
   <article><h3>Bots calibrados e a versão bot de cada jogador · 19/12</h3><ul><li><b>Calibração</b>: sempre que um <b>_Bot</b> joga no Deathmatch ou no Free for all, mede-se a <b>precisão</b>, os tiros na cabeça e o K/D dele. Se acerta ou ganha mais (ou menos) do que o jogador real, a mira e o ritmo acertam-se um pouco a cada ronda até ficar ao nível dele.</li><li><b>Jogadores</b>: cada conta mostra o estilo do seu bot (🤖). No perfil há a <b>versão bot</b>: precisão do jogador ao lado da do bot, os specs (reação, rajada, velocidade, distância…), os <b>perks</b> (Reflexos, Cabeceiro, ADAD, Rushador, Saltitão, Faquista…) e como vai a calibração.</li><li>A <b>precisão dos bots</b> passa a contar no quadro, na escolha de bots e no <b>/bot</b> da Arena de Treino.</li></ul></article>
   <article><h3>Recompensas por progressão · 19/12</h3><ul><li><b>Conquistas</b> (aba Postos): 22 metas de abates, vitórias, rondas, assistências, dano, séries e raids. Cada uma dá <b>1 a 3 caixas</b>.</li><li><b>Subir de posto</b>, na carreira e no competitivo, dá créditos: <b>25 🪙 × o n.º do posto</b> (2.º Cabo 25 … Marechal 550). Cada posto paga uma vez.</li><li><b>Recordes batidos</b> dão 1 caixa: os recordes de sempre do servidor (série, abates, dano e vitórias num dia) e os recordes do RAID (pessoal e 1.º lugar de cada tabela).</li><li><b>Raid do dia</b>: o primeiro raid de cada dia (com pelo menos 1 vaga limpa) dá 1 caixa.</li><li>Tudo <b>retroativo</b>: conquistas, postos e recordes que já tinhas são pagos agora. Quem estava fora vê um aviso ao entrar.</li></ul></article>
@@ -859,7 +861,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
   <div id="kbMsg" role="status"></div>
   <h2>Teclado e rato</h2><div id="kbList"></div>
   <p>Fixos: rato ou setas para olhar, clique para disparar, botão direito para a mira, roda para mudar de lugar (pesada, leve, corpo a corpo), clique na roda para o escudo no RAID, Esc para a pausa. Os números escolhem sempre no menu de armas e nos bónus.</p>
-  <h2>Roda de armas (segurar <span id="whlKey">Alt</span>)</h2><p>Segura a tecla, aponta com o rato (um movimento rápido a partir do centro chega) e larga: a arma ocupa o seu lugar (pesada, leve ou corpo a corpo), substitui a que lá estava e vai para a mão. Para mudar de lugar usa 1/2/3 ou a roda do rato. Escolhe o que fica em cada direção e no centro.</p><div id="whlCfg"></div><div class="row"><button id="whlReset">Repor a roda</button></div>
+  <h2>Roda de armas (segurar <span id="whlKey">Alt</span>)</h2><p>Segura a tecla, aponta com o rato (um movimento rápido a partir do centro chega) e larga: a arma ocupa o seu lugar (pesada, leve ou corpo a corpo), substitui a que lá estava e vai para a mão. Para mudar de lugar usa 1/2/3 ou a roda do rato. Tem todas as armas da tabela, a AWP e as granadas (no competitivo e no treino escolher uma granada é como a tecla 4). Escolhe o que fica em cada fatia (contadas de cima, no sentido dos ponteiros do relógio) e no centro.</p><div id="whlCfg"></div><div class="row"><button id="whlReset">Repor a roda</button></div>
   <h2>Comando</h2><p id="kbPadNote"></p><div id="kbPad"></div>
 </div><div class="row"><button id="kbReset">Repor predefinições</button><button id="kbClose" class="pri">Fechar</button></div></div>
 <div id="ovCode" class="ov" hidden><h1>CÓDIGO DE RECUPERAÇÃO</h1><p>Guarda-o agora: não volta a aparecer. Se perderes o PIN, é com ele que recuperas a conta. Não o mostres a ninguém.</p><div id="codeTxt"></div><div class="row"><button id="btnCodeCopy">COPIAR</button><button id="btnCodeFile">GUARDAR FICHEIRO</button><button id="btnCodeOk">JÁ O GUARDEI</button></div></div>
@@ -867,7 +869,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Voz <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1 id="winTitle">DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><small id="bxTxt" hidden></small><div id="fbEnd" hidden><b>Como correu esta partida?</b><div id="fbStars" role="group" aria-label="Nota de 1 a 5"><button data-r="1" title="Muito má">😡</button><button data-r="2" title="Má">🙁</button><button data-r="3" title="Assim-assim">😐</button><button data-r="4" title="Boa">🙂</button><button data-r="5" title="Muito boa">🤩</button></div><div id="fbEndMore" hidden><input id="fbEndTxt" type="text" maxlength="300" placeholder="Comentário (opcional): o que correu bem ou mal?" aria-label="Comentário opcional" autocomplete="off"><button id="btnFbEndSend">Enviar</button></div><div id="fbEndFoot"><button id="btnFbEndSkip">Saltar</button><button id="btnFbEndNever">Não perguntar mais</button></div><small id="fbEndOk" hidden>Obrigado! Bugs e ideias vão para <b>Bugs &amp; Sugestões</b>, no menu.</small></div><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><small id="bxTxt" hidden></small><div id="fbEnd" hidden><b>Como correu esta partida?</b><div id="fbStars" role="group" aria-label="Nota de 1 a 5"><button data-r="1" title="Muito má">😡</button><button data-r="2" title="Má">🙁</button><button data-r="3" title="Assim-assim">😐</button><button data-r="4" title="Boa">🙂</button><button data-r="5" title="Muito boa">🤩</button></div><div id="fbEndMore" hidden><input id="fbEndTxt" type="text" maxlength="300" placeholder="Comentário (opcional): o que correu bem ou mal?" aria-label="Comentário opcional" autocomplete="off"><button id="btnFbEndSend">Enviar</button></div><div id="fbEndFoot"><button id="btnFbEndSkip">Saltar</button><button id="btnFbEndNever">Não perguntar mais</button></div><small id="fbEndOk" hidden>Obrigado! Bugs e ideias vão para <b>Bugs &amp; Sugestões</b>, no menu.</small></div><p id="boardWait" hidden></p><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="ovPick" class="ov" hidden><h1>ESCOLHE A AERONAVE</h1><div id="pickGrid"></div><p id="pickT"></p></div>
 <div id="revTxt" hidden></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
@@ -2910,12 +2912,12 @@ const lampOn = () => !!P.fl && state === 'play' && !P.inPlane, nvgOn = () => !!P
 const NUKED = { on: false, mats: new Map(), g: new T.Group(), ash: null, fires: [], fxT: 0, sndT: 0 }; // mapa pós-nuke (ver nukedSet)
 NUKED.g.visible = false; scene.add(NUKED.g);
 function lightApply() { // só mexe na cena quando alguma coisa muda
-  const rd = raidDark(), nv = nvgOn(), key = MAP + LIGHT.on + nv + rd + NUKED.on; if (key === LIGHT.key) return; LIGHT.key = key;
+  const rd = raidDark(), nv = nvgOn(), fg = !!VAGA.fog0, key = MAP + LIGHT.on + nv + rd + NUKED.on + fg; if (key === LIGHT.key) return; LIGHT.key = key;
   const dark = (!LIGHT.on || rd) && MAP === 'quarto', wc = MAP === 'wc'; // RAID: o modificador ESCURIDÃO corta a luz durante a vaga
   hemi.intensity = dark ? nv ? 1.15 : 0.2 : (wc ? 0.95 : 0.5) * (nv ? 2 : 1); hemi.color.setHex(nv ? 0xa8ffb0 : dark ? 0x8ea6dc : 0xfff2dc); // óculos: sobe a luz ambiente só neste ecrã; com as luzes acesas encandeia
   sun.intensity = dark ? 0.08 : 0.75; sun.color.setHex(dark ? 0x9db4ff : wc ? 0xf2f4ff : 0xffdcae);
   renderer.toneMappingExposure = nv ? dark ? 1 : 1.5 : 0.8;
-  scene.fog.color.setHex(dark ? nv ? 0x10301a : 0x0a0d16 : 0xf0e9de);
+  scene.fog.color.setHex(dark ? nv ? 0x10301a : 0x0a0d16 : fg ? nv ? 0x1a3a22 : FOG_NEVOA : 0xf0e9de); // NEVOEIRO do RAID: cinzento-azulado escuro (o creme da sala era claro demais)
   MAT.wall.emissive.setHex(dark ? nv ? 0x12151d : 0x090b10 : 0x58554e); MAT.view.color.setHex(dark ? 0x141c34 : 0xffffff); MAT.out.color.setHex(dark ? 0x1a2238 : 0xffffff); MAT.sky.color.setHex(dark ? 0x141c34 : 0xffffff); MAT.glow.color.setHex(dark ? 0x1c1c20 : 0xffffff); MAT.sun.visible = !dark;
   gunHemi.intensity = dark ? nv ? 0.9 : 0.3 : 1.2; gunSun.intensity = dark ? 0.15 : 0.9;
   swRing.material.color.setHex(dark ? 0xffa030 : 0x9a958a); swLed.material.color.setHex(dark ? 0xff5020 : 0x40ff70); swKey.rotation.z = LIGHT.on ? 0.16 : -0.16;
@@ -5208,8 +5210,10 @@ const BOSS = [
     sp: 'salva', spT: 7, call: FAC_PIR, tip: 'dispara BORDADAS em leque e, da fase 2 em diante, a toda a volta: abriga-te atrás dos móveis', stTxt: ['BORDADAS A 360°', 'bordadas ainda mais seguidas'] },
   { name: 'SOBERANO ESTELAR', art: 'o', css: '#80ff9a', geo: starlordGeo(), rig: RIG.soldier, sc: 2.7, hp: 52, dmg: 12, sty: 15, ss: 5.0, burst: 3, cd: 1.6, speed: 0.26, range: 3.4,
     sp: 'raios', spT: 6, blink: true, hover: true, call: FAC_ALI, tip: 'marca o chão com RAIOS ORBITAIS e teletransporta-se: não pares quieto', stTxt: ['chamou aliens', 'ESCUDO: abate os aliens que o protegem'] },
-  { name: 'DAMA DO VÉU', art: 'a', css: '#9ae0ff', geo: veilGeo(), rig: RIG.soldier, sc: 2.8, hp: 50, dmg: 11, sty: 16, ss: 3.6, burst: 2, fan: 3, cd: 1.5, speed: 0.3, range: 3.2,
-    sp: 'luz', spT: 7, hover: true, weak: 'cura', call: FAC_FAN, tip: 'só fica vulnerável enquanto canaliza o LAMENTO: dispara nessa altura', stTxt: ['ficou mais forte', 'chamou as almas penadas'] },
+  // 19/12: estava difícil demais (só levava dano a sério a curar, e curava 15% de cada vez, dentro do nevoeiro): menos vida, dano e rajadas,
+  // cura metade (heal), leva 80% do dano fora da cura (wkOff) e cura menos os fantasmas (healM)
+  { name: 'DAMA DO VÉU', art: 'a', css: '#9ae0ff', geo: veilGeo(), rig: RIG.soldier, sc: 2.8, hp: 42, dmg: 8, sty: 16, ss: 3.6, burst: 1, fan: 3, cd: 1.8, speed: 0.3, range: 3.2,
+    sp: 'luz', spT: 9, hover: true, weak: 'cura', heal: 0.012, healM: 0.1, wkOff: 0.8, call: FAC_FAN, tip: 'só fica vulnerável enquanto canaliza o LAMENTO: dispara nessa altura', stTxt: ['ficou mais forte', 'chamou as almas penadas'] },
   { name: 'ANCIÃO DA FLORESTA', art: 'o', css: '#8ac050', geo: elderGeo(), rig: RIG.soldier, sc: 3.3, hp: 56, dmg: 13, sty: 17, ss: 3.4, burst: 1, fan: 3, cd: 1.8, speed: 0.18, range: 3.0,
     sp: 'ninhada', spT: 9, call: FAC_ENT, tip: 'as RAÍZES prendem-te: desvia-te das marcas e mata os rebentos', stTxt: ['pedras em leque', 'cobriu o chão de raízes'] },
   { name: 'SENHORA DAS FOLHAS', art: 'a', css: '#7ae0a0', geo: leafQueenGeo(), rig: RIG.soldier, sc: 2.6, hp: 52, dmg: 10, sty: 12, ss: 6.0, burst: 1, cd: 1.2, speed: 0.34, range: 0.4,
@@ -6328,7 +6332,8 @@ function sporeTick(dt) { // dano contínuo dos esporos: 10% da vida em SPORE_T s
 }
 function fxAll(p, c, n, s) { _h2.copy(p); _h2.y += 0.05; sparks(_h2, c, n, s); if (NET.on) netEv({ e: 'sp', p: [r3(_h2.x), r3(_h2.y), r3(_h2.z)], c, n, s }); }
 function raidDark() { return !isFFA() && modOf().id === 'escuro' && (VAGA.ph === 1 || VAGA.ph === 2); }
-function raidFog() { // NEVOEIRO: o nevoeiro da sala aproxima-se (repõe-se no fim da vaga)
+const FOG_NEVOA = 0x262b33; // cor do NEVOEIRO (lightApply)
+function raidFog() { // NEVOEIRO: o nevoeiro da sala aproxima-se e escurece (repõe-se no fim da vaga)
   const on = !isFFA() && modOf().id === 'nevoa' && (VAGA.ph === 1 || VAGA.ph === 2);
   if (on && !VAGA.fog0) { VAGA.fog0 = [scene.fog.near, scene.fog.far]; scene.fog.near = 0.25; scene.fog.far = 2.2; }
   else if (!on && VAGA.fog0) { scene.fog.near = VAGA.fog0[0]; scene.fog.far = VAGA.fog0[1]; VAGA.fog0 = null; }
@@ -7160,8 +7165,8 @@ function updateBoss(b, dt) {
   if (b.chan > 0) { // ARCANJO a curar: parado, a brilhar e vulnerável
     b.chan -= dt; b.vul = b.chan > 0;
     if ((b.chT = (b.chT || 0) - dt) <= 0) {
-      b.chT = 0.5; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.025);
-      for (const m of bots) if (m.alive && m !== b && !m.big && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.25);
+      const D = BOSS[b.bk]; b.chT = 0.5; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * (D.heal || 0.025));
+      for (const m of bots) if (m.alive && m !== b && !m.big && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * (D.healM || 0.25));
     }
     if (b.tag) b.tag.position.set(b.pos.x, b.pos.y + b.hh + 0.03, b.pos.z);
     return;
@@ -7302,7 +7307,7 @@ function hitMul(b, from) {
     if (b.shd) return 0;
     const wk = BOSS[b.bk].weak;
     if (wk === 'costas') return front > 0.3 ? 0.35 : front < -0.3 ? 2 : 1;
-    if (wk === 'cura') return b.vul ? 2.5 : 0.5;
+    if (wk === 'cura') return b.vul ? 2.5 : BOSS[b.bk].wkOff || 0.5;
     if (wk === 'exposto') return b.vul ? 2 : 1;
     if (wk === 'cansada') return b.vul ? 2.2 : 0.6;
     return 1;
@@ -11023,23 +11028,31 @@ function menuPick(id) {
 }
 // ================= RODA DE ARMAS (segurar Alt) =================
 // Segura a tecla: aparece a roda e o rato deixa de rodar a câmara; o movimento (um "flick" a partir do centro chega) aponta uma das
-// 8 fatias e largar a tecla pega nessa arma, sem clicar (um clique também confirma). O centro é a faca ou a arma que quiseres.
-// A disposição escolhe-se em Teclas e comando e fica no navegador (localStorage dr_roda). Não se abre no avião nem no paraquedas.
-const WHEEL_DEF = ['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'evo', 'usp', 'sword', 'knife']; // N, NE, E, SE, S, SW, W, NW, centro
-const WHL_DIR = ['Cima', 'Cima-direita', 'Direita', 'Baixo-direita', 'Baixo', 'Baixo-esquerda', 'Esquerda', 'Cima-esquerda', 'Centro'];
-const WHL = { open: false, x: 0, y: 0, sel: 8, L: WHEEL_DEF.slice(), V: WHEEL_DEF, els: [] }; // L: a disposição escolhida; V: a que se vê
-const whlId = (id) => id === '' || id === 'knife' || id === 'awp' || PICK_IDS.includes(id);
-try { const v = JSON.parse(localStorage.getItem('dr_roda') || 'null'); if (Array.isArray(v) && v.length === 9 && v.every(whlId)) WHL.L = v; } catch (e) { /* ignora */ }
+// fatias (todas as armas da tabela, a AWP e as granadas) e largar a tecla pega nessa arma, sem clicar (um clique também confirma). O centro é a faca
+// ou a arma que quiseres. A disposição escolhe-se em Teclas e comando e fica no navegador (localStorage dr_roda). Não se abre no avião nem no paraquedas.
+// O último elemento da lista é o centro; as fatias contam-se no sentido dos ponteiros do relógio a partir de cima (a roda de compras tem 8).
+const WHL_NADE = { he: ['Granada HE', '💣'], fl: ['Granada flash', '✨'], sm: ['Granada de fumo', '💨'] }; // granadas (competitivo e treino): escolhê-las é como a tecla 4
+const WHEEL_DEF = ['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'laser', 'awp', 'usp', 'glock', 'c96', 'evo', 'sword', 'he', 'fl', 'sm', 'knife'];
+const WHL_DIR = ['Cima', 'Cima-direita', 'Direita', 'Baixo-direita', 'Baixo', 'Baixo-esquerda', 'Esquerda', 'Cima-esquerda'];
+const whlId = (id) => id === '' || id === 'knife' || id === 'awp' || !!WHL_NADE[id] || PICK_IDS.includes(id);
+const whlDef = () => WHEEL_DEF.map((id) => (whlId(id) ? id : '')); // uma arma que saia do jogo deixa a fatia vazia
+const WHL = { open: false, x: 0, y: 0, sel: WHEEL_DEF.length - 1, L: whlDef(), V: whlDef(), els: [] }; // L: a disposição escolhida; V: a que se vê
+const whlCtr = () => WHL.V.length - 1; // índice do centro (= número de fatias)
+try {
+  let v = JSON.parse(localStorage.getItem('dr_roda') || 'null');
+  if (Array.isArray(v) && v.length === 9) { const d = whlDef(); v = [...v.slice(0, 8), ...d.slice(0, -1).filter((id) => id && !v.includes(id)), v[8]]; } // roda antiga de 8 fatias: junta o que faltava (laser, granadas...)
+  if (Array.isArray(v) && v.length >= 9 && v.length <= 17) WHL.L = v.map((id) => (whlId(id) ? id : ''));
+} catch (e) { /* ignora */ }
 const whlEl = $('wheel');
-function whlName(id) { return id === 'knife' ? 'FACA' : id === 'awp' ? 'AWP' : id && WPN[id] ? WPN[id].name : '—'; }
+function whlName(id) { return id === 'knife' ? 'FACA' : id === 'awp' ? 'AWP' : WHL_NADE[id] ? WHL_NADE[id][0] : id && WPN[id] ? WPN[id].name : '—'; }
 function whlCan() { return state === 'play' && !P.inPlane && !P.chute && P.hp > 0 && !MENU.open && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying'); }
 function whlHas(id) { // a arma está disponível agora? (AWP só com balas; no gun race só a faca)
   if (WHL.buy) return whlBuyOk(id);
   if (!id) return false; if (id === 'knife') return !(isGun() && RACE[GR.me] === 'knife');
-  if (isGun()) return false; if (compOn()) return id === 'awp' ? P.awpN > 0 : ARM.slots.includes(id); // competitivo: só o que compraste
+  if (isGun()) return false; if (WHL_NADE[id]) return (compOn() || isTrain()) && COMP.cn[id] > 0; // granadas: só as que tens if (compOn()) return id === 'awp' ? P.awpN > 0 : ARM.slots.includes(id); // competitivo: só o que compraste
   return id === 'awp' ? P.awpN > 0 : PICK_IDS.includes(id);
 }
-function whlCur(id) { return id === 'knife' ? P.knife : !P.knife && (id === 'awp' ? P.awp : !P.awp && P.wpn === id); }
+function whlCur(id) { if (WHL_NADE[id]) return COMP.nade === id && COMP.cn[id] > 0; return id === 'knife' ? P.knife : !P.knife && (id === 'awp' ? P.awp : !P.awp && P.wpn === id); }
 function whlView() { // competitivo: uma arma comprada que não está na roda ocupa a fatia de outra do mesmo lugar (que não tens)
   const L = WHL.L.slice(); if (!compOn()) return L;
   for (const id of ARM.slots) if (id && !L.includes(id)) { const i = L.findIndex((w) => WPN[w] && w !== 'awp' && slotOf(w) === slotOf(id) && !ARM.slots.includes(w)); if (i >= 0) L[i] = id; }
@@ -11047,34 +11060,40 @@ function whlView() { // competitivo: uma arma comprada que não está na roda oc
 }
 function whlBuild() {
   whlEl.textContent = '';
-  WHL.V = whlView(); WHL.els = WHL.V.map((id, i) => {
-    const d = el('div', 'ws' + (i === 8 ? ' wc' : '')), W = WPN[id];
-    const cv = el('canvas'); cv.width = 132; cv.height = 66; cv.title = whlName(id); whlThumb(id, cv); // o desenho da arma (com a tua skin) em vez do nome
-    d.append(id ? cv : el('b', '', '—'), el('small', '', !id ? '' : (id === 'awp' ? 'PESADA · ' + (P.awpN | 0) + ' balas' : SLOT_N[slotOf(id)] + (W && W.mag ? ' · ' + (P.ammo[id] | 0) + '/' + W.mag : ''))));
-    if (i < 8) { const a = i * Math.PI / 4; d.style.left = (50 + Math.sin(a) * 37).toFixed(2) + '%'; d.style.top = (50 - Math.cos(a) * 37).toFixed(2) + '%'; }
-    whlEl.appendChild(d); return d;
+  WHL.V = whlView(); const n = whlCtr(); whlEl.classList.toggle('many', n > 8);
+  WHL.els = WHL.V.map((id, i) => {
+    const d = el('div', 'ws' + (i === n ? ' wc' : '')), W = WPN[id];
+    if (WHL_NADE[id]) d.append(el('b', '', WHL_NADE[id][1]), el('small', '', NADE_TXT[id] + ' · ' + (COMP.cn[id] | 0)));
+    else {
+      const cv = el('canvas'); cv.width = 132; cv.height = 66; cv.title = whlName(id); whlThumb(id, cv); // o desenho da arma (com a tua skin) em vez do nome
+      d.append(id ? cv : el('b', '', '—'), el('small', '', !id ? '' : (id === 'awp' ? 'PESADA · ' + (P.awpN | 0) + ' balas' : SLOT_N[slotOf(id)] + (W && W.mag ? ' · ' + (P.ammo[id] | 0) + '/' + W.mag : ''))));
+    }
+    whlPos(d, i, n); whlEl.appendChild(d); return d;
   });
 }
+function whlPos(d, i, n) { if (i >= n) return; const a = i * 2 * Math.PI / n, r = n > 8 ? 40 : 37; d.style.left = (50 + Math.sin(a) * r).toFixed(2) + '%'; d.style.top = (50 - Math.cos(a) * r).toFixed(2) + '%'; }
 function whlThumb(id, cv) { // miniatura 3D como as do Arsenal (fica em cache depois da 1.ª vez)
-  if (!id) return;
+  if (!id || WHL_NADE[id]) return;
   try { if (id === 'knife') itemThumb(ARS.eq.k || SKINS.DEFAULT_KNIFE.id, cv, 'knife'); else itemThumb(SKINS.get(skinOfW(ARS.eq, id)) ? skinOfW(ARS.eq, id) : '', cv, id); } catch (e) { /* sem WebGL: fica só o texto */ }
 }
 function whlWarm() { if (WHL.warm) return; WHL.warm = true; const cv = el('canvas'); cv.width = 132; cv.height = 66; for (const id of WHL.L) whlThumb(id, cv); } // ao entrar no jogo: a 1.ª abertura não engasga
 function whlPaint() { const t = whlEl.querySelector('.wn'), w = WHL.V[WHL.sel]; if (t) t.textContent = !w ? '' : WHL.buy ? compName(w) + ' · ' + (whlHave(w) ? 'já tens' : '$' + it2cost(w) + (whlHas(w) ? '' : ' (não chega)')) : whlName(w) + (whlHas(w) ? '' : ' · não tens'); // o que está escolhido
-  WHL.els.forEach((d, i) => { const id = WHL.V[i]; d.className = 'ws' + (i === 8 ? ' wc' : '') + (i === WHL.sel ? ' on' : '') + (whlHas(id) ? '' : ' off') + (whlCur(id) ? ' cur' : '') + (id && id !== 'awp' && ARM.slots[slotOf(id)] === id ? ' eq' : ''); }); }
+  WHL.els.forEach((d, i) => { const id = WHL.V[i]; d.className = 'ws' + (i === whlCtr() ? ' wc' : '') + (i === WHL.sel ? ' on' : '') + (whlHas(id) ? '' : ' off') + (whlCur(id) ? ' cur' : '') + (id && id !== 'awp' && ARM.slots[slotOf(id)] === id ? ' eq' : ''); }); }
 function whlOpen() {
   if (WHL.open || !whlCan()) return;
-  WHL.open = true; WHL.x = WHL.y = 0; WHL.sel = 8; input.fire = false; WHL.own = WHL.L; WHL.pg = 0; WHL.buy = compCanBuy(); whlShow(); whlEl.hidden = false; SFX.tone('triangle', 520, 640, 0.04, 0.04);
+  WHL.open = true; WHL.x = WHL.y = 0; input.fire = false; WHL.own = WHL.L; WHL.pg = 0; WHL.buy = compCanBuy(); WHL.sel = WHL.buy ? 8 : WHL.L.length - 1; whlShow(); whlEl.hidden = false; SFX.tone('triangle', 520, 640, 0.04, 0.04);
 }
 function whlShut(pick) { // usa whlClose
   if (!WHL.open) return; WHL.open = false; whlEl.hidden = true;
   if (pick && whlCan()) whlPick(WHL.V[WHL.sel]);
 }
-function whlPick(id) { if (WHL.buy) { if (whlBuyOk(id)) compBuy(id); else if (id) SFX.tone('square', 200, 140, 0.12, 0.03); return; } if (whlHas(id)) slotSet(id); } // ocupa o seu lugar (pesada, leve ou corpo a corpo) e vai para a mão
+function whlPick(id) { if (WHL.buy) { if (whlBuyOk(id)) compBuy(id); else if (id) SFX.tone('square', 200, 140, 0.12, 0.03); return; }
+  if (WHL_NADE[id]) { if (whlHas(id)) { COMP.nade = id; addFeed('💣 ' + NADE_TXT[id] + ' pronta · ' + K('KeyG') + ' atira'); SFX.swap(); tdmHud(); } else if (compOn() || isTrain()) addFeed('💣 não tens ' + whlName(id)); return; } // a granada escolhida (como a tecla 4)
+  if (whlHas(id)) slotSet(id); } // ocupa o seu lugar (pesada, leve ou corpo a corpo) e vai para a mão
 function whlMove(dx, dy) { // o vetor desde o centro, limitado: basta mexer um pouco na direção certa
   WHL.x += dx; WHL.y += dy; const L = Math.hypot(WHL.x, WHL.y), M = 90;
   if (L > M) { WHL.x *= M / L; WHL.y *= M / L; }
-  const s = L < 22 ? 8 : ((Math.round(Math.atan2(WHL.x, -WHL.y) / (Math.PI / 4)) % 8) + 8) % 8;
+  const n = whlCtr(), s = L < 22 ? n : ((Math.round(Math.atan2(WHL.x, -WHL.y) / (2 * Math.PI / n)) % n) + n) % n;
   if (s !== WHL.sel) { WHL.sel = s; whlPaint(); SFX.tone('square', 900, 900, 0.015, 0.025); }
 }
 addEventListener('keydown', (e) => {
@@ -11100,7 +11119,7 @@ function whlHint() {
 function whlHave(id) { return id === 'kev' ? COMP.arm >= 1 : id === 'kevh' ? COMP.arm >= 2 : COMP_NADE[id] ? (COMP.cn[id] | 0) >= COMP_NADE[id] : ARM.slots.includes(id); }
 function whlBuyOk(id) { return !!id && (WPN[id] && whlHave(id) ? true : !whlHave(id) && COMP.money >= it2cost(id)); } // arma que já tens: pega nela
 function whlBuyBuild() {
-  whlEl.textContent = ''; WHL.L = WHL.V = WHL_BUY[WHL.pg];
+  whlEl.textContent = ''; WHL.L = WHL.V = WHL_BUY[WHL.pg]; whlEl.classList.remove('many');
   WHL.els = WHL.L.map((id, i) => {
     const d = el('div', 'ws');
     if (i === 8) d.append(el('b', '', '$' + COMP.money), el('small', '', (WHL.pg + 1) + '/2'));
@@ -11108,32 +11127,32 @@ function whlBuyBuild() {
       const cv = el('canvas'); if (WPN[id]) { cv.width = 132; cv.height = 66; whlThumb(id, cv); }
       d.append(WPN[id] ? cv : el('b', '', GEAR_ICO[id]), el('small', '', compName(id)), el('small', '', whlHave(id) ? 'TENS' : '$' + it2cost(id)));
     }
-    if (i < 8) { const a = i * Math.PI / 4; d.style.left = (50 + Math.sin(a) * 37).toFixed(2) + '%'; d.style.top = (50 - Math.cos(a) * 37).toFixed(2) + '%'; }
-    whlEl.appendChild(d); return d;
+    whlPos(d, i, 8); whlEl.appendChild(d); return d;
   });
 }
-function whlFlip() { if (!WHL.open || !WHL.buy) return; WHL.pg = 1 - WHL.pg; WHL.sel = 8; WHL.x = WHL.y = 0; whlShow(); SFX.tone('square', 700, 900, 0.02, 0.03); }
+function whlFlip() { if (!WHL.open || !WHL.buy) return; WHL.pg = 1 - WHL.pg; WHL.sel = 8; /* a roda de compras tem sempre 8 fatias */ WHL.x = WHL.y = 0; whlShow(); SFX.tone('square', 700, 900, 0.02, 0.03); }
 function whlTick() { // acabou o tempo de compra, morreste, pausa…: a roda fecha sem comprar
   if (WHL.open && (!whlCan() || (WHL.buy && !compCanBuy()) || !$('ovPause').hidden)) whlClose(false);
 }
 function whlStick(x, y) { // analógico: só conta bem empurrado, e a fatia só muda depois de passar um pouco a fronteira (não treme)
   if (Math.hypot(x, y) < 0.5) return;
-  const a = Math.atan2(x, -y) / (Math.PI / 4), s = ((Math.round(a) % 8) + 8) % 8;
+  const n = whlCtr(), a = Math.atan2(x, -y) / (2 * Math.PI / n), s = ((Math.round(a) % n) + n) % n;
   if (s === WHL.sel) return;
-  if (WHL.sel < 8) { const d = Math.abs(((a - WHL.sel) % 8 + 12) % 8 - 4); if (d < 0.65) return; }
+  if (WHL.sel < n) { const d = Math.abs(((a - WHL.sel) % n + n * 1.5) % n - n / 2); if (d < 0.65) return; }
   WHL.sel = s; whlPaint(); SFX.tone('square', 900, 900, 0.015, 0.025);
 }
 function whlStep(d) { // cruz do comando: fatia seguinte ou anterior, saltando as vazias
-  let s = WHL.sel > 7 ? (d > 0 ? 7 : 0) : WHL.sel;
-  for (let i = 0; i < 8; i++) { s = (s + d + 8) % 8; if (WHL.V[s]) break; }
+  const n = whlCtr(); let s = WHL.sel >= n ? (d > 0 ? n - 1 : 0) : WHL.sel;
+  for (let i = 0; i < n; i++) { s = (s + d + n) % n; if (WHL.V[s]) break; }
   if (WHL.V[s] && s !== WHL.sel) { WHL.sel = s; whlPaint(); SFX.tone('square', 900, 900, 0.015, 0.025); }
 }
 addEventListener('wheel', (e) => { if (!WHL.open) return; e.stopImmediatePropagation(); if (Math.abs(e.deltaY) > 1 && performance.now() - ARM.wheelT > 200) { ARM.wheelT = performance.now(); whlFlip(); } }, { passive: true, capture: true });
-function whlCfg() { // Teclas e comando: uma grelha 3×3 com o que fica em cada direção
+function whlCfg() { // Teclas e comando: o que fica em cada fatia (a contar de cima, no sentido dos ponteiros do relógio) e no centro
   const box = $('whlCfg'); if (!box) return; box.textContent = '';
-  const opts = [['', '— vazio —'], ['knife', 'Faca'], ['awp', 'AWP (quando a tiveres)'], ...PICK_IDS.map((id) => [id, WPN[id].name])];
-  for (const i of [7, 0, 1, 6, 8, 2, 5, 4, 3]) {
-    const lab = el('label', '', WHL_DIR[i]), sel = el('select');
+  const opts = [['', '— vazio —'], ['knife', 'Faca'], ['awp', 'AWP (quando a tiveres)'], ...PICK_IDS.map((id) => [id, WPN[id].name]), ...Object.keys(WHL_NADE).map((id) => [id, WHL_NADE[id][0] + ' (competitivo)'])];
+  const n = WHL.L.length - 1;
+  for (let i = n; i >= 0; i = i === n ? 0 : i + 1 < n ? i + 1 : -1) { // o centro primeiro
+    const lab = el('label', '', i === n ? 'Centro' : (i + 1) + ' · ' + WHL_DIR[Math.round(i * 8 / n) % 8]), sel = el('select');
     for (const [v, t] of opts) { const o = el('option', '', t); o.value = v; sel.appendChild(o); }
     sel.value = WHL.L[i];
     sel.addEventListener('change', () => { WHL.L[i] = whlId(sel.value) ? sel.value : ''; try { localStorage.setItem('dr_roda', JSON.stringify(WHL.L)); } catch (e2) { /* ignora */ } });
@@ -11142,7 +11161,7 @@ function whlCfg() { // Teclas e comando: uma grelha 3×3 com o que fica em cada 
   $('whlKey').textContent = K('AltLeft');
 }
 whlCfg();
-$('whlReset').addEventListener('click', () => { WHL.L = WHEEL_DEF.slice(); try { localStorage.removeItem('dr_roda'); } catch (e) { /* ignora */ } whlCfg(); });
+$('whlReset').addEventListener('click', () => { WHL.L = whlDef(); try { localStorage.removeItem('dr_roda'); } catch (e) { /* ignora */ } whlCfg(); });
 addEventListener('keydown', (e) => { // com o menu aberto, os números escolhem (e não trocam de arma); é preciso apanhar a tecla antes dos outros
   if (e.target && e.target.tagName === 'INPUT') return;
   if (e.code === 'KeyB' && !e.repeat && !(typeof CHIP !== 'undefined' && CHIP.state === 'flying')) { if (state === 'play' || MENU.open) menuToggle(); return; } // no avião o B é a bomba
@@ -12740,9 +12759,22 @@ function tdmSpawns(tm) { // deathmatch: cada equipa nasce na sua metade do mapa 
   const a = [...FFA_SPAWNS].sort((p, q) => p[2] - q[2]), h = Math.ceil(a.length / 2);
   return tm ? a.slice(a.length - h) : a.slice(0, h);
 }
-function ffaPlay() { if (compOn() && !FFA.over && COMP.ph !== 'buy') { compDied(); return; } if (FFA.over) { FFA.join = true; netRaw({ t: 'ffaNew' }); return; } airPickOpen(() => { if (!FFA.over) { resetPlayer(); startPlay(); } }); }
+function ffaPlay() { if (compOn() && !FFA.over && COMP.ph !== 'buy') { compDied(); return; } if (FFA.over) { if (!FFA.join) { FFA.join = true; netRaw({ t: 'ffaNew' }); nxtShow(); } return; } airPickOpen(() => { if (!FFA.over) { resetPlayer(); startPlay(); } }); }
+// quadro final: a ronda seguinte começa quando todos carregarem em NOVA RONDA ou ao fim de 15 s (o servidor decide: nxtCheck)
+const NXT = { at: 0, n: 0, of: 0, iv: 0 };
+function nxtShow() {
+  const w = $('boardWait'), b = $('btnBoardNew'), s = Math.max(0, Math.ceil((NXT.at - performance.now()) / 1000));
+  if (!FFA.over || !NXT.at) { w.hidden = true; b.disabled = false; b.textContent = 'NOVA RONDA'; return; }
+  w.hidden = false; w.textContent = '';
+  w.append('Nova ronda em ', el('b', '', s + ' s'), NXT.of > 1 ? ' ou quando todos estiverem prontos (' + Math.max(NXT.n, FFA.join ? 1 : 0) + '/' + NXT.of + ')' : '');
+  b.disabled = FFA.join; b.textContent = FFA.join ? 'PRONTO ✓ À ESPERA DOS OUTROS' : 'NOVA RONDA';
+}
+function nxtSet(m) { // 'ffaEnd' (nx: espera) e 'ffaNxt' (quantos estão prontos)
+  NXT.at = performance.now() + Math.min(60000, Math.max(0, +(m.left != null ? m.left : m.nx) || 0)); NXT.n = m.n | 0; NXT.of = m.of | 0;
+  clearInterval(NXT.iv); NXT.iv = setInterval(() => { nxtShow(); if (!FFA.over) clearInterval(NXT.iv); }, 250); nxtShow();
+}
 function ffaStart(left) {
-  $('rankUp').hidden = true;
+  $('rankUp').hidden = true; NXT.at = 0; clearInterval(NXT.iv); nxtShow();
   FFA.over = false; FFA.endAt = performance.now() + left; FFA.deaths = 0; P.kills = 0;
   shotsFired = shotsHit = 0; FFA.sf0 = FFA.sh0 = 0;
   const go = FFA.join || ['board', 'play', 'dead', 'pause'].includes(state); FFA.join = false;
@@ -13081,7 +13113,8 @@ function netOn(m) {
     case 'bought': compBought(m); break;
     case 'ts': if (Array.isArray(m.ts)) { TDM.ts = [m.ts[0] | 0, m.ts[1] | 0]; tdmHud(); } break;
     case 'plCp': { const n = m.n | 0; PAY.cp = Math.max(PAY.cp, n); FFA.endAt = performance.now() + Math.min(1800000, +m.left || 0); ffaClock(); addFeed('🚩 PONTO DE CONTROLO ' + n + ' · +1:00 no relógio'); SFX.bugle(); break; }
-    case 'ffaEnd': FFA.over = true; ffaClock(); menuClose();
+    case 'ffaNxt': if (FFA.over) nxtSet(m); break; // quantos já carregaram em NOVA RONDA
+    case 'ffaEnd': FFA.over = true; FFA.join = false; ffaClock(); menuClose(); if (m.nx) nxtSet(m);
       if (Array.isArray(m.ts)) TDM.ts = [m.ts[0] | 0, m.ts[1] | 0];
       if (isTdm()) addFeed('🏆 ' + TDM.ts[0] + ' - ' + TDM.ts[1] + ' · ' + (m.tw === 0 ? 'ganharam os ALUNOS!' : m.tw === 1 ? 'ganhou o COMANDO!' : 'empate!'));
       else if (m.tw === 0 || m.tw === 1) addFeed('🏆 ' + (m.tw ? 'O COMANDO aguentou: a defesa ganhou!' : 'Os ALUNOS rebentaram as sanitas: o ataque ganhou!')); if (m.win) { addFeed('🏆 ' + cleanName(m.win) + ' ganhou o GUN RACE com a faca!'); grHud(); } showBoard(Array.isArray(m.board) ? m.board : []); break;
@@ -14960,11 +14993,11 @@ function padWheel(hitR, b, lx, ly, rx, ry) { // roda aberta com o comando: o ana
   whlStick(rx, ry); if (PAD.wl) { input.mx = input.mz = 0; if (Math.hypot(rx, ry) < 0.5) whlStick(lx, ly); }
   if (hitR(15)) whlStep(1); else if (hitR(14)) whlStep(-1);
   const again = PAD.wKeep && b(PAD.wb) && !PAD.prev[PAD.wb]; // aberta com um toque: o mesmo botão outra vez escolhe e fecha
-  if (!PAD.wKeep && !b(PAD.wb) && PAD.wb === 4 && WHL.sel === 8 && performance.now() - PAD.wT < 250) { PAD.wKeep = true; whlShow(); }
+  if (!PAD.wKeep && !b(PAD.wb) && PAD.wb === 4 && WHL.sel === whlCtr() && performance.now() - PAD.wT < 250) { PAD.wKeep = true; whlShow(); }
   if (hitR(5)) whlFlip();
   if (hitR(1)) whlClose(false);
-  else if (hitR(0)) { if (!WHL.buy) whlClose(WHL.sel < 8); else if (WHL.sel < 8) whlPick(WHL.L[WHL.sel]); }
-  else if (again || (!PAD.wKeep && !b(PAD.wb))) whlClose(!WHL.buy && WHL.sel < 8);
+  else if (hitR(0)) { if (!WHL.buy) whlClose(WHL.sel < whlCtr()); else if (WHL.sel < whlCtr()) whlPick(WHL.L[WHL.sel]); }
+  else if (again || (!PAD.wKeep && !b(PAD.wb))) whlClose(!WHL.buy && WHL.sel < whlCtr());
   if (!WHL.open) { PAD.mute = [...Array(16).keys()].filter(b); PAD.lookT = performance.now() + 300; } // o que ainda está carregado não salta, não agacha nem dispara; a mira espera que o analógico volte ao centro (300 ms no máximo)
 }
 function padTargets() { // o que se pode escolher no ecrã aberto
@@ -15078,8 +15111,8 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     } else PAD.nadeT = 0;
     if ((b(4) && P.inPlane) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12) && !bon0) want.add('KeyM'); if ((b(13) && !raidOn() && !compOn()) || (b(11) && !P.inPlane)) want.add('KeyZ'); // clicar o analógico direito (R3) deita; o D-pad ↓ também, menos no RAID (aí é o escudo)
     padHold(want);
-    // Y/△: toque troca arma <-> corpo a corpo, segurar abre a roda; no avião flares / mísseis ×2 (Q)
-    const yTap = () => padTap(curSlot() !== 2 ? 'Digit3' : slotFull(0) || isGun() ? 'Digit1' : 'Digit2');
+    // Y/△: toque passa ao lugar seguinte, faca → leve → pesada → faca (salta o lugar vazio), segurar abre a roda; no avião flares / mísseis ×2 (Q)
+    const yTap = () => { if (isGun()) { padTap(curSlot() === 2 ? 'Digit1' : 'Digit3'); return; } let i = (curSlot() + 2) % 3; if (!slotFull(i)) i = (i + 2) % 3; padTap('Digit' + (i + 1)); };
     if (P.inPlane) { PAD.yT = 0; if (hit(3)) padTap('KeyQ'); } else if (isGun()) { if (hit(3)) yTap(); }
     else if (hit(3)) PAD.yT = performance.now(); else if (PAD.yT && !b(3)) { PAD.yT = 0; yTap(); } else if (PAD.yT && performance.now() - PAD.yT > 200) { PAD.yT = 0; padWhl(3); }
     if (!bon0) { if (hit(15)) padTap('Digit2'); if (hit(14)) padTap('KeyB'); } // D-pad: → troca de arma · ← menu de armas (B); no avião bomba (B)
