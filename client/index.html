@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-R5fuMa/VxXOMBmyitFoxF2Gln/tKo5upgbejHTpvGZk=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-+targEbhO2Un42f2XRnRVyO2KL82GyJyNYght71ALLA=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="e6d79caaa042">
+<meta name="dr-build" content="f78f2b3f72a2">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -772,6 +772,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
   <article><h3>Novidades a passar, catálogo de skins e Bugs &amp; Sugestões · 19/12</h3><ul><li><b>Faixa de novidades</b> a deslizar no fundo do menu: um toque abre as Novidades.</li><li><b>Catálogo</b> (Arsenal › Catálogo): todas as skins que existem, de armas, facas, asas e uniformes, com as que já tens, as que te faltam e em que caixa saem (e a probabilidade).</li><li><b>Bugs &amp; Sugestões</b>, aba nova no topo do menu: qualquer um publica, vota (▲) e comenta. O estado (a tratar, feito, não vai acontecer) é marcado pelos devs.</li><li>Os <b>devs</b> do jogo têm agora uma badge dourada <b>DEV</b> ao lado do nome (Jogadores, perfil, sala, quadro e Bugs &amp; Sugestões).</li><li>No <b>fim da partida</b> perguntamos como correu (de 😡 a 🤩, com comentário opcional). <b>Saltar</b> não envia nada e <b>Não perguntar mais</b> desliga a pergunta.</li></ul></article>
+  <article><h3>Rework de armas e balística · 19/12</h3><ul><li>A <b>CZ 75</b> saiu do jogo.</li><li><b>USP</b>: 7 tiros no corpo; na cabeça mata com 1 só de perto (2 com capacete). <b>Glock</b>: já não mata com um tiro na cabeça, são precisas 2 a 3 balas.</li><li><b>AK-47</b>: mais dano (3 no corpo, 4 com colete) mas a rajada espalha muito: o 1.º tiro é que é certeiro. <b>HK416</b>: mais cadência e mais certeira, com menos dano (4 no corpo).</li><li><b>G3</b> (mira): 1 tiro na cabeça, 2 com capacete, 3 no corpo. <b>G36</b>: cada bala dá mais dano.</li><li><b>Queda de dano com a distância</b>: as leves perdem dano a partir de 5 m e a HK416 a partir de 30 m; a AK, a G3, a G36, a AWP e as armas com mira não perdem.</li><li><b>Precisão</b>: o 1.º tiro é mais certeiro; andar e correr abrem muito a mira, exceto com as leves (pistolas, Scorpion) e a caçadeira.</li><li>Faca: 2 facadas de frente. Espada: um pouco mais lenta, também 2 golpes de frente.</li></ul></article>
   <article><h3>/bot: a ficha de cada bot · 19/12</h3><ul><li>Na <b>Arena de Treino</b>, <b>/bot</b> e o nome (ou o separador <b>Fichas</b> do terminal) mostra como joga um <b>_Bot</b>: o que foi medido ao jogador, o valor que o bot usa, em quantas rondas, e as zonas favoritas no mapa. O que ainda não foi medido aparece como <b>normal</b>.</li></ul></article>
   <article><h3>Comando: roda de armas e compras · 19/12</h3><ul><li><b>Segurar Y/△</b> abre a roda de armas (no competitivo, a de compras). Aponta com qualquer um dos analógicos ou roda com a <b>cruz ← →</b>; larga o Y para pegar na arma. Um toque no Y continua a trocar entre arma e faca.</li><li><b>LB/L1</b>: segurar faz o mesmo; com um toque a roda fica aberta, <b>A/✕</b> escolhe e <b>B/○</b> fecha.</li><li>Vê-se bem o que está escolhido, na roda (com o nome e o preço) e no menu de compras, que já não salta para outra arma depois de comprares.</li></ul></article>
   <article><h3>Terminal rápido e boneco de dano · 18/12</h3><ul><li><b>Terminal da Arena de Treino</b>: agora tem separadores (Rápido, Equipar, Armas, Mobs, Bosses, Bots, Aviões, Skins, Tirar) e <b>um toque executa</b>. No PC também dá com as teclas <b>1 a 9</b>, ou escreve só parte do nome (“cap”, “robo 5”) e <b>Enter</b>. <b>T</b> repete o último comando.</li><li><b>Boneco com medidor de dano</b>: aponta para onde o queres e escolhe <b>Boneco</b> (ou <b>/boneco</b>). Mostra o dano total, o dano por segundo e em quanto tempo abatias um jogador. Há também com colete e com capacete.</li><li><b>/remove</b>: tira colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo.</li><li><b>Telemóvel</b>: um toque no analógico esquerdo <b>agacha</b> (outro levanta), dois toques <b>deitam</b>. A ajuda à mira segura um pouco mais em cima do alvo.</li><li><b>3.ª pessoa</b>: <b>V</b> (👤) passa por costas, <b>cara</b> e 1.ª pessoa.</li><li>O botão de sair da conta volta a ver-se bem no telemóvel.</li></ul></article>
@@ -10510,7 +10511,7 @@ function setKitSkins(mesh, sk) { // skins nas peças em 3.ª pessoa
 // ---- a faca: tecla 3 (1 volta à arma), clique para atacar; facada nas costas de um jogador mata ----
 // Fase 2: a faca falhava golpes que pareciam certos (um só raio fino a 8 cm). Agora vale o raio mais um cone: alcance 0,11 até à
 // borda do corpo e 32° para cada lado do centro da mira, sem paredes pelo meio; fica o alvo mais perto do centro.
-const KNIFE = { rate: 0.45, reach: 0.11, cone: 0.56, botDmg: 3, dmg: 55 }; // cone: rad (32°) entre o centro da mira e a borda do corpo
+const KNIFE = { rate: 0.45, reach: 0.11, cone: 0.56, botDmg: 3, dmg: 50 }; // 2 facadas de frente (19/12: era 55), pelas costas mata // cone: rad (32°) entre o centro da mira e a borda do corpo
 const _kv = new T.Vector3(), KD = [0, 0, 0];
 function knifeCone() { // devolve { p } (jogador/bot do deathmatch) ou { bot } (RAID) ou null; _hit fica no ponto atingido
   let best = null, bs = -1;
@@ -10770,26 +10771,6 @@ const WPN = {
       .box(-0.0057, -0.034, -0.022, 0.0057, -0.03, -0.01, 0x472c18).box(-0.0057, -0.022, -0.022, 0.0057, -0.018, -0.01, 0x472c18) // estrias
       .box(-0.0025, -0.016, -0.044, 0.0025, -0.006, -0.028, 0x2a2c31) // guarda-mato
       .build() },
-  cz: { name: 'CZ 75', dmg: 24, rate: 0.15, auto: false, mag: 16, rl: 1.5, sp: 0.012, bloom: 0.007, /* 9 mm, 16 balas: a mais certeira das leves */ rec: 0.85, fall: [0.7, 2.9, 0.4], c: 19, snd: 'pistol', mz: -0.083, my: 0.006,
-    geo: new Geo() // CZ 75: corrediça baixa que corre por dentro dos trilhos da armação, toda em aço, cão de espora e punho com talas de borracha
-      .prism([[-0.083, 0.003], [-0.083, 0.0098], [-0.0815, 0.0112], [-0.0215, 0.0112], [-0.02, 0.0098], [-0.02, 0.003]], -0.0046, 0.0046, 0x1b1c1e) // corrediça estreita
-      .box(-0.0048, 0.0025, -0.0815, 0.0048, 0.0045, -0.024, 0x2c2e31)  // trilhos da armação por fora da corrediça
-      .box(-0.0049, 0.004, -0.031, -0.0046, 0.0105, -0.0305, 0x0c0c0d).box(-0.0049, 0.004, -0.029, -0.0046, 0.0105, -0.0285, 0x0c0c0d).box(-0.0049, 0.004, -0.027, -0.0046, 0.0105, -0.0265, 0x0c0c0d) // estrias
-      .box(0.0046, 0.004, -0.031, 0.0049, 0.0105, -0.0305, 0x0c0c0d).box(0.0046, 0.004, -0.029, 0.0049, 0.0105, -0.0285, 0x0c0c0d).box(0.0046, 0.004, -0.027, 0.0049, 0.0105, -0.0265, 0x0c0c0d)
-      .box(0.0044, 0.0055, -0.053, 0.005, 0.0108, -0.041, 0x0a0a0b)     // janela de ejeção
-      .cyl('z', 0, 0.0072, -0.0832, 0.0026, 0.0014, 0x08090a, 12)      // boca do cano
-      .prism([[-0.0805, -0.007], [-0.0805, 0.0028], [-0.03, 0.0028], [-0.03, -0.007]], -0.0045, 0.0045, 0x2c2e31) // armação de aço
-      .prism([[-0.054, -0.007], [-0.056, -0.0125], [-0.0525, -0.017], [-0.0495, -0.017], [-0.0525, -0.0125], [-0.051, -0.007]], -0.0024, 0.0024, 0x2c2e31) // guarda-mato redondo
-      .box(-0.0024, -0.017, -0.0525, 0.0024, -0.0145, -0.037, 0x2c2e31)
-      .prism([[-0.044, -0.005], [-0.0455, -0.01], [-0.0435, -0.0135], [-0.0415, -0.0135], [-0.043, -0.01], [-0.0415, -0.005]], -0.0011, 0.0011, 0x111213) // gatilho
-      .prism([[-0.037, -0.007], [-0.0315, -0.035], [-0.0165, -0.035], [-0.018, -0.011], [-0.0175, -0.001], [-0.021, 0.0028]], -0.0055, 0.0055, 0x2c2e31) // punho
-      .prism([[-0.0355, -0.011], [-0.031, -0.032], [-0.0185, -0.032], [-0.0195, -0.011]], -0.0062, 0.0062, 0x161616) // talas de borracha
-      .prism([[-0.0315, -0.035], [-0.031, -0.0375], [-0.0163, -0.0375], [-0.0165, -0.035]], -0.0052, 0.0052, 0x111213) // base do carregador
-      .prism([[-0.0215, 0.006], [-0.016, 0.0125], [-0.0135, 0.0115], [-0.0175, 0.004]], -0.0017, 0.0017, 0x111213) // cão de espora
-      .box(-0.0062, -0.0005, -0.028, -0.0045, 0.0035, -0.021, 0x161718).box(0.0045, -0.0005, -0.028, 0.0062, 0.0035, -0.021, 0x161718) // segurança ambidestra
-      .box(-0.001, 0.0112, -0.08, 0.001, 0.0145, -0.0775, 0x111213).box(-0.0004, 0.013, -0.0775, 0.0004, 0.0138, -0.0773, 0xe8e8e0) // ponto de mira
-      .box(-0.0038, 0.0112, -0.0245, -0.001, 0.0146, -0.021, 0x111213).box(0.001, 0.0112, -0.0245, 0.0038, 0.0146, -0.021, 0x111213) // alça
-      .build() },
   sword: { name: 'Espada longa', melee: true, rate: 0.8, reach: 0.15, arc: 0.45, dmg: 60, botDmg: 3, c: 12 }, // dano em área: todos no arco à frente
   nova: { name: 'Benelli Supernova', pel: 8, dmg: 9, /* por bago */ rate: 0.85, auto: false, mag: 8, rl: 2.6, sp: 0.055, bloom: 0.01, rec: 2.2, fall: [0.45, 1.8, 0.12], c: 15, snd: 'shotgun', mz: -0.176, my: 0.006,
     geo: new Geo() // caçadeira de bomba (pump) calibre 12: cano comprido, depósito tubular por baixo, fuste com estrias
@@ -10813,7 +10794,39 @@ const WPN = {
 };
 // Fase 2 (17/12): dispersão inata -35% e bloom por tiro -30% em todas as armas (caçadeira: só -15%, o cone dos bagos é o que a define); o recuo fica igual
 for (const w of Object.values(WPN)) { if (w.sp) w.sp *= w.pel ? 0.85 : 0.65; if (w.bloom) w.bloom *= 0.7; }
-const WLIST = ['laser', 'ak47', 'g36', 'hkg3', 'evo', 'usp', 'glock', 'awp', 'sword', 'nova', 'c96', 'hk416', 'cz']; // índice enviado na rede (a AK-47 e a Glock ficaram nos lugares da HK416 e da C96 antigas; a C96 e a HK416 voltaram no fim; a C96 voltou no fim)
+// ---- Fase 3 (19/12): rework de armas e balística. TODO o equilíbrio de PvP está nesta tabela (valores finais: já não passam pela Fase 2) ----
+// Vida 100 · colete: corpo ×0,65 · capacete: cabeça ×0,65 · dano na cabeça = dmg × hs (máx. 100) · balas no corpo: até 40 (o servidor corta acima disso).
+// fall: [sem perda até (m), perda máxima em (m), fração que sobra] em METROS DO JOGO (escala 1:18); NOFALL = sem corte de distância.
+// mov: quanto o andar/correr abre o cone (1 = espingardas; as leves e a caçadeira continuam usáveis a correr).
+// pve: dano contra o RAID (bots e bosses), que fica como estava para não mexer no co-op.
+const M18 = 1 / 18, NOFALL = [Infinity, Infinity, 1];
+const BAL = {
+  // pistolas: ~5 m sem perda. USP: 7 no corpo; na cabeça 1 tiro só de perto (até ~6 m), 2 com capacete
+  usp: { dmg: 16, hs: 6.5, pve: 22, fall: [5, 30, 0.45], sp: 0.009, bloom: 0.0055, mov: 0.45 },
+  // Glock: por bala, 10 no corpo; na cabeça 2 balas mesmo de perto, 3 a partir de ~6 m (1 rajada inteira na cabeça mata)
+  glock: { dmg: 10, hs: 5.1, pve: 9, fall: [5, 25, 0.4], sp: 0.0105, bloom: 0.0042, mov: 0.45 },
+  // Mauser: mais lenta e com mais recuo; 5 no corpo, 2 na cabeça
+  c96: { dmg: 20, hs: 4, pve: 19, fall: [5, 30, 0.45], sp: 0.0117, bloom: 0.007, mov: 0.45 },
+  // Scorpion (a "Uzi"): 13 no corpo; certeira a correr mas perde dano cedo
+  evo: { dmg: 8, hs: 3, pve: 6.5, fall: [5, 25, 0.35], sp: 0.0104, bloom: 0.0032, mov: 0.45 },
+  // caçadeira: 8 bagos × 9; letal até ~8 m; usável a correr
+  nova: { fall: [8, 32, 0.12], mov: 0.45 },
+  // AK-47: mais dano (3 no corpo, 4 com colete; 1 na cabeça) e muito imprecisa em automático: o 1.º tiro é certeiro, a rajada espalha
+  ak47: { dmg: 39, hs: 3, fall: NOFALL, sp: 0.0032, bloom: 0.013, rec: 1.3 },
+  // HK416: a par da AK com mais cadência, mais precisão e menos dano por tiro (4 no corpo, 1 na cabeça); sem perda até 30 m
+  hk416: { dmg: 30, hs: 3.4, rate: 0.08, fall: [30, 75, 0.6], sp: 0.0018, bloom: 0.0032, rec: 0.85 },
+  // G36 (mira): rajada de 3; 5 balas no corpo, 2 na cabeça; sem corte de distância
+  g36: { dmg: 20, hs: 2.5, pve: 8, fall: NOFALL },
+  // G3 (mira): 1 tiro na cabeça sem proteção, 2 com capacete, 3 no corpo (5 com colete); sem corte de distância.
+  // Ainda a confirmar com a equipa. Alternativa das notas: 2 na cabeça e 3–4 no corpo → { dmg: 30, hs: 1.7 }
+  hkg3: { dmg: 34, hs: 3, pve: 15, rate: 0.22, fall: NOFALL },
+  // espada: mais lenta que a faca mas com mais alcance e corta tudo à frente; 2 golpes de frente, 1 pelas costas
+  sword: { dmg: 55, rate: 0.85 },
+};
+for (const [k, v] of Object.entries(BAL)) { if (v.fall && v.fall !== NOFALL) v.fall = [v.fall[0] * M18, v.fall[1] * M18, v.fall[2]]; Object.assign(WPN[k], v); }
+const FIRST_SHOT = 0.35; // o 1.º tiro (arma pousada, cone fechado) leva só 35% da dispersão inata da arma
+const MOVE_SP = { walk: 0.03, air: 0.04, sprint: 0.08 }; // cone extra a andar, no ar e a correr (× mov da arma); parado: 0,002
+const WLIST = ['laser', 'ak47', 'g36', 'hkg3', 'evo', 'usp', 'glock', 'awp', 'sword', 'nova', 'c96', 'hk416']; // índice enviado na rede (o 12 era a CZ 75, retirada a 19/12: quem ainda a mande vê o laser) (a AK-47 e a Glock ficaram nos lugares da HK416 e da C96 antigas; a C96 e a HK416 voltaram no fim; a C96 voltou no fim)
 const WBYC = {}; for (const k of WLIST) if (WPN[k].c) WBYC[WPN[k].c] = WPN[k];
 const RACE = ['ak47', 'g36', 'hkg3', 'nova', 'evo', 'awp', 'usp', 'c96', 'glock', 'sword', 'knife']; // gun race: um nível por abate (GUN_N no servidor)
 const RACE_TXT = (i) => { const w = RACE[Math.max(0, i)]; return w === 'awp' ? 'AWP' : w === 'knife' ? 'Faca' : WPN[w].name; };
@@ -10835,7 +10848,7 @@ function fallOf(dist, fs) { // dano conforme a distância: total até fs[0], des
 // Sem compras nem dinheiro (os jogadores preferiram simples): B abre a lista e o número escolhe a arma; a roda do rato passa por todas.
 // A arma escolhida fica guardada e é com ela que renasces. A AWP não está na lista: vem na caixa do C-130, com 5 balas (morrer perde-a).
 const PICK = [ // ordem e grupos do menu (teclas 1-9, 0 para a 10.ª e - para a 11.ª)
-  { id: 'usp', g: 'PISTOLAS' }, { id: 'glock', g: 'PISTOLAS' }, { id: 'c96', g: 'PISTOLAS' }, { id: 'cz', g: 'PISTOLAS' },
+  { id: 'usp', g: 'PISTOLAS' }, { id: 'glock', g: 'PISTOLAS' }, { id: 'c96', g: 'PISTOLAS' },
   { id: 'evo', g: 'SUBMETRALHADORA' },
   { id: 'nova', g: 'CAÇADEIRA' },
   { id: 'ak47', g: 'ESPINGARDAS' }, { id: 'hk416', g: 'ESPINGARDAS' }, { id: 'g36', g: 'ESPINGARDAS' }, { id: 'hkg3', g: 'ESPINGARDAS' }, { id: 'laser', g: 'ESPINGARDAS' },
@@ -10873,7 +10886,7 @@ function armReset() { // ao renascer: carregadores cheios; no gun race, a arma d
 // (faca ou espada). 1/2/3 e a roda do rato mudam de lugar; o menu (B) e a roda do Alt escolhem a arma de um lugar (substitui a que lá
 // estava e vai para a mão). A AWP da caixa do C-130 entra no lugar das pesadas enquanto tiver balas (1 alterna entre ela e a pesada).
 // Fica guardado no navegador (dr_slots). No gun race não há lugares: a arma vem com o nível.
-const SLOT_N = ['PESADA', 'LEVE', 'CORPO A CORPO'], SLOT_LEVE = ['usp', 'glock', 'c96', 'cz', 'evo'];
+const SLOT_N = ['PESADA', 'LEVE', 'CORPO A CORPO'], SLOT_LEVE = ['usp', 'glock', 'c96', 'evo'];
 const ARM_SPD = [0.82, 0.92, 1], SPD_MIN = 0.2; // velocidade a andar com a pesada, a leve ou o corpo a corpo na mão (junta-se à postura) · mínimo em m/s, para a pesada deitada não ficar presa
 const slotOf = (id) => (id === 'knife' || id === 'sword' ? 2 : SLOT_LEVE.includes(id) ? 1 : 0);
 ARM.slots = ['ak47', 'usp', 'knife'];
@@ -11031,7 +11044,7 @@ addEventListener('mousedown', (e) => { if (WHL.open) { e.preventDefault(); e.sto
 addEventListener('blur', () => whlClose(false));
 // ---- roda de COMPRAS (competitivo, enquanto se pode comprar): a mesma roda mostra preços; duas páginas (armas e equipamento) ----
 // PC: Alt (roda do rato muda de página) · comando: LB/L1 · telemóvel: segurar o botão da arma (outro dedo muda de página).
-const WHL_BUY = [['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'evo', 'cz', 'usp', ''], ['kev', 'kevh', 'he', 'fl', 'sm', 'glock', 'c96', '', '']];
+const WHL_BUY = [['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'evo', '', 'usp', ''], ['kev', 'kevh', 'he', 'fl', 'sm', 'glock', 'c96', '', '']];
 const GEAR_ICO = { kev: '🦺', kevh: '🪖', he: '💣', fl: '✨', sm: '💨' };
 function whlOpenBy(by) { if (WHL.open) return; WHL.by = by; whlOpen(); if (!WHL.open) WHL.by = ''; } // 'pad' ou 'touch'; com o teclado fica vazio
 function whlClose(pick) { if (!WHL.open) return; whlShut(pick); WHL.L = WHL.own; WHL.buy = false; WHL.by = ''; } // a disposição do jogador volta
@@ -11137,9 +11150,10 @@ function armShot(W) {
   SFX.arm(W.snd, 1); if (W.pel) P.pump = 0.3; else SFX.brass(false); // caçadeira: bomba (pump) logo a seguir ao tiro (o cartucho sai aí)
   { const left = P.ammo[P.wpn] | 0, lo = Math.ceil(W.mag * 0.25); if (W.mag >= 10 && left > 0 && left <= lo) SFX.play('low', 0.1 + 0.22 * (1 - left / lo), { to: SFX.out, vr: 0.02 }); } // munição a acabar: a mola do carregador avisa
   for (const b of bots) if (b.alive && b.pos.distanceTo(P.pos) < CFG.bot.hear * (W.pel ? 2 : 1.3)) b.alert = Math.max(b.alert, 3);
-  const sp = W.pel ? P.spread * 0.5 + W.sp : P.spread + W.sp * (P.scope ? 0.3 : 1) * (P.ground ? STANCE[P.stance].acc : 1.6); // caçadeira: o cone é o dos bagos; com mira o cone inato fecha
+  const now = performance.now(), first = !W.pel && P.bloom < 0.002 && now - P.lastShot > W.rate * 1000 + 250; // 1.º tiro com a arma pousada: mais certeiro
+  const sp = W.pel ? P.spread * 0.5 + W.sp : P.spread + W.sp * (first ? FIRST_SHOT : 1) * (P.scope ? 0.3 : 1) * (P.ground ? STANCE[P.stance].acc : 1.6); // caçadeira: o cone é o dos bagos; com mira o cone inato fecha
   for (let k = 0, n = W.pel || 1; k < n; k++) armRay(W, sp, k);
-  if (W.auto || W.burst) autoBloom(W.bloom, W.burst ? W.bi : W.rate); else { P.burst = 0; P.bloom = Math.min(0.06, P.bloom + W.bloom); } if (W.rec > 1) P.shake = Math.max(P.shake, 0.02 * W.rec);
+  if (W.auto || W.burst) autoBloom(W.bloom, W.burst ? W.bi : W.rate); else { P.burst = 0; P.bloom = Math.min(0.06, P.bloom + W.bloom); P.lastShot = now; } if (W.rec > 1) P.shake = Math.max(P.shake, 0.02 * W.rec);
   flash.visible = true; flash.life = W.pel ? 0.06 : 0.035; muzLight.position.copy(_muz); muzLight.intensity = W.pel ? 2.6 : 1.8; KCR.n++;
   if ((P.ammo[P.wpn] | 0) <= 0) armReload(); // carregador vazio: recarrega sozinho
 }
@@ -11766,7 +11780,7 @@ function isGun() { return NET.on && NET.mode === 'gun'; }
 // Na COMPRA (12 s) todos voltam à base da equipa com a vida cheia e não se podem mexer; quem sobreviveu à ronda anterior guarda as armas,
 // o colete e as granadas; quem morreu recomeça com a USP e a faca. Morrer a meio da ronda = ver os colegas até à ronda seguinte.
 // Preços iguais a COMP_SHOP em server/server.js. O aquecimento (à espera da sala cheia) é como no deathmatch: menu livre e renascer.
-const COMP_SHOP = { glock: 200, usp: 200, c96: 300, cz: 500, evo: 1300, nova: 1050, g36: 2200, ak47: 2700, hk416: 3100, hkg3: 4200, kev: 650, kevh: 1000, he: 300, fl: 200, sm: 300 };
+const COMP_SHOP = { glock: 200, usp: 200, c96: 300, evo: 1300, nova: 1050, g36: 2200, ak47: 2700, hk416: 3100, hkg3: 4200, kev: 650, kevh: 1000, he: 300, fl: 200, sm: 300 };
 const COMP_NADE = { he: 1, fl: 2, sm: 1 }, COMP_LATE = 15000; // máximo de cada granada · compra ainda nos 1.os 15 s da ronda
 const COMP_GEAR = [['kev', 'Colete', 'KeyQ', 'Q', 'corpo: −35% de dano'], ['kevh', 'Colete + capacete', 'KeyE', 'E', 'corpo e cabeça: −35% de dano'],
   ['he', 'Granada HE', 'KeyZ', 'Z', 'explode ao fim de 1,6 s'], ['fl', 'Granada flash', 'KeyX', 'X', 'cega quem estiver a olhar (até 2)'], ['sm', 'Granada de fumo', 'KeyV', 'V', 'nuvem que tapa a vista 15 s']];
@@ -13032,7 +13046,7 @@ function netOn(m) {
   }
 }
 function pvpIn(m) { // levaste um tiro de outro jogador (ou de um bot do deathmatch)
-  const p = NET.peers.get(m.from | 0); let d = Math.min(m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 37, +m.d || 0); // balas: até 37 no corpo (AK-47: 36), na cabeça até 100 // AWP, facada nas costas e espada: até 100; k: míssil/rocket (explosão)
+  const p = NET.peers.get(m.from | 0); let d = Math.min(m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40, +m.d || 0); // balas: até 40 no corpo (AK-47: 39, como o corte do servidor), na cabeça até 100 // AWP, facada nas costas e espada: até 100; k: míssil/rocket (explosão)
   if (!p || !(d > 0) || state !== 'play' || P.inv > 0 || P.wing || !isFFA() || mate(p)) return;
   if (shieldBlocks(p.pos.x - P.pos.x, p.pos.z - P.pos.z)) { blockFX(_tmp.set(P.pos.x, P.pos.y + P.h * 0.6, P.pos.z), m.aw ? 1.5 : m.kn ? 0.3 : m.sw ? 0.6 : 0.1 + d * 0.012); return; } // AWP no escudo = guard break
   d = compArmor(d, m.head, m.kn || m.aw); // competitivo: colete e capacete
@@ -15455,8 +15469,9 @@ function walk(dt) {
   if (P.gb > 0) P.gb -= dt;
   // imprecisão: parado < a andar < no ar < sprint; disparar seguido abre o cone
   P.bloom = Math.max(0, P.bloom - dt * (P.burst > 1 && performance.now() - P.lastShot < 250 ? 0.02 : 0.1)); // em rajada o cone quase não fecha
-  const sp0 = !P.ground ? 0.026 : P.sprint ? 0.05 : il > 0.1 ? 0.014 : 0.003; // Fase 2: cones ~30% mais fechados (o recuo fica igual)
-  P.spread += (Math.min(0.055, sp0 + P.bloom) * (P.ground ? ST.acc : 1) - P.spread) * Math.min(1, dt * 12);
+  const MW = P.knife ? null : WPN[P.awp ? 'awp' : P.wpn], mov = (MW && MW.mov) || 1; // 19/12: mexer-se abre muito o cone, menos com as leves e a caçadeira
+  const sp0 = 0.002 + mov * (!P.ground ? MOVE_SP.air : P.sprint ? MOVE_SP.sprint : il > 0.1 ? MOVE_SP.walk : 0);
+  P.spread += (Math.min(0.08, sp0 + P.bloom) * (P.ground ? ST.acc : 1) - P.spread) * Math.min(1, dt * 12);
   const spd0 = CFG.speed * (P.shield ? 0.75 : P.sprint ? 1.5 : 1) * ST.spd * BON.spd * ARM_SPD[curSlot()];
   const spd = Math.max(SPD_MIN, spd0);
   let wx = (ix * cy + iz * sy) * spd, wz = (-ix * sy + iz * cy) * spd;

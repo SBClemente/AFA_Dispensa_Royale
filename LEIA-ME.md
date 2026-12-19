@@ -157,28 +157,30 @@ sudo ufw allow 8080/tcp
 | Arma | Tipo | Dano (corpo) | Cadência | Carregador | Recarga |
 |---|---|---|---|---|---|
 | Laser | tiro a tiro **carregado**: segura o clique até 1 s, larga e sai um feixe de 2 s que segue a mira, atravessa quem estiver no caminho e faz dano numa faixa mais larga | 30 a 110 no feixe inteiro (x3 em aviões e helicópteros) | 1 feixe de cada vez | aquece 20–45% por feixe | — |
-| AK-47 | espingarda automática 7,62×39, só miras de ferro (sem zoom). **Cabeça ×3: um tiro mata**; 3 no peito. No RAID conta 12 (`pve`), para não derreter os bosses | 36 | 0,1 s | 30 | 2,4 s |
-| HK416 | espingarda automática 5,56, o par da AK-47: um pouco menos dano, mais cadência, menos recuo e mais certeira. **Cabeça ×3: um tiro mata**; 3 no peito. No RAID conta 11 (`pve`) | 34 | 0,09 s | 30 | 2,0 s |
-| HK G36 | espingarda 5,56, **rajada de 3** por clique, **ótica** na asa (botão direito, zoom mais curto que a G3) | 8 | 0,065 s na rajada, 0,3 s entre rajadas | 30 | 2,1 s |
-| HK G3 | espingarda de batalha 7,62, semiautomática, **luneta** (botão direito) e a **menor dispersão** de todas | 15 | 0,1 s | 20 | 2,4 s |
-| CZ Scorpion Evo 3 | pistola-metralhadora 9 mm (arma leve; perde dano ao longe) | 6,5 | 0,06 s | 30 | 1,7 s |
-| Benelli Supernova | caçadeira de bomba calibre 12: **8 bagos** por tiro, muito forte ao perto e fraca ao longe | 9 por bago (72 se acertarem todos) | 0,85 s | 8 | 2,6 s |
-| HK USP | pistola, tiro a tiro | 22 | 0,16 s | 12 | 1,3 s |
-| Glock 18 | pistola 9 mm, **rajada de 3** por clique | 9 | 0,05 s na rajada, 0,36 s entre rajadas | 18 | 1,4 s |
-| Mauser C96 | pistola "broomhandle" 7,63 mm, tiro a tiro, forte mas lenta | 19 | 0,22 s | 10 | 2,4 s |
-| CZ 75 | pistola 9 mm toda em aço, tiro a tiro, a mais certeira das leves | 24 | 0,15 s | 16 | 1,5 s |
-| Espada longa | corpo a corpo, **dano em área** | 60 (pelas costas mata) | 0,8 s | — | — |
-- Tiro na cabeça dá o dobro. O dano desce com a distância (menos nas espingardas, mais na Scorpion e nas pistolas). Nos bots o dano é 1/10.
+| AK-47 | espingarda automática 7,62×39, só miras de ferro (sem zoom). **Cabeça ×3: um tiro mata**; 3 no peito (4 com colete). Muito imprecisa em automático: o 1.º tiro é certeiro, a rajada espalha. No RAID conta 12 (`pve`) | 39 | 0,1 s | 30 | 2,4 s |
+| HK416 | espingarda automática 5,56, o par da AK-47: menos dano, mais cadência, menos recuo e mais certeira. **Cabeça ×3,4: um tiro mata**; 4 no peito. No RAID conta 11 (`pve`) | 30 | 0,08 s | 30 | 2,0 s |
+| HK G36 | espingarda 5,56, **rajada de 3** por clique, **ótica** na asa (botão direito, zoom mais curto que a G3). 5 balas no corpo, 2 na cabeça | 20 | 0,065 s na rajada, 0,3 s entre rajadas | 30 | 2,1 s |
+| HK G3 | espingarda de batalha 7,62, semiautomática, **luneta** (botão direito) e a **menor dispersão** de todas. 1 tiro na cabeça (2 com capacete), 3 no corpo | 34 | 0,22 s | 20 | 2,4 s |
+| CZ Scorpion Evo 3 | pistola-metralhadora 9 mm (arma leve; perde dano a partir de 5 m; certeira a correr) | 8 | 0,06 s | 30 | 1,7 s |
+| Benelli Supernova | caçadeira de bomba calibre 12: **8 bagos** por tiro, muito forte ao perto e fraca ao longe; certeira a correr | 9 por bago (72 se acertarem todos) | 0,85 s | 8 | 2,6 s |
+| HK USP | pistola, tiro a tiro. 7 no corpo; na cabeça 1 só de perto (até ~6 m), 2 com capacete | 16 | 0,16 s | 12 | 1,3 s |
+| Glock 18 | pistola 9 mm, **rajada de 3** por clique. Na cabeça: 2 balas de perto, 3 a partir de ~6 m | 10 | 0,05 s na rajada, 0,36 s entre rajadas | 18 | 1,4 s |
+| Mauser C96 | pistola "broomhandle" 7,63 mm, tiro a tiro, forte mas lenta. 5 no corpo, 2 na cabeça | 20 | 0,22 s | 10 | 2,4 s |
+| Espada longa | corpo a corpo, **dano em área** | 55 (pelas costas mata) | 0,85 s | — | — |
+| Faca | corpo a corpo | 50 (pelas costas mata) | 0,45 s | — | — |
+- O equilíbrio de PvP está todo na tabela `BAL` em `src/game.html` (dano, multiplicador da cabeça `hs`, queda com a distância `fall` em metros do jogo, dispersão e `mov`). O colete tira 35% no corpo e o capacete 35% na cabeça.
+- **Queda de dano**: as leves (pistolas e Scorpion) não perdem dano até 5 m; a HK416 até 30 m; a AK-47, a G3, a G36, a AWP e as armas com mira não perdem. A caçadeira perde a partir de 8 m. Nos bots do RAID o dano é 1/10 (`pve`).
+- **Precisão**: o 1.º tiro com a arma pousada leva só 35% da dispersão da arma (`FIRST_SHOT`); andar, saltar e correr abrem muito a mira (`MOVE_SP`), menos com as leves e a caçadeira (`mov` 0,45).
 - A espada acerta em **todos** os que estão ao alcance num arco de ~120° à tua frente (bots e, no Deathmatch/Gun Race, jogadores), sem atravessar paredes.
 - A **AWP** não está no menu nem na roda: só vem na caixa do C-130, com **5 balas**. Na última, vai fora e voltas à outra arma; para ter outra, apanha a próxima caixa. Morrer perde-a. No Gun Race a AWP do nível não acaba.
 - O **laser** é a arma mais eficaz contra veículos: o feixe faz o triplo do dano a aviões e helicópteros.
 
 ## Menu de armas (B)
-- **3 lugares de armas**: cada jogador leva só uma **pesada** (espingardas, caçadeira, laser), uma **leve** (USP, Glock 18, Mauser C96, CZ 75, Scorpion Evo) e uma de **corpo a corpo** (faca ou espada). **1 / 2 / 3** ou a roda do rato mudam de lugar (carregar no lugar que já tens na mão recarrega). A AWP da caixa do C-130 entra no lugar das pesadas enquanto tiver balas (o 1 alterna entre ela e a tua pesada). Renasces com a pesada na mão. Fica guardado no navegador (`dr_slots`); `ARM.slots`, `slotGo()`, `slotSet()` em `src/game.html`.
+- **3 lugares de armas**: cada jogador leva só uma **pesada** (espingardas, caçadeira, laser), uma **leve** (USP, Glock 18, Mauser C96, Scorpion Evo) e uma de **corpo a corpo** (faca ou espada). **1 / 2 / 3** ou a roda do rato mudam de lugar (carregar no lugar que já tens na mão recarrega). A AWP da caixa do C-130 entra no lugar das pesadas enquanto tiver balas (o 1 alterna entre ela e a tua pesada). Renasces com a pesada na mão. Fica guardado no navegador (`dr_slots`); `ARM.slots`, `slotGo()`, `slotSet()` em `src/game.html`.
 - **Peso da arma** (`ARM_SPD`): corpo a corpo 1,00x, leve 0,92x, pesada 0,82x; junta-se à postura e à corrida, com um mínimo de 0,2 m/s (`SPD_MIN`). Vale também para os bots.
 - **Menu (B)**: sem compras nem dinheiro; teclas 1–9, 0, - e = escolhem (no telemóvel, botão 🔫 em cima). A arma escolhida **vai para o seu lugar e substitui a que lá estava**. Cada linha diz o lugar e mostra «NO LUGAR» nas que levas.
 - **Roda de armas (segurar Alt)**: aparece uma roda com o desenho de cada arma (com a tua skin), o lugar e as balas; o rato deixa de rodar a câmara e basta um movimento rápido a partir do centro para apontar uma fatia; largar o Alt (ou clicar) pega nela, e ela substitui a do seu lugar. O centro é a faca. O que fica em cada direção escolhe-se em **Teclas e comando › Roda de armas** (guardado em `dr_roda`); a tecla também se pode mudar.
-- Ordem do menu: USP, Glock 18, Mauser C96, CZ 75, Scorpion Evo 3, Benelli Supernova, AK-47, HK416, G36, G3, Laser, Espada longa, Faca. No Gun Race a arma vem com o nível; no Dogfight todos voam.
+- Ordem do menu: USP, Glock 18, Mauser C96, Scorpion Evo 3, Benelli Supernova, AK-47, HK416, G36, G3, Laser, Espada longa, Faca. No Gun Race a arma vem com o nível; no Dogfight todos voam.
 - A HK416 usava na rede o mesmo código do GAU-8 do A-10: os outros jogadores viam e ouviam as balas dela como o canhão. Passou a ter código próprio.
 - Recarregar a meio (R) deita fora as balas que sobravam no carregador, como numa arma a sério.
 
