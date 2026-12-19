@@ -12,7 +12,7 @@ const owned = (p) => new Set([...FREE, ...((p.arsenal && p.arsenal.items) || [])
 const DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), FILE = path.join(DIR, 'profiles.json');
 const MAX_PROFILES = 5000, MAX_TOKENS = 5, MAX_NEW_PER_HOUR = 10;
 const STATS = ['totalKills', 'totalDeaths', 'totalAssists', 'totalDamage', 'roundsPlayed', 'wins', 'bonusXp']; // bonusXp: XP extra do bónus de sala
-const PREFS = { sens: [0.05, 3], sfx: [0, 1], chat: [0, 1.5] };
+const PREFS = { sens: [0.05, 3], sfx: [0, 1], chat: [0, 1.5], music: [0, 1] };
 const KEY = /^[A-Za-z0-9]{1,24}$/; // e.code de uma tecla (KeyW, Digit1, Space…) ou Mouse3/Mouse4
 
 const profiles = new Map(); // nome em minúsculas -> perfil
@@ -365,13 +365,13 @@ const nameOf = (key) => (profiles.get(key) || {}).name || '';
 // ---------------- recompensas por progressão (a lógica está em server/rewards.js) ----------------
 function rewards(key, peek) { // registo vivo do que a conta já recebeu: conquistas, postos pagos, recordes e raid do dia (peek: não o cria)
   const p = profiles.get(key); if (!p || (peek && !p.rw)) return null;
-  if (!p.rw) p.rw = { ach: [], car: 0, comp: 0, rec: {}, raidDay: '' }; // news = { n, k, c }: o que ganhou enquanto estava fora
+  if (!p.rw) p.rw = { ach: [], car: 0, comp: 0, rec: {}, raidDay: '' }; // day = último dia com caixa do dia; news = { n, k, c }: o que ganhou enquanto estava fora
   return p.rw;
 }
 function progress(key) { // o que conta para as conquistas e para os postos
   const p = profiles.get(key); if (!p) return null;
   const by = Object.entries(p.raidBy || {}), full = by.filter(([, r]) => r && r.w >= (r.vn || 10));
-  return { stats: p.stats || {}, rpPeak: Math.max(p.rpPeak || 0, p.rp || 0), raids: p.raidRuns || 0, clear: Math.max(p.raidClears || 0, full.length ? 1 : 0),
+  return { created: p.createdAt, seen: p.lastSeen, stats: p.stats || {}, rpPeak: Math.max(p.rpPeak || 0, p.rp || 0), raids: p.raidRuns || 0, clear: Math.max(p.raidClears || 0, full.length ? 1 : 0),
     clear15: full.some(([s]) => s.startsWith('15:')) ? 1 : 0, raidSlots: by.filter(([, r]) => r && r.w > 0).map(([s]) => s) };
 }
 

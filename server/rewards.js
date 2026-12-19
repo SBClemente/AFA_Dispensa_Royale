@@ -9,6 +9,9 @@ const PF = require('./profiles'), INV = require('./inventory'), DY = require('./
 const XP = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50, bonusXp: 1 }, XP_K = 10; // igual a XP e XP_K em src/game.html (patente de carreira)
 const REC_N = { streak: 'maior série de abates', dayKills: 'mais abates num dia', dayDmg: 'mais dano num dia', dayWins: 'mais vitórias num dia' };
 const RAID_DAY = 1; // caixas pelo primeiro raid do dia (pelo menos 1 vaga limpa)
+const DAILY = 1, DAILY_BACK = 30; // caixa do dia: por cada dia em que entra; retroativo: um por dia desde a criação da conta até à última visita (no máximo 30)
+const dayOf = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' }) : ''; };
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000); // datas AAAA-MM-DD
 let H = null; // { send(c, o), toast(c, msg), clientsOf(key) -> [c], L }
 
 const xpOf = (s) => { let n = 0; for (const k in XP) n += XP[k] * Math.max(0, +s[k] || 0); return Math.round(n); };
@@ -35,8 +38,14 @@ function pay(key, crates, coins, what) { // entrega e avisa: what = [texto curto
 }
 function push(key) { if (H) { const v = view(key); if (v) for (const c of H.clientsOf(key)) H.send(c, v); } }
 
+// caixa do dia: a primeira vez que a conta aparece em cada dia (dia de Lisboa)
+function daily(key) {
+  const rw = PF.rewards(key), day = DY.today(); if (!rw || rw.day === day) return;
+  rw.day = day; pay(key, DAILY, 0, ['📦 caixa do dia']);
+}
 // conquistas e postos: compara o progresso da conta com o que já foi pago e paga a diferença
-function sync(key) {
+function sync(key, noDaily) {
+  if (!noDaily) daily(key);
   const rw = PF.rewards(key), x = values(key); if (!rw || !x) return;
   let crates = 0, coins = 0; const what = [];
   for (const a of RK.ACH) if (!rw.ach.includes(a.id) && x.v[a.v] >= a.n) { rw.ach.push(a.id); crates += a.c; what.push('🏅 conquista «' + a.name + '»'); }
@@ -87,9 +96,17 @@ function backfill() {
       if (top.get(slot) === key) { rw.rec['raid1:' + slot] = '-'; crates++; what.push('🏆 1.º lugar no raid ' + slot.replace(':', ' vagas, equipa ')); }
     }
     if (crates) pay(key, crates, 0, what);
-    sync(key);
+    sync(key, true); // a caixa do dia retroativa vem a seguir
   }
   if (n && H) H.L.info('SYS', `recompensas: retroativo feito para ${n} conta(s)`);
+  let m = 0;
+  for (const key of PF.keys()) { // caixas do dia de antes deste update: contas que ainda não têm rw.day
+    const rw = PF.rewards(key), g = PF.progress(key); if (!rw || !g || rw.day !== undefined) continue;
+    const a = dayOf(g.created), b = dayOf(g.seen) || a; if (!a) { rw.day = ''; continue; }
+    const days = Math.max(1, Math.min(DAILY_BACK, daysBetween(a, b) + 1));
+    rw.day = b; m++; pay(key, DAILY * days, 0, ['📦 caixas do dia (' + days + (days === 1 ? ' dia)' : ' dias)')]);
+  }
+  if (m && H) H.L.info('SYS', `recompensas: caixas do dia retroativas para ${m} conta(s)`);
 }
 
 function init(h) {
