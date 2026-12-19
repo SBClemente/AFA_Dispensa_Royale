@@ -12,7 +12,7 @@ const owned = (p) => new Set([...FREE, ...((p.arsenal && p.arsenal.items) || [])
 const DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data'), FILE = path.join(DIR, 'profiles.json');
 const MAX_PROFILES = 5000, MAX_TOKENS = 5, MAX_NEW_PER_HOUR = 10;
 const STATS = ['totalKills', 'totalDeaths', 'totalAssists', 'totalDamage', 'roundsPlayed', 'wins', 'bonusXp']; // bonusXp: XP extra do bónus de sala
-const PREFS = { sens: [0.05, 3], sfx: [0, 1], chat: [0, 1.5] };
+const PREFS = { sens: [0.05, 3], sfx: [0, 1], chat: [0, 1.5], music: [0, 1] };
 const KEY = /^[A-Za-z0-9]{1,24}$/; // e.code de uma tecla (KeyW, Digit1, Space…) ou Mouse3/Mouse4
 
 const profiles = new Map(); // nome em minúsculas -> perfil
