@@ -10,7 +10,7 @@ const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
 const BUILD = (() => { try { return (/<meta name="dr-build" content="([0-9a-f]{12})">/.exec(fs.readFileSync(GAME, 'utf8')) || [])[1] || ''; } catch (e) { return ''; } })(); // versão da página no arranque
 const AUTH = require('./auth'); // Google e email (lê o .env)
-const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), BP = require('./botProfiles'), SK = require('../client/skins.js'), DY = require('./daily'), TR = require('./training'), FB = require('./feedback'), RW = require('./rewards');
+const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), BP = require('./botProfiles'), BD = require('./botDna'), SK = require('../client/skins.js'), DY = require('./daily'), TR = require('./training'), FB = require('./feedback'), RW = require('./rewards');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 25, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
@@ -69,7 +69,8 @@ function addBots(r, B) {
   }
 }
 function newBot(r, q, i, tm, k) { // i: quantos há iguais (nome); k: nº do bot (uniforme)
-  return { id: nextId++, qid: q.id, bot: true, ai: { ...q.params, hot: q.real ? BP.hotOf(PF.styleOf(q.id.slice(2)), solidMap(r)) : [] }, name: q.displayName + (i > 1 ? ' ' + i : ''), color: '#c8c8c8', outfit: q.real ? q.outfitId + (q.gender === 'F' ? ':F' : '') : BOT_FITS[k % BOT_FITS.length], tm, s: 0, hp: 100, cr: 0, cr0: 0, crAt: 0, wins: 0, kills: 0, deaths: 0 };
+  const D = q.real ? BD.ai(BD.get(q.id.slice(2)), q.conf || 0) : null; // armas preferidas e trechos reais de duelos do jogador (server/botDna.js)
+  return { id: nextId++, qid: q.id, bot: true, ai: { ...q.params, guns: q.guns || [], clips: D ? D.clips : [], hot: q.real ? BP.hotOf(PF.styleOf(q.id.slice(2)), solidMap(r)) : [] }, name: q.displayName + (i > 1 ? ' ' + i : ''), color: '#c8c8c8', outfit: q.real ? q.outfitId + (q.gender === 'F' ? ':F' : '') : BOT_FITS[k % BOT_FITS.length], tm, s: 0, hp: 100, cr: 0, cr0: 0, crAt: 0, wins: 0, kills: 0, deaths: 0 };
 }
 const who = (r, id) => r.clients.get(id | 0) || (r.bots && r.bots.get(id | 0)); // jogador ou bot da sala
 // gun race: cada abate passa para a arma seguinte (RACE em src/game.html); o último nível é a faca e quem abate com ela ganha
@@ -305,7 +306,7 @@ function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.hh = c.gl 
 const XP_W = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50 }; // igual a XP em src/game.html
 const career = (c, d) => { if (c && c.acct && !isTrain(c.room)) { for (const k in XP_W) c.mxp = (c.mxp || 0) + XP_W[k] * (d[k] || 0); PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
-function styleDone(r, c) { if (isTrain(r)) return; const q = BP.finish(c, { pvp: pvp(r) && r.mode !== 'air', raid: !pvp(r), map: solidMap(r) }); if (q && c.acct) PF.playstyle(c.acct, q); } // estilo desta ronda -> média da conta
+function styleDone(r, c) { if (isTrain(r)) return; if (c.acct && pvp(r) && r.mode !== 'air') BD.finish(c, c.acct, PF.styleOf(c.acct), PF.calOf(c.acct)); else BD.pause(c); const q = BP.finish(c, { pvp: pvp(r) && r.mode !== 'air', raid: !pvp(r), map: solidMap(r) }); if (q && c.acct) PF.playstyle(c.acct, q); } // estilo desta ronda -> média da conta
 // BÓNUS DE SALA: mais pessoas a jogar a sério = mais XP no fim da partida (tudo o que o XP dela valeu × a parte extra). Só contam humanos na sala
 // com pelo menos 20 s ativos e mais tempo ativos do que parados; bots, espectadores e AFK ficam de fora. Teto fixo: 1,5x.
 const roomMult = (n) => (n >= 6 ? 1.5 : n === 5 ? 1.4 : n >= 3 ? 1.2 : 1);
@@ -337,7 +338,7 @@ function roundDone(r, winner) { // fim de ronda: conta para quem jogou
     }
     const bx = x > 1 && c.acct && isActive(c) ? Math.round(c.mxp * (x - 1)) : 0; if (bx) PF.add(c.acct, { bonusXp: bx });
     send(c, { t: 'roomBx', x, n, xp: bx });
-    c.played = false; c.mxp = c.actS = c.idlS = 0; c.pt0 = 0; c.mv = null; sendStats(c);
+    c.played = false; c.mxp = c.actS = c.idlS = 0; c.pt0 = 0; c.mv = null; c.dx = null; sendStats(c);
   }
 }
 const lbList = (n, dev, vn, g) => PF.coopTop(n, dev, vn, g).map((e) => [e.name, e.t, e.acc, e.n, e.runs, String(e.at).slice(0, 10), e.dev, e.w, e.vn]);
@@ -806,7 +807,7 @@ function onMsg(c, txt) {
   if (m.bot != null) return botMsg(c, r, m);
   switch (m.t) {
     case 'vis': c.vis = !!m.v; pickHost(r); break;
-    case 'dna': if (c.played && !r.over && !r.wait && !r.wonRound && !isTrain(r)) BP.dna(c, m.d); break; // resumo de 10 s do estilo de quem joga (server/botProfiles.js)
+    case 'dna': if (c.played && !r.over && !r.wait && !r.wonRound && !isTrain(r)) { BP.dna(c, m.d); if (pvp(r) && r.mode !== 'air') BD.add(c, m); } break; // resumo de 10 s do estilo de quem joga (server/botProfiles.js)
     case 'st': {
       const s = m.s | 0;
       if (s !== c.s) { L.info(rc(r), `· [${r.name}] ${c.name}: ${STATE[s] || '?'}`); roomsDirty = true; } // o lobby mostra quem está a jogar
@@ -954,6 +955,12 @@ function command(c, r, x) { // fora do treino não executa nada: só avisa quem 
   const q = TR.parse(x, botList()), say = (msg, bad) => send(c, { t: 'cmdR', msg, bad: bad ? 1 : 0 });
   if (q.err) return say(q.err, 1);
   if (q.help) { for (const l of q.help) say(l); return; }
+  if (q.do === 'mybot' || q.do === 'revert') { // o teu _Bot: versões guardadas e voltar à anterior
+    if (!c.acct) return say('Precisas de conta.', 1); const I = BD.info(c.acct);
+    if (q.do === 'mybot') return say(`O teu bot: ${I.r} rondas no clone profundo, ${I.clips} trechos de duelos, ${I.hist.length} versões guardadas.` + (I.hist.length ? ' /meubot reverter volta à de ' + new Date(I.hist[I.hist.length - 1][0]).toLocaleDateString('pt-PT') + '.' : ''));
+    const h = BD.revert(c.acct); if (!h || !PF.restoreStyle(c.acct, h)) return say('Não há versões anteriores do teu bot.', 1);
+    L.info('SYS', `↩ ${c.name} reverteu o seu _Bot para a versão de ${new Date(h.at).toISOString().slice(0, 10)}`); return say('O teu bot voltou à versão anterior (os trechos de duelos recomeçam).');
+  }
   if (q.do === 'info') return send(c, { t: 'botInfo', ...BP.describe(q.q, q.q.real ? PF.styleOf(q.q.id.slice(2)) : null, solidMap(r)) });
   if (q.do === 'bot') {
     if (!r.bots) r.bots = new Map();

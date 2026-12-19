@@ -262,6 +262,7 @@ function add(key, delta) { // estatísticas de carreira
   save();
 }
 function playstyle(key, round) { const p = profiles.get(key); if (p && round) { p.playstyle = BP.merge(p.playstyle, round); save(); } } // DNA de jogo (média móvel por ronda), ver server/botProfiles.js
+function restoreStyle(key, h) { const p = profiles.get(key); if (!p || !h) return false; p.playstyle = h.style; p.botCal = h.cal || undefined; save(); return true; } // /meubot reverter (server/botDna.js)
 function botCal(key, f) { const p = profiles.get(key); if (!p) return; const c = BP.calibrate(p.botCal, f, p.playstyle, p.stats); if (c && c !== p.botCal) { p.botCal = c; save(); } } // o _Bot jogou uma ronda: corrige-o para ficar ao nível do jogador
 const players = () => [...profiles].map(([key, p]) => ({ key, name: p.name, outfitId: p.outfitId, sex: p.sex, stats: p.stats, playstyle: p.playstyle, botCal: p.botCal })); // só o que os bots precisam
 function setOutfit(key, o) { // 'id' (homem) ou 'id:F' (mulher)
@@ -376,4 +377,4 @@ function progress(key) { // o que conta para as conquistas e para os postos
 }
 
 load(); upgrade();
-module.exports = { keys: () => [...profiles.keys()], rewards, progress, hall, playstyle, botCal, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, calOf: (key) => (profiles.get(key) || {}).botCal, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
+module.exports = { keys: () => [...profiles.keys()], rewards, progress, hall, playstyle, botCal, restoreStyle, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, calOf: (key) => (profiles.get(key) || {}).botCal, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };

@@ -13,7 +13,7 @@ const TEAMS = { alunos: 0, aliado: 0, comando: 1, inimigo: 1 };
 // /remove: o que tira cada palavra ('bots' e 'bonecos' saem da sala no servidor; o resto é do jogo)
 const REMOVE = { colete: 'kev', capacete: 'kevh', he: 'he', flash: 'fl', fumo: 'sm', granadas: 'nades', asas: 'wings', skins: 'skins', mobs: 'mobs', bots: 'bots', bonecos: 'dummies', tudo: 'all' };
 const MAX_BOTS = 9, MAX_MOBS = 15, MAX_DUMMIES = 5;
-const HELP = ['/spawn mob <tipo> [1-15] · /spawn bot <nome> [inimigo|aliado]', '/give <arma, colete, capacete, he, flash, fumo, asas, avião ou skin>', '/remove <colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo>', '/boneco [colete|capacete] põe um boneco com medidor de dano onde tens a mira', '/bot <nome> mostra o que o bot usa e o que foi medido (só /bot fecha)', '/clear limpa a sala · /god · /heal · /ammo · basta o nome: “colete”, “robo 5”'];
+const HELP = ['/meubot (versões do teu _Bot) · /meubot reverter', '/spawn mob <tipo> [1-15] · /spawn bot <nome> [inimigo|aliado]', '/give <arma, colete, capacete, he, flash, fumo, asas, avião ou skin>', '/remove <colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo>', '/boneco [colete|capacete] põe um boneco com medidor de dano onde tens a mira', '/bot <nome> mostra o que o bot usa e o que foi medido (só /bot fecha)', '/clear limpa a sala · /god · /heal · /ammo · basta o nome: “colete”, “robo 5”'];
 const LISTS = { mobs: [...MOBS, ...BOSSES.filter(Boolean)], give: [...GUNS, ...Object.keys(GEAR), 'asas', ...PLANES], guns: GUNS, planes: PLANES, bosses: BOSSES.filter(Boolean), remove: Object.keys(REMOVE), max: MAX_MOBS };
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -28,6 +28,7 @@ function parse(line, bots) {
     if (!x) return { do: 'bot0' }; const q = findBot(a[1], bots);
     return q ? { do: 'info', q } : { err: 'Bot desconhecido. Carrega em Tab para ver a lista.' };
   }
+  if (cmd === 'meubot') { if (!x) return { do: 'mybot' }; return x === 'reverter' ? { do: 'revert' } : { err: 'Usa /meubot ou /meubot reverter.' }; } // versões do teu _Bot (server/botDna.js)
   if (cmd === 'boneco') {
     if (x && x !== 'colete' && x !== 'capacete') return { err: 'Usa /boneco, /boneco colete ou /boneco capacete.' };
     return { do: 'dummy', ar: x === 'colete' ? 1 : x === 'capacete' ? 2 : 0 };

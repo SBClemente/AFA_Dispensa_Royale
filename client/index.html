@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-eqaJx/UqjQaDVH4sLCVNY33ysBYf+4BiQhWdGsFed9k=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-w00BuJ/pd+61VTU+meu9SiXLHJ9Z2Tu8ZNo10QYhSYM=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-eqaJx/UqjQaDVH4sLCVNY33ysBYf+4BiQhWdGsFed9k=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-74lunUjx/4zcYoHI6hkZ7SK5atkMc90Tpbslr5JSVdg=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="b1c58fff2485">
+<meta name="dr-build" content="7ada55f9a74c">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -363,7 +363,7 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 .us .ubot{color:#9fd2ff}.us.on .ubot{color:#9fd2ff}
 #pfBot{width:100%;max-width:960px;text-align:left;font-family:system-ui,sans-serif;box-sizing:border-box;background:#141a26;border:2px solid #2d4a66;border-radius:10px;padding:10px 14px;color:#cdd;font-size:13px}#pfBot[hidden]{display:none}
 #pfBot h2{margin:0 0 2px;font-size:16px;color:#9fd2ff;letter-spacing:.5px}#pfBot h3{margin:10px 0 4px;font-size:12px;color:#ffd23a;letter-spacing:.5px}#pfBot p{margin:2px 0 6px;max-width:none;font-size:13px}.pbBar span{font-size:12px}.pbNote{color:#8a94a0;font-size:12px}
-.pbAcc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px;margin:6px 0}.pbBar{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:6px}.pbBar u{display:block;height:8px;background:#26303f;border-radius:4px;overflow:hidden}.pbBar u i{display:block;height:100%;background:#ffd23a}.pbBar.bot u i{background:#9fd2ff}.pbBar b{text-align:right;color:#fff}
+.pbAcc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px;margin:6px 0}.pbBar{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:6px}.pbBar u{display:block;height:8px;background:#26303f;border-radius:4px;overflow:hidden}.pbBar u i{display:block;height:100%;background:#ffd23a}.pbBar.bot u i{background:#9fd2ff}.pbBar.conf u i{background:#8fe08a}.pbBar b{text-align:right;color:#fff}
 .pbSpecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,auto) minmax(60px,auto));gap:2px 10px;margin-top:4px}.pbSpecs b{color:#fff;text-align:right}
 .pbPerks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}.pbPerks>div{background:#1c2230;border:1px solid #2d4a66;border-radius:6px;padding:5px 8px}.pbPerks b{display:block;color:#fff}.pbPerks small{color:#9aa}
 #ovLb{justify-content:flex-start;background:rgba(8,10,20,.93);z-index:20;overflow:auto}
@@ -780,6 +780,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><section id="pfBot" hidden></section><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>O teu _Bot ainda mais parecido contigo · 19/12</h3><ul><li>O bot passa a usar as <b>armas que mais usas</b>, a <b>controlar o recuo</b> como tu, a <b>parar para disparar</b> (ou não) e a <b>avançar ou recuar com pouca vida</b>.</li><li>Guarda <b>trechos reais dos teus duelos</b> (como te mexes, te baixas, disparas e saltas) e repete-os quando a situação encaixa.</li><li>Joga com as <b>mesmas regras que tu</b>: a mira abre a andar e a correr, a rajada espalha, cada arma tem o seu peso e dano à distância.</li><li>No perfil e na escolha de bots vês a <b>confiança</b> da amostra, as armas e os perks. Na Arena de Treino, <b>/meubot</b> mostra as versões guardadas e <b>/meubot reverter</b> volta à anterior.</li></ul></article>
   <article><h3>Controlos no telemóvel · 19/12</h3><ul><li><b>FOGO</b>: dispara enquanto o seguras, como o analógico, e arrastar a partir dele aponta. Acabou o toque para ligar e outro para desligar.</li><li>Sem o menu <b>⋯</b>: <b>AGACHAR</b> está sempre à mão (toque agacha, segurar deita) e a <b>FACA</b> também.</li><li>Os botões do topo (<b>3.ª pessoa</b>, <b>chat</b>, pausa…) já não ficam tapados pela caixa de abates e vagas.</li><li><b>Avião</b>: o analógico da esquerda pilota (cima sobe, baixo desce, lados viram) e a <b>alavanca do motor</b> fica à direita: fica onde a deixas, no fundo trava e no topo (PC) liga a pós-combustão. No <b>helicóptero</b> a alavanca sobe e desce e volta ao meio quando a largas. Saíram os botões SOBE e DESCE.</li></ul></article>
   <article><h3>Botão da música · 19/12</h3><ul><li>Botão <b>♪</b> no topo do menu: liga e desliga a música, e fica guardado para a próxima vez.</li><li>Volume da <b>Música</b> nas Definições e na pausa (ESC), guardado na conta. A música do menu começa mais baixa.</li></ul></article>
   <article><h3>Caixa do dia · 19/12</h3><ul><li>Cada dia em que entras no jogo ganhas <b>1 caixa</b> (qualquer das 4).</li><li><b>Retroativo</b>: quem já jogava recebe 1 caixa por cada dia desde que criou a conta até à última visita.</li></ul></article>
@@ -11481,9 +11482,13 @@ const killTag = nameTag('ASSASSINO', '#ff4a3a'); killTag.visible = false;
 
 // parâmetros de um bot (server/botProfiles.js), com limites; sem eles valem os do nível Médio
 const BOT_AI = { speed: [0.62, 0.4, 0.72], strafeCadence: [1.05, 0.3, 3], crouchChance: [0, 0, 0.9], proneChance: [0, 0, 0.9], aimSpread: [0.045, 0.02, 0.12], reactionMs: [500, 150, 1500], burst: [4, 1, 10], headshot: [0.1, 0, 0.3], dropShot: [0.08, 0, 0.9], peek: [0.5, 0, 1], reloadCover: [0.4, 0, 1], firePause: [1, 0.4, 2], preferredRange: [1.4, 0.5, 4], sprintChance: [0, 0, 1], shieldUseChance: [0, 0, 1],
-  jump: [0.05, 0, 1], jumpMove: [0.03, 0, 0.5], swap: [1, 0, 10], knife: [0.1, 0, 1], finish: [0.5, 0, 1], aimTurn: [1, 0.5, 1.5], overshoot: [0.15, 0, 1], still: [0.2, 0, 1], dodge: [0.2, 0, 1], aimCal: [1, 0.4, 2.5] }; // aimCal: correção da calibração (o bot acertava mais ou menos do que o jogador real)
+  jump: [0.05, 0, 1], jumpMove: [0.03, 0, 0.5], swap: [1, 0, 10], knife: [0.1, 0, 1], finish: [0.5, 0, 1], aimTurn: [1, 0.5, 1.5], overshoot: [0.15, 0, 1], still: [0.2, 0, 1], dodge: [0.2, 0, 1], aimCal: [1, 0.4, 2.5],
+  recoilCtl: [0.5, 0, 1.2], counterStrafe: [0.4, 0, 1], lowHpPush: [0.5, 0, 1], replay: [0, 0, 0.8] }; // clone profundo (server/botDna.js): recuo, para antes de disparar, pouca vida e quantas vezes repete um trecho do jogador // aimCal: correção da calibração (o bot acertava mais ou menos do que o jogador real)
 function botAi(o) { const a = {}; for (const k in BOT_AI) { const [d, lo, hi] = BOT_AI[k], v = o && +o[k]; a[k] = Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
-  a.hot = (o && Array.isArray(o.hot) ? o.hot : []).slice(0, 10).filter((h) => Array.isArray(h) && h.length === 3 && h.every(Number.isFinite) && h[2] > 0); return a; } // hot: zonas favoritas neste mapa [x, z, peso]
+  a.hot = (o && Array.isArray(o.hot) ? o.hot : []).slice(0, 10).filter((h) => Array.isArray(h) && h.length === 3 && h.every(Number.isFinite) && h[2] > 0);
+  a.guns = (o && Array.isArray(o.guns) ? o.guns : []).filter((g) => Array.isArray(g) && DMB_ALL.includes(g[0]) && +g[1] > 0).slice(0, 4).map((g) => [g[0], +g[1]]); // armas preferidas do jogador [arma, %]
+  a.clips = (o && Array.isArray(o.clips) ? o.clips : []).filter((c) => Array.isArray(c) && c.length >= 8 && c.length <= 15 && c.every((f) => Array.isArray(f) && f.length === 5 && f.every(Number.isFinite))).slice(0, 8); // trechos reais de duelos
+  return a; } // hot: zonas favoritas neste mapa [x, z, peso]
 function addPeer(d) {
   const id = d.id | 0; if (!id || id === NET.id) return null;
   let p = NET.peers.get(id); if (p) return p;
@@ -12353,7 +12358,8 @@ function compAlive(tm) { // quantos estão vivos nessa equipa (contado aqui, pel
 // deles 10x por segundo. Os tiros dos outros nos bots chegam ao anfitrião pelo servidor ('pvp' com to); os tiros dos bots vão com bot: id.
 // ---- DNA de playstyle: o que só se sabe aqui (linha de vista, 1.º tiro, rajadas, duelos, recargas). 10x/s, um raio ao inimigo mais perto à tua frente;
 // de 10 em 10 s vai um resumo de 28 números para o servidor, que faz a média e cria o teu <Nome>_Bot (server/botProfiles.js).
-const DNA = { d: new Array(28).fill(0), aimed: false, dg: null, jumps: 0, stab: -9, w: '', close: -9, cut: false, am: null, t: 0, at: 0, seen: -9, on: false, t0: 0, p0: [0, 0], dir: [0, 0], shot: 0, st0: 0, drop: false, pk: false, sf: 0, bt: -9, bn: 0, side: 0, hurtAt: -9, hw: false, rl: false, foe: null };
+const DNA = { d: new Array(28).fill(0), aimed: false, dg: null, jumps: 0, stab: -9, w: '', close: -9, cut: false, am: null, t: 0, at: 0, seen: -9, on: false, t0: 0, p0: [0, 0], dir: [0, 0], shot: 0, st0: 0, drop: false, pk: false, sf: 0, bt: -9, bn: 0, side: 0, hurtAt: -9, hw: false, rl: false, foe: null,
+  wt: {}, e: new Array(8).fill(0), cl: [], fr: null, frT: 0, frF: 0, frJ: 0, sh: 0 }; // clone profundo (server/botDna.js): segundos com cada arma, hábitos extra e trechos de duelos
 function dnaFoe(front) { // o inimigo mais perto que se vê (front: só à tua frente)
   let best = null, bd = 6; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), y = P.pos.y + P.h * 0.85, F = isFFA();
   for (const e of F ? NET.peers.values() : bots) {
@@ -12371,10 +12377,14 @@ function dnaAim(A, d) { // mira a ir para um alvo novo: a que velocidade vira (d
   if (e * m.e0 < 0 && Math.abs(e) > 0.06) { d[22]++; A.am = null; } else if (elapsed - m.ok > 0.3) A.am = null;
 }
 function dnaTick(dt) {
-  const A = DNA, d = A.d, sf = shotsFired, fired = sf > A.sf, jumps = A.jumps; A.sf = sf; A.jumps = 0;
+  const A = DNA, d = A.d, sf = shotsFired, nf = Math.max(0, sf - A.sf), fired = nf > 0, jumps = A.jumps, nh = Math.max(0, shotsHit - A.sh); A.sf = sf; A.sh = shotsHit; A.jumps = 0;
   if (!NET.on || NET.spec || isAir()) return;
-  if ((A.at += dt) > 10) { A.at = 0; if (d.some((v) => v)) { netRaw({ t: 'dna', d: d.map((v) => Math.round(v * 100) / 100) }); d.fill(0); } }
-  if (state !== 'play' || P.inPlane || P.afk) { A.on = false; A.seen = -9; A.bn = 0; A.hw = false; A.w = ''; A.am = A.dg = null; return; }
+  if ((A.at += dt) > 10) { A.at = 0; const wt = Object.keys(A.wt).length, ex = A.e.some((v) => v);
+    if (d.some((v) => v) || wt || ex || A.cl.length) { netRaw({ t: 'dna', d: d.map((v) => Math.round(v * 100) / 100), ...(wt ? { w: A.wt } : {}), ...(ex ? { e: A.e.map((v) => Math.round(v * 100) / 100) } : {}), ...(A.cl.length ? { cl: A.cl } : {}) }); d.fill(0); A.e.fill(0); A.wt = {}; A.cl = []; } }
+  if (state !== 'play' || P.inPlane || P.afk) { A.on = false; A.seen = -9; A.bn = 0; A.hw = false; A.w = ''; A.am = A.dg = null; A.fr = null; return; }
+  if (!P.knife && WPN[P.wpn] && !P.awp) A.wt[P.wpn] = Math.round(((A.wt[P.wpn] || 0) + dt) * 100) / 100; // tempo com cada arma na mão
+  if (fired && A.on && elapsed - A.seen < 0.5) { const e = A.e, early = A.bn < 3; e[0] += nf; if (Math.hypot(P.vel.x, P.vel.z) < 0.12) e[1] += nf; e[early ? 2 : 4] += Math.min(nh, nf); e[early ? 3 : 5] += nf; } // counter-strafe e recuo: acerta no fim da rajada como no início?
+  if (A.fr) { A.frF = A.frF || (fired ? 1 : 0); A.frJ = A.frJ || (jumps ? 1 : 0); }
   d[17] += dt; d[15] += jumps; if (A.on && elapsed - A.seen < 0.5) d[14] += jumps; if (A.w && P.wpn !== A.w) d[16]++; A.w = P.wpn; if (A.am) dnaAim(A, d);
   const st = STANCES.indexOf(P.stance);
   if (fired) { // 1.º tiro do confronto e rajadas (tiros com menos de 0,35 s entre eles)
@@ -12394,6 +12404,10 @@ function dnaTick(dt) {
   if (e) {
     const q = A.foe; if (A.on && q !== e && (isFFA() ? q.st !== 'play' || q.hp <= 0 : !q.alive)) A.on = false; // o anterior caiu: confronto novo
     A.foe = e; if (!A.on) { A.on = true; A.am = Math.abs(dnaErr(e)) > 0.12 ? { foe: e, t0: elapsed, yaw: P.yaw, go: 0, ok: 0, e0: 0 } : null; A.t0 = elapsed - 0.05; A.shot = A.bn ? -9 : 0; /* já ia a disparar: não diz nada da reação */ A.pk = false; A.side = 0; A.p0 = [P.pos.x, P.pos.z]; const x = e.pos.x - P.pos.x, z = e.pos.z - P.pos.z, L = Math.hypot(x, z) || 1; A.dir = [x / L, z / L]; }
+    if (!A.fr) { A.fr = []; A.frT = 0; A.frF = A.frJ = 0; }
+    { const ex2 = e.pos.x - P.pos.x, ez2 = e.pos.z - P.pos.z, L2 = Math.hypot(ex2, ez2) || 1, rad = (P.vel.x * ex2 + P.vel.z * ez2) / L2, lat2 = (P.vel.x * ez2 - P.vel.z * ex2) / L2; // em relação ao inimigo: para ele (+) e de lado
+      if (P.hp < 35) { A.e[6] += rad > 0.1 ? 1 : rad < -0.1 ? -1 : 0; A.e[7]++; } // pouca vida: avança ou recua?
+      if ((A.frT += step) >= 0.2 && A.fr.length < 15) { A.frT = 0; const sp = 0.7; A.fr.push([Math.round(clamp(lat2 / sp, -1, 1) * 100) / 100, Math.round(clamp(rad / sp, -1, 1) * 100) / 100, st, A.frF, A.frJ]); A.frF = A.frJ = 0; } }
     A.seen = elapsed; d[5] += step; if (st) d[25] += step; if (Math.hypot(P.vel.x, P.vel.z) < 0.12) d[24] += step;
     const ex = e.pos.x - P.pos.x, ez = e.pos.z - P.pos.z, eL = Math.hypot(ex, ez) || 1, side = Math.abs(P.vel.x * ez - P.vel.z * ex) / eL; if (side > 0.25) d[23] += step;
     const on = isFFA() && aimsAt(e.yaw, -ex, -ez); // o inimigo acabou de te apontar: em 0,6 s sais da linha (de lado, salto ou baixado) sem levar?
@@ -12401,11 +12415,16 @@ function dnaTick(dt) {
     if (A.dg) { const g = A.dg, s2 = P.vel.x * ez - P.vel.z * ex; if (P.hp < g.hp - 0.5) A.dg = null; else if (elapsed - g.t > 0.6) { A.dg = null; if (g.mv) d[26]++; } else if (st > g.st || d[15] > g.j || (Math.abs(s2) / eL > 0.25 && (Math.abs(g.s) / eL < 0.25 || s2 * g.s < 0))) g.mv = true; }
     const lat = P.vel.x * Math.cos(P.yaw) - P.vel.z * Math.sin(P.yaw), s = lat > 0.25 ? 1 : lat < -0.25 ? -1 : 0; if (s && A.side && s !== A.side) d[4]++; if (s) A.side = s;
   } else if (A.on && elapsed - A.seen > 1.5) A.on = false;
+  if (!A.on && A.fr) { if (A.fr.length >= 8 && A.fr.some((f) => f[3]) && A.cl.length < 2) A.cl.push(A.fr); A.fr = null; } // trecho de um duelo acabado (1,6 a 3 s): vai no próximo resumo
   if (A.on && !A.pk && elapsed - A.t0 > 1.5) { A.pk = true; d[9]++; d[8] += clamp(((P.pos.x - A.p0[0]) * A.dir[0] + (P.pos.z - A.p0[1]) * A.dir[1]) / 0.5, -1, 1); } // avançou ou recuou meio metro no 1.º segundo e meio
 }
 const DMB_W = ['ak47', 'g36', 'evo']; // armas dos bots (uma por bot, pelo número dele)
 const DMB_RESPAWN = 3, DMB_INV = SPAWN_INV;
-const dmbGun = (p) => (p.bp.preferredRange < 1 ? 'evo' : p.bp.preferredRange > 2 ? 'g36' : DMB_W[p.id % DMB_W.length]); // a arma condiz com a distância preferida
+const DMB_ALL = ['ak47', 'hk416', 'g36', 'hkg3', 'evo', 'usp', 'glock', 'c96']; // as que um clone pode trazer do jogador (iguais a GUNS em server/botDna.js)
+function dmbGun(p) { // a arma que o jogador mais usa (sorteada pelo tempo com cada uma); sem medidas, condiz com a distância preferida
+  const G = p.bp.guns; if (G && G.length) { let r = Math.random() * G.reduce((s, g) => s + g[1], 0); for (const g of G) if ((r -= g[1]) <= 0) return g[0]; return G[0][0]; }
+  return p.bp.preferredRange < 1 ? 'evo' : p.bp.preferredRange > 2 ? 'g36' : DMB_W[p.id % DMB_W.length];
+}
 function dmbStance(a, want) { // baixar é imediato; para subir tem de caber (caixas e tábuas), como nos jogadores
   if (want < a.st) { const h = CFG.ph * STANCE[STANCES[want]].h; bodyBox(a, A0, A1); A0[1] = a.pos.y + a.h; A1[1] = a.pos.y + h;
     if (SOLIDS.some((s) => boxHit(A0, A1, s)) || RAMPS.some((rp) => { const c = rampUnder(rp, a.pos, a.r); return c !== null && c > a.pos.y + a.h - 0.002 && c < a.pos.y + h; })) return; }
@@ -12471,9 +12490,10 @@ const angTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 function dmbAi(p) { // estado de simulação de um bot (criado a partir do que se via dele, por exemplo quando se passa a anfitrião)
   if (p.ai) return p.ai;
   const live = p.st === 'play' && p.hp > 0;
+  const w0 = dmbGun(p);
   return (p.ai = { pos: p.pos.clone(), vel: new T.Vector3(), r: CFG.pr, h: CFG.ph, ground: true, yaw: p.yaw, hp: live ? p.hp : 0, dead: !live, respawn: 0.5 + Math.random(), inv: 0,
-    st: 0, sta: 1, run: false, w: dmbGun(p), tgt: null, react: 0, lookT: 0, seenT: -9, hitT: -9, last: null, path: null, pi: 0, planT: 0, goal: null, goalT: 0,
-    burst: 0, shotT: 0, cd: 0.6, strafe: 1, strafeT: 0, stuck: 0, detour: 0, dx: 0, dz: 0, dmgBy: new Map(), stT: 0, aim: 1, first: true, lastId: 0, bn: 0, mag: WPN[dmbGun(p)].mag, rl: 0, cov: null, left: {}, swT: 0, os: 0, cut: 0, cutAt: -9, knT: 0, hurt: [0, 0], aimed: false, dgT: 0 });
+    st: 0, sta: 1, run: false, w: w0, tgt: null, react: 0, lookT: 0, seenT: -9, hitT: -9, last: null, path: null, pi: 0, planT: 0, goal: null, goalT: 0,
+    burst: 0, shotT: 0, cd: 0.6, strafe: 1, strafeT: 0, stuck: 0, detour: 0, dx: 0, dz: 0, dmgBy: new Map(), stT: 0, aim: 1, first: true, lastId: 0, bn: 0, mag: WPN[w0].mag, rl: 0, cov: null, left: {}, swT: 0, os: 0, cut: 0, cutAt: -9, knT: 0, hurt: [0, 0], aimed: false, dgT: 0 });
 }
 const DMB_F = [];
 function dmbFoes(p) { // quem este bot pode atacar: tu (anfitrião), os outros jogadores a pé e os outros bots (menos os da equipa dele)
@@ -12495,7 +12515,7 @@ function dmbSpawn(p, a) { // nasce na metade do mapa da equipa, no sítio mais l
   for (const s of L) { let d = 9; for (const f of foes) d = Math.min(d, Math.hypot(f.pos.x - s[0], f.pos.z - s[2])); d += Math.random() * 0.4; if (d > bd) { bd = d; best = s; } }
   a.pos.set(best[0], best[1], best[2]); a.vel.set(0, 0, 0); a.hp = 100; a.dead = false; a.inv = DMB_INV; a.tgt = null; a.last = null; a.path = null; a.goal = null;
   a.dmgBy.clear(); a.cd = 0.6; a.burst = 0; a.stuck = 0; a.detour = 0; a.yaw = Math.atan2(W / 2 - a.pos.x, D / 2 - a.pos.z); a.stT = 0; a.st = 0; a.h = CFG.ph; a.sta = 1; a.run = false;
-  a.aim = 1; a.first = true; a.lastId = 0; a.bn = 0; a.w = dmbGun(p); a.mag = WPN[a.w].mag; a.rl = 0; a.cov = null; a.left = {}; a.swT = dmbSwT(p.bp); a.os = 0; a.cut = 0; a.knT = 0; a.hurt = [0, 0];
+  a.aim = 1; a.first = true; a.lastId = 0; a.bn = 0; a.w = dmbGun(p); a.mag = WPN[a.w].mag; a.rl = 0; a.cov = null; a.left = {}; a.gl = p.bp.guns.length > 1 ? p.bp.guns.map((g) => g[0]) : null; a.clip = null; a.csT = 0; a.swT = dmbSwT(p.bp); a.os = 0; a.cut = 0; a.knT = 0; a.hurt = [0, 0];
 }
 function dmbReset() { let i = 0; for (const p of NET.peers.values()) if (p.bot) { const a = dmbAi(p); a.dead = true; a.hp = 0; a.respawn = 0.2 + 0.15 * i++; } } // ronda nova: todos voltam a nascer
 function dmbName(id) { if (id === NET.id) return NET.name; const q = NET.peers.get(id); return q ? q.name : 'fogo inimigo'; }
@@ -12521,7 +12541,7 @@ function dmbHitIn(m) { // tiro de alguém num bot, encaminhado pelo servidor par
 // hábitos copiados do jogador: trocar de arma, facada ao perto
 const dmbSwT = (B) => (B.swap > 0.2 ? 60 / B.swap * (0.6 + Math.random() * 0.8) : 1e9);
 function dmbSwap(a) { // outra arma, com as balas que lá ficaram
-  const L = DMB_W.filter((w) => w !== a.w && (a.left[w] === undefined || a.left[w] > 4)); if (!L.length) return false;
+  const L = (a.gl || DMB_W).filter((w) => w !== a.w && (a.left[w] === undefined || a.left[w] > 4)); if (!L.length) return false;
   a.left[a.w] = a.mag; a.w = L[Math.floor(Math.random() * L.length)]; a.mag = a.left[a.w] === undefined ? WPN[a.w].mag : a.left[a.w]; a.burst = 0; a.cd = 0.5; return true;
 }
 function dmbStab(p, a, t) { // facada de um bot: o mesmo dano de frente e alcance dos jogadores, mais devagar e sem matar pelas costas
@@ -12546,9 +12566,19 @@ function dmbHot(B) { // uma das zonas favoritas do jogador neste mapa (quanto ma
   for (const h of B.hot) if ((s -= h[2]) <= 0) { const x = h[0] + (Math.random() - 0.5) * 0.8, z = h[1] + (Math.random() - 0.5) * 0.8; return x > 0.1 && z > 0.1 && x < W - 0.1 && z < D - 0.1 && navNear(navCell(x, z)) >= 0 ? [x, z] : null; }
   return null;
 }
+// o cone de um bot com as regras dos jogadores: dispersão da arma (o 1.º tiro só 35%), abertura da rajada (menos em quem controla o recuo),
+// andar, correr e saltar (× mov da arma: leves e caçadeira quase não perdem) e postura. Devolve quanto o cone deixa acertar (1 = AK parada, 1.º tiro)
+const CONE_K = 0.012, CONE_0 = CONE_K / (CONE_K + 0.0032 * FIRST_SHOT + 0.002);
+function dmbCone(p, a, Wp) {
+  if (elapsed - a.lsT > (Wp.rate || 0.1) * 1.5 + 0.15) { a.bloom = 0; a.bk = 0; } a.lsT = elapsed; // largou o gatilho: o cone volta a fechar
+  const mv = Math.hypot(a.vel.x, a.vel.z) > 0.12, ms = !a.ground ? MOVE_SP.air : a.run ? MOVE_SP.sprint : MOVE_SP.walk;
+  const cone = ((Wp.sp || 0.005) * (a.bk ? 1 : FIRST_SHOT) + (a.bloom || 0) + (mv || !a.ground ? ms * (Wp.mov === undefined ? 1 : Wp.mov) : 0.002)) * STANCE[STANCES[a.st]].acc;
+  a.bloom = Math.min(0.06, (a.bloom || 0) + (Wp.bloom || 0.004) * (0.5 + 0.12 * (a.bk | 0)) * (1 - 0.6 * Math.min(1, p.bp.recoilCtl))); a.bk = (a.bk | 0) + 1;
+  return CONE_K / (CONE_K + cone) / CONE_0;
+}
 function dmbShot(p, a, t, Wp) { // um tiro de um bot: falha mais ao longe; o aimSpread do perfil (0,045 = médio) e a postura mudam a pontaria
   const d = Math.hypot(t.pos.x - a.pos.x, t.pos.y - a.pos.y, t.pos.z - a.pos.z);
-  const acc = clamp(0.62 - d * 0.1 - (Wp.sp > 0.01 ? 0.08 : 0) - (elapsed - a.hitT < 0.6 ? 0.1 : 0), 0.12, 0.6) * Math.min(1.45, 0.045 / p.bp.aimSpread) * (1 - 0.65 * a.aim) / (1 + 0.05 * a.bn++) * (1 + (1 - STANCE[STANCES[a.st]].acc) * 0.25) * (a.ground ? 1 : 0.6) * (t.q && t.q.ai && t.q.ai.dgT > 0 ? 0.6 : 1) * p.bp.aimCal, hit = Math.random() < Math.min(0.92, acc);
+  const acc = clamp(0.62 - d * 0.1 - (elapsed - a.hitT < 0.6 ? 0.1 : 0), 0.12, 0.6) * Math.min(1.45, 0.045 / p.bp.aimSpread) * (1 - 0.65 * a.aim) * dmbCone(p, a, Wp) * (a.bn++, 1) * (t.q && t.q.ai && t.q.ai.dgT > 0 ? 0.6 : 1) * p.bp.aimCal, hit = Math.random() < Math.min(0.92, acc);
   const head = hit && Math.random() < p.bp.headshot, hy = head ? t.h * 0.92 : t.h * (0.3 + Math.random() * 0.55);
   a.nsf = (a.nsf | 0) + 1; if (hit && !t.inv) { a.nsh = (a.nsh | 0) + 1; if (head) a.nhh = (a.nhh | 0) + 1; } // precisão do bot: vai no próximo estado (calibração no servidor)
   const from = _o2.set(a.pos.x + Math.sin(a.yaw) * 0.03, a.pos.y + a.h * 0.72, a.pos.z + Math.cos(a.yaw) * 0.03), to = _h2.set(t.pos.x, t.pos.y + hy, t.pos.z);
@@ -12566,6 +12596,13 @@ function dmbShot(p, a, t, Wp) { // um tiro de um bot: falha mais ao longe; o aim
   else if (t.q.bot) dmbDamage(t.q, dmg, p.id);
   else netSend({ t: 'pvp', bot: p.id, to: t.id, d: dmg, head: head ? 1 : 0, y: r3(hy) });
 }
+function dmbClip(a, dt, d) { // passo de 0,2 s do trecho: [lado, frente, postura, a disparar, salto]; devolve [lado, frente, postura, fogo] ou null quando acaba
+  const C = a.clip; if (!C) return null;
+  const i = Math.floor((C.t += dt) / 0.2); if (i >= C.c.length) { a.clip = null; return null; }
+  const f = C.c[i], q = (v) => (v > 0.3 ? 1 : v < -0.3 ? -1 : 0), side = q(f[0]), fw = q(f[1]);
+  if (i !== C.i) { C.i = i; a.strafe = side; dmbStance(a, f[2] === 2 && d < 1 ? 1 : f[2]); if (f[4] && a.ground && !a.st) { a.vel.y = CFG.jumpV; a.ground = false; } a.strafeT = 0.3; }
+  return [side, fw, f[2], f[3]];
+}
 function dmbThink(p, a, dt, live) {
   const eye = a.pos.y + a.h * 0.85, B = p.bp;
   if ((a.lookT -= dt) <= 0) { // 4x por segundo: o inimigo mais perto que se vê (os de costas só de perto ou se acabaram de disparar contra ele)
@@ -12578,7 +12615,7 @@ function dmbThink(p, a, dt, live) {
     }
     if (best && (!a.tgt || a.tgt.id !== best.id)) { // alvo novo: tempo de reação e mira por afinar; o mesmo que se tapou por instantes: quase nada
       const again = a.lastId === best.id && elapsed - a.seenT < 1.2; a.react = B.reactionMs / 1000 * (0.7 + Math.random() * 0.6) * (again ? 0.3 : 1);
-      if (!again) { a.aim = 1; a.first = true; a.cut = 0; const g = angTo(a.yaw, Math.atan2(best.pos.x - a.pos.x, best.pos.z - a.pos.z)); a.os = Math.abs(g) > 0.15 && Math.random() < B.overshoot ? Math.sign(g) * (0.08 + Math.random() * 0.12) : 0; } a.lastId = best.id;
+      if (!again) { a.clip = B.clips.length && Math.random() < B.replay ? { c: B.clips[Math.floor(Math.random() * B.clips.length)], t: 0 } : null; a.aim = 1; a.first = true; a.cut = 0; const g = angTo(a.yaw, Math.atan2(best.pos.x - a.pos.x, best.pos.z - a.pos.z)); a.os = Math.abs(g) > 0.15 && Math.random() < B.overshoot ? Math.sign(g) * (0.08 + Math.random() * 0.12) : 0; } a.lastId = best.id;
     }
     a.tgt = best; if (best) { a.seenT = elapsed; a.last = [best.pos.x, best.pos.z]; }
   }
@@ -12592,25 +12629,27 @@ function dmbThink(p, a, dt, live) {
     face = Math.atan2(dx, dz); if (a.os) { if (a.react < 0.25) { face += a.os; if (Math.abs(angTo(a.yaw, face)) < 0.03) a.os = 0; } } // passa do alvo e corrige
     if (d < 0.5) { if (elapsed - a.cutAt > 1.5) a.cut = Math.random() < B.knife ? 1 : 0; a.cutAt = elapsed; } else if (elapsed - a.cutAt > 1) a.cut = 0; // colado: faca ou arma?
     a.run = false; a.aim *= Math.exp(-dt * 2 * Math.min(1.6, 0.045 / B.aimSpread)); // a mira vai assentando no alvo, mais depressa nos melhores
-    if ((a.strafeT -= dt) <= 0) { // de tempos a tempos: para que lado se mexe e em que postura dispara
+    const cf = dmbClip(a, dt, d); // a repetir um trecho real do jogador: o lado, a postura, o ritmo de tiro e os saltos vêm de lá
+    if (!cf && (a.strafeT -= dt) <= 0) { // de tempos a tempos: para que lado se mexe e em que postura dispara
       a.strafeT = (0.5 + Math.random() * 0.9) * 1.05 / B.strafeCadence; a.strafe = Math.random() < B.still ? 0 : Math.random() < 0.5 ? -1 : 1;
       const q = Math.random(); dmbStance(a, d > 1 && q < B.proneChance ? 2 : q < B.proneChance + B.crouchChance ? 1 : 0); if (a.st === 2) { a.strafe = 0; a.strafeT += 0.8; }
     }
     const on = aimsAt(t.me ? P.yaw : t.q.yaw, -dx, -dz); if (on && !a.aimed && a.react < 0.1 && Math.random() < B.dodge) { a.dgT = 0.45; a.strafe = a.strafe ? -a.strafe : Math.random() < 0.5 ? -1 : 1; a.strafeT = 0.5; if (a.st === 2) dmbStance(a, 0); } a.aimed = on; // apontaram-lhe: sai da linha antes do tiro
     if (a.dgT > 0) a.dgT -= dt;
     const R = B.preferredRange, hold = B.peek < 0.3 && d < R * 2.2; // peek: 1 avança para cima do alvo, 0 segura o ângulo e recua
-    const fw = a.st === 2 ? 0 : d > R * 1.45 && !hold ? 1 : d < R * (0.36 + 0.6 * Math.max(0, 0.5 - B.peek)) ? -1 : B.peek > 0.65 && d > R * 0.6 ? 1 : 0, fk = a.cut ? (d > 0.11 ? 1 : 0) : fw, sk = a.cut ? 0 : a.strafe, mx = dx / d * fk + dz / d * sk, mz = dz / d * fk - dx / d * sk;
+    const low = a.hp < 35 ? (B.lowHpPush > 0.65 ? 1 : B.lowHpPush < 0.35 ? -1 : 0) : 0; // com pouca vida: vai para cima ou recua, como o jogador
+    const fw = a.st === 2 ? 0 : cf ? cf[1] : low && d > 0.3 ? low : d > R * 1.45 && !hold ? 1 : d < R * (0.36 + 0.6 * Math.max(0, 0.5 - B.peek)) ? -1 : B.peek > 0.65 && d > R * 0.6 ? 1 : 0, fk = a.cut ? (d > 0.11 ? 1 : 0) : fw, sk = a.cut ? 0 : a.strafe, mx = dx / d * fk + dz / d * sk, mz = dz / d * fk - dx / d * sk;
     if (mx || mz) { gx = a.pos.x + mx * 0.15; gz = a.pos.z + mz * 0.15; if (!navLine(a.pos.x, a.pos.z, gx, gz)) { a.strafe = -a.strafe; gx = a.pos.x; gz = a.pos.z; } }
-    sp = B.speed * (a.dgT > 0 ? 1 : 0.6);
+    sp = B.speed * (a.dgT > 0 ? 1 : 0.6); if (a.csT > 0) { a.csT -= dt; gx = a.pos.x; gz = a.pos.z; } // counter-strafe: para para disparar
     const Wp = WPN[a.w];
     if (a.cov && !a.cut) goal = a.cov;
     if (a.cut) { sp = B.speed; if (live && a.react <= 0 && a.knT <= 0 && d < 0.16 && Math.abs(angTo(a.yaw, face)) < 0.5) dmbStab(p, a, t); }
-    else if (live && a.react <= 0 && a.rl <= 0 && !t.inv && Math.abs(angTo(a.yaw, face)) < 0.3) {
+    else if (live && a.react <= 0 && a.rl <= 0 && !t.inv && Math.abs(angTo(a.yaw, face)) < 0.3 && !(cf && !cf[3] && !a.burst)) { // no trecho, só começa rajadas onde o jogador disparou
       if (a.burst > 0) { if ((a.shotT -= dt) <= 0) {
         if (a.first) { a.first = false; if (!a.st && Math.random() < B.dropShot) { dmbStance(a, Math.random() * (B.proneChance + B.crouchChance + 0.01) < B.proneChance ? 2 : 1); a.strafeT = Math.max(a.strafeT, 0.9); } } // baixa-se logo ao disparar
         a.shotT = Wp.burst ? Wp.bi : Wp.rate; a.burst--; a.mag--; dmbShot(p, a, t, Wp); if (a.mag <= 0) dmbReload(p, a, t);
       } }
-      else if ((a.cd -= dt) <= 0) { a.burst = Wp.burst ? 3 : Math.max(1, Math.round(B.burst) - 1 + Math.floor(Math.random() * 3)); a.bn = 0; a.shotT = 0; a.cd = (0.55 + Math.random() * 0.6) * B.firePause; }
+      else if ((a.cd -= dt) <= 0) { a.burst = Wp.burst ? 3 : Math.max(1, Math.round(B.burst) - 1 + Math.floor(Math.random() * 3)); a.bn = 0; a.shotT = 0; a.cd = (0.55 + Math.random() * 0.6) * B.firePause; if (Math.random() < B.counterStrafe && a.dgT <= 0) a.csT = 0.12 + a.burst * (Wp.burst ? Wp.bi : Wp.rate); }
     }
   } else if (live) { if (a.st && elapsed - a.seenT > 0.8) dmbStance(a, 0); // sem alvo à vista: levanta-se e vai onde o viu ou ouviu por último; senão, à procura do inimigo mais perto
     if (a.last && elapsed - a.seenT < 2 + 4 * B.finish) goal = a.last;
@@ -13843,7 +13882,9 @@ function profBot(b) { // a versão bot do jogador (card em server/botProfiles.js
   const need = Array.isArray(b.need) ? b.need : [3, 15];
   B.append(el('h2', '', '🤖 VERSÃO BOT · ' + S(b.name)), el('p', '', (b.cal ? S(b.arch, 20) + ' · ' : '') + 'K/D de referência ' + (+b.kd || 0).toFixed(2).replace('.', ',') + ' · ' + (b.cal ? 'joga com os hábitos todos do jogador' : 'em calibração: ' + (b.w | 0) + '% do jogador (precisa de ' + (need[0] | 0) + ' rondas ou ' + (need[1] | 0) + ' abates)')));
   const A = el('div', 'pbAcc'), bar = (lab, v, cls) => { const r = el('div', 'pbBar' + (cls ? ' ' + cls : '')), f = el('i'); f.style.width = Math.max(0, Math.min(100, Math.round(100 * (+v || 0)))) + '%'; r.append(el('span', '', lab), el('u', ''), el('b', '', pc(v))); r.children[1].appendChild(f); A.appendChild(r); };
-  bar('Precisão do jogador', b.acc); bar('Precisão do bot', b.bacc, 'bot'); bar('Cabeça (jogador)', b.hs); bar('Cabeça (bot)', b.bhs, 'bot'); B.append(A);
+  bar('Precisão do jogador', b.acc); bar('Precisão do bot', b.bacc, 'bot'); bar('Cabeça (jogador)', b.hs); bar('Cabeça (bot)', b.bhs, 'bot'); bar('Confiança · ' + S(b.confTxt, 8), b.conf, 'conf'); B.append(A);
+  const G0 = (Array.isArray(b.guns) ? b.guns : []).filter((g) => Array.isArray(g) && WPN[g[0]]).slice(0, 4);
+  B.append(el('p', 'pbNote', (G0.length ? 'Armas: ' + G0.map((g) => WPN[g[0]].name + ' ' + (g[1] | 0) + '%').join(' · ') : 'Armas: ainda não se sabe quais prefere.') + ' · ' + (b.clips | 0) + ((b.clips | 0) === 1 ? ' trecho' : ' trechos') + ' de duelos reais' + ((b.hist | 0) ? ' · ' + (b.hist | 0) + ((b.hist | 0) === 1 ? ' versão guardada' : ' versões guardadas') : '')));
   B.append(el('p', 'pbNote', (b.cr | 0) ? 'Calibração: ' + (b.cr | 0) + (b.cr === 1 ? ' ronda' : ' rondas') + ' do bot medidas · K/D do bot ' + (+b.bkd || 0).toFixed(2).replace('.', ',') + ' · mira ' + x2(b.aim) + ' · ritmo ' + x2(b.pace) : 'Calibração: o bot ainda não jogou rondas medidas. Mal jogue no Deathmatch ou no Free for all, acerta a mira e o ritmo para ficar ao nível do jogador.'));
   const G = el('div', 'pbSpecs'); for (const r of Array.isArray(b.specs) ? b.specs.slice(0, 12) : []) if (Array.isArray(r)) G.append(el('span', '', S(r[0], 24)), el('b', '', S(r[1], 16))); B.append(G);
   const P = el('div', 'pbPerks'), L = Array.isArray(b.perks) ? b.perks.filter(Array.isArray).slice(0, 8) : [];
@@ -14008,7 +14049,8 @@ function acctInit() {
 // bots nos cartões (RAID, DEATHMATCH e FREE FOR ALL): lista de GET /api/bots. A escolha é por lugar: 'livre' (pessoa), '' (Automático) ou o id de um bot; fica no aparelho
 const BOTS = { list: [], at: -1e9, pick: { coop: [''], ffa: [], ally: [], foe: [] }, mode: '', cur: 0 };
 try { const v = JSON.parse(localStorage.getItem('dr_bots2') || '{}'); for (const k in BOTS.pick) if (v && Array.isArray(v[k])) BOTS.pick[k] = v[k].filter((x) => typeof x === 'string').slice(0, 9); } catch (e) { /* sem armazenamento */ }
-const kdTxt = (b) => 'K/D ' + (+b.kdRef || 0).toFixed(2).replace('.', ',') + (Number.isFinite(+b.acc) && b.acc !== null ? ' · ' + Math.round(100 * b.acc) + '% precisão' : '') + ' · ' + cleanTxt(b.archetype, 20);
+const kdTxt = (b) => 'K/D ' + (+b.kdRef || 0).toFixed(2).replace('.', ',') + (Number.isFinite(+b.acc) && b.acc !== null ? ' · ' + Math.round(100 * b.acc) + '% precisão' : '') + ' · ' + cleanTxt(b.archetype, 20) + (b.real && b.confTxt ? ' · confiança ' + cleanTxt(b.confTxt, 8).toLowerCase() : '')
+  + (Array.isArray(b.perks) && b.perks.length ? ' · ' + b.perks.filter(Array.isArray).slice(0, 3).map((p) => cleanTxt(p[0], 4) + ' ' + cleanTxt(p[1], 20)).join(', ') : '');
 const botCard = (m) => document.querySelector('.mopt[data-mode=' + m + ']'), botOf = (id) => BOTS.list.find((b) => b.id === id), botTag = (id) => { const b = id && botOf(id); return id === 'livre' ? 'Livre' : b ? cleanName(b.displayName) : 'Automático'; };
 function botSlots(m) { // lugares deste cartão: [grupo, índice, id]. Deathmatch: primeiro a tua equipa, depois os adversários (a ordem que o servidor espera)
   const n = m === 'tdm' ? +botCard(m).querySelector('.sizeSel').value : 0, L = m === 'tdm' ? [...Array(n - 1).keys()].map((i) => ['ally', i]).concat([...Array(n).keys()].map((i) => ['foe', i])) : [...Array(m === 'ffa' ? 9 : 1).keys()].map((i) => [m, i]);
