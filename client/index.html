@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-+targEbhO2Un42f2XRnRVyO2KL82GyJyNYght71ALLA=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-9llhMB8I3Xh3mhutPgQ/zp72T4aHBbXhwbRH4cDkBfs=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="f78f2b3f72a2">
+<meta name="dr-build" content="307acdec80fc">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -289,6 +289,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;
 .casec{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg2);font-size:12px;color:var(--mut);line-height:1.35}.casec canvas{width:150px;max-width:100%;align-self:center}.casec b{font-size:15px;color:var(--tx)}.casec .rr{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:auto}
 .hall{background:var(--bg2);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;min-width:0}.hall h3{font-size:14px;margin:0}.hall>small{color:var(--mut);font-size:12px}.hall ol{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.hall li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--ln);cursor:pointer}.hall li i{font-style:normal;width:18px;color:var(--mut)}.hall li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hall li b{font-variant-numeric:tabular-nums}.hall li.me{color:var(--y)}.hall li:nth-child(1) i{color:#ffd23a}.hall li:nth-child(2) i{color:#d8d8e8}.hall li:nth-child(3) i{color:#e0955a}
 #xpMe{display:flex;align-items:center;gap:14px}#xpMe .t{flex:1;min-width:0;font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:5px}#xpMe .t b{font-size:18px;color:var(--tx)}#xpMe .rkbar{width:100%;height:10px;border-radius:5px;overflow:hidden}#ovStart #xpRule{margin:10px 0;max-width:none;font-size:13px}
+#achList{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px}#achList div{display:flex;flex-direction:column;gap:3px;padding:7px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);font-size:12px;color:var(--mut);opacity:.75}#achList .got{opacity:1;border-color:var(--y)}#achList b{color:var(--tx);font-size:13px}#achList .rkbar{width:100%;height:6px}#achList small{font-size:11px}
 #xpList{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:6px}#xpList div{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);font-size:13px;opacity:.6}#xpList .got{opacity:1}#xpList .on{opacity:1;border-color:var(--y)}#xpList small{display:block;color:var(--mut);font-size:11px}
 #rkCard{margin-bottom:10px}
 #ovStart .bpBtn{padding:8px 10px;font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -727,6 +728,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
     <div id="pgRanks" class="pg" hidden>
       <section class="panel"><h2>CARREIRA <span class="r">todos os modos, nunca desce</span></h2><div id="xpMe"></div><p id="xpRule" class="empty"></p><div id="xpList"></div></section>
       <section class="panel"><h2>POSTO COMPETITIVO <span class="r">só Free For All</span></h2><div id="rkCard"></div><button id="btnRanks">Ver a tabela de pontos</button></section>
+      <section class="panel"><h2>CONQUISTAS <span class="r" id="achN"></span></h2><p class="empty" id="achRule">Cada conquista dá caixas, uma vez. Subir de posto (carreira ou competitivo) dá 25 🪙 × o n.º do posto (2.º Cabo 25 … Marechal 550). Bater um recorde dá 1 caixa (no máximo 1 por recorde por dia) e o primeiro raid do dia também.</p><div id="achList"></div></section>
     </div>
     <div id="pgRec" class="pg" hidden>
       <section class="panel"><h2>HALL OF FAME</h2><div id="hallGrid"></div></section>
@@ -772,6 +774,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
   <article><h3>Novidades a passar, catálogo de skins e Bugs &amp; Sugestões · 19/12</h3><ul><li><b>Faixa de novidades</b> a deslizar no fundo do menu: um toque abre as Novidades.</li><li><b>Catálogo</b> (Arsenal › Catálogo): todas as skins que existem, de armas, facas, asas e uniformes, com as que já tens, as que te faltam e em que caixa saem (e a probabilidade).</li><li><b>Bugs &amp; Sugestões</b>, aba nova no topo do menu: qualquer um publica, vota (▲) e comenta. O estado (a tratar, feito, não vai acontecer) é marcado pelos devs.</li><li>Os <b>devs</b> do jogo têm agora uma badge dourada <b>DEV</b> ao lado do nome (Jogadores, perfil, sala, quadro e Bugs &amp; Sugestões).</li><li>No <b>fim da partida</b> perguntamos como correu (de 😡 a 🤩, com comentário opcional). <b>Saltar</b> não envia nada e <b>Não perguntar mais</b> desliga a pergunta.</li></ul></article>
+  <article><h3>Recompensas por progressão · 19/12</h3><ul><li><b>Conquistas</b> (aba Postos): 22 metas de abates, vitórias, rondas, assistências, dano, séries e raids. Cada uma dá <b>1 a 3 caixas</b>.</li><li><b>Subir de posto</b>, na carreira e no competitivo, dá créditos: <b>25 🪙 × o n.º do posto</b> (2.º Cabo 25 … Marechal 550). Cada posto paga uma vez.</li><li><b>Recordes batidos</b> dão 1 caixa: os recordes de sempre do servidor (série, abates, dano e vitórias num dia) e os recordes do RAID (pessoal e 1.º lugar de cada tabela).</li><li><b>Raid do dia</b>: o primeiro raid de cada dia (com pelo menos 1 vaga limpa) dá 1 caixa.</li><li>Tudo <b>retroativo</b>: conquistas, postos e recordes que já tinhas são pagos agora. Quem estava fora vê um aviso ao entrar.</li></ul></article>
   <article><h3>Rework de armas e balística · 19/12</h3><ul><li>A <b>CZ 75</b> saiu do jogo.</li><li><b>USP</b>: 7 tiros no corpo; na cabeça mata com 1 só de perto (2 com capacete). <b>Glock</b>: já não mata com um tiro na cabeça, são precisas 2 a 3 balas.</li><li><b>AK-47</b>: mais dano (3 no corpo, 4 com colete) mas a rajada espalha muito: o 1.º tiro é que é certeiro. <b>HK416</b>: mais cadência e mais certeira, com menos dano (4 no corpo).</li><li><b>G3</b> (mira): 1 tiro na cabeça, 2 com capacete, 3 no corpo. <b>G36</b>: cada bala dá mais dano.</li><li><b>Queda de dano com a distância</b>: as leves perdem dano a partir de 5 m e a HK416 a partir de 30 m; a AK, a G3, a G36, a AWP e as armas com mira não perdem.</li><li><b>Precisão</b>: o 1.º tiro é mais certeiro; andar e correr abrem muito a mira, exceto com as leves (pistolas, Scorpion) e a caçadeira.</li><li>Faca: 2 facadas de frente. Espada: um pouco mais lenta, também 2 golpes de frente.</li></ul></article>
   <article><h3>/bot: a ficha de cada bot · 19/12</h3><ul><li>Na <b>Arena de Treino</b>, <b>/bot</b> e o nome (ou o separador <b>Fichas</b> do terminal) mostra como joga um <b>_Bot</b>: o que foi medido ao jogador, o valor que o bot usa, em quantas rondas, e as zonas favoritas no mapa. O que ainda não foi medido aparece como <b>normal</b>.</li></ul></article>
   <article><h3>Comando: roda de armas e compras · 19/12</h3><ul><li><b>Segurar Y/△</b> abre a roda de armas (no competitivo, a de compras). Aponta com qualquer um dos analógicos ou roda com a <b>cruz ← →</b>; larga o Y para pegar na arma. Um toque no Y continua a trocar entre arma e faca.</li><li><b>LB/L1</b>: segurar faz o mesmo; com um toque a roda fica aberta, <b>A/✕</b> escolhe e <b>B/○</b> fecha.</li><li>Vê-se bem o que está escolhido, na roda (com o nome e o preço) e no menu de compras, que já não salta para outra arma depois de comprares.</li></ul></article>
@@ -1460,7 +1463,39 @@ function elo(players) {
     return Math.max(-a.pts, v) || 0; // nunca abaixo de 0
   });
 }
-const api = { LIST, ELO, of, elo, expect };
+// ---- recompensas por progressão (o servidor paga em server/rewards.js; o menu mostra a lista) ----
+// Subir de posto (carreira ou competitivo) dá PROMO_CR × n.º do posto em créditos: 2.º Cabo 25 … Marechal 550. Cada posto paga uma vez por conta.
+const PROMO_CR = 25, promoCr = (i) => PROMO_CR * Math.max(0, i | 0);
+// Conquistas: v = valor que conta (k = estatística de carreira; 'streak' = melhor série de sempre; 'raids' = raids feitos;
+// 'clear' = raids limpos até ao fim; 'clear15' = raids de 15 vagas limpos), n = quanto é preciso, c = caixas que dá.
+const ACH = [
+  { id: 'k10', name: 'Primeiro Sangue', v: 'totalKills', n: 10, c: 1 },
+  { id: 'k100', name: 'Atirador', v: 'totalKills', n: 100, c: 1 },
+  { id: 'k500', name: 'Veterano', v: 'totalKills', n: 500, c: 2 },
+  { id: 'k1000', name: 'Ás da Dispensa', v: 'totalKills', n: 1000, c: 2 },
+  { id: 'k2500', name: 'Lenda Viva', v: 'totalKills', n: 2500, c: 3 },
+  { id: 'w1', name: 'Primeira Vitória', v: 'wins', n: 1, c: 1 },
+  { id: 'w25', name: 'Habituado a Ganhar', v: 'wins', n: 25, c: 1 },
+  { id: 'w100', name: 'Campeão', v: 'wins', n: 100, c: 2 },
+  { id: 'w250', name: 'Invencível', v: 'wins', n: 250, c: 3 },
+  { id: 'r10', name: 'Apresentou-se', v: 'roundsPlayed', n: 10, c: 1 },
+  { id: 'r100', name: 'Assíduo', v: 'roundsPlayed', n: 100, c: 1 },
+  { id: 'r500', name: 'Residente da Dispensa', v: 'roundsPlayed', n: 500, c: 2 },
+  { id: 'a50', name: 'Bom Ala', v: 'totalAssists', n: 50, c: 1 },
+  { id: 'a250', name: 'Ala de Confiança', v: 'totalAssists', n: 250, c: 2 },
+  { id: 'd10k', name: 'Artilheiro', v: 'totalDamage', n: 10000, c: 1 },
+  { id: 'd100k', name: 'Artilharia Pesada', v: 'totalDamage', n: 100000, c: 2 },
+  { id: 's5', name: 'Em Série', v: 'streak', n: 5, c: 1 },
+  { id: 's10', name: 'Imparável', v: 'streak', n: 10, c: 2 },
+  { id: 'rr1', name: 'Batismo de Fogo', v: 'raids', n: 1, c: 1 },
+  { id: 'rr25', name: 'Caçador de Bosses', v: 'raids', n: 25, c: 2 },
+  { id: 'rc1', name: 'Raid Limpo', v: 'clear', n: 1, c: 2 },
+  { id: 'rc15', name: 'Fim do Devorador', v: 'clear15', n: 1, c: 3 },
+];
+const ACH_TXT = { totalKills: 'abates', wins: 'vitórias', roundsPlayed: 'rondas', totalAssists: 'assistências', totalDamage: 'de dano (Deathmatch)', streak: 'abates seguidos sem morrer',
+  raids: 'raids feitos', clear: 'raid com todas as vagas limpas', clear15: 'raid de 15 vagas limpo até ao fim' };
+const ACH_ONE = { wins: 'vitória', raids: 'raid feito' }; // quando n = 1
+const api = { LIST, ELO, of, elo, expect, PROMO_CR, promoCr, ACH, ACH_TXT, ACH_ONE };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // no servidor pára aqui
 
 // ---------------- divisas (canvas, desenho base 40x56) ----------------
@@ -12976,6 +13011,7 @@ function netOn(m) {
     case 'sk': { const p = NET.peers.get(m.id | 0); if (p) { p.sk = cleanSk(m.sk); setKitSkins(p.mesh, p.sk); } break; }
     case 'dev': { const p = NET.peers.get(m.id | 0); if (p) { p.dv = cleanDev(m.dv); renderLobby(); } break; }
     case 'inv': invIn(m); break;
+    case 'ach': if (ACC.me) { ACC.me.ach = m; if (MTAB.tab === 'Ranks') drawAch(); } break; // conquistas e postos pagos (server/rewards.js)
     case 'opened': openedIn(m); break;
     case 'trades': tradesIn(m); break;
     case 'invOf': invOfIn(m); break;
@@ -13948,6 +13984,19 @@ function drawXp(seen) {
   const L = $('xpList'); L.textContent = '';
   RANKS.LIST.forEach((r, k) => { const d = el('div', k === i ? 'on' : k < i ? 'got' : ''), x = el('span', '', r.name); x.appendChild(el('small', '', nf(r.min * XP_K) + ' XP')); d.append(RANKS.canvas(k, 18), x); L.appendChild(d); });
   const K = $('rkCard'); K.textContent = ''; K.appendChild(rankBox(myRp())); if (seen) { xpSeen(i); menuDots(); }
+  drawAch();
+}
+function drawAch() { // conquistas (lista em client/ranks.js, pagas em server/rewards.js): feitas a cores, as outras com a barra até lá
+  const G = $('achList'), A = ACC.me && ACC.me.ach; if (!G) return; G.textContent = '';
+  const got = new Set(A && Array.isArray(A.got) ? A.got.map(String) : []), V = (A && A.v) || {};
+  $('achN').textContent = got.size + ' / ' + RANKS.ACH.length;
+  for (const a of RANKS.ACH) {
+    const on = got.has(a.id), v = Math.max(0, +V[a.v] || 0), d = el('div', on ? 'got' : ''), bar = el('div', 'rkbar'), f = el('i');
+    f.style.width = (on ? 100 : Math.min(100, Math.round(100 * v / a.n))) + '%'; bar.appendChild(f);
+    d.append(el('b', '', (on ? '🏅 ' : '🔒 ') + a.name), el('span', '', a.n === 1 && /^clear/.test(a.v) ? RANKS.ACH_TXT[a.v] : nf(a.n) + ' ' + (a.n === 1 && RANKS.ACH_ONE[a.v] || RANKS.ACH_TXT[a.v])), bar,
+      el('small', '', (on ? 'Feita' : nf(Math.min(v, a.n)) + ' / ' + nf(a.n)) + ' · ' + a.c + (a.c === 1 ? ' caixa' : ' caixas')));
+    G.appendChild(d);
+  }
 }
 function drawHall(m) { // Hall of Fame (hall() em server/profiles.js): listas de [nome, valor]
   const G = $('hallGrid'), mine = ACC.me ? ACC.me.name.toLowerCase() : ''; G.textContent = '';

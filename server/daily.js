@@ -9,7 +9,8 @@ const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/L
 const blank = () => ({ day: today(), p: {}, rec: {}, best: {} });
 // p[conta]    = { n: nome, k, d, a, dmg, w, r, st (série atual), bs (melhor série hoje), cr (caixas), lo (comuns), top: [raridade, skin] }
 // best[conta] = melhor série de sempre dessa conta; rec = recordes do servidor: [nome, valor, data, extra, aparelho]
-let D = blank(), timer = null;
+let D = blank(), timer = null, onRec = null; // onRec(id, key, nome): recorde do servidor batido (server/rewards.js dá a caixa)
+const PRIZE = ['streak', 'dayKills', 'dayDmg', 'dayWins']; // recordes que dão caixa (mortes e sorte nas caixas não)
 try { const o = JSON.parse(fs.readFileSync(FILE, 'utf8')); if (o && o.p && o.rec) D = { ...blank(), ...o }; }
 catch (e) { if (e.code !== 'ENOENT') L.err('SYS', 'feitos do dia: daily.json inválido, começo do zero'); }
 
@@ -25,15 +26,19 @@ process.on('exit', () => { if (timer) try { fs.writeFileSync(FILE, JSON.stringif
 function roll() { if (D.day !== today()) { D.p = {}; D.day = today(); } } // dia novo: limpa os feitos
 function me(key, name) { roll(); const p = D.p[key] || (D.p[key] = { n: name, k: 0, d: 0, a: 0, dmg: 0, w: 0, r: 0, st: 0, bs: 0, cr: 0, lo: 0, top: null, dv: '' }); p.n = name; return p; }
 const dev = (p, d) => { if (d && p.dv !== undefined) p.dv = !p.dv || p.dv === d ? d : 'x'; }; // aparelho usado hoje: m, p ou x (misto)
-function rec(id, name, v, extra, dv) { const o = D.rec[id]; if (!o || v > o[1]) D.rec[id] = [name, v, D.day, extra, dv || '']; }
+function rec(id, name, v, extra, dv, key) {
+  const o = D.rec[id]; if (o && v <= o[1]) return;
+  D.rec[id] = [name, v, D.day, extra, dv || ''];
+  if (key && onRec && PRIZE.includes(id)) onRec(id, key, name);
+}
 
 function add(key, name, d, dv) { // mesmo delta das estatísticas de carreira (PF.add); dv = aparelho
   if (!key) return; const p = me(key, name); dev(p, dv);
-  if (d.totalKills) { p.k += d.totalKills; p.st += d.totalKills; p.bs = Math.max(p.bs, p.st); D.best[key] = Math.max(D.best[key] || 0, p.st); rec('streak', name, p.st, undefined, dv); rec('dayKills', name, p.k, undefined, p.dv); }
+  if (d.totalKills) { p.k += d.totalKills; p.st += d.totalKills; p.bs = Math.max(p.bs, p.st); D.best[key] = Math.max(D.best[key] || 0, p.st); rec('streak', name, p.st, undefined, dv, key); rec('dayKills', name, p.k, undefined, p.dv, key); }
   if (d.totalDeaths) { p.d += d.totalDeaths; p.st = 0; rec('dayDeaths', name, p.d, undefined, p.dv); }
   if (d.totalAssists) p.a += d.totalAssists;
-  if (d.totalDamage) { p.dmg = Math.round(p.dmg + d.totalDamage); rec('dayDmg', name, p.dmg, undefined, p.dv); }
-  if (d.wins) { p.w += d.wins; rec('dayWins', name, p.w, undefined, p.dv); }
+  if (d.totalDamage) { p.dmg = Math.round(p.dmg + d.totalDamage); rec('dayDmg', name, p.dmg, undefined, p.dv, key); }
+  if (d.wins) { p.w += d.wins; rec('dayWins', name, p.w, undefined, p.dv, key); }
   if (d.roundsPlayed) p.r += d.roundsPlayed;
   save();
 }
@@ -59,4 +64,5 @@ function feats() { // o que o menu "Feitos do dia" mostra
 }
 function of(key) { roll(); const p = D.p[key]; return { today: p ? { k: p.k, d: p.d, a: p.a, dmg: p.dmg, w: p.w, r: p.r, bs: p.bs, cr: p.cr, top: p.top } : null, bestStreak: D.best[key] || 0 }; }
 
-module.exports = { add, crate, feats, of };
+const held = () => PRIZE.filter((id) => D.rec[id]).map((id) => [id, D.rec[id][0], D.rec[id][2]]); // [recorde, nome de quem o tem, data]
+module.exports = { add, crate, feats, of, held, PRIZE, today, bestStreak: (key) => D.best[key] || 0, onRecord: (f) => { onRec = f; } };

@@ -338,7 +338,7 @@ function coopRun(key, run) { // run = { w (vagas limpas), vn (vagas do raid), t 
   if (!p.raidBy) p.raidBy = {};
   const prev = p.raidBy[slot], best = better(r, prev); if (best) p.raidBy[slot] = r;
   if (betterAll(r, p.raid)) p.raid = r;
-  p.raidRuns = (p.raidRuns || 0) + 1; save();
+  p.raidRuns = (p.raidRuns || 0) + 1; if (r.w >= vn) p.raidClears = (p.raidClears || 0) + 1; save(); // raidClears: raids limpos até ao fim (conquistas)
   const rank = coopTop(MAX_PROFILES, '', vn, g).findIndex((e) => e.key === key) + 1;
   return { best, rank, g, prev: best ? null : prev };
 }
@@ -361,6 +361,18 @@ function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, dev: p.dev || '', devRounds: p.devRounds || null, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
 }
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
+// ---------------- recompensas por progressão (a lógica está em server/rewards.js) ----------------
+function rewards(key, peek) { // registo vivo do que a conta já recebeu: conquistas, postos pagos, recordes e raid do dia (peek: não o cria)
+  const p = profiles.get(key); if (!p || (peek && !p.rw)) return null;
+  if (!p.rw) p.rw = { ach: [], car: 0, comp: 0, rec: {}, raidDay: '' }; // news = { n, k, c }: o que ganhou enquanto estava fora
+  return p.rw;
+}
+function progress(key) { // o que conta para as conquistas e para os postos
+  const p = profiles.get(key); if (!p) return null;
+  const by = Object.entries(p.raidBy || {}), full = by.filter(([, r]) => r && r.w >= (r.vn || 10));
+  return { stats: p.stats || {}, rpPeak: Math.max(p.rpPeak || 0, p.rp || 0), raids: p.raidRuns || 0, clear: Math.max(p.raidClears || 0, full.length ? 1 : 0),
+    clear15: full.some(([s]) => s.startsWith('15:')) ? 1 : 0, raidSlots: by.filter(([, r]) => r && r.w > 0).map(([s]) => s) };
+}
 
 load(); upgrade();
-module.exports = { hall, playstyle, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
+module.exports = { keys: () => [...profiles.keys()], rewards, progress, hall, playstyle, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };

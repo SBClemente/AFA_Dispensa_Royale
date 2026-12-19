@@ -51,7 +51,39 @@ function elo(players) {
     return Math.max(-a.pts, v) || 0; // nunca abaixo de 0
   });
 }
-const api = { LIST, ELO, of, elo, expect };
+// ---- recompensas por progressão (o servidor paga em server/rewards.js; o menu mostra a lista) ----
+// Subir de posto (carreira ou competitivo) dá PROMO_CR × n.º do posto em créditos: 2.º Cabo 25 … Marechal 550. Cada posto paga uma vez por conta.
+const PROMO_CR = 25, promoCr = (i) => PROMO_CR * Math.max(0, i | 0);
+// Conquistas: v = valor que conta (k = estatística de carreira; 'streak' = melhor série de sempre; 'raids' = raids feitos;
+// 'clear' = raids limpos até ao fim; 'clear15' = raids de 15 vagas limpos), n = quanto é preciso, c = caixas que dá.
+const ACH = [
+  { id: 'k10', name: 'Primeiro Sangue', v: 'totalKills', n: 10, c: 1 },
+  { id: 'k100', name: 'Atirador', v: 'totalKills', n: 100, c: 1 },
+  { id: 'k500', name: 'Veterano', v: 'totalKills', n: 500, c: 2 },
+  { id: 'k1000', name: 'Ás da Dispensa', v: 'totalKills', n: 1000, c: 2 },
+  { id: 'k2500', name: 'Lenda Viva', v: 'totalKills', n: 2500, c: 3 },
+  { id: 'w1', name: 'Primeira Vitória', v: 'wins', n: 1, c: 1 },
+  { id: 'w25', name: 'Habituado a Ganhar', v: 'wins', n: 25, c: 1 },
+  { id: 'w100', name: 'Campeão', v: 'wins', n: 100, c: 2 },
+  { id: 'w250', name: 'Invencível', v: 'wins', n: 250, c: 3 },
+  { id: 'r10', name: 'Apresentou-se', v: 'roundsPlayed', n: 10, c: 1 },
+  { id: 'r100', name: 'Assíduo', v: 'roundsPlayed', n: 100, c: 1 },
+  { id: 'r500', name: 'Residente da Dispensa', v: 'roundsPlayed', n: 500, c: 2 },
+  { id: 'a50', name: 'Bom Ala', v: 'totalAssists', n: 50, c: 1 },
+  { id: 'a250', name: 'Ala de Confiança', v: 'totalAssists', n: 250, c: 2 },
+  { id: 'd10k', name: 'Artilheiro', v: 'totalDamage', n: 10000, c: 1 },
+  { id: 'd100k', name: 'Artilharia Pesada', v: 'totalDamage', n: 100000, c: 2 },
+  { id: 's5', name: 'Em Série', v: 'streak', n: 5, c: 1 },
+  { id: 's10', name: 'Imparável', v: 'streak', n: 10, c: 2 },
+  { id: 'rr1', name: 'Batismo de Fogo', v: 'raids', n: 1, c: 1 },
+  { id: 'rr25', name: 'Caçador de Bosses', v: 'raids', n: 25, c: 2 },
+  { id: 'rc1', name: 'Raid Limpo', v: 'clear', n: 1, c: 2 },
+  { id: 'rc15', name: 'Fim do Devorador', v: 'clear15', n: 1, c: 3 },
+];
+const ACH_TXT = { totalKills: 'abates', wins: 'vitórias', roundsPlayed: 'rondas', totalAssists: 'assistências', totalDamage: 'de dano (Deathmatch)', streak: 'abates seguidos sem morrer',
+  raids: 'raids feitos', clear: 'raid com todas as vagas limpas', clear15: 'raid de 15 vagas limpo até ao fim' };
+const ACH_ONE = { wins: 'vitória', raids: 'raid feito' }; // quando n = 1
+const api = { LIST, ELO, of, elo, expect, PROMO_CR, promoCr, ACH, ACH_TXT, ACH_ONE };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // no servidor pára aqui
 
 // ---------------- divisas (canvas, desenho base 40x56) ----------------
