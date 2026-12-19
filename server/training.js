@@ -13,15 +13,21 @@ const TEAMS = { alunos: 0, aliado: 0, comando: 1, inimigo: 1 };
 // /remove: o que tira cada palavra ('bots' e 'bonecos' saem da sala no servidor; o resto é do jogo)
 const REMOVE = { colete: 'kev', capacete: 'kevh', he: 'he', flash: 'fl', fumo: 'sm', granadas: 'nades', asas: 'wings', skins: 'skins', mobs: 'mobs', bots: 'bots', bonecos: 'dummies', tudo: 'all' };
 const MAX_BOTS = 9, MAX_MOBS = 15, MAX_DUMMIES = 5;
-const HELP = ['/spawn mob <tipo> [1-15] · /spawn bot <nome> [inimigo|aliado]', '/give <arma, colete, capacete, he, flash, fumo, asas, avião ou skin>', '/remove <colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo>', '/boneco [colete|capacete] põe um boneco com medidor de dano onde tens a mira', '/clear limpa a sala · /god · /heal · /ammo · basta o nome: “colete”, “robo 5”'];
+const HELP = ['/spawn mob <tipo> [1-15] · /spawn bot <nome> [inimigo|aliado]', '/give <arma, colete, capacete, he, flash, fumo, asas, avião ou skin>', '/remove <colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo>', '/boneco [colete|capacete] põe um boneco com medidor de dano onde tens a mira', '/bot <nome> mostra o que o bot usa e o que foi medido (só /bot fecha)', '/clear limpa a sala · /god · /heal · /ammo · basta o nome: “colete”, “robo 5”'];
 const LISTS = { mobs: [...MOBS, ...BOSSES.filter(Boolean)], give: [...GUNS, ...Object.keys(GEAR), 'asas', ...PLANES], guns: GUNS, planes: PLANES, bosses: BOSSES.filter(Boolean), remove: Object.keys(REMOVE), max: MAX_MOBS };
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const findBot = (x, bots) => { const t = norm(x); return t && bots.find((b) => norm(b.id) === t || norm(b.displayName) === t || norm(b.name) === t); };
 
 // devolve { do, … } para executar, { help } ou { err }. bots: lista de server/botProfiles.js
 function parse(line, bots) {
   const a = String(line || '').slice(0, 120).trim().replace(/^\//, '').split(/\s+/), cmd = norm(a[0]), x = norm(a[1]);
   if (cmd === 'help' || cmd === 'ajuda') return { help: HELP };
   if (['clear', 'god', 'heal', 'ammo'].includes(cmd)) return { do: cmd };
+  if (cmd === 'bot') { // ficha de um bot: o que foi medido ao jogador e o que o bot usa
+    if (!x) return { do: 'bot0' }; const q = findBot(a[1], bots);
+    return q ? { do: 'info', q } : { err: 'Bot desconhecido. Carrega em Tab para ver a lista.' };
+  }
   if (cmd === 'boneco') {
     if (x && x !== 'colete' && x !== 'capacete') return { err: 'Usa /boneco, /boneco colete ou /boneco capacete.' };
     return { do: 'dummy', ar: x === 'colete' ? 1 : x === 'capacete' ? 2 : 0 };
@@ -36,7 +42,7 @@ function parse(line, bots) {
     return b >= 0 ? { do: 'boss', k: b } : { err: 'Mob desconhecido. Carrega em Tab para ver a lista.' };
   }
   if (cmd === 'spawn' && x === 'bot') {
-    const t = norm(a[2]), q = t && bots.find((b) => norm(b.id) === t || norm(b.displayName) === t || norm(b.name) === t);
+    const q = findBot(a[2], bots);
     if (!q) return { err: 'Bot desconhecido. Carrega em Tab para ver a lista.' };
     const e = norm(a[3]); if (e && !Object.hasOwn(TEAMS, e)) return { err: 'Equipa: inimigo ou aliado.' };
     return { do: 'bot', q, tm: e ? TEAMS[e] : 1 };

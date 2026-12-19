@@ -137,4 +137,22 @@ function mixed(L, n, used = []) { // Automático: n bots calibrados espalhados p
   return shuffle(out);
 }
 const hotOf = (ps, map) => (ps && ps.hot && ps.hot[map] || []).map(([k, w]) => [k % HOT_W + 0.5, Math.floor(k / HOT_W) + 0.5, w]); // zonas favoritas neste mapa: [x, z, peso]
-module.exports = { sample, pause, hit, kill, dna, finish, merge, archetype, params, list, find, mixed, hotOf, botName, PRESETS };
+// ---------------- /bot <nome> (Arena de Treino): de onde vem cada valor ----------------
+const PC = (v) => Math.round(v * 100) + '%', N1 = (v) => String(Math.round(v * 100) / 100).replace('.', ','), U = (u) => (v) => N1(v) + u;
+// [grupo, nome, valor do bot (params), medidas de onde sai (a primeira que existir), como se lê a medida, como se lê o valor do bot]
+const ROWS = [
+  ['Pontaria', 'Dispersão da mira', 'aimSpread', ['accuracy', 'kd'], (v, k) => (k === 'kd' ? 'K/D ' + N1(v) : PC(v) + ' certeiros'), (v) => String(v).replace('.', ',')], ['Pontaria', 'Tiros na cabeça', 'headshot', ['headshotRate'], PC, PC],
+  ['Pontaria', 'Viragem da mira', 'aimTurn', ['aimSpeed'], U(' rad/s'), U('×')], ['Pontaria', 'Passa do alvo', 'overshoot', ['overshoot'], PC, PC],
+  ['Tiro', 'Reação', 'reactionMs', ['reactionMs'], (v) => Math.round(v) + ' ms', (v) => v + ' ms'], ['Tiro', 'Balas por rajada', 'burst', ['burstLen'], N1, N1], ['Tiro', 'Pausa entre rajadas', 'firePause', ['kd'], U(' K/D'), U(' s')],
+  ['Movimento', 'Velocidade', 'speed', ['kd'], U(' K/D'), U(' m/s')], ['Movimento', 'Troca de lado', 'strafeCadence', ['strafeRate'], U('/s'), U('/s')], ['Movimento', 'Parado em duelo', 'still', ['duelStill'], PC, PC],
+  ['Movimento', 'Corre', 'sprintChance', ['sprintRatio'], PC, PC], ['Movimento', 'Salta em duelo', 'jump', ['duelJump'], U('/s'), U('/s')], ['Movimento', 'Salta a andar', 'jumpMove', ['moveJump'], U('/s'), U('/s')], ['Movimento', 'Desvia-se', 'dodge', ['dodgeRate'], PC, PC],
+  ['Postura', 'Agachado', 'crouchChance', ['duelLow', 'crouchRatio'], PC, PC], ['Postura', 'Deitado', 'proneChance', ['proneRatio'], PC, PC], ['Postura', 'Baixa-se ao disparar', 'dropShot', ['dropShotRate'], PC, PC],
+  ['Tática', 'Distância preferida', 'preferredRange', ['killRange', 'avgKillDist'], U(' m'), U(' m')], ['Tática', 'Avança (0% segura)', 'peek', ['peekAggression'], PC, PC], ['Tática', 'Recarrega tapado', 'reloadCover', ['reloadCoverPct'], PC, PC],
+  ['Tática', 'Fecha os abates', 'finish', ['finishRatio'], PC, PC], ['Tática', 'Troca de arma', 'swap', ['swapRate'], U('/min'), U('/min')], ['Tática', 'Faca ao perto', 'knife', ['knifeRate'], PC, PC],
+  ['Escudo (RAID)', 'Usa o escudo', 'shieldUseChance', ['shieldRatio'], PC, PC], ['Escudo (RAID)', 'Levanta-o com dano', 'shieldReactive', ['shieldReactive'], PC, PC]];
+function describe(b, s, map) { // b: entrada da lista; s: playstyle da conta (os níveis base não têm). Linha: [grupo, nome, medido ou '', valor do bot, rondas que contaram]
+  s = s || {}; const n = s.n || {}, r = s.r | 0, k = s.k | 0, of = (p) => s[p] !== undefined && n[p] > 0;
+  return { name: b.displayName, arch: b.archetype, real: b.real ? 1 : 0, cal: b.calibrated ? 1 : 0, kd: b.kdRef, r, k, w: Math.round(100 * (!b.real ? 0 : b.calibrated ? 1 : Math.min(1, Math.max(r / CAL_ROUNDS, k / CAL_KILLS)))), need: [CAL_ROUNDS, CAL_KILLS],
+    rows: ROWS.map(([g, t, p, M, fm, fb]) => { const m = M.find(of); return [g, t, m ? fm(s[m], m) : '', fb(b.params[p]), m ? n[m] : 0]; }), hot: hotOf(s, map).slice(0, 3) };
+}
+module.exports = { describe, sample, pause, hit, kill, dna, finish, merge, archetype, params, list, find, mixed, hotOf, botName, PRESETS };

@@ -915,6 +915,7 @@ function command(c, r, x) { // fora do treino não executa nada: só avisa quem 
   const q = TR.parse(x, botList()), say = (msg, bad) => send(c, { t: 'cmdR', msg, bad: bad ? 1 : 0 });
   if (q.err) return say(q.err, 1);
   if (q.help) { for (const l of q.help) say(l); return; }
+  if (q.do === 'info') return send(c, { t: 'botInfo', ...BP.describe(q.q, q.q.real ? PF.styleOf(q.q.id.slice(2)) : null, solidMap(r)) });
   if (q.do === 'bot') {
     if (!r.bots) r.bots = new Map();
     if ([...r.bots.values()].filter((b) => !b.dum).length >= TR.MAX_BOTS) return say(`Já tens ${TR.MAX_BOTS} bots: usa /clear.`, 1);
