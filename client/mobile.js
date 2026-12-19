@@ -61,10 +61,17 @@ window.MOBILE = (() => {
       if (now - TAP.at < 320) { TAP.at = 0; P.prone = !TAP.low; input.crouch = false; return; } // 2.º toque: deita; se já estavas deitado, ficas de pé
       TAP.at = now; TAP.low = P.prone; if (P.prone || input.crouch) P.prone = input.crouch = false; else input.crouch = true;
     }
-    const TAP_MS = 200; // FOGO: mais curto do que isto é um toque (liga/desliga), mais longo é segurar
     let run = false, lookT = 0, lookDx = 0, slow = 1, hold = 1, tgtDy = 0; // sprint pedido · última mira com o dedo · travão da mira perto de um alvo (hold: o mesmo, a sair devagar de cima dele)
-    let lock = false, lockShown = false, fireT = 0; // lock: fogo preso por um toque no FOGO (só armas automáticas e avião) · fireT: quando o dedo carregou
-    function fireOff() { lock = false; fireT = 0; input.fire = false; if (G.on) G.cut(); } // corta logo, também rajadas e o laser
+    function fireOff() { input.fire = false; if (G.on) G.cut(); } // corta logo, também rajadas e o laser
+    // AGACHAR: toque agacha/levanta · segurar deita/levanta (o mesmo que 1 e 2 toques no analógico)
+    const STANCE_MS = 280; let stanceT = 0, stanceHeld = false;
+    function stanceDown() { stanceHeld = false; clearTimeout(stanceT); stanceT = setTimeout(() => { stanceHeld = true; if (!P.inPlane && P.hp > 0) { P.prone = !P.prone; input.crouch = false; } }, STANCE_MS); }
+    function stanceUp() { clearTimeout(stanceT); if (!stanceHeld && !P.inPlane && P.hp > 0) { input.crouch = P.prone || !input.crouch; P.prone = false; } stanceHeld = false; }
+    // alavanca do motor (avião, à direita): arrasta para cima/baixo e fica onde a deixas. No helicóptero sobe/desce e volta ao meio (pairar) quando a largas
+    const lever = $('thrLever'), leverKnob = $('thrKnob'), LV = { id: null, y: 0, v0: 0, v: 0, top: 1 };
+    function leverShow() { const f = LV.v / LV.top; leverKnob.style.bottom = (f * 100).toFixed(1) + '%'; lever.classList.toggle('ab', LV.v > 1); }
+    function leverSet(v) { LV.v = Math.max(0, Math.min(LV.top, v)); if (G.heli) { const c = (LV.v - 0.5) * 2; input.climb = Math.abs(c) < 0.12 ? 0 : Math.max(-1, Math.min(1, c)); } else input.thr = LV.v; leverShow(); }
+    function leverInit() { const h = G.heli; LV.top = !h && G.ab ? 1.1 : 1; lever.classList.toggle('heli', h); lever.classList.toggle('hasab', LV.top > 1); LV.id = null; leverSet(h ? 0.5 : G.thr); }
     const set = (on) => { G.on = on; root.classList.toggle('touch', on); };
     if (isTouch) set(true);
     addEventListener('touchstart', () => { if (!G.on) set(true); }, { passive: true });
@@ -72,12 +79,10 @@ window.MOBILE = (() => {
 
     // manter premido: [ao carregar, ao largar]; arrastar a partir do botão também aponta
     const HOLD = {
-      btnFire: [() => { if (lock) { fireOff(); return; } fireT = performance.now(); input.fire = true; }, // preso: o toque seguinte desliga
-        () => { if (!fireT) return; if (performance.now() - fireT < TAP_MS && G.canLock) lock = true; else input.fire = false; fireT = 0; }],
+      btnFire: [() => { input.fire = true; }, () => { input.fire = false; }], // dispara enquanto o dedo estiver no FOGO (como o analógico)
+      btnCrouch: [stanceDown, stanceUp],
       btnShield: [() => { if (OPT.simple || !P.shield) G.toggleShield(); }, () => { if (!OPT.simple && P.shield) G.toggleShield(); }], // simples: um toque liga, outro desliga
-      btnJump: [() => { input.jump = input.wing = true; }, () => {}],
-      btnUp: [() => { input.climb = 1; }, () => { input.climb = 0; }],
-      btnDown: [() => { input.climb = -1; }, () => { input.climb = 0; }]
+      btnJump: [() => { input.jump = input.wing = true; }, () => {}]
     };
     function stickOff() {
       stick.id = null; input.mx = input.mz = 0; input.sprint = run = false;
@@ -92,18 +97,16 @@ window.MOBILE = (() => {
     function reset() {
       fireOff();
       stickOff(); looks.clear(); for (const b of held.values()) b.classList.remove('down'); held.clear();
-      input.fire = input.jump = input.crouch = P.prone = false; layer.classList.remove('more'); slow = 1; input.climb = 0; P.shield = false; G.tabBoard(false);
+      input.fire = input.jump = input.crouch = P.prone = false; fly0 = false; slow = 1; input.climb = 0; input.thr = null; LV.id = null; clearTimeout(stanceT); P.shield = false; G.tabBoard(false);
     }
     function start(e) {
       const wait = G.state === 'dead'; // a renascer: o dedo que já está no ecrã fica a valer quando voltas ao jogo
       if (G.state !== 'play' && !wait) return;
       e.preventDefault();
       for (const t of e.changedTouches) {
-        const b = t.target;
+        const b = (t.target.closest && t.target.closest('.tbtn')) || t.target; // toque no texto de dentro (ex.: <small>) conta como o botão
         if (wait) { if (t.clientX < innerWidth / 2 && stick.id === null) { stick.id = t.identifier; stick.x = stick.lx = t.clientX; stick.y = stick.ly = t.clientY; } else looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
-        if (b.id === 'btnMore') { layer.classList.toggle('more'); continue; }
-        if (b.id === 'btnProne') { P.prone = !P.prone; input.crouch = false; layer.classList.remove('more'); continue; }
-        if (b.id === 'btnCrouch') { input.crouch = P.prone || !input.crouch; P.prone = false; layer.classList.remove('more'); continue; }
+        if (lever.contains(b)) { if (LV.id === null) { LV.id = t.identifier; LV.y = t.clientY; LV.v0 = LV.v; lever.classList.add('down'); } continue; }
         if (b.id === 'btnLamp') { G.lamp(); continue; }
         if (b.id === 'btnNvg') { G.nvg(); continue; }
         if (HOLD[b.id]) { held.set(t.identifier, b); b.classList.add('down'); HOLD[b.id][0](); looks.set(t.identifier, [t.clientX, t.clientY]); continue; }
@@ -117,6 +120,7 @@ window.MOBILE = (() => {
     function move(e) {
       if (e.cancelable) e.preventDefault();
       for (const t of e.changedTouches) {
+        if (t.identifier === LV.id) { const h = lever.clientHeight || 150; leverSet(LV.v0 + (LV.y - t.clientY) / h * LV.top); continue; }
         if (t.identifier === stick.id) {
           stick.lx = t.clientX; stick.ly = t.clientY; if (!shown) continue; // a renascer: só guarda onde está o dedo
           let dx = t.clientX - stick.x, dy = t.clientY - stick.y; const m = Math.hypot(dx, dy);
@@ -136,6 +140,7 @@ window.MOBILE = (() => {
     function end(e) {
       for (const t of e.changedTouches) {
         if (t.identifier === stick.id) { if (e.type === 'touchend' && shown && TAP.t0 && !TAP.far && performance.now() - TAP.t0 < 220) stanceTap(); TAP.t0 = 0; stickOff(); }
+        if (t.identifier === LV.id) { LV.id = null; lever.classList.remove('down'); if (G.heli) leverSet(0.5); }
         if (e.type === 'touchcancel') fireOff(); // o sistema ficou com o dedo (notificação, gesto): corta o fogo
         looks.delete(t.identifier); release(t.identifier);
       }
@@ -151,8 +156,7 @@ window.MOBILE = (() => {
     tap('btnMPause', G.pause); tap('btnMBoard', () => G.tabBoard(!G.board)); tap('btnMMic', G.toggleMic); tap('btnMFs', toggleFs);
     $('btnMFs').hidden = !fsReq || standalone;
 
-    $('btnKnife').addEventListener('touchstart', () => layer.classList.remove('more'), { passive: true });
-    const hint = () => { $('hint').textContent = 'esquerda: mover, 1 toque agacha, 2 deitam · direita: apontar · FOGO: segura ou toca'; };
+    const hint = () => { $('hint').textContent = 'esquerda: mover · direita: apontar · FOGO: segura e arrasta'; };
     options([[$('ovSet').querySelector('.panel'), $('ntfyBox')], [$('ovPause'), $('pauseNote')]], () => { slow = 1; last = ''; hint(); }); hint();
 
     // ajuda à mira: nunca dispara, nunca vira a câmara sozinha e não mexe na altura. Contra jogadores só abranda, e pouco (quem está no PC não tem nada)
@@ -162,8 +166,9 @@ window.MOBILE = (() => {
     function assist() {
       const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
       slow = hold = 1; tgtDy = 0;
-      if (!!P.inPlane !== fly0 || G.missile !== msl) { fly0 = !!P.inPlane; msl = G.missile; fireOff(); } // entrar ou sair do avião larga o fogo
-      if (lock && (!input.fire || !G.canLock)) fireOff(); // trocou de arma, levantou o escudo…
+      if (!!P.inPlane !== fly0 || G.missile !== msl) { // entrar ou sair do avião larga o fogo e acerta a alavanca do motor
+        fly0 = !!P.inPlane; msl = G.missile; fireOff(); input.climb = 0; if (fly0) leverInit(); else { input.thr = null; LV.id = null; }
+      }
       if (msl || fly0 || P.chute || P.hp <= 0) return;
       const mag = Math.hypot(input.mx, input.mz);
       if (OPT.simple && OPT.jump && P.ground && !input.crouch && !P.prone && mag > 0.5 && now - jumpT > 350 && G.ledge(input.mx / mag, input.mz / mag)) { input.jump = true; jumpT = now; }
@@ -175,6 +180,13 @@ window.MOBILE = (() => {
       }
     }
 
+    // os botões do topo (pausa… 3.ª pessoa, chat) ficam sempre à esquerda da caixa de abates/vagas, que muda de largura
+    const mTop = $('mTop'), countEl = $('count'), portrait = window.matchMedia ? matchMedia('(orientation: portrait)') : null; let topT = 0, topR = '';
+    function topBar() {
+      const now = performance.now(); if (now - topT < 250) return; topT = now;
+      const r = countEl.getBoundingClientRect(), v = portrait && portrait.matches || !r.width ? '' : Math.max(150, Math.ceil(innerWidth - r.left + 8)) + 'px';
+      if (v !== topR) { topR = v; mTop.style.right = v; }
+    }
     let last = '', shown = false, menu = true;
     return { get aimLevel() { return OPT.aim; }, // uma vez por frame:
       tick() {
@@ -191,12 +203,12 @@ window.MOBILE = (() => {
           if (back) { base.style.left = stick.x + 'px'; base.style.top = stick.y + 'px'; move({ changedTouches: [{ identifier: stick.id, clientX: stick.lx, clientY: stick.ly }] }); }
         }
         if (show) assist();
-        if (lock !== lockShown) { lockShown = lock; $('hud').classList.toggle('armed', lock); $('btnFire').classList.toggle('on', lock); }
         if (!show) return;
+        topBar();
         const fly = !!P.inPlane; if (fly) input.crouch = false; else input.climb = 0;
         const mic = G.mic, key = [fly, input.crouch, P.prone, G.board, mic, P.shield, OPT.simple, P.fl, P.nv].join();
         if (key === last) return; last = key;
-        layer.classList.toggle('fly', fly); layer.classList.toggle('simple', OPT.simple); $('btnShield').classList.toggle('on', !!P.shield); $('btnMore').classList.toggle('on', input.crouch || P.prone); $('btnProne').classList.toggle('on', P.prone); $('btnCrouch').classList.toggle('on', input.crouch); $('btnLamp').classList.toggle('on', !!P.fl); $('btnNvg').classList.toggle('on', !!P.nv); $('btnMBoard').classList.toggle('on', G.board);
+        layer.classList.toggle('fly', fly); $('btnShield').classList.toggle('on', !!P.shield); const bc = $('btnCrouch'); bc.classList.toggle('on', input.crouch || P.prone); bc.firstChild.textContent = P.prone ? 'DEITADO' : input.crouch ? 'AGACHADO' : 'AGACHAR'; $('btnLamp').classList.toggle('on', !!P.fl); $('btnNvg').classList.toggle('on', !!P.nv); $('btnMBoard').classList.toggle('on', G.board);
         const mb = $('btnMMic'); mb.hidden = !mic; mb.classList.toggle('off', mic === 'off'); mb.classList.toggle('on', mic === 'talk');
       }
     };
