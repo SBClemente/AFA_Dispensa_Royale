@@ -10,7 +10,7 @@ const PORT = +process.env.PORT || 8080;
 const GAME = path.join(__dirname, '..', 'client', 'index.html');
 const BUILD = (() => { try { return (/<meta name="dr-build" content="([0-9a-f]{12})">/.exec(fs.readFileSync(GAME, 'utf8')) || [])[1] || ''; } catch (e) { return ''; } })(); // versão da página no arranque
 const AUTH = require('./auth'); // Google e email (lê o .env)
-const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), BP = require('./botProfiles'), SK = require('../client/skins.js'), DY = require('./daily'), TR = require('./training');
+const L = require('./log'), TM = require('./telemetry'), PF = require('./profiles'), RK = require('../client/ranks.js'), INV = require('./inventory'), SOL = require('./solids'), BP = require('./botProfiles'), SK = require('../client/skins.js'), DY = require('./daily'), TR = require('./training'), RW = require('./rewards');
 const MAX_CLIENTS = 64, ROOM_MAX = 14, COOP_MAX = 25, MAX_ROOMS = 20, MAX_MSG = 256 * 1024;
 const COLORS = ['#ff7a3a', '#3ad1ff', '#c78bff', '#ffe14a', '#4aff8a', '#ff5a9a', '#ffffff', '#7a9cff', '#ffb0b0', '#9effd8'];
 const STATE = ['no menu', 'a jogar', 'abatido', 'a ver'];
@@ -324,6 +324,7 @@ function roundDone(r, winner) { // fim de ronda: conta para quem jogou
       styleDone(r, c); career(c, { roundsPlayed: 1, wins: won ? 1 : 0 }); if (c.acct) PF.devRound(c.acct, c.dev);
       const g = c.acct && INV.round(c.acct, won, c.pt0 ? (Date.now() - c.pt0) / 1000 : 0); // créditos (tempo de jogo × vitória/derrota) e caixas do arsenal
       if (g) toast(c, `+${g.coins} créditos (${g.mins} min · ${won ? 'vitória ×' : 'derrota ×'}${String(g.f).replace('.', ',')})` + (g.crate ? ` · ganhaste uma ${SK.CRATES[g.crate].name}!` : ''));
+      if (c.acct) RW.sync(c.acct); // conquistas e patente de carreira (server/rewards.js)
     }
     const bx = x > 1 && c.acct && isActive(c) ? Math.round(c.mxp * (x - 1)) : 0; if (bx) PF.add(c.acct, { bonusXp: bx });
     send(c, { t: 'roomBx', x, n, xp: bx });
@@ -339,6 +340,7 @@ function coopRecords(r, w) { // fim de um raid (ganho, ou perdido com pelo menos
     if (c.acct) {
       const res = PF.coopRun(c.acct, { w, vn: r.vn, t, acc, n: who.length, dev: c.rdev });
       if (res) { msg.best = res.best; msg.rank = res.rank; if (res.prev) msg.prev = [res.prev.t, res.prev.acc, res.prev.w]; }
+      RW.raid(c.acct, res, r.vn, PF.raidG(who.length)); // raid do dia, recordes batidos e conquistas: caixas
       if (res && res.best) L.info('COOP', `🏆 [${r.name}] ${c.name}: novo recorde pessoal no raid ${w}/${r.vn} vagas (equipa ${who.length}) em ${msg.time} s · ${acc}% (#${res.rank})`);
     } else msg.guest = 1;
     out.push([c, msg]);
@@ -385,6 +387,7 @@ function enter(c, a) { // conta validada (a = resultado do PF.login / PF.resume)
   send(c, { t: 'rooms', list: roomList() }); send(c, userList());
   send(c, { t: 'acct', ...v, token: a.token, created: a.created, code: a.code, recovered: a.recovered });
   c.sk = INV.skinsOf(a.key); send(c, INV.view(a.key)); send(c, INV.tradesOf(a.key)); // arsenal: skins, caixas e trocas
+  RW.login(c); // recompensas por progressão: o que falta pagar, avisos de quando estava fora e lista das conquistas
   for (const i of takeInvites(a.key)) send(c, i);
   usersDirty = true;
 }
@@ -404,6 +407,7 @@ INV.init({ send, toast, L, clientsOf: (key) => [...clients.values()].filter((c) 
     const o = PF.fixOutfit(key); if (!o) return;
     for (const c of [...clients.values()].filter((x) => x.acct === key)) { c.outfit = o; send(c, { t: 'myOutfit', o }); if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c); }
   } });
+RW.init({ send, toast, L, clientsOf: (key) => [...clients.values()].filter((c) => c.ready && !c.dead && c.acct === key) }); // recompensas por progressão (paga o retroativo ao arrancar)
 const inviteMsg = (from, r, key) => ({ t: 'invite', from, key, room: r.id, name: r.name, mode: r.mode });
 function takeInvites(key) {
   const a = (pending.get(key) || []).filter((i) => i.exp > Date.now() && rooms.has(i.room)); pending.delete(key);
@@ -658,7 +662,7 @@ function rankMatch(r) {
     const old = c.rp || 0, rp = PF.rank(c.acct, d); if (rp == null) return;
     c.rp = rp; c.rd = rp - old;
     toRoom(r, { t: 'rank', id: c.id, rp, d: c.rd });
-    const a = RK.of(old), b = RK.of(rp); if (b > a) INV.promo(c.acct);
+    const a = RK.of(old), b = RK.of(rp); RW.sync(c.acct); // posto competitivo novo: créditos (server/rewards.js)
     L.info('FFA', `🎖 [${r.name}] ${c.name}: ${c.rd >= 0 ? '+' : ''}${c.rd} → ${rp} pts (${RK.LIST[b].name}${b > a ? ', PROMOVIDO' : b < a ? ', despromovido' : ''})`);
   });
 }

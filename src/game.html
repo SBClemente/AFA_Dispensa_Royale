@@ -11010,6 +11010,7 @@ function netOn(m) {
     case 'sk': { const p = NET.peers.get(m.id | 0); if (p) { p.sk = cleanSk(m.sk); setKitSkins(p.mesh, p.sk); } break; }
     case 'dev': { const p = NET.peers.get(m.id | 0); if (p) { p.dv = cleanDev(m.dv); renderLobby(); } break; }
     case 'inv': invIn(m); break;
+    case 'ach': if (ACC.me) { ACC.me.ach = m; if (MTAB.tab === 'Ranks') drawAch(); } break; // conquistas e postos pagos (server/rewards.js)
     case 'opened': openedIn(m); break;
     case 'trades': tradesIn(m); break;
     case 'invOf': invOfIn(m); break;
@@ -11973,6 +11974,19 @@ function drawXp(seen) {
   const L = $('xpList'); L.textContent = '';
   RANKS.LIST.forEach((r, k) => { const d = el('div', k === i ? 'on' : k < i ? 'got' : ''), x = el('span', '', r.name); x.appendChild(el('small', '', nf(r.min * XP_K) + ' XP')); d.append(RANKS.canvas(k, 18), x); L.appendChild(d); });
   const K = $('rkCard'); K.textContent = ''; K.appendChild(rankBox(myRp())); if (seen) { xpSeen(i); menuDots(); }
+  drawAch();
+}
+function drawAch() { // conquistas (lista em client/ranks.js, pagas em server/rewards.js): feitas a cores, as outras com a barra até lá
+  const G = $('achList'), A = ACC.me && ACC.me.ach; if (!G) return; G.textContent = '';
+  const got = new Set(A && Array.isArray(A.got) ? A.got.map(String) : []), V = (A && A.v) || {};
+  $('achN').textContent = got.size + ' / ' + RANKS.ACH.length;
+  for (const a of RANKS.ACH) {
+    const on = got.has(a.id), v = Math.max(0, +V[a.v] || 0), d = el('div', on ? 'got' : ''), bar = el('div', 'rkbar'), f = el('i');
+    f.style.width = (on ? 100 : Math.min(100, Math.round(100 * v / a.n))) + '%'; bar.appendChild(f);
+    d.append(el('b', '', (on ? '🏅 ' : '🔒 ') + a.name), el('span', '', a.n === 1 && /^clear/.test(a.v) ? RANKS.ACH_TXT[a.v] : nf(a.n) + ' ' + (a.n === 1 && RANKS.ACH_ONE[a.v] || RANKS.ACH_TXT[a.v])), bar,
+      el('small', '', (on ? 'Feita' : nf(Math.min(v, a.n)) + ' / ' + nf(a.n)) + ' · ' + a.c + (a.c === 1 ? ' caixa' : ' caixas')));
+    G.appendChild(d);
+  }
 }
 function drawHall(m) { // Hall of Fame (hall() em server/profiles.js): listas de [nome, valor]
   const G = $('hallGrid'), mine = ACC.me ? ACC.me.name.toLowerCase() : ''; G.textContent = '';
