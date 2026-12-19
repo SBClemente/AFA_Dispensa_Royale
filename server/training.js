@@ -6,7 +6,7 @@ const SK = require('../client/skins.js');
 // pela ordem de FAC e de BOSS em src/game.html (o índice é o que vai para o jogo); o DEVORADOR fica de fora: precisa dos bosses de um raid
 const MOBS = ['robo', 'infetado', 'soldado', 'demonio', 'anjo', 'feiticeiro', 'inseto', 'vazio', 'samurai', 'cultista', 'pirata', 'alien', 'fantasma', 'ent', 'elfo', 'orc', 'anao'];
 const BOSSES = ['exterminador', 'asco', 'general', 'senhor_do_inferno', 'arcanjo', 'arquimago', 'aranha_rainha', 'errante_escravo', 'ronin', 'lamina_escarlate', 'capita_mare_negra', 'soberano_estelar', 'dama_do_veu', 'anciao_da_floresta', 'senhora_das_folhas', 'chefe_rompe_ossos', 'rei_da_forja', '', 'berts'];
-const GUNS = ['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'laser', 'evo', 'usp', 'glock', 'c96', 'cz', 'awp', 'espada', 'faca'];
+const GUNS = ['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'laser', 'evo', 'usp', 'glock', 'c96', 'awp', 'espada', 'faca'];
 const GEAR = { colete: 'kev', capacete: 'kevh', he: 'he', flash: 'fl', fumo: 'sm' };
 const PLANES = ['f16', 'chipmunk', 'tb30', 'koala', 'merlin', 'c295', 'p3', 'kc390', 'c130', 'a10']; // pela ordem de FLEET
 const TEAMS = { alunos: 0, aliado: 0, comando: 1, inimigo: 1 };
