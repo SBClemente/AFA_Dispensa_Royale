@@ -9040,7 +9040,8 @@ function whlThumb(id, cv) { // miniatura 3D como as do Arsenal (fica em cache de
   try { if (id === 'knife') itemThumb(ARS.eq.k || SKINS.DEFAULT_KNIFE.id, cv, 'knife'); else itemThumb(SKINS.get(skinOfW(ARS.eq, id)) ? skinOfW(ARS.eq, id) : '', cv, id); } catch (e) { /* sem WebGL: fica só o texto */ }
 }
 function whlWarm() { if (WHL.warm) return; WHL.warm = true; const cv = el('canvas'); cv.width = 132; cv.height = 66; for (const id of WHL.L) whlThumb(id, cv); } // ao entrar no jogo: a 1.ª abertura não engasga
-function whlPaint() { WHL.els.forEach((d, i) => { const id = WHL.V[i]; d.className = 'ws' + (i === 8 ? ' wc' : '') + (i === WHL.sel ? ' on' : '') + (whlHas(id) ? '' : ' off') + (whlCur(id) ? ' cur' : '') + (id && id !== 'awp' && ARM.slots[slotOf(id)] === id ? ' eq' : ''); }); }
+function whlPaint() { const t = whlEl.querySelector('.wn'), w = WHL.V[WHL.sel]; if (t) t.textContent = !w ? '' : WHL.buy ? compName(w) + ' · ' + (whlHave(w) ? 'já tens' : '$' + it2cost(w) + (whlHas(w) ? '' : ' (não chega)')) : whlName(w) + (whlHas(w) ? '' : ' · não tens'); // o que está escolhido
+  WHL.els.forEach((d, i) => { const id = WHL.V[i]; d.className = 'ws' + (i === 8 ? ' wc' : '') + (i === WHL.sel ? ' on' : '') + (whlHas(id) ? '' : ' off') + (whlCur(id) ? ' cur' : '') + (id && id !== 'awp' && ARM.slots[slotOf(id)] === id ? ' eq' : ''); }); }
 function whlOpen() {
   if (WHL.open || !whlCan()) return;
   WHL.open = true; WHL.x = WHL.y = 0; WHL.sel = 8; input.fire = false; WHL.own = WHL.L; WHL.pg = 0; WHL.buy = compCanBuy(); whlShow(); whlEl.hidden = false; SFX.tone('triangle', 520, 640, 0.04, 0.04);
@@ -9069,10 +9070,10 @@ const WHL_BUY = [['ak47', 'hk416', 'g36', 'hkg3', 'nova', 'evo', 'cz', 'usp', ''
 const GEAR_ICO = { kev: '🦺', kevh: '🪖', he: '💣', fl: '✨', sm: '💨' };
 function whlOpenBy(by) { if (WHL.open) return; WHL.by = by; whlOpen(); if (!WHL.open) WHL.by = ''; } // 'pad' ou 'touch'; com o teclado fica vazio
 function whlClose(pick) { if (!WHL.open) return; whlShut(pick); WHL.L = WHL.own; WHL.buy = false; WHL.by = ''; } // a disposição do jogador volta
-function whlShow() { if (WHL.buy) whlBuyBuild(); else whlBuild(); whlEl.appendChild(el('small', 'wh', whlHint())); whlPaint(); }
+function whlShow() { if (WHL.buy) whlBuyBuild(); else whlBuild(); whlEl.append(el('div', 'wn'), el('small', 'wh', whlHint())); whlPaint(); }
 function whlHint() {
   const pg = WHL.buy ? (WHL.pg ? 'armas' : 'equipamento') : '';
-  if (WHL.by === 'pad') { const n = padNames(); return n.a + (pg ? ' comprar · ' : ' escolher · ') + n.b + ' fechar' + (pg ? ' · ' + n.rb + ' ' + pg : ''); }
+  if (WHL.by === 'pad') { const n = padNames(); return (pg || PAD.wKeep ? n.a : 'larga ou ' + n.a) + (pg ? ' comprar · ' : ' escolher · ') + n.dl + ' ' + n.dr + ' rodar · ' + n.b + ' fechar' + (pg ? ' · ' + n.rb + ' ' + pg : ''); }
   if (WHL.by === 'touch') return 'arrasta e larga para ' + (pg ? 'comprar · toca com outro dedo: ' + pg : 'escolher');
   return pg ? 'larga para comprar · roda do rato: ' + pg : 'larga para escolher';
 }
@@ -9101,6 +9102,11 @@ function whlStick(x, y) { // analógico: só conta bem empurrado, e a fatia só 
   if (s === WHL.sel) return;
   if (WHL.sel < 8) { const d = Math.abs(((a - WHL.sel) % 8 + 12) % 8 - 4); if (d < 0.65) return; }
   WHL.sel = s; whlPaint(); SFX.tone('square', 900, 900, 0.015, 0.025);
+}
+function whlStep(d) { // cruz do comando: fatia seguinte ou anterior, saltando as vazias
+  let s = WHL.sel > 7 ? (d > 0 ? 7 : 0) : WHL.sel;
+  for (let i = 0; i < 8; i++) { s = (s + d + 8) % 8; if (WHL.V[s]) break; }
+  if (WHL.V[s] && s !== WHL.sel) { WHL.sel = s; whlPaint(); SFX.tone('square', 900, 900, 0.015, 0.025); }
 }
 addEventListener('wheel', (e) => { if (!WHL.open) return; e.stopImmediatePropagation(); if (Math.abs(e.deltaY) > 1 && performance.now() - ARM.wheelT > 200) { ARM.wheelT = performance.now(); whlFlip(); } }, { passive: true, capture: true });
 function whlCfg() { // Teclas e comando: uma grelha 3×3 com o que fica em cada direção
@@ -12542,7 +12548,7 @@ function updateSpec(dt) {
 // exatamente o mesmo que a tecla correspondente, incluindo o que vier a ser ligado a essas teclas.
 // Mapeamento "standard" do browser: 0 A/✕ · 1 B/○ · 2 X/□ · 3 Y/△ · 4 LB/L1 · 5 RB/R1 · 6 LT/L2 · 7 RT/R2
 // 8 View/Share · 9 Menu/Options · 10 L3 · 11 R3 · 12-15 D-pad (cima, baixo, esquerda, direita)
-const PAD = { i: -1, on: false, ps: false, prev: [], rprev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [], lookT: 0, nadeT: 0 };
+const PAD = { i: -1, on: false, ps: false, prev: [], rprev: [], held: new Set(), mv: false, fire: false, lt: false, run: false, f: null, navT: 0, nav: '', aim: true, opts: [], inMenu: false, mute: [], lookT: 0, nadeT: 0, yT: 0, wb: 4, wT: 0, wKeep: false, wl: false, bi: 0 }; // yT: Y carregado desde · wb: botão que abriu a roda · wKeep: fica aberta sem segurar · wl: o analógico esquerdo escolhe
 try { PAD.aim = localStorage.getItem('dr_padaim') !== '0'; } catch (e) { /* ignora */ }
 const PAD_DZ = 0.18, PAD_KEY = { Space: ' ', Tab: 'Tab', Escape: 'Escape', ShiftLeft: 'Shift', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight' };
 function padKey(code, down) { // a mesma tecla que no teclado, para os mesmos listeners
@@ -12579,8 +12585,9 @@ function padHelp() { // texto de ajuda (H) quando se joga com o comando
       + n.rt + ' ' + S.gun.txt + (S.sec ? '\n' + n.lt + ' ' + (S.sec.kind === 'msl' ? 'míssil (tranca o alvo)' : 'foguetes') : S.bomb ? '\n' + n.lt + ' bomba' : '') + (S.abil ? '\n' + n.y + ' ' + ABIL[S.abil].txt.toLowerCase() : '') + (S.bomb && S.sec ? '\n' + n.dl + ' bomba' : '') + (S.retract ? '\n' + n.rb + ' trem (recolhido = mais rápido)' : '') + (S.heli ? '' : '\n↕ esq. todo atrás c/ motor mínimo: travões')
       + '\n' + (isAir() ? 'Sem ejeção no dogfight' : n.x + ' sair (no ar: paraquedas)') + '\n' + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
   }
-  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar › deitar › de pé · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : compOn() ? ' deitar' : ' ou ' + n.dd + ' deitar') + '\n' + n.ls + ' correr · ' + (isGun() ? '' : n.lb + ' (segurar) ' + (compCanBuy() ? 'roda de COMPRAS' : 'roda de armas')) + '\n' + (compOn() ? n.dd + ' granada (segurar: trocar)\n' : '')
-    + (P.knife ? n.rt + ' facada · ' + n.y + ' arma\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca\n')
+  const yh = isGun() ? '' : ' (segurar: roda)';
+  return 'Analógico esq.: mover · dir.: olhar' + (PAD.aim ? ' (com ajuda à mira)' : '') + '\n' + n.a + ' saltar · ' + n.b + ' agachar › deitar › de pé · ' + n.rs + ' (clique)' + (raidOn() ? ' deitar · ' + n.dd + ' escudo' : compOn() ? ' deitar' : ' ou ' + n.dd + ' deitar') + '\n' + n.ls + ' correr · ' + (isGun() ? '' : n.lb + ' ' + (compCanBuy() ? 'roda de COMPRAS' : 'roda de armas')) + '\n' + (compOn() ? n.dd + ' granada (segurar: trocar)\n' : '')
+    + (P.knife ? n.rt + ' facada · ' + n.y + ' arma' + yh + '\n' : n.rt + ' disparar' + (WPN[P.wpn].mag && !P.awp ? ' · ' + n.rb + ' recarregar' : '') + '\n' + n.y + ' faca' + yh + '\n')
     + (isGun() ? '' : n.dr + ' trocar de arma · ' + n.dl + ' menu de armas\n')
     + ((P.awp || zoomW()) && !P.knife ? n.lt + ' mira\n' : '') + n.x + (isComp() ? ' lanterna\n' : ' lanterna ou avião (perto dele)\n') + n.view + ' quadro · ' + n.du + ' micro · ' + n.menu + ' pausa\nH esconder ajuda';
 }
@@ -12599,8 +12606,8 @@ for (const [host, before] of [[$('ovSet').querySelector('.panel'), null], [$('ov
 function padSeen() { for (const o of PAD.opts) o.hidden = false; for (const b of document.querySelectorAll('.kbOpen')) b.hidden = false; }
 // ---- ecrã "Teclas e comando" (Definições e Pausa): cada jogador escolhe as suas teclas e os botões do comando ----
 const KB_PAD = [ // botão lógico (o que o jogo usa) -> o que faz
-  'Saltar · avião: subir', 'Agachar · avião: descer', 'Lanterna / entrar e sair do avião', 'Arma ou faca · avião: flares',
-  'Roda de armas e compras (segurar) · avião: pós-combustão', 'Recarregar · avião: trem', 'Mira · avião: arma secundária', 'Disparar',
+  'Saltar · avião: subir', 'Agachar · avião: descer', 'Lanterna / entrar e sair do avião', 'Arma ou faca (segurar: roda) · avião: flares',
+  'Roda de armas e compras · avião: pós-combustão', 'Recarregar · avião: trem', 'Mira · avião: arma secundária', 'Disparar',
   'Quadro de pontos', 'Pausa', 'Correr (premir o analógico esq.)', 'Deitar (premir o analógico dir.)',
   'Micro', 'Deitar · RAID: escudo · Competitivo: granada', 'Menu de armas · avião: bomba', 'Trocar de arma'
 ];
@@ -12696,11 +12703,15 @@ addEventListener('gamepaddisconnected', (e) => {
 addEventListener('mousemove', (e) => { if (PAD.on && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) PAD.on = false; });
 addEventListener('keydown', (e) => { if (e.isTrusted) PAD.on = false; });
 function padWheel(hitR, b, lx, ly, rx, ry) { // roda aberta com o comando: o analógico aponta, A confirma, B fecha; largar o botão escolhe (nas compras só fecha)
-  whlStick(rx, ry); if (WHL.buy && Math.hypot(rx, ry) < 0.5) whlStick(lx, ly); // nas compras estás parado: o esquerdo também serve
+  if (Math.hypot(lx, ly) < 0.3) PAD.wl = true; // o esquerdo também escolhe; se já ias a andar, só depois de o largares
+  whlStick(rx, ry); if (PAD.wl) { input.mx = input.mz = 0; if (Math.hypot(rx, ry) < 0.5) whlStick(lx, ly); }
+  if (hitR(15)) whlStep(1); else if (hitR(14)) whlStep(-1);
+  const again = PAD.wKeep && b(PAD.wb) && !PAD.prev[PAD.wb]; // aberta com um toque: o mesmo botão outra vez escolhe e fecha
+  if (!PAD.wKeep && !b(PAD.wb) && PAD.wb === 4 && WHL.sel === 8 && performance.now() - PAD.wT < 250) { PAD.wKeep = true; whlShow(); }
   if (hitR(5)) whlFlip();
   if (hitR(1)) whlClose(false);
   else if (hitR(0)) { if (!WHL.buy) whlClose(WHL.sel < 8); else if (WHL.sel < 8) whlPick(WHL.L[WHL.sel]); }
-  else if (!b(4)) whlClose(!WHL.buy && WHL.sel < 8);
+  else if (again || (!PAD.wKeep && !b(PAD.wb))) whlClose(!WHL.buy && WHL.sel < 8);
   if (!WHL.open) { PAD.mute = [...Array(16).keys()].filter(b); PAD.lookT = performance.now() + 300; } // o que ainda está carregado não salta, não agacha nem dispara; a mira espera que o analógico volte ao centro (300 ms no máximo)
 }
 function padTargets() { // o que se pode escolher no ecrã aberto
@@ -12724,10 +12735,15 @@ function padNear(from, els, dir) { // o mais próximo nessa direção (navegaç�
   }
   return best;
 }
+function padMenuKeep() { const L = padTargets(); if (L[PAD.bi]) padFocus(L[PAD.bi]); }
+function padWhl(i) { whlOpenBy('pad'); if (!WHL.open) return; PAD.wb = i; PAD.wT = performance.now(); PAD.wKeep = PAD.wl = false; whlShow(); }
 function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/analógico escolhe, A carrega, B volta
   const els = padTargets(), main = ['btnOutNo', 'btnQuitNo', 'btnResume', 'btnGo', 'btnStart', 'btnWin', 'btnLose', 'btnBoardNew'].map($).find((el) => el && els.includes(el));
   if (PAD.f && !els.includes(PAD.f)) padFocus(null);
-  if (MENU.open && !PAD.f) padFocus($('buyList').querySelector('button.own') || els[0] || null); // menu de armas: começa na arma que tens na mão
+  if (MENU.open) { // menu de armas: começa na arma que tens; depois de comprar (a lista refaz-se) fica na mesma linha
+    if (!PAD.f) padFocus((PAD.bi >= 0 && els[PAD.bi]) || $('buyList').querySelector('button.own') || els[0] || null);
+    PAD.bi = els.indexOf(PAD.f);
+  }
   const ax = g.axes, b = (i) => g.buttons[i] && g.buttons[i].pressed;
   const dir = b(12) || (ax[1] || 0) < -0.6 ? 'u' : b(13) || (ax[1] || 0) > 0.6 ? 'd' : b(14) || (ax[0] || 0) < -0.6 ? 'l' : b(15) || (ax[0] || 0) > 0.6 ? 'r' : '';
   if (dir !== PAD.nav) { PAD.nav = dir; PAD.navT = 0; } else PAD.navT -= dt;
@@ -12744,7 +12760,7 @@ function padMenu(g, hit, dt) { // menus, pausa, escolha da aeronave: D-pad/anal�
     const T = [...$('topNav').children].filter((x) => !x.hidden), i = T.findIndex((x) => x.dataset.p === MTAB.tab), t = T[(i + (hit(5) ? 1 : -1) + T.length) % T.length]; if (t) { t.click(); padFocus(t); }
   }
   if (hit(0)) { // A: carrega no que está selecionado (sem nada selecionado, primeiro seleciona)
-    const f = PAD.f; if (f && f.type !== 'range') { f.click(); padFocus(null); PAD.mute = [0]; } else if (!f) padFocus(main || els[0] || null);
+    const f = PAD.f; if (f && f.type !== 'range') { f.click(); padFocus(null); PAD.mute = [0]; if (MENU.open) padMenuKeep(); } else if (!f) padFocus(main || els[0] || null);
   }
   if (hit(9) && main) { main.click(); padFocus(null); } // Start: o botão principal do ecrã (jogar, continuar, reiniciar)
   else if (hit(1) && main && main.id === 'btnResume') { main.click(); padFocus(null); PAD.mute = [1]; } // B na pausa: volta ao jogo (sem agachar)
@@ -12771,7 +12787,7 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     if (hit(14)) bonusSel(-1); else if (hit(15)) bonusSel(1); else if (hit(0) || hit(12)) { bonusPick(BONP.sel); PAD.mute = [0]; }
   }
   if (state === 'play' && !paused && !AIR.open && !P.afk && !MENU.open) { // com o menu de armas aberto, o comando navega nele (padMenu)
-    if (PAD.inMenu) { PAD.inMenu = false; PAD.mute = [0, 1].filter((i) => b(i)); } // o A/B que fechou o menu não salta nem agacha
+    if (PAD.inMenu) { PAD.inMenu = false; PAD.bi = -1; PAD.mute = [0, 1].filter((i) => b(i)); } // o A/B que fechou o menu não salta nem agacha
     if (PAD.mute.length) PAD.mute = PAD.mute.filter((i) => b(i));
     if (PAD.f) { padFocus(null); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } // Espaço não volta a carregar no botão do menu
     if (!IS_TOUCH_ACTIVE) {
@@ -12803,17 +12819,20 @@ function padPoll(dt) { // uma vez por frame, antes do jogo ler as teclas
     if (hit(10)) PAD.run = true; if (ly > -0.3) PAD.run = false; // L3: sprint até largares o analógico
     const want = new Set();
     if (b(0) && !PAD.mute.includes(0)) want.add('Space'); if (b(1) && !PAD.mute.includes(1)) want.add('KeyC'); if (b(2)) want.add('KeyF'); if (b(5) && !PAD.mute.includes(5)) want.add('KeyR');
-    if (hit(4) && !P.inPlane) whlOpenBy('pad'); // LB/L1: roda de armas (ou de compras)
+    if (hit(4) && !P.inPlane) padWhl(4); // LB/L1: roda de armas (ou de compras); um toque deixa-a aberta
     if (compOn() && !P.inPlane) { // D-pad ↓ no competitivo: toque atira a granada, segurar escolhe outra
       if (hit(13)) PAD.nadeT = performance.now(); else if (PAD.nadeT && !b(13)) { PAD.nadeT = 0; padTap('KeyG'); } else if (PAD.nadeT && performance.now() - PAD.nadeT > 350) { PAD.nadeT = 0; padTap('Digit4'); }
     } else PAD.nadeT = 0;
     if ((b(4) && P.inPlane) || PAD.run) want.add('ShiftLeft'); if (b(8)) want.add('Tab'); if (b(12) && !bon0) want.add('KeyM'); if ((b(13) && !raidOn() && !compOn()) || (b(11) && !P.inPlane)) want.add('KeyZ'); // clicar o analógico direito (R3) deita; o D-pad ↓ também, menos no RAID (aí é o escudo)
     padHold(want);
-    if (hit(3)) padTap(P.inPlane ? 'KeyQ' : curSlot() !== 2 ? 'Digit3' : slotFull(0) || isGun() ? 'Digit1' : 'Digit2'); // Y/△: arma <-> corpo a corpo; no avião flares / mísseis ×2 (Q)
+    // Y/△: toque troca arma <-> corpo a corpo, segurar abre a roda; no avião flares / mísseis ×2 (Q)
+    const yTap = () => padTap(curSlot() !== 2 ? 'Digit3' : slotFull(0) || isGun() ? 'Digit1' : 'Digit2');
+    if (P.inPlane) { PAD.yT = 0; if (hit(3)) padTap('KeyQ'); } else if (isGun()) { if (hit(3)) yTap(); }
+    else if (hit(3)) PAD.yT = performance.now(); else if (PAD.yT && !b(3)) { PAD.yT = 0; yTap(); } else if (PAD.yT && performance.now() - PAD.yT > 200) { PAD.yT = 0; padWhl(3); }
     if (!bon0) { if (hit(15)) padTap('Digit2'); if (hit(14)) padTap('KeyB'); } // D-pad: → troca de arma · ← menu de armas (B); no avião bomba (B)
     if (hit(9)) { if (document.exitPointerLock && locked) document.exitPointerLock(); else pause(); } // Start = ESC
   } else {
-    if (PAD.held.size || PAD.fire || PAD.mv) padRelease();
+    PAD.yT = 0; if (PAD.held.size || PAD.fire || PAD.mv) padRelease();
     if (state === 'museum') { MU.pad[0] = lx; MU.pad[1] = ly; MU.pad[2] = rx; MU.pad[3] = ry; if (hit(1) || hit(9)) museumExit(); } // museu: analógicos andam/olham, B/Start sai
     else if (bon0) { /* o D-pad e o A estão no bónus */ }
     else if (state === 'spec') { // espectador: A/D-pad muda de jogador, B/Start sai
