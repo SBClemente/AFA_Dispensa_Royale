@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const L = require('./log');
 
-const KEYS = ['GOOGLE_CLIENT_ID', 'GMAIL_USER', 'GMAIL_APP_PASSWORD'];
+const KEYS = ['GOOGLE_CLIENT_ID', 'GMAIL_USER', 'GMAIL_APP_PASSWORD', 'ADMINS']; // ADMINS: contas que gerem Bugs & Sugestões (server/feedback.js)
 try { // só estas chaves; o que já vier do ambiente manda
   for (const line of fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8').replace(/^﻿/, '').split(/\r?\n/)) {
     const m = /^\s*(?:export\s+)?([A-Z_]+)\s*=\s*(.*?)\s*$/.exec(line);

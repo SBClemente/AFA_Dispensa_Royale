@@ -262,7 +262,8 @@ function add(key, delta) { // estatísticas de carreira
   save();
 }
 function playstyle(key, round) { const p = profiles.get(key); if (p && round) { p.playstyle = BP.merge(p.playstyle, round); save(); } } // DNA de jogo (média móvel por ronda), ver server/botProfiles.js
-const players = () => [...profiles].map(([key, p]) => ({ key, name: p.name, outfitId: p.outfitId, sex: p.sex, stats: p.stats, playstyle: p.playstyle })); // só o que os bots precisam
+function botCal(key, f) { const p = profiles.get(key); if (!p) return; const c = BP.calibrate(p.botCal, f, p.playstyle, p.stats); if (c && c !== p.botCal) { p.botCal = c; save(); } } // o _Bot jogou uma ronda: corrige-o para ficar ao nível do jogador
+const players = () => [...profiles].map(([key, p]) => ({ key, name: p.name, outfitId: p.outfitId, sex: p.sex, stats: p.stats, playstyle: p.playstyle, botCal: p.botCal })); // só o que os bots precisam
 function setOutfit(key, o) { // 'id' (homem) ou 'id:F' (mulher)
   const p = profiles.get(key), [id, sex] = norm(o).split(':'); if (!p || !owned(p).has(id)) return false;
   p.outfitId = id; p.sex = sex || 'M'; save(); return true;
@@ -283,7 +284,7 @@ function hall() {
   const P = [...profiles.values()].filter((p) => p.stats), top = (f, ok = (p) => f(p) > 0) => P.filter(ok).map((p) => [p.name, Math.round(f(p) * 100) / 100]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
   return (hallC = { min: HALL_MIN, kd: top((p) => p.stats.totalKills / Math.max(1, p.stats.totalDeaths), (p) => p.stats.roundsPlayed >= HALL_MIN && p.stats.totalKills > 0), kills: top((p) => p.stats.totalKills), wins: top((p) => p.stats.wins), rounds: top((p) => p.stats.roundsPlayed) });
 }
-const list = () => [...profiles].map(([key, p]) => ({ key, dev: p.dev || '', name: p.name, seen: Date.parse(p.lastSeen) || 0 }));
+const list = () => [...profiles].map(([key, p]) => ({ key, dev: p.dev || '', name: p.name, seen: Date.parse(p.lastSeen) || 0, bot: !p.playstyle ? '' : BP.isCal(p.playstyle) ? p.playstyle.archetype : 'Em calibração' })); // bot: estilo do <Nome>_Bot
 function setNtfy(key, topic) { // tópico ntfy.sh opcional; vazio desliga. Nunca é mostrado aos outros jogadores
   const p = profiles.get(key), t = String(topic || '').trim().replace(/^(https?:\/\/)?ntfy\.sh\//i, '');
   if (!p || (t && !/^[A-Za-z0-9_-]{1,64}$/.test(t))) return false;
@@ -338,7 +339,7 @@ function coopRun(key, run) { // run = { w (vagas limpas), vn (vagas do raid), t 
   if (!p.raidBy) p.raidBy = {};
   const prev = p.raidBy[slot], best = better(r, prev); if (best) p.raidBy[slot] = r;
   if (betterAll(r, p.raid)) p.raid = r;
-  p.raidRuns = (p.raidRuns || 0) + 1; save();
+  p.raidRuns = (p.raidRuns || 0) + 1; if (r.w >= vn) p.raidClears = (p.raidClears || 0) + 1; save(); // raidClears: raids limpos até ao fim (conquistas)
   const rank = coopTop(MAX_PROFILES, '', vn, g).findIndex((e) => e.key === key) + 1;
   return { best, rank, g, prev: best ? null : prev };
 }
@@ -361,6 +362,18 @@ function pub(key) { // o que os outros jogadores veem no perfil (sem PIN, tokens
     rp: p.rp || 0, rpPeak: p.rpPeak || 0, rpGames: p.rpGames || 0, dev: p.dev || '', devRounds: p.devRounds || null, since: String(p.createdAt).slice(0, 10), seen: Date.parse(p.lastSeen) || 0, items: p.arsenal ? p.arsenal.items.map((it) => it.s) : [] };
 }
 const nameOf = (key) => (profiles.get(key) || {}).name || '';
+// ---------------- recompensas por progressão (a lógica está em server/rewards.js) ----------------
+function rewards(key, peek) { // registo vivo do que a conta já recebeu: conquistas, postos pagos, recordes e raid do dia (peek: não o cria)
+  const p = profiles.get(key); if (!p || (peek && !p.rw)) return null;
+  if (!p.rw) p.rw = { ach: [], car: 0, comp: 0, rec: {}, raidDay: '' }; // news = { n, k, c }: o que ganhou enquanto estava fora
+  return p.rw;
+}
+function progress(key) { // o que conta para as conquistas e para os postos
+  const p = profiles.get(key); if (!p) return null;
+  const by = Object.entries(p.raidBy || {}), full = by.filter(([, r]) => r && r.w >= (r.vn || 10));
+  return { stats: p.stats || {}, rpPeak: Math.max(p.rpPeak || 0, p.rp || 0), raids: p.raidRuns || 0, clear: Math.max(p.raidClears || 0, full.length ? 1 : 0),
+    clear15: full.some(([s]) => s.startsWith('15:')) ? 1 : 0, raidSlots: by.filter(([, r]) => r && r.w > 0).map(([s]) => s) };
+}
 
 load(); upgrade();
-module.exports = { hall, playstyle, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
+module.exports = { keys: () => [...profiles.keys()], rewards, progress, hall, playstyle, botCal, players, styleOf: (key) => (profiles.get(key) || {}).playstyle, calOf: (key) => (profiles.get(key) || {}).botCal, raidG, bestOf, recAsk, mailAsk, mailOk, google, linkGoogle, googleWait, googleBad, recover, recNew, changePin, outOthers, mixDev, setDev, devRound, arsenal, nameOf, pub, dirty: () => save(), rank, coopRun, coopTop, login, resume, logout, view, add, setOutfit, setPrefs, touch, list, setNtfy, ntfyOf, has: (name) => profiles.has(keyOf(name)), keyOf, fixOutfit, validOutfit: freeNorm, anyOutfit: norm };
