@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-eqaJx/UqjQaDVH4sLCVNY33ysBYf+4BiQhWdGsFed9k=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-74lunUjx/4zcYoHI6hkZ7SK5atkMc90Tpbslr5JSVdg=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-XGWCkMGn32a3gxBKKKHxuTkE77Fq0bmPDBE9iBDBrAA=' 'sha256-eqaJx/UqjQaDVH4sLCVNY33ysBYf+4BiQhWdGsFed9k=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-ZL+lrREI4bt+8bVnrzzHMryDZStse7UASxa5wWshMQQ=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="7ada55f9a74c">
+<meta name="dr-build" content="5491ceab31d1">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -360,7 +360,11 @@ canvas.rk{display:inline-block;vertical-align:middle;flex:none}
 #pfHead{display:flex;gap:14px;align-items:center}#pfThumb{width:72px;height:108px;border-radius:10px;background:linear-gradient(#5d6a80,#2c3342)}#pfSub{color:#cdd;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #devList{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;max-width:760px}#devList article{background:#1c2230;border-left:3px solid #9fd27a;border-radius:6px;padding:6px 12px}#devList h3{margin:4px 0;font-size:14px;color:#ffd23a}#devList ul{margin:0 0 4px;padding-left:18px;font-size:13px;color:#cdd;line-height:1.45}
 .us .nm{cursor:pointer}.us .nm:hover{text-decoration:underline}
-.us .ubot{color:#9fd2ff}.us.on .ubot{color:#9fd2ff}
+.us .ubot{color:#9fd2ff}#ovStart .us .mirBtn{border-color:#2d4a66;color:#9fd2ff}
+#mirHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + var(--st,0px));z-index:6;background:rgba(10,14,20,.78);border:1px solid #2d4a66;border-radius:14px;padding:3px 12px;color:#9fd2ff;font:12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}#mirHud[hidden]{display:none}
+.mirBox{margin-top:10px;border-top:1px solid #2d4a66;padding-top:8px}.mirVs{border-collapse:collapse;margin:4px 0 6px;font-size:13px;max-width:none}.mirVs td{padding:2px 12px 2px 0}.mirVs tr:first-child td{color:#9aa;font-weight:600}.mirVs td:nth-child(2),.mirVs td:nth-child(3){color:#fff;text-align:right}
+.mirRow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.mirRow button{padding:6px 10px;font:600 12px system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:none;border-radius:6px;border:1px solid #2d4a66;background:#1c2230;color:#e6eef8;cursor:pointer}.mirRow button.pri{background:#24456a;border-color:#4d7fb0}.mirRow button.bad{border-color:#5a2a2a;color:#ff9a8a}
+.mirLearn{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;cursor:pointer}.mirQuick button{padding:4px 10px;font-size:12px;margin:2px}.us.on .ubot{color:#9fd2ff}
 #pfBot{width:100%;max-width:960px;text-align:left;font-family:system-ui,sans-serif;box-sizing:border-box;background:#141a26;border:2px solid #2d4a66;border-radius:10px;padding:10px 14px;color:#cdd;font-size:13px}#pfBot[hidden]{display:none}
 #pfBot h2{margin:0 0 2px;font-size:16px;color:#9fd2ff;letter-spacing:.5px}#pfBot h3{margin:10px 0 4px;font-size:12px;color:#ffd23a;letter-spacing:.5px}#pfBot p{margin:2px 0 6px;max-width:none;font-size:13px}.pbBar span{font-size:12px}.pbNote{color:#8a94a0;font-size:12px}
 .pbAcc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px;margin:6px 0}.pbBar{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:6px}.pbBar u{display:block;height:8px;background:#26303f;border-radius:4px;overflow:hidden}.pbBar u i{display:block;height:100%;background:#ffd23a}.pbBar.bot u i{background:#9fd2ff}.pbBar.conf u i{background:#8fe08a}.pbBar b{text-align:right;color:#fff}
@@ -620,7 +624,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="specTxt" hidden></div><button id="btnExit" class="quit" hidden>SAIR PARA O MENU</button>
 
 <div id="conLog" aria-live="polite"></div>
-<div id="botInfo" hidden></div>
+<div id="botInfo" hidden></div><div id="mirHud" hidden></div>
 <div id="con" hidden><div id="conTabs"></div><div id="conChips"></div><div class="ci"><input id="conIn" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal ou chat"><button type="button" id="conGo" aria-label="Enviar">➤</button></div></div>
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
@@ -701,7 +705,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
             <button type="button" class="mode training" data-mode="training" aria-pressed="false"><b>ARENA DE TREINO</b><span class="d">Testa armas e táticas, sem contar.</span><span class="cnt"></span></button>
           </div>
           <div id="modeOpts">
-            <div class="mopt training" data-mode="training" hidden><p>Só tu, sem relógio: nada conta para XP, pontos, recordes, caixas ou para o teu _Bot. No terminal pedes mobs, bots, armas e equipamento: abre com Enter ou / (💬 no telemóvel) e completa com Tab.</p></div>
+            <div class="mopt training" data-mode="training" hidden><p>Só tu, sem relógio: nada conta para XP, pontos, recordes, caixas ou para o teu _Bot. No terminal pedes mobs, bots, armas e equipamento: abre com Enter ou / (💬 no telemóvel) e completa com Tab.</p><p class="mirQuick"><b>🪞 Modo Espelho</b> (o teu _Bot aprende contigo; o resto continua sem contar): <button type="button" data-mir="collect">Sessão de Coleta</button> <button type="button" data-mir="duel">Duelo Espelho</button></p></div>
             <div class="mopt coop" data-mode="coop" hidden><p>Até 25 jogadores: quanto mais gente, mais inimigos e mais vida nos bosses. Cada vaga é uma fação ao calhas com o seu boss e no fim vem o DEVORADOR.</p><div class="qo"><label class="dur">Vagas <select class="vnSel"><option value="5">5 vagas</option><option value="10" selected>10 vagas</option><option value="15">15 vagas</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
             <div class="mopt tdm" data-mode="tdm" hidden><p>Contra jogadores, bots ou os dois. Começa quando a sala encher.</p><div class="qo"><label class="dur">Equipas <select class="sizeSel"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label><label class="dur">Duração <select class="durSel"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
             <div class="mopt ffa" data-mode="ffa" hidden><p>Ganha quem tiver mais abates. É aqui que se sobe de posto competitivo.</p><div class="qo"><label class="dur">Duração <select class="durSel"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><button type="button" class="bpBtn">🤖 Bots</button><small class="bpInfo"></small></div></div>
@@ -780,6 +784,7 @@ span.devb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;b
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><section id="pfBot" hidden></section><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Modo Espelho e o teu bot sempre a aprender · 19/12</h3><ul><li>O teu <b>_Bot</b> aprende em <b>todos os modos</b>: o competitivo e o deathmatch pesam mais, contra bots, no RAID ou em sessões curtas pesa menos. Rondas paradas/AFK e a Arena de Treino não contam.</li><li><b>Modo Espelho</b> (no teu cartão em Jogadores, botão 🪞, ou nas opções da Arena de Treino): <b>Sessão de Coleta</b> contra bots variados, com a confiança no topo do ecrã, e <b>Duelo Espelho</b> contra a tua cópia: no fim de cada ronda vês a <b>semelhança</b> e o bot é afinado.</li><li>No teu perfil: <b>Tu vs o teu bot</b>, botões para o pôr mais preciso, reativo, agressivo ou cauteloso, <b>reverter</b> a versão anterior, <b>limpar</b> a calibração e desligar <b>Aprender também com partidas reais</b>.</li><li>Nada no Modo Espelho conta para XP, créditos, postos, K/D, recordes, caixas ou conquistas.</li></ul></article>
   <article><h3>O teu _Bot ainda mais parecido contigo · 19/12</h3><ul><li>O bot passa a usar as <b>armas que mais usas</b>, a <b>controlar o recuo</b> como tu, a <b>parar para disparar</b> (ou não) e a <b>avançar ou recuar com pouca vida</b>.</li><li>Guarda <b>trechos reais dos teus duelos</b> (como te mexes, te baixas, disparas e saltas) e repete-os quando a situação encaixa.</li><li>Joga com as <b>mesmas regras que tu</b>: a mira abre a andar e a correr, a rajada espalha, cada arma tem o seu peso e dano à distância.</li><li>No perfil e na escolha de bots vês a <b>confiança</b> da amostra, as armas e os perks. Na Arena de Treino, <b>/meubot</b> mostra as versões guardadas e <b>/meubot reverter</b> volta à anterior.</li></ul></article>
   <article><h3>Controlos no telemóvel · 19/12</h3><ul><li><b>FOGO</b>: dispara enquanto o seguras, como o analógico, e arrastar a partir dele aponta. Acabou o toque para ligar e outro para desligar.</li><li>Sem o menu <b>⋯</b>: <b>AGACHAR</b> está sempre à mão (toque agacha, segurar deita) e a <b>FACA</b> também.</li><li>Os botões do topo (<b>3.ª pessoa</b>, <b>chat</b>, pausa…) já não ficam tapados pela caixa de abates e vagas.</li><li><b>Avião</b>: o analógico da esquerda pilota (cima sobe, baixo desce, lados viram) e a <b>alavanca do motor</b> fica à direita: fica onde a deixas, no fundo trava e no topo (PC) liga a pós-combustão. No <b>helicóptero</b> a alavanca sobe e desce e volta ao meio quando a largas. Saíram os botões SOBE e DESCE.</li></ul></article>
   <article><h3>Botão da música · 19/12</h3><ul><li>Botão <b>♪</b> no topo do menu: liga e desliga a música, e fica guardado para a próxima vez.</li><li>Volume da <b>Música</b> nas Definições e na pausa (ESC), guardado na conta. A música do menu começa mais baixa.</li></ul></article>
@@ -13164,6 +13169,8 @@ function netOn(m) {
     case 'devs': DEVS.clear(); if (Array.isArray(m.list)) for (const n of m.list.slice(0, 50)) DEVS.add(String(n).normalize('NFC').toLowerCase()); renderAcct(); USERS.sig = ''; if (MTAB.tab === 'Users') renderUsers(); if (FBK.data && fbOn()) fbDraw(); break;
     case 'hall': drawHall(m); break;
     case 'prof': renderProf(m); break;
+    case 'mirror': mirHud(m); break;
+    case 'mirRes': mirRes(m); break;
     case 'cmdDo': if (isTrain()) trainDo(m); break;
     case 'botInfo': if (isTrain()) botInfo(m); break;
     case 'cmdR': conLog(cleanTxt(m.msg, 160), m.bad ? '#ff8a7a' : '#cfe3f2'); break;
@@ -13814,6 +13821,7 @@ function renderUsers() {
     if (bs) { const b = el('span', 'ubot', '🤖 ' + bs); b.title = 'Versão bot: ' + n + '_Bot (abre o perfil)'; sm.append(' · ', b); } // a versão bot de cada um: detalhes no perfil
     t.append(devBadge(n), devIcon(dv), sm); d.append(el('i'), t);
     t.className = 'nm'; t.title = 'Ver perfil de ' + n; t.addEventListener('click', () => netRaw({ t: 'prof', name: n })); // perfil completo
+    if (me) { const b = el('button', 'mirBtn', '🪞 Espelho'); b.setAttribute('aria-label', 'Modo Espelho: o teu bot'); b.addEventListener('click', () => { MIR.open = true; netRaw({ t: 'prof', name: n }); }); d.appendChild(b); } // o teu cartão: Modo Espelho
     if (!me) { const b = el('button', '', 'Convidar'); b.setAttribute('aria-label', 'Convidar ' + n); b.addEventListener('click', () => netRaw({ t: 'invite', name: n })); d.appendChild(b); }
     L.appendChild(d);
   }
@@ -13890,6 +13898,40 @@ function profBot(b) { // a versão bot do jogador (card em server/botProfiles.js
   const P = el('div', 'pbPerks'), L = Array.isArray(b.perks) ? b.perks.filter(Array.isArray).slice(0, 8) : [];
   for (const p of L) { const d = el('div', ''); d.append(el('b', '', S(p[0], 4) + ' ' + S(p[1], 20)), el('small', '', S(p[2], 60))); P.appendChild(d); }
   B.append(el('h3', '', 'PERKS'), L.length ? P : el('p', 'pbNote', 'Sem perks: joga perto do normal em tudo.'));
+  if (b.mine) mirPanel(B, b);
+}
+// ================= MODO ESPELHO (o teu próprio _Bot: calibrar, testar e afinar; ver mirrorStart e myBot em server/server.js) =================
+const MIR = { open: false };
+function mirGo(kind) { // abre uma Arena de Treino só tua em Sessão de Coleta ou Duelo Espelho; nada conta para XP, créditos, postos, K/D, recordes, caixas ou conquistas
+  if (!ACC.me) return toast('O Modo Espelho precisa de conta.', 'bad');
+  $('ovProf').hidden = true; netRaw({ t: 'create', mode: 'training', map: mapFor('training'), mirror: kind, name: kind === 'duel' ? 'Duelo Espelho' : 'Sessão de Coleta' });
+}
+function mirPanel(B, b) { // Tu vs <Nome>_Bot, sessões e afinação (só no teu perfil)
+  const S = (x, n) => cleanTxt(x, n || 40), pc = (v) => (v === null || v === undefined || !Number.isFinite(+v) ? '—' : Math.round(100 * v) + '%'), kd = (v) => (v === null || v === undefined ? '—' : (+v).toFixed(2).replace('.', ','));
+  const W = el('div', 'mirBox'); W.append(el('h2', '', '🪞 MODO ESPELHO'), el('p', 'pbNote', 'Só tu calibras o teu bot. Nada aqui conta para XP, créditos, postos, K/D, recordes, caixas ou conquistas.'));
+  const T = el('table', 'mirVs'), row = (a, x, y) => { const r = el('tr'); r.append(el('td', '', a), el('td', '', x), el('td', '', y)); T.append(r); };
+  row('', 'Tu', S(b.name, 24)); row('Precisão', pc(b.acc), pc(b.bacc)); row('Tiros na cabeça', pc(b.hs), pc(b.bhs)); row('K/D', kd(b.pkd), kd(b.bkd)); row('Reação', b.react ? (b.react | 0) + ' ms' : '—', (b.breact | 0) + ' ms');
+  row('Arquétipo', S(b.arch, 20), S(b.arch, 20)); row('Confiança', '', pc(b.conf) + ' (' + S(b.confTxt, 8).toLowerCase() + ')'); if (b.sim !== null && b.sim !== undefined) row('Semelhança (último duelo)', '', (b.sim | 0) + '%');
+  W.append(T);
+  const btn = (txt, cls, f, lab) => { const x = el('button', cls || '', txt); x.type = 'button'; if (lab) x.title = lab; x.addEventListener('click', f); return x; };
+  const go = el('div', 'mirRow'); go.append(btn('🎯 Sessão de Coleta', 'pri', () => mirGo('collect'), 'Treino contra bots variados para o teu bot aprender mais depressa'), btn('🪞 Duelo Espelho', 'pri', () => mirGo('duel'), 'Tu contra a tua cópia, rondas de 5 abates'));
+  W.append(go, el('h3', '', 'AFINAR O TEU BOT'));
+  const t = b.tune || {}, sg = (v) => (v > 0 ? '+' + v : String(v | 0)), tune = (k, d) => () => netRaw({ t: 'myBot', do: 'tune', k, d });
+  const tn = el('div', 'mirRow'); tn.append(btn('Mais preciso (' + sg(t.aim) + ')', '', tune('aim', 1)), btn('Menos preciso', '', tune('aim', -1)), btn('Mais reativo (' + sg(t.react) + ')', '', tune('react', 1)), btn('Mais lento', '', tune('react', -1)),
+    btn('Mais agressivo (' + sg(t.aggr) + ')', '', tune('aggr', 1)), btn('Mais cauteloso', '', tune('aggr', -1)), btn('Repor afinação', '', tune('reset', 0)));
+  const ct = el('div', 'mirRow'); ct.append(btn('↩ Reverter versão anterior', '', () => netRaw({ t: 'myBot', do: 'revert' })), btn('🗑 Limpar calibração', 'bad', () => { if (confirmBtn(ct.children[1])) netRaw({ t: 'myBot', do: 'clear' }); }));
+  const lb = el('label', 'mirLearn'), ck = el('input'); ck.type = 'checkbox'; ck.checked = !!b.learn; ck.addEventListener('change', () => netRaw({ t: 'myBot', do: 'learn', on: ck.checked ? 1 : 0 })); lb.append(ck, ' Aprender também com partidas reais');
+  W.append(tn, ct, lb); B.append(W); if (MIR.open) { MIR.open = false; requestAnimationFrame(() => W.scrollIntoView({ block: 'start' })); }
+}
+function confirmBtn(x) { if (x.dataset.ok) return true; x.dataset.ok = 1; const t0 = x.textContent; x.textContent = 'Carrega outra vez para limpar'; setTimeout(() => { delete x.dataset.ok; x.textContent = t0; }, 3000); return false; } // sem caixas de diálogo
+function mirHud(m) { // indicador discreto em cima: confiança da amostra e o que falta para a próxima ronda contar
+  const H = $('mirHud'), kind = m.kind === 'duel' ? 'Duelo Espelho' : 'Sessão de Coleta', need = Math.max(1, m.need | 0);
+  H.textContent = '🪞 ' + kind + ' · confiança ' + Math.round(100 * (+m.conf || 0)) + '% · ' + (m.r | 0) + ' rondas · ' + (m.clips | 0) + ' trechos' + (m.kind === 'collect' ? ' · próxima ' + Math.min(100, Math.round(100 * (m.live | 0) / need)) + '%' : '');
+  H.hidden = false; if (m.msg) toast(cleanTxt(m.msg, 140), '', 6);
+}
+function mirRes(m) { // fim de uma ronda do Duelo Espelho
+  const pc = (v) => (v === null || v === undefined ? '—' : Math.round(100 * v) + '%'), a = m.me || {}, b = m.bot || {};
+  toast('🪞 Semelhança ' + (m.score | 0) + '% · tu ' + (a.k | 0) + '–' + (b.k | 0) + ' o teu bot · precisão ' + pc(a.acc) + ' / ' + pc(b.acc) + ' · cabeça ' + pc(a.hs) + ' / ' + pc(b.hs) + '. O bot foi afinado (a versão anterior ficou guardada).', 'good', 10);
 }
 function toast(txt, cls, secs) {
   const d = el('div', 'toast' + (cls ? ' ' + cls : ''), txt), box = $('toasts'); box.appendChild(d);
@@ -14359,6 +14401,7 @@ function netInit() {
   for (const [id, v] of [['bkAuto', ''], ['bkNone', 'livre']]) $(id).addEventListener('click', () => { botSlots(BOTS.mode).forEach((s, k) => botSet(BOTS.mode, k, v)); botSave(); botsDraw(); });
   try { $('nameIn').value = ACC.saved ? ACC.saved.name : localStorage.getItem('dr_name') || ''; } catch (e) { /* sem armazenamento */ }
   for (const b of $('modeTiles').children) b.addEventListener('click', () => { PLAY.mode = b.dataset.mode; lobbySig = ''; playSave(); renderLobby(); });
+  for (const b of document.querySelectorAll('[data-mir]')) b.addEventListener('click', () => mirGo(b.dataset.mir)); // Modo Espelho nas opções da Arena de Treino
   for (const c of $('modeOpts').children) { const bp = c.querySelector('.bpBtn'), sz = c.querySelector('.sizeSel'); if (bp) bp.addEventListener('click', () => botsOpen(c.dataset.mode)); if (bp && sz) sz.addEventListener('change', botsFill); c.addEventListener('change', playDraw); }
   $('btnGo').addEventListener('click', () => { NET.auto = true; playAsk('quick'); }); $('btnNew').addEventListener('click', () => playAsk('create'));
   $('btnBoardNew').addEventListener('click', ffaPlay);
@@ -14707,7 +14750,7 @@ addEventListener('keydown', (e) => { // em fase de captura: no teclado PT a / é
 }, true);
 // ---- Arena de Treino: o que o servidor manda fazer ----
 function trainJoin(m) {
-  TRAIN.god = false; TRAIN.lists = null; $('botInfo').hidden = true; conClose(); conLogEl.textContent = ''; $('btnMChat').hidden = false; if (!isTrain()) return;
+  TRAIN.god = false; TRAIN.lists = null; $('botInfo').hidden = true; $('mirHud').hidden = true; conClose(); conLogEl.textContent = ''; $('btnMChat').hidden = false; if (!isTrain()) return;
   const t = m.tr || {}; TRAIN.lists = { mobs: Array.isArray(t.mobs) ? t.mobs.map(String) : [], give: Array.isArray(t.give) ? t.give.map(String) : [] }; for (const k of ['guns', 'planes', 'bosses', 'remove']) TRAIN.lists[k] = Array.isArray(t[k]) ? t[k].map(String) : []; botsLoad();
   if (MAP === 'wc') { // os mobs nasciam só no quarto: aqui usam os pontos de spawn dos jogadores
     const F = FFA_SPAWNS.filter((s) => s[1] < 0.05), near = (s) => [s[0], 0, s[2], Math.max(0.1, s[0] - 0.8), Math.max(0.1, s[2] - 0.8), Math.min(W - 0.1, s[0] + 0.8), Math.min(D - 0.1, s[2] + 0.8)];
