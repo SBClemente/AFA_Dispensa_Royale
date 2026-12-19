@@ -513,6 +513,42 @@ html,body{overscroll-behavior:none}
 #reelOut .icard{width:240px}
 .reelCmp{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}.reelSide{display:flex;flex-direction:column;gap:6px;align-items:center}.reelSide small{color:var(--mut);font:700 12px system-ui,sans-serif;letter-spacing:1px}.reelCmp .arrow{font-size:28px;color:var(--y)}#reelOut h2{font:800 22px system-ui,sans-serif;color:var(--rc)}
 @media (max-width:640px){.eqrow{grid-template-columns:repeat(2,1fr)}.trade .sides{grid-template-columns:1fr}.trade .arrow{display:none}}
+
+/* faixa de novidades no fundo do menu */
+#newsBar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:stretch;height:calc(30px + var(--sb));padding:0 var(--sr) var(--sb) var(--sl);background:#0b0e15;border-top:1px solid var(--ln);font:13px/30px system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx)}#newsBar[hidden]{display:none}
+#ovStart #newsBtn{flex:none;height:30px;padding:0 12px;border:0;border-radius:0;background:var(--y);color:#17130a;font:800 11px/30px system-ui,sans-serif;letter-spacing:1px}
+#newsWin{flex:1;min-width:0;overflow:hidden;cursor:pointer;-webkit-mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+#newsTrack{display:inline-flex;white-space:nowrap;will-change:transform;animation:newsRun var(--nd,60s) linear infinite}#newsBar:hover #newsTrack{animation-play-state:paused}
+#newsTrack span{padding:0 18px}#newsTrack span b{color:var(--y);font-weight:600}#newsTrack i{color:#5d6a85;font-style:normal}
+@keyframes newsRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#newsTrack{animation-duration:calc(var(--nd,60s) * 2)}}
+#ovStart.news{padding-bottom:calc(42px + var(--sb))}#ovStart.news #mainRow{bottom:-12px;padding-bottom:10px}
+/* Bugs & Sugestões */
+#pgFb .panel h2{white-space:normal;flex-wrap:wrap}#fbForm{display:flex;flex-direction:column;gap:8px}#fbForm .row{display:flex;align-items:center;gap:10px}#fbCnt{margin-right:auto;color:var(--mut)}
+#fbKind,#fbBar{display:flex;gap:6px;flex-wrap:wrap}#fbBar{margin-bottom:10px}#fbBar .sp{flex:1}
+#ovStart #fbKind button.on,#ovStart #fbBar button.on{background:#333d52;border-color:var(--y);color:#fff}#ovStart #fbBar button{padding:6px 10px;font-size:12px}
+#ovStart textarea{font:15px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;resize:vertical;min-height:70px;width:100%;user-select:text;-webkit-user-select:text}
+#fbList{display:flex;flex-direction:column;gap:8px}
+.fbp{display:flex;gap:10px;background:var(--bg2);border:1px solid var(--ln);border-left:3px solid var(--k,#5d6a85);border-radius:10px;padding:10px 12px}.fbp.bug{--k:#e0533a}.fbp.ideia{--k:#4b8bff}
+#ovStart .fbp .vote{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:46px;padding:6px 4px;font-size:15px;line-height:1.1}#ovStart .fbp .vote.on{border-color:var(--y);color:var(--y)}
+.fbp .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.fbp .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.4}
+.fbp .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--mut)}.fbp .tag{font-weight:700;color:var(--k)}
+.fbp .st{padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;background:#333d52;color:#fff}.fbp .st.visto{background:#7a5a12}.fbp .st.feito{background:#2a6a3a}.fbp .st.nao{background:#5a1f1f}
+#ovStart .fbp .meta button{padding:3px 8px;font-size:12px;font-weight:500}#ovStart .fbp select{padding:3px 6px;font-size:12px}
+.fbp .reps{display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--ln);padding-top:6px}.fbp .rep{font-size:13px;line-height:1.35;overflow-wrap:anywhere}.fbp .rep b{color:var(--tx)}.fbp .rep small{color:var(--mut)}
+.fbp .rrow{display:flex;gap:6px}#ovStart .fbp .rrow input{flex:1;min-width:0;padding:6px 9px;font-size:13px}#ovStart .fbp .rrow button{padding:6px 10px;font-size:12px}
+#fbMatch{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--mut)}#fbMatch .modes{display:flex;flex-wrap:wrap;gap:6px}#fbMatch .modes span{background:var(--bg2);border:1px solid var(--ln);border-radius:8px;padding:4px 8px}
+#fbMatch .mc{background:var(--bg2);border-radius:8px;padding:6px 10px;color:var(--tx);overflow-wrap:anywhere}#fbMatch .mc small{color:var(--mut)}
+/* opinião no fim da partida */
+#fbEnd{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(0,0,0,.35);max-width:min(520px,94vw);font:14px system-ui,"Segoe UI",Roboto,sans-serif}#fbEnd[hidden],#fbEnd [hidden]{display:none}
+#fbStars{display:flex;gap:6px}.ov #fbStars button{font-size:26px;line-height:1;padding:6px 8px;border:2px solid transparent;background:rgba(255,255,255,.08);box-shadow:none;border-radius:10px;letter-spacing:0;filter:grayscale(.6)}.ov #fbStars button:hover,.ov #fbStars button.on{filter:none;border-color:#ffd23a;background:rgba(255,210,58,.15)}
+#fbEndMore{display:flex;gap:6px;width:100%}#fbEndTxt{flex:1;min-width:0;font:14px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #556;background:#0c0f16;color:#e8ebf2}
+.ov #fbEnd #fbEndMore button,.ov #fbEnd #fbEndFoot button{font:600 13px system-ui,sans-serif;letter-spacing:0;padding:7px 12px;border:1px solid #556;border-radius:8px;box-shadow:none;background:#2b3a26}
+.ov #fbEnd #fbEndFoot button{background:transparent;color:#aab}#fbEndFoot{display:flex;gap:6px}#fbEndOk{color:#9fd27a}
+/* catálogo */
+.catHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--mut)}.catHead .rkbar{flex:1;min-width:140px;height:8px;border-radius:4px;background:#252c3a;overflow:hidden}.catHead .rkbar i{display:block;height:100%;background:var(--y)}
+.icard.lock canvas{filter:grayscale(.85) brightness(.55)}.icard .lk{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font:700 10px system-ui;padding:2px 6px;border-radius:6px}.icard .own{position:absolute;top:6px;left:6px;background:#2a6a3a;color:#fff;font:700 10px system-ui;padding:2px 6px;border-radius:6px}
+.icard .how{font-size:11px;line-height:1.3}#ovArs .catGrp{margin:14px 0 6px;display:flex;gap:10px;align-items:baseline}#ovArs .catGrp small{color:var(--mut);font-weight:400}
 </style>
 </head>
 <body>
@@ -613,6 +649,7 @@ html,body{overscroll-behavior:none}
       <button data-p="Ranks">Postos<i id="ranksDot" class="dot" hidden></i></button>
       <button data-p="Rec">Records</button>
       <button data-p="Users">Jogadores<i id="usersDot" class="dot" hidden></i></button>
+      <button data-p="Fb">Bugs &amp; Sugestões<i id="fbDot" class="dot" hidden></i></button>
     </nav>
     <div id="topMe" hidden>
       <button id="meChip" title="O teu perfil"><span id="chipRank"></span><span class="t"><b id="chipName"></b><small id="chipKd"></small></span></button>
@@ -683,7 +720,7 @@ html,body{overscroll-behavior:none}
     </main>
     <div id="pgArs" class="pg" hidden>
       <section class="panel"><h2>VESTIÁRIO</h2><div id="meCard"><canvas id="myThumb" width="144" height="216"></canvas><div><b id="meName"></b><span id="acctWho"></span><div id="meRank"></div><button id="btnWard">Mudar uniforme</button></div></div></section>
-      <section class="panel"><h2>ARMAS E FACAS <span class="r" id="arsSum"></span></h2><div class="lnk"><button id="btnArs"><b>Inventário</b><span>Equipar, tirar e vender skins</span></button><button id="btnTrades"><b>Trocas</b><span>Propostas com outros jogadores</span></button></div></section>
+      <section class="panel"><h2>ARMAS E FACAS <span class="r" id="arsSum"></span></h2><div class="lnk"><button id="btnArs"><b>Inventário</b><span>Equipar, tirar e vender skins</span></button><button id="btnTrades"><b>Trocas</b><span>Propostas com outros jogadores</span></button><button id="btnCat"><b>Catálogo</b><span>Todas as skins do jogo e como se desbloqueiam</span></button></div></section>
     </div>
     <div id="pgCases" class="pg" hidden><section class="panel"><h2>CASES <span class="r" id="casesSum"></span></h2><div id="casesGrid"></div></section></div>
     <div id="pgRanks" class="pg" hidden>
@@ -693,6 +730,15 @@ html,body{overscroll-behavior:none}
     <div id="pgRec" class="pg" hidden>
       <section class="panel"><h2>HALL OF FAME</h2><div id="hallGrid"></div></section>
       <section class="panel"><h2>MAIS RECORDES</h2><div class="lnk"><button id="btnLb"><b>Recordes RAID</b><span>Melhores raids por vagas e equipa</span></button><button id="btnFeats"><b>Feitos do dia</b><span>O melhor e o pior de hoje, e de sempre</span></button></div></section>
+    </div>
+    <div id="pgFb" class="pg" hidden>
+      <section class="panel"><h2>BUGS &amp; SUGESTÕES <span class="r">todos podem ver, votar e comentar</span></h2>
+        <div id="fbForm"><div class="seg" id="fbKind" role="group" aria-label="Tipo"><button data-k="bug" class="on" aria-pressed="true">🐞 Bug</button><button data-k="ideia" aria-pressed="false">💡 Sugestão</button></div>
+          <textarea id="fbTxt" maxlength="600" rows="3" aria-label="Texto da publicação"></textarea>
+          <div class="row"><small id="fbCnt">0/600</small><button id="btnFbSend" class="pri">Publicar</button></div></div>
+      </section>
+      <section class="panel"><h2>PUBLICAÇÕES <span class="r" id="fbN"></span></h2><div id="fbBar"></div><div id="fbList"><p class="empty">A carregar…</p></div></section>
+      <section class="panel"><h2>OPINIÃO DAS PARTIDAS <span class="r" id="fbAvg"></span></h2><div id="fbMatch"></div></section>
     </div>
     <div id="pgUsers" class="pg" hidden><section class="panel"><h2>JOGADORES <span class="r" id="usersN"></span></h2><div id="userList"></div><button id="btnNotif" class="ghost" hidden>Avisar-me quando me convidarem</button></section></div>
   </div>
@@ -713,16 +759,18 @@ html,body{overscroll-behavior:none}
     <div><b>CURA</b>Fica em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. FREE FOR ALL: só jogadores, renasces em 2 s, ganha quem tiver mais abates. DEATHMATCH: 2 equipas (1v1 a 5v5), só começa com a sala cheia e ganha a equipa com mais abates. ASSISTIR segue os jogadores na 3.ª pessoa</div>
   </div>
+  <div id="newsBar" hidden><button id="newsBtn" title="Ver todas as novidades">NOVIDADES</button><div id="newsWin" aria-hidden="true"><div id="newsTrack"></div></div></div>
 </div>
 <div id="ovArs" class="ov" hidden>
   <header><h1>🎒 ARSENAL</h1><span id="arsCoins"></span><span id="arsProg"></span><button id="btnArsClose">Fechar</button></header>
-  <header><nav id="arsTabs"><button data-t="inv" class="on">Inventário</button><button data-t="crates">Caixas</button><button data-t="trades">Trocas<i id="arsBadge2" class="ib" hidden></i></button></nav></header>
+  <header><nav id="arsTabs"><button data-t="inv" class="on">Inventário</button><button data-t="crates">Caixas</button><button data-t="trades">Trocas<i id="arsBadge2" class="ib" hidden></i></button><button data-t="cat">Catálogo</button></nav></header>
   <div id="arsBody"></div>
   <div id="reel" hidden><div id="reelWin"><div id="reelLine"></div><div id="reelStrip"></div></div><div id="reelOut"></div></div>
 </div>
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Novidades a passar, catálogo de skins e Bugs &amp; Sugestões · 19/12</h3><ul><li><b>Faixa de novidades</b> a deslizar no fundo do menu: um toque abre as Novidades.</li><li><b>Catálogo</b> (Arsenal › Catálogo): todas as skins que existem, de armas, facas, asas e uniformes, com as que já tens, as que te faltam e em que caixa saem (e a probabilidade).</li><li><b>Bugs &amp; Sugestões</b>, aba nova no topo do menu: qualquer um publica, vota (▲) e comenta. O estado (a tratar, feito, não vai acontecer) é marcado pelos administradores.</li><li>No <b>fim da partida</b> perguntamos como correu (de 😡 a 🤩, com comentário opcional). <b>Saltar</b> não envia nada e <b>Não perguntar mais</b> desliga a pergunta.</li></ul></article>
   <article><h3>/bot: a ficha de cada bot · 19/12</h3><ul><li>Na <b>Arena de Treino</b>, <b>/bot</b> e o nome (ou o separador <b>Fichas</b> do terminal) mostra como joga um <b>_Bot</b>: o que foi medido ao jogador, o valor que o bot usa, em quantas rondas, e as zonas favoritas no mapa. O que ainda não foi medido aparece como <b>normal</b>.</li></ul></article>
   <article><h3>Comando: roda de armas e compras · 19/12</h3><ul><li><b>Segurar Y/△</b> abre a roda de armas (no competitivo, a de compras). Aponta com qualquer um dos analógicos ou roda com a <b>cruz ← →</b>; larga o Y para pegar na arma. Um toque no Y continua a trocar entre arma e faca.</li><li><b>LB/L1</b>: segurar faz o mesmo; com um toque a roda fica aberta, <b>A/✕</b> escolhe e <b>B/○</b> fecha.</li><li>Vê-se bem o que está escolhido, na roda (com o nome e o preço) e no menu de compras, que já não salta para outra arma depois de comprares.</li></ul></article>
   <article><h3>Terminal rápido e boneco de dano · 18/12</h3><ul><li><b>Terminal da Arena de Treino</b>: agora tem separadores (Rápido, Equipar, Armas, Mobs, Bosses, Bots, Aviões, Skins, Tirar) e <b>um toque executa</b>. No PC também dá com as teclas <b>1 a 9</b>, ou escreve só parte do nome (“cap”, “robo 5”) e <b>Enter</b>. <b>T</b> repete o último comando.</li><li><b>Boneco com medidor de dano</b>: aponta para onde o queres e escolhe <b>Boneco</b> (ou <b>/boneco</b>). Mostra o dano total, o dano por segundo e em quanto tempo abatias um jogador. Há também com colete e com capacete.</li><li><b>/remove</b>: tira colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo.</li><li><b>Telemóvel</b>: um toque no analógico esquerdo <b>agacha</b> (outro levanta), dois toques <b>deitam</b>. A ajuda à mira segura um pouco mais em cima do alvo.</li><li><b>3.ª pessoa</b>: <b>V</b> (👤) passa por costas, <b>cara</b> e 1.ª pessoa.</li><li>O botão de sair da conta volta a ver-se bem no telemóvel.</li></ul></article>
@@ -807,7 +855,7 @@ html,body{overscroll-behavior:none}
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Voz <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1 id="winTitle">DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><small id="bxTxt" hidden></small><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><small id="bxTxt" hidden></small><div id="fbEnd" hidden><b>Como correu esta partida?</b><div id="fbStars" role="group" aria-label="Nota de 1 a 5"><button data-r="1" title="Muito má">😡</button><button data-r="2" title="Má">🙁</button><button data-r="3" title="Assim-assim">😐</button><button data-r="4" title="Boa">🙂</button><button data-r="5" title="Muito boa">🤩</button></div><div id="fbEndMore" hidden><input id="fbEndTxt" type="text" maxlength="300" placeholder="Comentário (opcional): o que correu bem ou mal?" aria-label="Comentário opcional" autocomplete="off"><button id="btnFbEndSend">Enviar</button></div><div id="fbEndFoot"><button id="btnFbEndSkip">Saltar</button><button id="btnFbEndNever">Não perguntar mais</button></div><small id="fbEndOk" hidden>Obrigado! Bugs e ideias vão para <b>Bugs &amp; Sugestões</b>, no menu.</small></div><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="ovPick" class="ov" hidden><h1>ESCOLHE A AERONAVE</h1><div id="pickGrid"></div><p id="pickT"></p></div>
 <div id="revTxt" hidden></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>

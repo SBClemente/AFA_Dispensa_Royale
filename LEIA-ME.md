@@ -4,7 +4,7 @@ Pastas:
 - `server/` — servidor (`server.js` = entrada, salas, voz/signaling, `/status`; `log.js` logs; `telemetry.js` carga do PC). O jogo corre sem `npm install`; só o Google e o email precisam dele (Node 22 ou mais recente).
 - `src/` — código-fonte do jogo. Depois de mexer aqui: `node src/build.js` (ou `npm run build`).
 - `client/uniforms.js` — os 10 uniformes do RUFA, as skins extra e os 16 uniformes das caixas Fardas e Palhaçada (texturas e modelos procedurais); o build mete-o dentro do `index.html`.
-- `data/` — contas dos jogadores (`profiles.json`) e feitos do dia e recordes do servidor (`daily.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
+- `data/` — contas dos jogadores (`profiles.json`), feitos do dia e recordes do servidor (`daily.json`) e a aba **Bugs & Sugestões** com as opiniões do fim da partida (`feedback.json`). Criada sozinha, só existe no servidor e nunca vai para o GitHub. Faz cópia de segurança desta pasta.
 - `client/index.html` — o jogo, gerado a partir de `src/` (não editar à mão). Também funciona sozinho com duplo clique (modo solo).
 - `server/maps.json` — caixas sólidas e rampas de cada mapa, geradas pelo mesmo `node src/build.js` (`src/colliders.js`) a partir do código que desenha os móveis: há uma só lista (`SOLIDS`), usada por jogadores, bots, balas, explosões e servidor. O servidor (`server/solids.js`) recusa tiros de jogadores e bots contra outros jogadores quando o alvo está tapado. `?debugColliders=1` na morada desenha as caixas. Móvel novo: com `solid: false` fica só visual; `ch: 1` = sólido, mas não conta para os aviões.
 - `logs/` — `server.log` (roda aos 2 MB para `server.log.1`). Formato: `HH:MM:SS NÍVEL [NET|COOP|FFA|VOICE|SYS] mensagem`.
@@ -54,6 +54,7 @@ sudo ufw allow 8080/tcp
   - `GMAIL_USER` e `GMAIL_APP_PASSWORD`: conta Gmail que envia os códigos e a *palavra-passe de app* dela (precisa da verificação em dois passos).
   - Contas com PIN ligam o email ou o Google em **Definições → Conta**. O código do email tem 6 dígitos, vale 10 min e 5 tentativas.
 - **Sem PIN nem código**: no servidor, `AFA_Dispensa_Royale recuperar <nome>` mostra um código de uma utilização, válido 24 h. Confirma que é mesmo o dono antes de lho dares.
+- **Bugs & Sugestões** (aba no topo do menu): qualquer conta publica um bug ou uma sugestão, vota (▲) e comenta. Quem escreveu pode apagar. Para marcar o estado (a tratar, feito, não vai acontecer) e apagar tudo, põe os nomes das contas em `ADMINS=` no `.env` (separados por vírgulas) e reinicia o servidor. No fim de cada partida online aparece "Como correu esta partida?" (1 a 5 e comentário opcional), com **Saltar** e **Não perguntar mais**; a média e os últimos comentários aparecem na mesma aba (os nomes só para os administradores).
 - **Definições → Conta**: mudar o PIN, pedir outro código, sair dos outros aparelhos. Uma sessão sem uso durante 90 dias expira.
 - Cinco PIN errados bloqueiam a entrada nessa conta por 1 min (depois 2, 4… até 60). O código de recuperação continua a funcionar durante o bloqueio.
 - Os IP dos jogadores só aparecem em `/status` aberto no próprio servidor. Cuida da pasta `data/`: tem as contas todas.

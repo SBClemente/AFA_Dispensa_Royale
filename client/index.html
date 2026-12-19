@@ -16,9 +16,9 @@
 <meta name="apple-mobile-web-app-title" content="Dispensa">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-55ay2Yz1wIV8prVkcisTzdgjki9+ztbl1tGDQi5454E=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-il9ySZA7VNMPefcIaZ0v7S1qHQdBpM1BN30fAbtaInE=' 'sha256-A6Q9A92NF++ZfeEqRZE3t0Wl7dM2rS330qHrk4kxlZY=' 'sha256-DhNJE4ew8HzCQN6XS5M/1dAqZXyqECCo2lwat+KdluY=' 'sha256-OeAmTeMPnvbk6s58r+adRQlefEHuoP4W1Kq7Y87mJlU=' 'sha256-lwqOUFf7gHdLLf2HA/9bdCyf5F/TMli+xWGeWVjQnCQ=' 'sha256-ZGdQTg2nOuvDHA07lNzZ7FbCYWugt1/5m/KKqnBpruo=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; media-src 'self' blob: mediastream:; object-src 'none'; frame-src https://accounts.google.com/gsi/; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="dr-build" content="b29764fa8fe5">
+<meta name="dr-build" content="69141ceb3f9c">
 <meta name="theme-color" content="#111">
 <title>Dispensa Royale — AFA 1:18</title>
 <style>
@@ -513,6 +513,42 @@ html,body{overscroll-behavior:none}
 #reelOut .icard{width:240px}
 .reelCmp{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}.reelSide{display:flex;flex-direction:column;gap:6px;align-items:center}.reelSide small{color:var(--mut);font:700 12px system-ui,sans-serif;letter-spacing:1px}.reelCmp .arrow{font-size:28px;color:var(--y)}#reelOut h2{font:800 22px system-ui,sans-serif;color:var(--rc)}
 @media (max-width:640px){.eqrow{grid-template-columns:repeat(2,1fr)}.trade .sides{grid-template-columns:1fr}.trade .arrow{display:none}}
+
+/* faixa de novidades no fundo do menu */
+#newsBar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:stretch;height:calc(30px + var(--sb));padding:0 var(--sr) var(--sb) var(--sl);background:#0b0e15;border-top:1px solid var(--ln);font:13px/30px system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx)}#newsBar[hidden]{display:none}
+#ovStart #newsBtn{flex:none;height:30px;padding:0 12px;border:0;border-radius:0;background:var(--y);color:#17130a;font:800 11px/30px system-ui,sans-serif;letter-spacing:1px}
+#newsWin{flex:1;min-width:0;overflow:hidden;cursor:pointer;-webkit-mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+#newsTrack{display:inline-flex;white-space:nowrap;will-change:transform;animation:newsRun var(--nd,60s) linear infinite}#newsBar:hover #newsTrack{animation-play-state:paused}
+#newsTrack span{padding:0 18px}#newsTrack span b{color:var(--y);font-weight:600}#newsTrack i{color:#5d6a85;font-style:normal}
+@keyframes newsRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#newsTrack{animation-duration:calc(var(--nd,60s) * 2)}}
+#ovStart.news{padding-bottom:calc(42px + var(--sb))}#ovStart.news #mainRow{bottom:-12px;padding-bottom:10px}
+/* Bugs & Sugestões */
+#pgFb .panel h2{white-space:normal;flex-wrap:wrap}#fbForm{display:flex;flex-direction:column;gap:8px}#fbForm .row{display:flex;align-items:center;gap:10px}#fbCnt{margin-right:auto;color:var(--mut)}
+#fbKind,#fbBar{display:flex;gap:6px;flex-wrap:wrap}#fbBar{margin-bottom:10px}#fbBar .sp{flex:1}
+#ovStart #fbKind button.on,#ovStart #fbBar button.on{background:#333d52;border-color:var(--y);color:#fff}#ovStart #fbBar button{padding:6px 10px;font-size:12px}
+#ovStart textarea{font:15px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:#0c0f16;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;resize:vertical;min-height:70px;width:100%;user-select:text;-webkit-user-select:text}
+#fbList{display:flex;flex-direction:column;gap:8px}
+.fbp{display:flex;gap:10px;background:var(--bg2);border:1px solid var(--ln);border-left:3px solid var(--k,#5d6a85);border-radius:10px;padding:10px 12px}.fbp.bug{--k:#e0533a}.fbp.ideia{--k:#4b8bff}
+#ovStart .fbp .vote{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:46px;padding:6px 4px;font-size:15px;line-height:1.1}#ovStart .fbp .vote.on{border-color:var(--y);color:var(--y)}
+.fbp .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.fbp .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.4}
+.fbp .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--mut)}.fbp .tag{font-weight:700;color:var(--k)}
+.fbp .st{padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;background:#333d52;color:#fff}.fbp .st.visto{background:#7a5a12}.fbp .st.feito{background:#2a6a3a}.fbp .st.nao{background:#5a1f1f}
+#ovStart .fbp .meta button{padding:3px 8px;font-size:12px;font-weight:500}#ovStart .fbp select{padding:3px 6px;font-size:12px}
+.fbp .reps{display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--ln);padding-top:6px}.fbp .rep{font-size:13px;line-height:1.35;overflow-wrap:anywhere}.fbp .rep b{color:var(--tx)}.fbp .rep small{color:var(--mut)}
+.fbp .rrow{display:flex;gap:6px}#ovStart .fbp .rrow input{flex:1;min-width:0;padding:6px 9px;font-size:13px}#ovStart .fbp .rrow button{padding:6px 10px;font-size:12px}
+#fbMatch{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--mut)}#fbMatch .modes{display:flex;flex-wrap:wrap;gap:6px}#fbMatch .modes span{background:var(--bg2);border:1px solid var(--ln);border-radius:8px;padding:4px 8px}
+#fbMatch .mc{background:var(--bg2);border-radius:8px;padding:6px 10px;color:var(--tx);overflow-wrap:anywhere}#fbMatch .mc small{color:var(--mut)}
+/* opinião no fim da partida */
+#fbEnd{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(0,0,0,.35);max-width:min(520px,94vw);font:14px system-ui,"Segoe UI",Roboto,sans-serif}#fbEnd[hidden],#fbEnd [hidden]{display:none}
+#fbStars{display:flex;gap:6px}.ov #fbStars button{font-size:26px;line-height:1;padding:6px 8px;border:2px solid transparent;background:rgba(255,255,255,.08);box-shadow:none;border-radius:10px;letter-spacing:0;filter:grayscale(.6)}.ov #fbStars button:hover,.ov #fbStars button.on{filter:none;border-color:#ffd23a;background:rgba(255,210,58,.15)}
+#fbEndMore{display:flex;gap:6px;width:100%}#fbEndTxt{flex:1;min-width:0;font:14px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #556;background:#0c0f16;color:#e8ebf2}
+.ov #fbEnd #fbEndMore button,.ov #fbEnd #fbEndFoot button{font:600 13px system-ui,sans-serif;letter-spacing:0;padding:7px 12px;border:1px solid #556;border-radius:8px;box-shadow:none;background:#2b3a26}
+.ov #fbEnd #fbEndFoot button{background:transparent;color:#aab}#fbEndFoot{display:flex;gap:6px}#fbEndOk{color:#9fd27a}
+/* catálogo */
+.catHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--mut)}.catHead .rkbar{flex:1;min-width:140px;height:8px;border-radius:4px;background:#252c3a;overflow:hidden}.catHead .rkbar i{display:block;height:100%;background:var(--y)}
+.icard.lock canvas{filter:grayscale(.85) brightness(.55)}.icard .lk{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font:700 10px system-ui;padding:2px 6px;border-radius:6px}.icard .own{position:absolute;top:6px;left:6px;background:#2a6a3a;color:#fff;font:700 10px system-ui;padding:2px 6px;border-radius:6px}
+.icard .how{font-size:11px;line-height:1.3}#ovArs .catGrp{margin:14px 0 6px;display:flex;gap:10px;align-items:baseline}#ovArs .catGrp small{color:var(--mut);font-weight:400}
 </style>
 </head>
 <body>
@@ -613,6 +649,7 @@ html,body{overscroll-behavior:none}
       <button data-p="Ranks">Postos<i id="ranksDot" class="dot" hidden></i></button>
       <button data-p="Rec">Records</button>
       <button data-p="Users">Jogadores<i id="usersDot" class="dot" hidden></i></button>
+      <button data-p="Fb">Bugs &amp; Sugestões<i id="fbDot" class="dot" hidden></i></button>
     </nav>
     <div id="topMe" hidden>
       <button id="meChip" title="O teu perfil"><span id="chipRank"></span><span class="t"><b id="chipName"></b><small id="chipKd"></small></span></button>
@@ -683,7 +720,7 @@ html,body{overscroll-behavior:none}
     </main>
     <div id="pgArs" class="pg" hidden>
       <section class="panel"><h2>VESTIÁRIO</h2><div id="meCard"><canvas id="myThumb" width="144" height="216"></canvas><div><b id="meName"></b><span id="acctWho"></span><div id="meRank"></div><button id="btnWard">Mudar uniforme</button></div></div></section>
-      <section class="panel"><h2>ARMAS E FACAS <span class="r" id="arsSum"></span></h2><div class="lnk"><button id="btnArs"><b>Inventário</b><span>Equipar, tirar e vender skins</span></button><button id="btnTrades"><b>Trocas</b><span>Propostas com outros jogadores</span></button></div></section>
+      <section class="panel"><h2>ARMAS E FACAS <span class="r" id="arsSum"></span></h2><div class="lnk"><button id="btnArs"><b>Inventário</b><span>Equipar, tirar e vender skins</span></button><button id="btnTrades"><b>Trocas</b><span>Propostas com outros jogadores</span></button><button id="btnCat"><b>Catálogo</b><span>Todas as skins do jogo e como se desbloqueiam</span></button></div></section>
     </div>
     <div id="pgCases" class="pg" hidden><section class="panel"><h2>CASES <span class="r" id="casesSum"></span></h2><div id="casesGrid"></div></section></div>
     <div id="pgRanks" class="pg" hidden>
@@ -693,6 +730,15 @@ html,body{overscroll-behavior:none}
     <div id="pgRec" class="pg" hidden>
       <section class="panel"><h2>HALL OF FAME</h2><div id="hallGrid"></div></section>
       <section class="panel"><h2>MAIS RECORDES</h2><div class="lnk"><button id="btnLb"><b>Recordes RAID</b><span>Melhores raids por vagas e equipa</span></button><button id="btnFeats"><b>Feitos do dia</b><span>O melhor e o pior de hoje, e de sempre</span></button></div></section>
+    </div>
+    <div id="pgFb" class="pg" hidden>
+      <section class="panel"><h2>BUGS &amp; SUGESTÕES <span class="r">todos podem ver, votar e comentar</span></h2>
+        <div id="fbForm"><div class="seg" id="fbKind" role="group" aria-label="Tipo"><button data-k="bug" class="on" aria-pressed="true">🐞 Bug</button><button data-k="ideia" aria-pressed="false">💡 Sugestão</button></div>
+          <textarea id="fbTxt" maxlength="600" rows="3" aria-label="Texto da publicação"></textarea>
+          <div class="row"><small id="fbCnt">0/600</small><button id="btnFbSend" class="pri">Publicar</button></div></div>
+      </section>
+      <section class="panel"><h2>PUBLICAÇÕES <span class="r" id="fbN"></span></h2><div id="fbBar"></div><div id="fbList"><p class="empty">A carregar…</p></div></section>
+      <section class="panel"><h2>OPINIÃO DAS PARTIDAS <span class="r" id="fbAvg"></span></h2><div id="fbMatch"></div></section>
     </div>
     <div id="pgUsers" class="pg" hidden><section class="panel"><h2>JOGADORES <span class="r" id="usersN"></span></h2><div id="userList"></div><button id="btnNotif" class="ghost" hidden>Avisar-me quando me convidarem</button></section></div>
   </div>
@@ -713,16 +759,18 @@ html,body{overscroll-behavior:none}
     <div><b>CURA</b>Fica em cima das estações verdes (✚): +10 de vida por segundo</div>
     <div><b>ONLINE</b>Cria ou entra numa sala. Cada jogador ocupa o lugar de um bot e podem matar-se uns aos outros: o último vivo ganha. FREE FOR ALL: só jogadores, renasces em 2 s, ganha quem tiver mais abates. DEATHMATCH: 2 equipas (1v1 a 5v5), só começa com a sala cheia e ganha a equipa com mais abates. ASSISTIR segue os jogadores na 3.ª pessoa</div>
   </div>
+  <div id="newsBar" hidden><button id="newsBtn" title="Ver todas as novidades">NOVIDADES</button><div id="newsWin" aria-hidden="true"><div id="newsTrack"></div></div></div>
 </div>
 <div id="ovArs" class="ov" hidden>
   <header><h1>🎒 ARSENAL</h1><span id="arsCoins"></span><span id="arsProg"></span><button id="btnArsClose">Fechar</button></header>
-  <header><nav id="arsTabs"><button data-t="inv" class="on">Inventário</button><button data-t="crates">Caixas</button><button data-t="trades">Trocas<i id="arsBadge2" class="ib" hidden></i></button></nav></header>
+  <header><nav id="arsTabs"><button data-t="inv" class="on">Inventário</button><button data-t="crates">Caixas</button><button data-t="trades">Trocas<i id="arsBadge2" class="ib" hidden></i></button><button data-t="cat">Catálogo</button></nav></header>
   <div id="arsBody"></div>
   <div id="reel" hidden><div id="reelWin"><div id="reelLine"></div><div id="reelStrip"></div></div><div id="reelOut"></div></div>
 </div>
 <div id="ovFeats" class="ov xov" hidden><h1>🔥 FEITOS DO DIA</h1><p id="ftNote"></p><div id="ftGrid" class="xgrid"></div><h2>🏛 RECORDES DE SEMPRE</h2><div id="ftRec" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovProf" class="ov xov" hidden><div id="pfHead"><canvas id="pfThumb" width="144" height="216"></canvas><div><h1 id="pfName"></h1><div id="pfSub"></div></div></div><div id="pfGrid" class="xgrid"></div><button class="xclose">FECHAR</button></div>
 <div id="ovDev" class="ov xov" hidden><h1>🛠 NOVIDADES</h1><div id="devList">
+  <article><h3>Novidades a passar, catálogo de skins e Bugs &amp; Sugestões · 19/12</h3><ul><li><b>Faixa de novidades</b> a deslizar no fundo do menu: um toque abre as Novidades.</li><li><b>Catálogo</b> (Arsenal › Catálogo): todas as skins que existem, de armas, facas, asas e uniformes, com as que já tens, as que te faltam e em que caixa saem (e a probabilidade).</li><li><b>Bugs &amp; Sugestões</b>, aba nova no topo do menu: qualquer um publica, vota (▲) e comenta. O estado (a tratar, feito, não vai acontecer) é marcado pelos administradores.</li><li>No <b>fim da partida</b> perguntamos como correu (de 😡 a 🤩, com comentário opcional). <b>Saltar</b> não envia nada e <b>Não perguntar mais</b> desliga a pergunta.</li></ul></article>
   <article><h3>/bot: a ficha de cada bot · 19/12</h3><ul><li>Na <b>Arena de Treino</b>, <b>/bot</b> e o nome (ou o separador <b>Fichas</b> do terminal) mostra como joga um <b>_Bot</b>: o que foi medido ao jogador, o valor que o bot usa, em quantas rondas, e as zonas favoritas no mapa. O que ainda não foi medido aparece como <b>normal</b>.</li></ul></article>
   <article><h3>Comando: roda de armas e compras · 19/12</h3><ul><li><b>Segurar Y/△</b> abre a roda de armas (no competitivo, a de compras). Aponta com qualquer um dos analógicos ou roda com a <b>cruz ← →</b>; larga o Y para pegar na arma. Um toque no Y continua a trocar entre arma e faca.</li><li><b>LB/L1</b>: segurar faz o mesmo; com um toque a roda fica aberta, <b>A/✕</b> escolhe e <b>B/○</b> fecha.</li><li>Vê-se bem o que está escolhido, na roda (com o nome e o preço) e no menu de compras, que já não salta para outra arma depois de comprares.</li></ul></article>
   <article><h3>Terminal rápido e boneco de dano · 18/12</h3><ul><li><b>Terminal da Arena de Treino</b>: agora tem separadores (Rápido, Equipar, Armas, Mobs, Bosses, Bots, Aviões, Skins, Tirar) e <b>um toque executa</b>. No PC também dá com as teclas <b>1 a 9</b>, ou escreve só parte do nome (“cap”, “robo 5”) e <b>Enter</b>. <b>T</b> repete o último comando.</li><li><b>Boneco com medidor de dano</b>: aponta para onde o queres e escolhe <b>Boneco</b> (ou <b>/boneco</b>). Mostra o dano total, o dano por segundo e em quanto tempo abatias um jogador. Há também com colete e com capacete.</li><li><b>/remove</b>: tira colete, capacete, asas, granadas, skins, mobs, bots, bonecos ou tudo.</li><li><b>Telemóvel</b>: um toque no analógico esquerdo <b>agacha</b> (outro levanta), dois toques <b>deitam</b>. A ajuda à mira segura um pouco mais em cima do alvo.</li><li><b>3.ª pessoa</b>: <b>V</b> (👤) passa por costas, <b>cara</b> e 1.ª pessoa.</li><li>O botão de sair da conta volta a ver-se bem no telemóvel.</li></ul></article>
@@ -807,7 +855,7 @@ html,body{overscroll-behavior:none}
 <div id="ovPause" class="ov" hidden><h1>PAUSA</h1><label class="sens">Sensibilidade <input type="range" class="sensIn" min="0.05" max="3" step="0.01" value="1"></label><label class="sens">Efeitos <input type="range" id="volSfx" min="0" max="1" step="0.05" value="1"></label><label class="sens">Voz <input type="range" id="volChat" min="0" max="1.5" step="0.05" value="1"></label><p id="pauseNote" hidden>ONLINE · o jogo continua a correr: estás parado e vulnerável!</p><button id="btnResume">CONTINUAR</button><button id="btnQuit" class="quit">SAIR PARA O MENU</button></div>
 <div id="ovWin" class="ov" hidden><h1 id="winTitle">DISPENSA ROYALE</h1><p id="winStats"></p><button id="btnWin">REINICIAR</button><button id="btnWinSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="tabB" hidden><table><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="tabBody"></tbody></table></div>
-<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><small id="bxTxt" hidden></small><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
+<div id="ovBoard" class="ov" hidden><h1>FIM DA PARTIDA</h1><div id="rankUp" hidden></div><table id="board"><thead><tr><th>Jogador</th><th title="Posto (Força Aérea)">Posto</th><th title="Vitórias nesta sala">V</th><th title="Abates">A</th><th title="Mortes">M</th><th title="Assistências">As</th><th>Dano</th><th>Precisão</th></tr></thead><tbody id="boardBody"></tbody></table><small id="bxTxt" hidden></small><div id="fbEnd" hidden><b>Como correu esta partida?</b><div id="fbStars" role="group" aria-label="Nota de 1 a 5"><button data-r="1" title="Muito má">😡</button><button data-r="2" title="Má">🙁</button><button data-r="3" title="Assim-assim">😐</button><button data-r="4" title="Boa">🙂</button><button data-r="5" title="Muito boa">🤩</button></div><div id="fbEndMore" hidden><input id="fbEndTxt" type="text" maxlength="300" placeholder="Comentário (opcional): o que correu bem ou mal?" aria-label="Comentário opcional" autocomplete="off"><button id="btnFbEndSend">Enviar</button></div><div id="fbEndFoot"><button id="btnFbEndSkip">Saltar</button><button id="btnFbEndNever">Não perguntar mais</button></div><small id="fbEndOk" hidden>Obrigado! Bugs e ideias vão para <b>Bugs &amp; Sugestões</b>, no menu.</small></div><button id="btnBoardNew">NOVA RONDA</button><button class="small quit">SAIR PARA O MENU</button></div>
 <div id="ovPick" class="ov" hidden><h1>ESCOLHE A AERONAVE</h1><div id="pickGrid"></div><p id="pickT"></p></div>
 <div id="revTxt" hidden></div>
 <div id="ovLose" class="ov" hidden><h1>ABATIDO</h1><p id="loseStats"></p><button id="btnLose">REINICIAR</button><button id="btnLoseSpec" class="small" hidden>ASSISTIR</button><button class="small quit">SAIR PARA O MENU</button></div>
@@ -5704,7 +5752,7 @@ function endGame(win) {
     $('winTitle').textContent = !NET.on ? 'DISPENSA ROYALE' : RND.ok ? 'VITÓRIA!' : 'DERROTA';
     if (NET.on) $('winStats').textContent = `${RND.winTxt} · ronda de ${t} · abates ${P.kills} · precisão ${acc}%`;
     else $('winStats').textContent = `Raid completo em ${t} · precisão ${acc}% · abates ${P.kills}` + (wasDead ? '' : ` · vida restante ${Math.ceil(P.hp)}`);
-    $('ovWin').hidden = false; if (NET.on && !RND.ok) SFX.lose(); else SFX.win(); setTimeout(musicStart, 1200);
+    $('ovWin').hidden = false; if (NET.on && !RND.ok) SFX.lose(); else SFX.win(); setTimeout(musicStart, 1200); fbEndShow('ovWin', '#btnWin');
   } else {
     const by = P.lastHit ? P.lastHit.name : 'fogo inimigo';
     $('loseStats').textContent = `Abatido ${por(by)} na vaga ${Math.max(1, VAGA.w)}/${VAGA_N} · aguentaste ${t} · abates ${P.kills}` + (NET.on ? ' · voltas na próxima vaga, ou antes se um colega ficar ao pé do teu corpo ' + REV_T + ' s' : '');
@@ -12697,7 +12745,7 @@ function showBoard(list) {
   hideOverlays(); killEl.hidden = true; killTag.visible = false; meBody.visible = false; specEl.hidden = true; touchLayer.hidden = true;
   $('hud').classList.remove('nobody');
   if (document.exitPointerLock && locked) document.exitPointerLock();
-  $('ovBoard').hidden = false; SFX.win();
+  $('ovBoard').hidden = false; SFX.win(); fbEndShow('ovBoard', '#btnBoardNew');
 }
 // ---- VOZ DE PROXIMIDADE: WebRTC P2P (mesh) + Web Audio; o servidor só reencaminha o signaling ----
 const VOICE = { ok: !!window.RTCPeerConnection, pcs: new Map(), mic: null, micAn: null, muted: false, ctx: null, asked: false, dk: null, t: 0, buf: new Uint8Array(512), talk: false };
@@ -12944,6 +12992,8 @@ function netOn(m) {
     case 'mkS': if (Array.isArray(m.g)) { const was = MK.g.slice(); mkReset(m.s | 0, m.g); MK.g.forEach((g, i) => { if (g !== (was[i] | 0) && MK.list[i]) MK.list[i].at = elapsed + 2; }); } break; // o que tocaste já não existia: acerta o estado
     case 'lb': if (Array.isArray(m.list)) fillLb(m.list, cleanDev(m.dev), VAGA_NS.includes(m.vn) ? m.vn : 10, typeof m.g === 'string' ? m.g : ''); break;
     case 'feats': renderFeats(m); break;
+    case 'fb': fbIn(m); break; // Bugs & Sugestões
+    case 'fbNews': fbNewsIn(m); break;
     case 'hall': drawHall(m); break;
     case 'prof': renderProf(m); break;
     case 'cmdDo': if (isTrain()) trainDo(m); break;
@@ -13046,6 +13096,7 @@ function renderLobby() {
   const gate = NET.want && !ACC.me; // no site é preciso conta; o ficheiro aberto com duplo clique (sem servidor) joga sozinho
   $('gate').hidden = !gate || !NET.conn || !ACC.ready; $('home').hidden = gate; $('topNav').hidden = $('menuFoot').hidden = $('topMe').hidden = gate; $('btnLogout').hidden = $('meChip').hidden = !NET.want;
   for (const b of $('topNav').children) b.hidden = !NET.want && b.dataset.p !== 'Play'; // sem servidor só há Jogar
+  newsShow();
   if (gate) $('help').hidden = true;
   const start = $('btnStart'), home = NET.want && NET.conn && !NET.on; // online, fora de sala
   start.textContent = home ? 'Jogar sozinho' : '▶ JOGAR'; start.className = home ? 'ghost' : 'pri';
@@ -13346,7 +13397,8 @@ function itemCard(id, opts = {}) {
   d.append(cv, el('b', '', s.name), el('span', 'rr', s.w === 'knife' ? (s.r === 5 ? '★ Faca rara · ' : 'Padrão · ') + SKINS.KNIVES[s.knife] : r.name + ' · ' + SLOT_PT[s.w]));
   if (s.note) d.appendChild(el('small', '', s.note));
   if (SKINS.anim(s)) d.appendChild(el('span', 'anim', '✦ ANIMADA'));
-  if (s.w === 'uniform') thumb(s.uni + sexOf(), cv); else itemThumb(s.id, cv); return d; // uniforme: fotografia do boneco vestido
+  const draw = () => { if (s.w === 'uniform') thumb(s.uni + sexOf(), cv); else itemThumb(s.id, cv); }; // uniforme: fotografia do boneco vestido
+  if (opts.lazy) lazyThumb(cv, draw); else draw(); return d;
 }
 const CRATE_ART = { // cores (topo, lado, frente, fita, letras) e as marcas das duas faces
   mil: ['#5b6b3a', '#3e4a27', '#4b5a30', '#c9b36a', '#e8dcae', '★', 'FAP'], fan: ['#d94cc6', '#7b2bd6', '#a43ad8', '#ffe14a', '#fff', '?!', '☺'],
@@ -13391,7 +13443,7 @@ function renderArsenal() {
   $('arsProg').textContent = I ? `próxima caixa grátis daqui a ${I.every - I.prog} ronda${I.every - I.prog === 1 ? '' : 's'} · 4 por minuto jogado (vitória ×1,6, derrota ×0,8), +2 por abate, +50 por promoção` : '';
   if (!I) { B.textContent = ''; return; }
   const sy = $('ovArs').scrollTop; B.textContent = '';
-  if (ARSU.tab === 'inv') renderInv(B, I); else if (ARSU.tab === 'crates') renderCrates(B, I); else renderTrades(B, I);
+  if (ARSU.tab === 'inv') renderInv(B, I); else if (ARSU.tab === 'crates') renderCrates(B, I); else if (ARSU.tab === 'cat') renderCatalog(B, I); else renderTrades(B, I);
   $('ovArs').scrollTop = sy;
 }
 function renderInv(B, I) {
@@ -13857,7 +13909,8 @@ function menuTab(p) {
   MTAB.tab = p; const N = $('topNav');
   for (const b of N.children) { const on = b.dataset.p === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('pg' + b.dataset.p).hidden = !on; if (on) N.scrollLeft = b.offsetLeft - N.offsetLeft - (N.clientWidth - b.offsetWidth) / 2; }
   $('ovStart').scrollTop = 0;
-  if (p === 'Ars') drawArs(); else if (p === 'Cases') drawCases(); else if (p === 'Ranks') drawXp(true); else if (p === 'Rec') netRaw({ t: 'hall' }); else if (p === 'Users') { USERS.sig = ''; renderUsers(); }
+  if (p === 'Ars') drawArs(); else if (p === 'Cases') drawCases(); else if (p === 'Ranks') drawXp(true); else if (p === 'Rec') netRaw({ t: 'hall' }); else if (p === 'Users') { USERS.sig = ''; renderUsers(); } else if (p === 'Fb') fbOpenTab();
+  fbDot();
 }
 // patente de carreira: XP das estatísticas que a conta já tem (todos os modos, nunca desce). Nomes e divisas dos postos; 10 XP por cada ponto da tabela deles
 const XP = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50, bonusXp: 1 }, XP_K = 10;
@@ -13889,6 +13942,180 @@ function drawHall(m) { // Hall of Fame (hall() em server/profiles.js): listas de
   }
 }
 function drawArs() { const I = ARS.inv; $('arsSum').textContent = I ? I.items.length + (I.items.length === 1 ? ' skin' : ' skins') + ' · 🪙 ' + nf(I.coins) : ''; }
+// ================= CATÁLOGO (Arsenal › Catálogo): todas as skins que existem e como se desbloqueiam =================
+const CATL = { filt: 'all', miss: false, obs: null };
+function lazyThumb(cv, draw) { // ~140 fotografias 3D: só se tiram quando o cartão aparece no ecrã
+  if (!window.IntersectionObserver) return draw();
+  if (!CATL.obs) CATL.obs = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { CATL.obs.unobserve(e.target); const f = e.target._th; e.target._th = null; if (f) f(); } }, { rootMargin: '300px' });
+  cv._th = draw; CATL.obs.observe(cv);
+}
+const pctTxt = (x) => String(+x.toFixed(x < 0.1 ? 3 : 2)).replace('.', ',') + '%';
+function catEntries() { // uniformes de série, faca de série e tudo o que sai nas caixas
+  const out = RUFA.LIST.filter((o) => !o.crate).map((o) => ({ w: 'uniform', free: o }));
+  out.push({ w: 'knife', s: SKINS.DEFAULT_KNIFE, def: true });
+  for (const s of SKINS.LIST) out.push({ w: s.w, s });
+  return out;
+}
+function catCard(e, n) { // n = quantas tens (os de série contam sempre como teus)
+  let d;
+  if (e.free) {
+    d = el('div', 'icard'); const cv = el('canvas'); cv.width = 210; cv.height = 140; d.style.setProperty('--rc', '#8a93a3');
+    d.append(cv, el('b', '', e.free.name), el('span', 'rr', 'Padrão · Uniforme')); lazyThumb(cv, () => thumb(e.free.id + sexOf(), cv));
+  } else d = itemCard(e.s.id, { lazy: true });
+  const s = e.s, how = el('small', 'how');
+  if (e.free || e.def) how.textContent = 'De série: todos têm.';
+  else if (!SKINS.drops(s)) how.textContent = 'Já não sai nas caixas: só por troca.';
+  else how.textContent = SKINS.CRATES[s.crate].name + ' · ' + pctTxt(SKINS.chance(s.crate, s)) + ' por caixa';
+  d.appendChild(how);
+  if (n) d.appendChild(el('span', 'own', e.free || e.def ? '✓ TENS' : '✓ TENS' + (n > 1 ? ' ×' + n : '')));
+  else {
+    d.classList.add('lock'); d.appendChild(el('span', 'lk', '🔒 FALTA'));
+    if (s && s.crate && SKINS.drops(s)) { const bt = el('div', 'bt'), b = el('button', '', 'Ver a caixa'); b.addEventListener('click', () => { ARSU.tab = 'crates'; renderArsenal(); $('ovArs').scrollTop = 0; }); bt.appendChild(b); d.appendChild(bt); }
+  }
+  return d;
+}
+function renderCatalog(B, I) {
+  const have = new Map(); for (const [, id] of I.items) have.set(id, (have.get(id) || 0) + 1);
+  const all = catEntries(), cnt = (e) => (e.free || e.def ? 1 : have.get(e.s.id) | 0), got = all.filter(cnt).length;
+  const head = el('div', 'catHead'), bar = el('div', 'rkbar'), f = el('i'); f.style.width = Math.round(100 * got / all.length) + '%'; bar.appendChild(f);
+  head.append(el('b', '', `Desbloqueaste ${got} de ${all.length}`), bar, el('span', '', Math.round(100 * got / all.length) + '%'));
+  B.append(el('h3', '', 'CATÁLOGO'), head, el('p', '', 'Tudo o que existe no jogo: uniformes, skins de cada arma, asas e facas. As que te faltam saem nas caixas (compram-se com créditos ou ganhas uma a cada ' + I.every + ' rondas) ou chegam por troca.'));
+  const fb = el('div'); fb.id = 'arsFilt';
+  for (const [k, t] of [['all', 'Tudo'], ['uniform', 'Uniformes'], ...SKINS.SLOTS.map((w) => [w, w === 'knife' ? 'Facas' : SLOT_PT[w]])]) {
+    const b = el('button', CATL.filt === k ? 'on' : '', t); b.addEventListener('click', () => { CATL.filt = k; renderArsenal(); }); fb.appendChild(b);
+  }
+  const bm = el('button', CATL.miss ? 'on' : '', CATL.miss ? '✓ Só as que me faltam' : 'Só as que me faltam'); bm.addEventListener('click', () => { CATL.miss = !CATL.miss; renderArsenal(); }); fb.appendChild(bm);
+  B.appendChild(fb);
+  let shown = 0;
+  for (const w of ['uniform', ...SKINS.SLOTS]) {
+    if (CATL.filt !== 'all' && CATL.filt !== w) continue;
+    const grp = all.filter((e) => e.w === w).sort((a, b) => ((b.s ? b.s.r : -1) - (a.s ? a.s.r : -1))), list = grp.filter((e) => !CATL.miss || !cnt(e)); if (!list.length) continue;
+    const h = el('h3', 'catGrp', w === 'knife' ? 'FACAS' : w === 'uniform' ? 'UNIFORMES' : (SKINS.SLOT_NAME[w] || SLOT_PT[w]).toUpperCase()); h.appendChild(el('small', '', grp.filter(cnt).length + '/' + grp.length));
+    const g = el('div', 'igrid'); for (const e of list) g.appendChild(catCard(e, cnt(e)));
+    B.append(h, g); shown += list.length;
+  }
+  if (!shown) B.appendChild(el('p', '', CATL.miss ? 'Já tens tudo o que há aqui. 🏆' : 'Nada aqui.'));
+}
+// ================= FAIXA DE NOVIDADES: os títulos de #devList a deslizar no fundo do menu =================
+function newsFill() {
+  const T = $('newsTrack'), H = [...$('devList').querySelectorAll('article h3')].slice(0, 8).map((h) => h.textContent.trim()); T.textContent = '';
+  if (!H.length) return;
+  const one = () => { const f = document.createDocumentFragment(); for (const t of H) { const k = t.lastIndexOf(' · '), s = el('span'); s.append(el('b', '', k > 0 ? t.slice(0, k) : t), k > 0 ? el('i', '', ' · ' + t.slice(k + 3)) : ''); f.appendChild(s); f.appendChild(el('i', '', '◆')); } return f; };
+  T.append(one(), one()); // duas cópias seguidas: a animação anda metade e recomeça sem salto
+  T.style.setProperty('--nd', Math.max(30, Math.round(H.join('').length * 0.22)) + 's'); // ~ a mesma velocidade, seja qual for o tamanho
+}
+function newsShow() { const on = !$('home').hidden; $('newsBar').hidden = !on; $('ovStart').classList.toggle('news', on); }
+// ================= BUGS & SUGESTÕES (aba do menu) =================
+const FBK = { k: 'bug', filt: 'all', sort: 'top', data: null, last: 0, open: new Set() };
+const FB_ST = { '': ['Aberto', ''], visto: ['A tratar', 'visto'], feito: ['Feito', 'feito'], nao: ['Não vai acontecer', 'nao'] };
+const FB_HINT = { bug: 'O que aconteceu? Diz em que modo e mapa estavas, o que estavas a fazer e se volta a acontecer.', ideia: 'O que gostavas de ver no jogo? Uma arma, um modo, um mapa, uma mudança…' };
+const fbTxt = (s, n) => String(s || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').slice(0, n);
+const fbSeen = (v) => { const k = 'dr_fb_' + (ACC.me ? ACC.me.name.toLowerCase() : ''); try { if (v !== undefined) localStorage.setItem(k, v); return +(localStorage.getItem(k) || 0); } catch (e) { return Infinity; } };
+function agoTxt(at) {
+  const s = Math.max(0, (Date.now() - (+at || 0)) / 1000);
+  return s < 60 ? 'agora' : s < 3600 ? 'há ' + Math.floor(s / 60) + ' min' : s < 86400 ? 'há ' + Math.floor(s / 3600) + ' h' : s < 86400 * 30 ? 'há ' + Math.floor(s / 86400) + (s < 172800 ? ' dia' : ' dias') : new Date(+at).toLocaleDateString('pt-PT');
+}
+function fbOn() { return MTAB.tab === 'Fb' && !$('ovStart').hidden && !$('home').hidden; }
+function fbDot() { $('fbDot').hidden = !(FBK.last > fbSeen()) || fbOn(); }
+function fbNewsIn(m) { FBK.last = Math.max(FBK.last, +m.at || 0); if (fbOn()) netRaw({ t: 'fbList' }); else fbDot(); }
+function fbIn(m) {
+  FBK.data = { admin: !!m.admin, posts: Array.isArray(m.posts) ? m.posts.slice(0, 200).filter((p) => p && typeof p === 'object') : [], match: m.match && typeof m.match === 'object' ? m.match : null };
+  for (const p of FBK.data.posts) FBK.last = Math.max(FBK.last, +p.at || 0);
+  if (fbOn()) { fbSeen(FBK.last); fbDraw(); } fbDot();
+}
+function fbKind(k) { FBK.k = k; for (const b of $('fbKind').children) { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('fbTxt').placeholder = FB_HINT[k]; }
+function fbDraw() {
+  const D = FBK.data, L = $('fbList'), bar = $('fbBar'); bar.textContent = '';
+  for (const [k, t] of [['all', 'Tudo'], ['bug', '🐞 Bugs'], ['ideia', '💡 Sugestões'], ['open', 'Por resolver']]) { const b = el('button', FBK.filt === k ? 'on' : '', t); b.addEventListener('click', () => { FBK.filt = k; fbDraw(); }); bar.appendChild(b); }
+  bar.appendChild(el('span', 'sp'));
+  for (const [k, t] of [['top', 'Mais votadas'], ['new', 'Recentes']]) { const b = el('button', FBK.sort === k ? 'on' : '', t); b.addEventListener('click', () => { FBK.sort = k; fbDraw(); }); bar.appendChild(b); }
+  if (!D) return;
+  const sy = $('ovStart').scrollTop;
+  let P = D.posts.filter((p) => FBK.filt === 'all' || (FBK.filt === 'open' ? p.st !== 'feito' && p.st !== 'nao' : p.k === FBK.filt));
+  if (FBK.sort === 'top') P = P.slice().sort((a, b) => (b.v | 0) - (a.v | 0) || (+b.at || 0) - (+a.at || 0));
+  $('fbN').textContent = D.posts.length + (D.posts.length === 1 ? ' publicação' : ' publicações');
+  L.textContent = '';
+  if (!P.length) L.appendChild(el('p', 'empty', D.posts.length ? 'Nada com este filtro.' : 'Ainda não há nada. Sê o primeiro a reportar um bug ou a dar uma ideia!'));
+  for (const p of P) L.appendChild(fbPost(p, D.admin));
+  fbMatchDraw(D.match); $('ovStart').scrollTop = sy;
+}
+function fbPost(p, admin) {
+  const id = p.id | 0, k = p.k === 'bug' ? 'bug' : 'ideia', st = FB_ST[p.st] ? p.st : '', d = el('div', 'fbp ' + k), bd = el('div', 'bd'), meta = el('div', 'meta');
+  const v = el('button', 'vote' + (p.me ? ' on' : '')); v.append(el('span', '', '▲'), el('b', '', String(p.v | 0))); v.title = p.me ? 'Tirar o voto' : 'Também quero / também me acontece';
+  v.setAttribute('aria-pressed', !!p.me); v.addEventListener('click', () => netRaw({ t: 'fbVote', id }));
+  meta.append(el('span', 'tag', k === 'bug' ? '🐞 BUG' : '💡 SUGESTÃO'));
+  if (st && !admin) meta.appendChild(el('span', 'st ' + FB_ST[st][1], FB_ST[st][0])); // os administradores mudam-no na lista ao lado
+  meta.append(el('span', '', cleanName(p.n) + ' · ' + agoTxt(p.at)));
+  const reps = Array.isArray(p.rep) ? p.rep.slice(0, 30) : [], open = FBK.open.has(id), bc = el('button', '', '💬 ' + (reps.length ? reps.length + (reps.length === 1 ? ' comentário' : ' comentários') : 'Comentar'));
+  bc.addEventListener('click', () => { if (open) FBK.open.delete(id); else FBK.open.add(id); fbDraw(); if (!open) { const i = document.getElementById('fbR' + id); if (i) i.focus(); } });
+  meta.appendChild(bc);
+  if (admin) {
+    const sel = el('select'); sel.setAttribute('aria-label', 'Estado');
+    for (const [k2, [t]] of Object.entries(FB_ST)) { const o = el('option', '', t); o.value = k2; if (k2 === st) o.selected = true; sel.appendChild(o); }
+    sel.addEventListener('change', () => netRaw({ t: 'fbSt', id, st: sel.value })); meta.appendChild(sel);
+  }
+  if (p.mine || admin) { const del = el('button', '', 'Apagar'); del.addEventListener('click', () => { if (confirm('Apagar esta publicação?')) netRaw({ t: 'fbDel', id }); }); meta.appendChild(del); }
+  bd.append(el('div', 'tx', fbTxt(p.x, 600)), meta);
+  if (open) {
+    const R = el('div', 'reps');
+    for (const r of reps) { const x = el('div', 'rep'); x.append(el('b', '', cleanName(r.n)), ' ', fbTxt(r.x, 300), ' ', el('small', '', agoTxt(r.at))); R.appendChild(x); }
+    const row = el('div', 'rrow'), inp = el('input'), go = el('button', 'pri', 'Enviar'); inp.type = 'text'; inp.maxLength = 300; inp.id = 'fbR' + id; inp.placeholder = 'Escreve um comentário…'; inp.setAttribute('aria-label', 'Comentário'); inp.autocomplete = 'off';
+    const send = () => { const x = inp.value.trim(); if (x.length < 2) return; netRaw({ t: 'fbRep', id, x }); inp.value = ''; };
+    go.addEventListener('click', send); inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); }); inp.addEventListener('keyup', (e) => e.stopPropagation());
+    row.append(inp, go); R.appendChild(row); bd.appendChild(R);
+  }
+  d.append(v, bd); return d;
+}
+const FB_STARS = ['', '😡', '🙁', '😐', '🙂', '🤩'];
+function fbMatchDraw(M) {
+  const B = $('fbMatch'); B.textContent = ''; $('fbAvg').textContent = '';
+  if (!M || !(M.n > 0)) { B.appendChild(el('p', 'empty', 'Ainda ninguém deu a sua opinião no fim de uma partida.')); return; }
+  const avg = Math.max(1, Math.min(5, +M.avg || 0)); $('fbAvg').textContent = FB_STARS[Math.round(avg)] + ' ' + String(avg).replace('.', ',') + ' / 5 · ' + nf(M.n) + (M.n === 1 ? ' opinião' : ' opiniões');
+  const modes = el('div', 'modes');
+  for (const [k, v] of Object.entries(M.by || {})) if (Array.isArray(v) && v[1] > 0) modes.appendChild(el('span', '', (MODE_TXT[k] || 'OUTRO') + ' · ' + String(Math.round(10 * v[0] / v[1]) / 10).replace('.', ',') + ' (' + (v[1] | 0) + ')'));
+  B.appendChild(modes);
+  const rc = Array.isArray(M.recent) ? M.recent.slice(0, 25) : [];
+  if (rc.length) B.appendChild(el('b', '', 'Últimos comentários'));
+  for (const r of rc) { const d = el('div', 'mc'); d.append(FB_STARS[Math.max(1, Math.min(5, r.r | 0))] + ' ' + fbTxt(r.x, 300) + ' ', el('small', '', [r.n ? cleanName(r.n) : '', MODE_TXT[r.mode] || '', agoTxt(r.at)].filter(Boolean).join(' · '))); B.appendChild(d); }
+}
+function fbOpenTab() { if (!FBK.data) $('fbList').textContent = 'A carregar…'; fbKind(FBK.k); netRaw({ t: 'fbList' }); if (FBK.data) fbDraw(); fbSeen(FBK.last); fbDot(); }
+// ================= OPINIÃO NO FIM DA PARTIDA (saltar não envia nada) =================
+const FBE = { r: 0, done: false };
+const fbNever = (v) => { try { if (v) localStorage.setItem('dr_fbEnd', 'off'); return localStorage.getItem('dr_fbEnd') === 'off'; } catch (e) { return false; } };
+function fbEndShow(ovId, before) { // partida online acabada, com conta (não na Arena de Treino)
+  const F = $('fbEnd'); FBE.r = 0; FBE.done = false;
+  if (!NET.on || !ACC.me || isTrain() || fbNever()) { F.hidden = true; return; }
+  const ov = $(ovId), ref = before && ov.querySelector(before); ov.insertBefore(F, ref || null);
+  for (const b of $('fbStars').children) b.classList.remove('on');
+  $('fbStars').hidden = $('fbEndFoot').hidden = false; $('fbEndMore').hidden = $('fbEndOk').hidden = true; $('fbEndTxt').value = ''; F.hidden = false;
+}
+function fbEndDone(sent) {
+  FBE.done = true; $('fbStars').hidden = $('fbEndMore').hidden = $('fbEndFoot').hidden = true;
+  if (sent) $('fbEndOk').hidden = false; else $('fbEnd').hidden = true;
+}
+(function fbInit() {
+  newsFill();
+  $('newsBtn').addEventListener('click', () => { $('ovDev').hidden = false; }); $('newsWin').addEventListener('click', () => { $('ovDev').hidden = false; });
+  $('btnCat').addEventListener('click', () => openArsenal('cat'));
+  for (const b of $('fbKind').children) b.addEventListener('click', () => fbKind(b.dataset.k));
+  const ta = $('fbTxt'), cnt = () => { $('fbCnt').textContent = ta.value.length + '/600'; };
+  for (const ev of ['keydown', 'keyup']) ta.addEventListener(ev, (e) => e.stopPropagation()); // a escrever: as teclas não chegam ao jogo (N, M, F…)
+  ta.addEventListener('input', cnt); fbKind('bug');
+  $('btnFbSend').addEventListener('click', () => {
+    const x = ta.value.trim(); if (x.length < 5) { toast('Escreve um pouco mais (pelo menos 5 letras).', 'bad'); ta.focus(); return; }
+    if (!NET.ws || NET.ws.readyState !== 1) { toast('Sem ligação ao servidor.', 'bad'); return; }
+    netRaw({ t: 'fbNew', k: FBK.k, x }); ta.value = ''; cnt(); FBK.filt = 'all'; FBK.sort = 'new';
+  });
+  for (const b of $('fbStars').children) b.addEventListener('click', () => {
+    if (FBE.done) return; FBE.r = +b.dataset.r; for (const o of $('fbStars').children) o.classList.toggle('on', o === b);
+    $('fbEndMore').hidden = false; $('fbEndTxt').focus({ preventScroll: true });
+  });
+  const tx = $('fbEndTxt'), send = () => { if (!FBE.r || FBE.done) return; netRaw({ t: 'fbMatch', r: FBE.r, x: tx.value.trim() }); fbEndDone(true); };
+  tx.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); }); tx.addEventListener('keyup', (e) => e.stopPropagation());
+  $('btnFbEndSend').addEventListener('click', send);
+  $('btnFbEndSkip').addEventListener('click', () => fbEndDone(false));
+  $('btnFbEndNever').addEventListener('click', () => { fbNever(true); fbEndDone(false); toast('Não voltamos a perguntar. Bugs e ideias: aba Bugs & Sugestões.'); });
+})();
 function drawCases() { // catálogo das caixas que já existem; abrir (roleta) e comprar é no Arsenal
   const I = ARS.inv, G = $('casesGrid'), k0 = I ? I.every - I.prog : 0; $('casesSum').textContent = I ? '🪙 ' + nf(I.coins) + ' · grátis daqui a ' + k0 + (k0 === 1 ? ' ronda' : ' rondas') : ''; G.textContent = '';
   for (const [k, C] of Object.entries(SKINS.CRATES)) {
