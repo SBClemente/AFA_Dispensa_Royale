@@ -38,7 +38,7 @@ function clip(a) { // [[lado -1..1, frente -1..1, postura 0-2, a disparar 0/1, s
   return f.every(Boolean) && f.some((s) => s[3]) ? f : null; // um trecho sem um tiro não ensina nada sobre o duelo
 }
 const pause = (c) => { c.dx = null; };
-function finish(c, key, style, cal) { // fim da ronda: junta o que se mediu à conta (média móvel); devolve true se mudou
+function finish(c, key, style, cal, lw = 1) { // fim da ronda: junta o que se mediu à conta (média móvel, × lw: peso da ronda); devolve true se mudou
   const S = c.dx; c.dx = null; if (!S || !key) return false;
   const e = S.e, q = {};
   if (e[0] >= 10) q.counterStrafe = e[1] / e[0];
@@ -46,10 +46,10 @@ function finish(c, key, style, cal) { // fim da ronda: junta o que se mediu à c
   if (e[7] >= 10) q.lowHpPush = clamp(0.5 + e[6] / e[7] / 2, 0, 1); // 1 avança com pouca vida, 0 recua
   const wt = Object.values(S.w).reduce((a, b) => a + b, 0);
   if (!Object.keys(q).length && wt < 20 && !S.clips.length) return false;
-  const P = db[key] || (db[key] = { v: 1, w: {}, x: {}, n: {}, clips: [], hist: [], r: 0 });
-  if ((P.r % HIST_EVERY) === 0 && style) { P.hist.push({ at: Date.now(), r: P.r, style, cal: cal || null }); if (P.hist.length > HIST) P.hist.shift(); } // versão para reverter
-  for (const k of Object.keys(q)) { const n = P.n[k] = Math.min(4, (P.n[k] | 0) + 1); P.x[k] = r3((+P.x[k] || 0) + (q[k] - (+P.x[k] || 0)) * Math.max(WEIGHT, 1 / n)); }
-  if (wt >= 20) { const first = !Object.keys(P.w).length, W = {}; for (const k of GUNS) { const sh = (S.w[k] || 0) / wt * 100, v = first ? sh : (P.w[k] || 0) * (1 - WEIGHT) + sh * WEIGHT; if (v >= 1) W[k] = Math.round(v); } P.w = W; } // % do tempo com cada arma
+  const P = acct(key);
+  if ((P.r % HIST_EVERY) === 0) snapshot(key, style, cal); // versão para reverter
+  for (const k of Object.keys(q)) { const n = P.n[k] = Math.min(4, (P.n[k] | 0) + 1); P.x[k] = r3((+P.x[k] || 0) + (q[k] - (+P.x[k] || 0)) * clamp(Math.max(WEIGHT, 1 / n) * lw, 0.05, 1)); }
+  if (wt >= 20) { const first = !Object.keys(P.w).length, W = {}; for (const k of GUNS) { const sh = (S.w[k] || 0) / wt * 100, v = first ? sh : (P.w[k] || 0) * (1 - WEIGHT) + sh * clamp(WEIGHT * lw, 0.05, 0.6); if (v >= 1) W[k] = Math.round(v); } P.w = W; } // % do tempo com cada arma
   P.clips = [...S.clips, ...P.clips].slice(0, CLIPS); P.r++; P.at = Date.now(); save(); return true;
 }
 
@@ -72,5 +72,14 @@ function revert(key) { // volta à versão anterior: devolve { style, cal, at } 
   const P = db[key]; if (!P || !P.hist.length) return null;
   const h = P.hist.pop(); P.clips = []; P.at = Date.now(); save(); return h;
 }
+const acct = (key) => db[key] || (db[key] = { v: 1, w: {}, x: {}, n: {}, clips: [], hist: [], r: 0 });
+function snapshot(key, style, cal) { if (!style) return; const P = acct(key); P.hist.push({ at: Date.now(), r: P.r | 0, style, cal: cal || null }); if (P.hist.length > HIST) P.hist.shift(); save(); }
+// Modo Espelho: o próprio jogador afina o seu bot. learn: aprender também com as partidas reais (ligado por defeito); tune: { aim, react, aggr } de -3 a 3; sim: última semelhança do Duelo Espelho
+const learns = (key) => !db[key] || db[key].learn !== false;
+function setLearn(key, on) { const P = acct(key); P.learn = !!on; save(); }
+const TUNE = ['aim', 'react', 'aggr'], tuneOf = (P) => { const t = (P && P.tune) || {}; return { aim: t.aim | 0, react: t.react | 0, aggr: t.aggr | 0 }; };
+function tune(key, k, d) { if (!TUNE.includes(k) && k !== 'reset') return false; const P = acct(key), t = tuneOf(P); if (k === 'reset') P.tune = {}; else { t[k] = clamp(t[k] + (d > 0 ? 1 : -1), -3, 3); P.tune = t; } save(); return true; }
+function clearCal(key, style, cal) { snapshot(key, style, cal); const P = acct(key); P.tune = {}; P.clips = []; save(); } // quem chama apaga o botCal (profiles.js)
+function setSim(key, score) { const P = acct(key); P.sim = { score, at: Date.now() }; save(); }
 const info = (key) => { const P = db[key]; return P ? { r: P.r | 0, clips: (P.clips || []).length, hist: (P.hist || []).map((h) => [h.at, h.r | 0]) } : { r: 0, clips: 0, hist: [] }; };
-module.exports = { GUNS, add, pause, finish, get, weapons, confidence, confTxt, ai, revert, info };
+module.exports = { GUNS, add, pause, finish, get, weapons, confidence, confTxt, ai, revert, info, snapshot, learns, setLearn, tune, tuneOf, clearCal, setSim };

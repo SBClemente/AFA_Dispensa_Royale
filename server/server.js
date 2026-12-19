@@ -306,7 +306,22 @@ function zeroStats(c) { c.fk = c.fd = c.fa = c.fdmg = c.sf = c.sh = c.hh = c.gl 
 const XP_W = { totalKills: 10, totalAssists: 5, roundsPlayed: 20, wins: 50 }; // igual a XP em src/game.html
 const career = (c, d) => { if (c && c.acct && !isTrain(c.room)) { for (const k in XP_W) c.mxp = (c.mxp || 0) + XP_W[k] * (d[k] || 0); PF.add(c.acct, d); DY.add(c.acct, PF.nameOf(c.acct), d, c.dev); if (d.totalKills) INV.kill(c.acct); } }; // cada abate também dá créditos; DY = feitos do dia
 const sendStats = (c) => { if (c.acct && !c.dead) send(c, { t: 'stats', stats: PF.view(c.acct).stats }); };
-function styleDone(r, c) { if (isTrain(r)) return; if (c.acct && pvp(r) && r.mode !== 'air') BD.finish(c, c.acct, PF.styleOf(c.acct), PF.calOf(c.acct)); else BD.pause(c); const q = BP.finish(c, { pvp: pvp(r) && r.mode !== 'air', raid: !pvp(r), map: solidMap(r) }); if (q && c.acct) PF.playstyle(c.acct, q); } // estilo desta ronda -> média da conta
+// APRENDIZAGEM CONTÍNUA do <Nome>_Bot: todos os modos a pé ensinam o bot, cada ronda com o seu peso. Sob pressão pesa mais (competitivo, deathmatch só com pessoas);
+// contra bots, no RAID ou numa sessão curta pesa menos. Ronda com pouca atividade (isActive) ou AFK, dogfight e Arena de Treino: nada. O Modo Espelho ensina sempre (é para isso).
+// Quem desligou «Aprender também com partidas reais» (Modo Espelho, no perfil) só ensina o bot no Modo Espelho.
+const LEARN_W = { comp: 1.3, tdm: 1.15, ffa: 1, gun: 0.85, pay: 0.85, coop: 0.6 };
+function learnW(r, c) {
+  if (!c.acct || r.mode === 'air') return 0;
+  if (isTrain(r)) return r.mirror && r.mOwner === c.acct ? 0.6 : 0;
+  if (!isActive(c) || !BD.learns(c.acct)) return 0;
+  return (LEARN_W[r.mode] || 0.8) * (nBots(r) ? 0.6 : 1) * (c.actS < 60 ? 0.6 : 1);
+}
+const learnOn = (r) => !isTrain(r) || !!r.mirror; // onde se mede o estilo (o peso decide-se no fim, em learnW)
+function styleDone(r, c) { // estilo desta ronda -> média da conta (playstyle) e clone profundo (server/botDna.js)
+  const w = learnW(r, c); if (!w) { BD.pause(c); c.mv = null; return false; }
+  BD.finish(c, c.acct, PF.styleOf(c.acct), PF.calOf(c.acct), w);
+  const q = BP.finish(c, { pvp: pvp(r), raid: !pvp(r), map: solidMap(r) }); if (q) { q.wt = w; PF.playstyle(c.acct, q); } BP.refresh(); return !!q;
+}
 // BÓNUS DE SALA: mais pessoas a jogar a sério = mais XP no fim da partida (tudo o que o XP dela valeu × a parte extra). Só contam humanos na sala
 // com pelo menos 20 s ativos e mais tempo ativos do que parados; bots, espectadores e AFK ficam de fora. Teto fixo: 1,5x.
 const roomMult = (n) => (n >= 6 ? 1.5 : n === 5 ? 1.4 : n >= 3 ? 1.2 : 1);
@@ -759,13 +774,8 @@ function onMsg(c, txt) {
   if (m.t === 'lb') return send(c, { t: 'lb', dev: devOf(m), list: lbList(25, devOf(m), vnOf(m), RAID_G.includes(m.g) ? m.g : ''), vn: vnOf(m), g: RAID_G.includes(m.g) ? m.g : '' }); // recordes do raid (também no menu)
   if (m.t === 'hall') return send(c, { t: 'hall', ...PF.hall() }); // Hall of Fame (aba Records)
   if (m.t === 'feats') return send(c, DY.feats()); // feitos do dia + recordes de sempre
-  if (m.t === 'prof') { // perfil público de um jogador (lista JOGADORES): carreira, hoje e arsenal, sem PIN, tokens nem ntfy
-    const key = PF.keyOf(clean(m.name, 12, '')), v = PF.pub(key); if (!v) return toast(c, 'Esse jogador já não existe.', 1);
-    const sk = v.items.map((id) => SK.get(id)).filter(Boolean).sort((a, b) => b.r - a.r)[0];
-    const on = [...clients.values()].find((o) => o.ready && o.acct === key);
-    const bq = BP.find(botList(), 'j:' + key), bot = bq ? BP.card(bq, PF.styleOf(key), PF.calOf(key)) : null; // a versão bot dele (specs, perks e precisão)
-    return send(c, { t: 'prof', ...v, bot, items: v.items.length, bestSkin: sk ? [sk.name, sk.r] : null, st: on ? (on.room ? MODE_N[on.room.mode] : 1) : 0, ...DY.of(key) });
-  }
+  if (m.t === 'myBot') return myBot(c, m); // Modo Espelho: o jogador afina o seu próprio bot (e só o seu)
+  if (m.t === 'prof') return sendProf(c, PF.keyOf(clean(m.name, 12, '')));
   if (m.t === 'dev') { // passou do rato para o toque, ou ao contrário
     const d = devOf(m); if (!d || d === c.dev) return;
     c.dev = d; PF.setDev(c.acct, d); usersDirty = true; if (c.room) toRoom(c.room, { t: 'dev', id: c.id, dv: d }, c); return;
@@ -787,7 +797,7 @@ function onMsg(c, txt) {
     c.outfit = o; if (c.room) toRoom(c.room, { t: 'outfit', id: c.id, o }, c);
     return;
   }
-  if (m.t === 'create') return createRoom(c, m.mode, m.mins, m.name, 0, m.map, tdmSize(m), vnOf(m), lineup(m, isMode(m.mode) ? m.mode : 'coop'));
+  if (m.t === 'create') { createRoom(c, m.mode, m.mins, m.name, 0, m.map, tdmSize(m), vnOf(m), lineup(m, isMode(m.mode) ? m.mode : 'coop')); if (MIRROR[m.mirror] && isTrain(c.room) && c.room.hostId === c.id) mirrorStart(c.room, c, m.mirror); return; }
   if (m.t === 'quick') { // JOGAR: a sala desse modo onde está quem convidou, senão a que tem mais gente e lugar; se não houver, cria
     const mode = isMode(m.mode) ? m.mode : 'coop', f = roomOf(m.from), mx = mode === 'tdm' || mode === 'comp' ? 2 * tdmSize(m) : 0, map = mapOf(mode, m.map), lu = lineup(m, mode);
     const r = f && f.mode === mode && f.clients.size < cap(f) ? f : [...rooms.values()].filter((x) => x.mode === mode && (x.map || '') === map && (!mx || x.max === mx) && (mode !== 'coop' || x.vn === vnOf(m)) && !lu.own && (x.bkey || '') === lu.key && x.clients.size < cap(x)).sort((a, b) => b.clients.size - a.clients.size)[0];
@@ -807,7 +817,7 @@ function onMsg(c, txt) {
   if (m.bot != null) return botMsg(c, r, m);
   switch (m.t) {
     case 'vis': c.vis = !!m.v; pickHost(r); break;
-    case 'dna': if (c.played && !r.over && !r.wait && !r.wonRound && !isTrain(r)) { BP.dna(c, m.d); if (pvp(r) && r.mode !== 'air') BD.add(c, m); } break; // resumo de 10 s do estilo de quem joga (server/botProfiles.js)
+    case 'dna': if (c.played && !r.over && !r.wait && !r.wonRound && learnOn(r)) { BP.dna(c, m.d); if (r.mode !== 'air') BD.add(c, m); if (r.mirror) mirrorTick(r, c); } break; // resumo de 10 s do estilo de quem joga (server/botProfiles.js)
     case 'st': {
       const s = m.s | 0;
       if (s !== c.s) { L.info(rc(r), `· [${r.name}] ${c.name}: ${STATE[s] || '?'}`); roomsDirty = true; } // o lobby mostra quem está a jogar
@@ -820,7 +830,7 @@ function onMsg(c, txt) {
       if (s === 1) SOL.seen(c, m, STANCE_H[cr], c.fly && Array.isArray(m.f) ? m.f : null); else c.trail = null; // morto ou no menu: o rasto recomeça onde renascer
       wingSt(r, c, m, s); if (r.mode === 'comp' && s === 1 && c.arm) m.ar = c.arm; else delete m.ar; // asas abertas e colete comprado: o servidor confirma
       if (m.aw && !c.awp && r.mode !== 'gun') delete m.aw; // AWP na mão: só quem a apanhou
-      if (s === 1 && !c.fly && !r.over && !r.wait && !r.wonRound && !isTrain(r)) BP.sample(c, m); else BP.pause(c);
+      if (s === 1 && !c.fly && !r.over && !r.wait && !r.wonRound && learnOn(r)) BP.sample(c, m); else BP.pause(c);
       if (m.sf != null) { if (!pvp(r) || !r.over) { c.sf = Math.max(0, m.sf | 0); c.sh = Math.min(c.sf, Math.max(0, m.sh | 0)); } delete m.sf; delete m.sh; }
       toRoom(r, m, c); break;
     }
@@ -917,7 +927,7 @@ function onMsg(c, txt) {
       if (m.aw && !c.awp && r.mode !== 'gun') break; // AWP: só quem a apanhou na caixa (no gun race vem com o nível)
       if (flying(c) || flying(t)) break; // de asas abertas não se leva dano, e também não se dá
       if (t && teams(r) && t.tm === c.tm) break; // payload e deathmatch: sem fogo amigo
-      if (t && t !== c && pvp(r) && !r.over && !r.wait && d > 0 && !m.k && !m.kn && !m.sw && !c.fly && !isTrain(r)) BP.hit(c, t, m.head === 1 || m.head === true);
+      if (t && t !== c && pvp(r) && !r.over && !r.wait && d > 0 && !m.k && !m.kn && !m.sw && !c.fly && learnOn(r)) { BP.hit(c, t, m.head === 1 || m.head === true); if (r.mirror) { c.mhn = (c.mhn | 0) + 1; if (m.head) c.mhh = (c.mhh | 0) + 1; } }
       if (r.mode === 'comp' && !r.wait && (!r.cp || r.cp.ph !== 'live' || !c.cAlive)) break; // (no aquecimento luta-se à vontade) // competitivo: só se luta com a ronda a decorrer
       if (t && t.bot) { const h = r.clients.get(r.hostId), d2 = Math.min(+m.d || 0, m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40); if (h && pvp(r) && d2 > 0) send(h, { t: 'pvp', from: c.id, to: t.id, d: d2, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); break; } // tiro num bot: vai para quem o simula
       if (pvp(r) && t && t !== c && d > 0 && d <= (m.aw || m.kn || m.sw || m.head ? 100 : m.k ? 50 : 40)) send(t, { t: 'pvp', from: c.id, d, head: m.head ? 1 : 0, aw: m.aw ? 1 : 0, k: m.k ? 1 : 0, kn: m.kn ? 1 : 0, sw: m.sw ? 1 : 0 }); // AWP, facada nas costas e espada: até 100; k: míssil/rocket; balas: até 40 (C96 na cabeça: 38)
@@ -941,20 +951,89 @@ function died(r, c, m) { // c (jogador ou bot do deathmatch) foi abatido por m.k
   if (r.mode === 'comp') compDied(r, c, k, m);
   if (ksMode(r) && !r.over && !r.wait) ksKill(r, c, k);
   if (pvp(r) && !r.over && !r.wait) { // deathmatch em aquecimento: não conta
-    c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; if (!k.bot && !tr) BP.kill(k, c); career(k, { totalKills: 1 }); }
+    c.fd++; career(c, { totalDeaths: 1 }); if (k && k !== c) { k.fk++; if (!k.bot && learnOn(r)) BP.kill(k, c); career(k, { totalKills: 1 }); }
     if (r.mode === 'tdm' && k && k !== c && k.tm !== c.tm && (k.tm === 0 || k.tm === 1)) { r.ts[k.tm]++; toRoom(r, { t: 'ts', ts: r.ts }); } // ponto para a equipa
     if (r.mode === 'gun' && k && k !== c) gunKill(r, k, c, m.kn === 1);
     if (Array.isArray(m.as)) for (const id of new Set(m.as.slice(0, 8))) { const a = who(r, id); if (a && a !== c && a !== k) { a.fa++; career(a, { totalAssists: 1 }); } }
   } else if (!pvp(r)) career(c, { totalDeaths: 1 });
   L.info(rc(r), `✝ [${r.name}] ${c.name} foi abatido ${por(m.by)}`);
+  if (r.mirror === 'duel' && k && k !== c && pvp(r)) mirrorKill(r);
 }
 // ---- terminal (Arena de Treino) e chat (todos os outros modos online) ----
+// ---- perfil público (lista JOGADORES): carreira, hoje, arsenal e a versão bot; o próprio vê também o Modo Espelho (afinação, aprender, semelhança) ----
+function sendProf(c, key) {
+  const v = PF.pub(key); if (!v) return toast(c, 'Esse jogador já não existe.', 1);
+  const sk = v.items.map((id) => SK.get(id)).filter(Boolean).sort((a, b) => b.r - a.r)[0];
+  const on = [...clients.values()].find((o) => o.ready && o.acct === key);
+  let bq = BP.find(botList(), 'j:' + key); if (!bq) { BP.refresh(); bq = BP.find(botList(), 'j:' + key); } // conta nova: a lista guardada ainda não a tinha
+  const bot = bq ? BP.card(bq, PF.styleOf(key), PF.calOf(key)) : null; // a versão bot dele (specs, perks e precisão)
+  if (bot && key === c.acct) { const D = BD.get(key); Object.assign(bot, { mine: 1, learn: BD.learns(key) ? 1 : 0, tune: BD.tuneOf(D), sim: D && D.sim ? D.sim.score : null }); }
+  return send(c, { t: 'prof', ...v, bot, items: v.items.length, bestSkin: sk ? [sk.name, sk.r] : null, st: on ? (on.room ? MODE_N[on.room.mode] : 1) : 0, ...DY.of(key) });
+}
+function myBot(c, m) { // só mexe no bot de quem pede (c.acct): nunca recebe o nome de outra conta
+  const key = c.acct; if (!key) return toast(c, 'Precisas de conta.', 1);
+  const style = PF.styleOf(key), cal = PF.calOf(key);
+  if (m.do === 'learn') BD.setLearn(key, m.on === 1 || m.on === true);
+  else if (m.do === 'tune') { if (!BD.tune(key, String(m.k), +m.d || 0)) return; }
+  else if (m.do === 'revert') { const h = BD.revert(key); if (!h || !PF.restoreStyle(key, h)) return toast(c, 'Não há versões anteriores do teu bot.', 1); toast(c, 'O teu bot voltou à versão anterior.'); L.info('SYS', `↩ ${c.name} reverteu o seu _Bot`); }
+  else if (m.do === 'clear') { BD.clearCal(key, style, cal); PF.clearBotCal(key); toast(c, 'Calibração do teu bot limpa (a versão anterior ficou guardada).'); }
+  else return;
+  BP.refresh(); sendProf(c, key);
+}
+// ---- MODO ESPELHO: calibrar e testar o próprio <Nome>_Bot numa Arena de Treino só tua ----
+// O resto continua isolado como no treino (sem XP, créditos, postos, K/D, recordes, caixas nem conquistas): só o estilo e o bot de quem criou a sala mudam.
+// collect: Sessão de Coleta contra bots variados; a cada 60 s ativos junta o que mediu ao teu estilo (peso 0,6: learnW) e mostra a confiança no HUD.
+// duel: Duelo Espelho 1v1 contra a tua cópia; cada ronda acaba aos 5 abates: compara-te com o bot, dá a semelhança e calibra-o suavemente (guarda a versão anterior).
+const MIRROR = { collect: 1, duel: 1 }, MIR_COMMIT = 60, MIR_KILLS = 5;
+const mirOwner = (r) => [...r.clients.values()].find((o) => o.acct === r.mOwner) || null;
+const mirBot = (r) => (r.bots ? [...r.bots.values()].find((b) => !b.dum) : null);
+function mirBots(r, c, list) { if (!r.bots) r.bots = new Map(); for (const [q, tm] of list) { const b = newBot(r, q, 1, tm, r.bots.size); zeroStats(b); r.bots.set(b.id, b); send(c, { t: 'join', ...info(b), bot: 1, ai: b.ai }); } }
+function mirBase(r, c) { const b = mirBot(r) || {}; return { sf: c.sf | 0, sh: c.sh | 0, k: c.fk | 0, d: c.fd | 0, hn: c.mhn | 0, hh: c.mhh | 0, b: { sf: b.sf | 0, sh: b.sh | 0, hh: b.hh | 0, k: b.fk | 0, d: b.fd | 0 } }; }
+function mirrorStart(r, c, kind) {
+  if (!c.acct) return toast(c, 'O Modo Espelho precisa de conta.', 1);
+  r.mirror = kind; r.mOwner = c.acct; r.name = kind === 'duel' ? 'Duelo Espelho' : 'Sessão de Coleta'; roomsDirty = true;
+  const all = botList(), me = BP.find(all, 'j:' + c.acct);
+  if (kind === 'duel') mirBots(r, c, [[me || BP.PRESETS[2], 1]]);
+  else { const others = all.filter((b) => b.real && b.calibrated && b.id !== 'j:' + c.acct); mirBots(r, c, [[BP.PRESETS[1], 1], [BP.PRESETS[2], 1], [others.length ? others[Math.floor(Math.random() * others.length)] : BP.PRESETS[3], 1]]); }
+  r.m0 = mirBase(r, c); mirrorSend(r, c, kind === 'duel' ? `Duelo Espelho: o primeiro a ${MIR_KILLS} abates fecha a ronda; no fim vês a semelhança.` : 'Sessão de Coleta: joga como costumas, com as tuas armas. A cada minuto ativo o teu bot aprende.');
+  L.info('SYS', `🪞 ${c.name} abriu ${r.name}`);
+}
+function mirrorSend(r, c, msg) { // progresso para o HUD: confiança, rondas do clone, trechos e segundos ativos desde a última vez que juntou
+  const D = BD.get(c.acct), conf = BD.confidence(PF.styleOf(c.acct), PF.calOf(c.acct), D);
+  send(c, { t: 'mirror', kind: r.mirror, conf, r: D ? D.r | 0 : 0, clips: D ? (D.clips || []).length : 0, live: c.mv ? Math.round(c.mv.t) : 0, need: MIR_COMMIT, msg: msg || undefined });
+}
+function mirrorTick(r, c) { // a cada resumo de 10 s
+  if (c.acct !== r.mOwner) return;
+  if (r.mirror === 'collect' && c.mv && c.mv.t >= MIR_COMMIT && styleDone(r, c)) return mirrorSend(r, c, '+1 ronda para o teu bot.');
+  mirrorSend(r, c);
+}
+function mirrorKill(r) {
+  const c = mirOwner(r), b = mirBot(r), z = r.m0; if (!c || !b || !z) return;
+  if ((c.fk | 0) - z.k >= MIR_KILLS || (b.fk | 0) - z.b.k >= MIR_KILLS) mirrorRound(r, c, b);
+}
+function mirrorRound(r, c, b) { // fim de uma ronda do Duelo Espelho: tu vs a tua cópia
+  const z = r.m0, key = c.acct, pos = (v) => Math.max(0, v | 0);
+  const me = { sf: pos(c.sf - z.sf), sh: pos(c.sh - z.sh), k: pos(c.fk - z.k), d: pos(c.fd - z.d), hn: pos((c.mhn | 0) - z.hn), hh: pos((c.mhh | 0) - z.hh) };
+  const bt = { sf: pos(b.sf - z.b.sf), sh: pos(b.sh - z.b.sh), hh: pos((b.hh | 0) - z.b.hh), k: pos(b.fk - z.b.k), d: pos(b.fd - z.b.d) };
+  const rate = (a, n, min) => (n >= min ? a / n : null), sim = (a, x) => (a === null || x === null ? null : Math.max(0, 1 - Math.abs(a - x) / Math.max(a, x, 0.05)));
+  const A = { acc: rate(me.sh, me.sf, 10), hs: rate(me.hh, me.hn, 4), k: me.k, d: me.d }, B = { acc: rate(bt.sh, bt.sf, 10), hs: rate(bt.hh, bt.sh, 4), k: bt.k, d: bt.d };
+  const parts = [[0.4, sim(A.acc, B.acc)], [0.25, sim(A.hs, B.hs)], [0.35, (Math.min(me.k, bt.k) + 1) / (Math.max(me.k, bt.k) + 1)]].filter((p) => p[1] !== null);
+  const score = Math.round(100 * parts.reduce((s, p) => s + p[0] * p[1], 0) / parts.reduce((s, p) => s + p[0], 0));
+  BD.snapshot(key, PF.styleOf(key), PF.calOf(key)); // antes de mexer: a versão de agora fica para reverter
+  styleDone(r, c); // o teu estilo desta ronda
+  PF.botCal(key, bt, { ...(A.acc !== null ? { accuracy: A.acc } : {}), kd: 1 }); // a cópia perfeita empata contigo: K/D 1 e a tua precisão desta sessão
+  BD.setSim(key, score); BP.refresh();
+  r.bots.delete(b.id); send(c, { t: 'leave', id: b.id, q: 1 }); mirBots(r, c, [[BP.find(botList(), 'j:' + key) || BP.PRESETS[2], 1]]); // a cópia volta já calibrada
+  r.m0 = mirBase(r, c); send(c, { t: 'mirRes', score, me: A, bot: B }); mirrorSend(r, c);
+  L.info('SYS', `🪞 ${c.name}: Duelo Espelho ${me.k}-${bt.k}, semelhança ${score}%`);
+}
 function command(c, r, x) { // fora do treino não executa nada: só avisa quem escreveu
   const now = Date.now(); if (now - (c.cmdAt || 0) < 80) return; c.cmdAt = now;
   if (!isTrain(r)) return toast(c, 'Comandos só na Arena de Treino.', 1);
   const q = TR.parse(x, botList()), say = (msg, bad) => send(c, { t: 'cmdR', msg, bad: bad ? 1 : 0 });
   if (q.err) return say(q.err, 1);
   if (q.help) { for (const l of q.help) say(l); return; }
+  if (r.mirror && q.do !== 'mybot' && q.do !== 'revert') return say('No Modo Espelho os comandos estão desligados: aqui só conta como jogas.', 1);
   if (q.do === 'mybot' || q.do === 'revert') { // o teu _Bot: versões guardadas e voltar à anterior
     if (!c.acct) return say('Precisas de conta.', 1); const I = BD.info(c.acct);
     if (q.do === 'mybot') return say(`O teu bot: ${I.r} rondas no clone profundo, ${I.clips} trechos de duelos, ${I.hist.length} versões guardadas.` + (I.hist.length ? ' /meubot reverter volta à de ' + new Date(I.hist[I.hist.length - 1][0]).toLocaleDateString('pt-PT') + '.' : ''));

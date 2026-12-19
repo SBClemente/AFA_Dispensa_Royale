@@ -70,9 +70,9 @@ function finish(c, o) { // fim da ronda: métricas desta ronda (só as que foram
   return { q, kills: o.pvp ? c.fk | 0 : 0, map: o.map, hot: tot ? [...S.hot].map(([k, v]) => [k, 100 * v / tot]) : [] };
 }
 const WEIGHT = 0.28, CAL_ROUNDS = 3, CAL_KILLS = 15; // a ronda nova pesa 28 % (as primeiras fazem média simples) · amostra mínima para «calibrado»
-function merge(old, f) { // old = p.playstyle (ou nada); n = rondas de cada média (até 4), r = rondas, k = abates medidos, hot = { mapa: [[célula, peso]] }
+function merge(old, f) { // f.wt: peso da ronda (1 normal; competitivo mais, contra bots ou curta menos: learnW em server.js) · old = p.playstyle (ou nada); n = rondas de cada média (até 4), r = rondas, k = abates medidos, hot = { mapa: [[célula, peso]] }
   const s = { ...(old || {}), n: { ...((old && old.n) || {}) }, hot: { ...((old && old.hot) || {}) } };
-  for (const k of Object.keys(f.q)) { const n = s.n[k] = Math.min(4, (s.n[k] | 0) + 1); s[k] = r3((+s[k] || 0) + (f.q[k] - (+s[k] || 0)) * Math.max(WEIGHT, 1 / n)); }
+  const fw = f.wt > 0 ? f.wt : 1; for (const k of Object.keys(f.q)) { const n = s.n[k] = Math.min(4, (s.n[k] | 0) + 1); s[k] = r3((+s[k] || 0) + (f.q[k] - (+s[k] || 0)) * clamp(Math.max(WEIGHT, 1 / n) * fw, 0.05, 1)); }
   s.r = (s.r | 0) + 1; s.k = (s.k | 0) + f.kills;
   if (f.map && f.hot.length) {
     const H = new Map((s.hot[f.map] || []).map(([k, w]) => [k, w * (1 - WEIGHT)])), w = s.hot[f.map] ? WEIGHT : 1;
@@ -141,8 +141,12 @@ function clone(p) { // p = PF.players(): { key, name, outfitId, sex, stats, play
     acc: p.botCal && p.botCal.acc !== undefined ? p.botCal.acc : s.accuracy, ...deep(p.key, s, p.botCal, withCal(blend(base.params, params(s, Math.min(kd, 8)), w), p.botCal)) }; // acc: precisão do bot (medida em jogo; antes disso, a do jogador)
 }
 function deep(key, s, cal, P) { // clone profundo: confiança da amostra, armas preferidas e hábitos extra (recuo, counter-strafe, pouca vida). Os trechos só vão ao criar o bot (newBot)
-  const D = BD.get(key), conf = BD.confidence(s, cal, D), A = BD.ai(D, conf);
-  return { conf, guns: A.guns, params: { ...P, recoilCtl: A.recoilCtl, counterStrafe: A.counterStrafe, lowHpPush: A.lowHpPush, replay: A.replay } };
+  const D = BD.get(key), conf = BD.confidence(s, cal, D), A = BD.ai(D, conf), t = BD.tuneOf(D); // t: afinação que o próprio jogador escolheu no Modo Espelho (-3..3)
+  const Q = { ...P, recoilCtl: A.recoilCtl, counterStrafe: A.counterStrafe, lowHpPush: A.lowHpPush, replay: A.replay };
+  if (t.aim) Q.aimCal = r3(clamp((Q.aimCal || 1) * (1 + 0.08 * t.aim), AIM[0], AIM[1]));
+  if (t.react) Q.reactionMs = Math.round(clamp(Q.reactionMs * (1 - 0.08 * t.react), 150, 1500));
+  if (t.aggr) { Q.peek = r2(clamp(Q.peek + 0.1 * t.aggr, 0, 1)); Q.sprintChance = r2(clamp(Q.sprintChance + 0.08 * t.aggr, 0, 0.9)); Q.lowHpPush = r2(clamp(Q.lowHpPush + 0.1 * t.aggr, 0, 1)); Q.reloadCover = r2(clamp(Q.reloadCover - 0.08 * t.aggr, 0, 1)); }
+  return { conf, guns: A.guns, params: Q };
 }
 let cache = null, at = 0;
 function list(players) { // calibrados por K/D, depois os que estão em calibração. players: função, só chamada quando a lista guardada passa de 30 s
@@ -153,6 +157,7 @@ function list(players) { // calibrados por K/D, depois os que estão em calibra�
   }
   return cache;
 }
+const refresh = () => { cache = null; }; // o jogador mexeu no seu bot (Modo Espelho): a lista volta a ser calculada
 const find = (L, id) => (typeof id === 'string' && id && L.find((b) => b.id === id)) || null;
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
 function mixed(L, n, used = []) { // Automático: n bots calibrados espalhados pela escala de K/D (um ao calhas de cada fatia), sem repetir antes de esgotar
@@ -204,8 +209,8 @@ const SPECS = [['Reação', (p) => p.reactionMs + ' ms'], ['Tiros na cabeça', (
 function card(b, s, cal) { // b: entrada da lista (clone); s: playstyle; cal: botCal. Tudo o que o perfil mostra do <Nome>_Bot
   s = s || {}; const P = b.params, c = cal || {};
   return { name: b.displayName, arch: b.archetype, cal: b.calibrated ? 1 : 0, w: Math.round(100 * (b.calibrated ? 1 : Math.min(1, Math.max((s.r | 0) / CAL_ROUNDS, (s.k | 0) / CAL_KILLS)))), r: s.r | 0, need: [CAL_ROUNDS, CAL_KILLS], kd: b.kdRef,
-    acc: s.accuracy === undefined ? null : r3(s.accuracy), hs: s.headshotRate === undefined ? null : r3(s.headshotRate), // o jogador real
+    acc: s.accuracy === undefined ? null : r3(s.accuracy), hs: s.headshotRate === undefined ? null : r3(s.headshotRate), react: s.reactionMs === undefined ? null : Math.round(s.reactionMs), pkd: s.kd === undefined ? null : r2(s.kd), // o jogador real
     bacc: c.acc === undefined ? null : c.acc, bhs: c.hs === undefined ? null : c.hs, bkd: c.kd === undefined ? null : r2(c.kd), cr: c.r | 0, aim: r2(+c.aim || 1), pace: r2(+c.pace || 1), // o bot, medido nas rondas dele
-    specs: SPECS.map(([n, f]) => [n, f(P)]), perks: perks(P), conf: b.conf, confTxt: BD.confTxt(b.conf || 0), guns: b.guns || [], clips: b.real ? BD.info(b.id.slice(2)).clips : 0, hist: b.real ? BD.info(b.id.slice(2)).hist.length : 0 };
+    specs: SPECS.map(([n, f]) => [n, f(P)]), perks: perks(P), breact: P.reactionMs, conf: b.conf, confTxt: BD.confTxt(b.conf || 0), guns: b.guns || [], clips: b.real ? BD.info(b.id.slice(2)).clips : 0, hist: b.real ? BD.info(b.id.slice(2)).hist.length : 0 };
 }
-module.exports = { card, perks, calibrate, isCal, describe, sample, pause, hit, kill, dna, finish, merge, archetype, params, list, find, mixed, hotOf, botName, PRESETS };
+module.exports = { refresh, card, perks, calibrate, isCal, describe, sample, pause, hit, kill, dna, finish, merge, archetype, params, list, find, mixed, hotOf, botName, PRESETS };

@@ -11136,6 +11136,8 @@ function netOn(m) {
     case 'devs': DEVS.clear(); if (Array.isArray(m.list)) for (const n of m.list.slice(0, 50)) DEVS.add(String(n).normalize('NFC').toLowerCase()); renderAcct(); USERS.sig = ''; if (MTAB.tab === 'Users') renderUsers(); if (FBK.data && fbOn()) fbDraw(); break;
     case 'hall': drawHall(m); break;
     case 'prof': renderProf(m); break;
+    case 'mirror': mirHud(m); break;
+    case 'mirRes': mirRes(m); break;
     case 'cmdDo': if (isTrain()) trainDo(m); break;
     case 'botInfo': if (isTrain()) botInfo(m); break;
     case 'cmdR': conLog(cleanTxt(m.msg, 160), m.bad ? '#ff8a7a' : '#cfe3f2'); break;
@@ -11786,6 +11788,7 @@ function renderUsers() {
     if (bs) { const b = el('span', 'ubot', '🤖 ' + bs); b.title = 'Versão bot: ' + n + '_Bot (abre o perfil)'; sm.append(' · ', b); } // a versão bot de cada um: detalhes no perfil
     t.append(devBadge(n), devIcon(dv), sm); d.append(el('i'), t);
     t.className = 'nm'; t.title = 'Ver perfil de ' + n; t.addEventListener('click', () => netRaw({ t: 'prof', name: n })); // perfil completo
+    if (me) { const b = el('button', 'mirBtn', '🪞 Espelho'); b.setAttribute('aria-label', 'Modo Espelho: o teu bot'); b.addEventListener('click', () => { MIR.open = true; netRaw({ t: 'prof', name: n }); }); d.appendChild(b); } // o teu cartão: Modo Espelho
     if (!me) { const b = el('button', '', 'Convidar'); b.setAttribute('aria-label', 'Convidar ' + n); b.addEventListener('click', () => netRaw({ t: 'invite', name: n })); d.appendChild(b); }
     L.appendChild(d);
   }
@@ -11862,6 +11865,40 @@ function profBot(b) { // a versão bot do jogador (card em server/botProfiles.js
   const P = el('div', 'pbPerks'), L = Array.isArray(b.perks) ? b.perks.filter(Array.isArray).slice(0, 8) : [];
   for (const p of L) { const d = el('div', ''); d.append(el('b', '', S(p[0], 4) + ' ' + S(p[1], 20)), el('small', '', S(p[2], 60))); P.appendChild(d); }
   B.append(el('h3', '', 'PERKS'), L.length ? P : el('p', 'pbNote', 'Sem perks: joga perto do normal em tudo.'));
+  if (b.mine) mirPanel(B, b);
+}
+// ================= MODO ESPELHO (o teu próprio _Bot: calibrar, testar e afinar; ver mirrorStart e myBot em server/server.js) =================
+const MIR = { open: false };
+function mirGo(kind) { // abre uma Arena de Treino só tua em Sessão de Coleta ou Duelo Espelho; nada conta para XP, créditos, postos, K/D, recordes, caixas ou conquistas
+  if (!ACC.me) return toast('O Modo Espelho precisa de conta.', 'bad');
+  $('ovProf').hidden = true; netRaw({ t: 'create', mode: 'training', map: mapFor('training'), mirror: kind, name: kind === 'duel' ? 'Duelo Espelho' : 'Sessão de Coleta' });
+}
+function mirPanel(B, b) { // Tu vs <Nome>_Bot, sessões e afinação (só no teu perfil)
+  const S = (x, n) => cleanTxt(x, n || 40), pc = (v) => (v === null || v === undefined || !Number.isFinite(+v) ? '—' : Math.round(100 * v) + '%'), kd = (v) => (v === null || v === undefined ? '—' : (+v).toFixed(2).replace('.', ','));
+  const W = el('div', 'mirBox'); W.append(el('h2', '', '🪞 MODO ESPELHO'), el('p', 'pbNote', 'Só tu calibras o teu bot. Nada aqui conta para XP, créditos, postos, K/D, recordes, caixas ou conquistas.'));
+  const T = el('table', 'mirVs'), row = (a, x, y) => { const r = el('tr'); r.append(el('td', '', a), el('td', '', x), el('td', '', y)); T.append(r); };
+  row('', 'Tu', S(b.name, 24)); row('Precisão', pc(b.acc), pc(b.bacc)); row('Tiros na cabeça', pc(b.hs), pc(b.bhs)); row('K/D', kd(b.pkd), kd(b.bkd)); row('Reação', b.react ? (b.react | 0) + ' ms' : '—', (b.breact | 0) + ' ms');
+  row('Arquétipo', S(b.arch, 20), S(b.arch, 20)); row('Confiança', '', pc(b.conf) + ' (' + S(b.confTxt, 8).toLowerCase() + ')'); if (b.sim !== null && b.sim !== undefined) row('Semelhança (último duelo)', '', (b.sim | 0) + '%');
+  W.append(T);
+  const btn = (txt, cls, f, lab) => { const x = el('button', cls || '', txt); x.type = 'button'; if (lab) x.title = lab; x.addEventListener('click', f); return x; };
+  const go = el('div', 'mirRow'); go.append(btn('🎯 Sessão de Coleta', 'pri', () => mirGo('collect'), 'Treino contra bots variados para o teu bot aprender mais depressa'), btn('🪞 Duelo Espelho', 'pri', () => mirGo('duel'), 'Tu contra a tua cópia, rondas de 5 abates'));
+  W.append(go, el('h3', '', 'AFINAR O TEU BOT'));
+  const t = b.tune || {}, sg = (v) => (v > 0 ? '+' + v : String(v | 0)), tune = (k, d) => () => netRaw({ t: 'myBot', do: 'tune', k, d });
+  const tn = el('div', 'mirRow'); tn.append(btn('Mais preciso (' + sg(t.aim) + ')', '', tune('aim', 1)), btn('Menos preciso', '', tune('aim', -1)), btn('Mais reativo (' + sg(t.react) + ')', '', tune('react', 1)), btn('Mais lento', '', tune('react', -1)),
+    btn('Mais agressivo (' + sg(t.aggr) + ')', '', tune('aggr', 1)), btn('Mais cauteloso', '', tune('aggr', -1)), btn('Repor afinação', '', tune('reset', 0)));
+  const ct = el('div', 'mirRow'); ct.append(btn('↩ Reverter versão anterior', '', () => netRaw({ t: 'myBot', do: 'revert' })), btn('🗑 Limpar calibração', 'bad', () => { if (confirmBtn(ct.children[1])) netRaw({ t: 'myBot', do: 'clear' }); }));
+  const lb = el('label', 'mirLearn'), ck = el('input'); ck.type = 'checkbox'; ck.checked = !!b.learn; ck.addEventListener('change', () => netRaw({ t: 'myBot', do: 'learn', on: ck.checked ? 1 : 0 })); lb.append(ck, ' Aprender também com partidas reais');
+  W.append(tn, ct, lb); B.append(W); if (MIR.open) { MIR.open = false; requestAnimationFrame(() => W.scrollIntoView({ block: 'start' })); }
+}
+function confirmBtn(x) { if (x.dataset.ok) return true; x.dataset.ok = 1; const t0 = x.textContent; x.textContent = 'Carrega outra vez para limpar'; setTimeout(() => { delete x.dataset.ok; x.textContent = t0; }, 3000); return false; } // sem caixas de diálogo
+function mirHud(m) { // indicador discreto em cima: confiança da amostra e o que falta para a próxima ronda contar
+  const H = $('mirHud'), kind = m.kind === 'duel' ? 'Duelo Espelho' : 'Sessão de Coleta', need = Math.max(1, m.need | 0);
+  H.textContent = '🪞 ' + kind + ' · confiança ' + Math.round(100 * (+m.conf || 0)) + '% · ' + (m.r | 0) + ' rondas · ' + (m.clips | 0) + ' trechos' + (m.kind === 'collect' ? ' · próxima ' + Math.min(100, Math.round(100 * (m.live | 0) / need)) + '%' : '');
+  H.hidden = false; if (m.msg) toast(cleanTxt(m.msg, 140), '', 6);
+}
+function mirRes(m) { // fim de uma ronda do Duelo Espelho
+  const pc = (v) => (v === null || v === undefined ? '—' : Math.round(100 * v) + '%'), a = m.me || {}, b = m.bot || {};
+  toast('🪞 Semelhança ' + (m.score | 0) + '% · tu ' + (a.k | 0) + '–' + (b.k | 0) + ' o teu bot · precisão ' + pc(a.acc) + ' / ' + pc(b.acc) + ' · cabeça ' + pc(a.hs) + ' / ' + pc(b.hs) + '. O bot foi afinado (a versão anterior ficou guardada).', 'good', 10);
 }
 function toast(txt, cls, secs) {
   const d = el('div', 'toast' + (cls ? ' ' + cls : ''), txt), box = $('toasts'); box.appendChild(d);
@@ -12331,6 +12368,7 @@ function netInit() {
   for (const [id, v] of [['bkAuto', ''], ['bkNone', 'livre']]) $(id).addEventListener('click', () => { botSlots(BOTS.mode).forEach((s, k) => botSet(BOTS.mode, k, v)); botSave(); botsDraw(); });
   try { $('nameIn').value = ACC.saved ? ACC.saved.name : localStorage.getItem('dr_name') || ''; } catch (e) { /* sem armazenamento */ }
   for (const b of $('modeTiles').children) b.addEventListener('click', () => { PLAY.mode = b.dataset.mode; lobbySig = ''; playSave(); renderLobby(); });
+  for (const b of document.querySelectorAll('[data-mir]')) b.addEventListener('click', () => mirGo(b.dataset.mir)); // Modo Espelho nas opções da Arena de Treino
   for (const c of $('modeOpts').children) { const bp = c.querySelector('.bpBtn'), sz = c.querySelector('.sizeSel'); if (bp) bp.addEventListener('click', () => botsOpen(c.dataset.mode)); if (bp && sz) sz.addEventListener('change', botsFill); c.addEventListener('change', playDraw); }
   $('btnGo').addEventListener('click', () => { NET.auto = true; playAsk('quick'); }); $('btnNew').addEventListener('click', () => playAsk('create'));
   $('btnBoardNew').addEventListener('click', ffaPlay);
@@ -12679,7 +12717,7 @@ addEventListener('keydown', (e) => { // em fase de captura: no teclado PT a / é
 }, true);
 // ---- Arena de Treino: o que o servidor manda fazer ----
 function trainJoin(m) {
-  TRAIN.god = false; TRAIN.lists = null; $('botInfo').hidden = true; conClose(); conLogEl.textContent = ''; $('btnMChat').hidden = false; if (!isTrain()) return;
+  TRAIN.god = false; TRAIN.lists = null; $('botInfo').hidden = true; $('mirHud').hidden = true; conClose(); conLogEl.textContent = ''; $('btnMChat').hidden = false; if (!isTrain()) return;
   const t = m.tr || {}; TRAIN.lists = { mobs: Array.isArray(t.mobs) ? t.mobs.map(String) : [], give: Array.isArray(t.give) ? t.give.map(String) : [] }; for (const k of ['guns', 'planes', 'bosses', 'remove']) TRAIN.lists[k] = Array.isArray(t[k]) ? t[k].map(String) : []; botsLoad();
   if (MAP === 'wc') { // os mobs nasciam só no quarto: aqui usam os pontos de spawn dos jogadores
     const F = FFA_SPAWNS.filter((s) => s[1] < 0.05), near = (s) => [s[0], 0, s[2], Math.max(0.1, s[0] - 0.8), Math.max(0.1, s[2] - 0.8), Math.min(W - 0.1, s[0] + 0.8), Math.min(D - 0.1, s[2] + 0.8)];
